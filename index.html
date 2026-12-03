@@ -2853,6 +2853,110 @@
     }
 
     /* RESPONSIVE BREAKPOINTS (TABLET & MOBILE) */
+    /* At-a-glance strip at the bottom of the hero */
+    .hero-spec-strip {
+      border-top: var(--grid-line);
+    }
+    a.hero-spec-cell {
+      color: inherit;
+      text-decoration: none;
+      transition: background-color 0.15s ease;
+    }
+    a.hero-spec-cell:hover {
+      background: var(--bg-stone);
+    }
+    a.hero-spec-cell .spec-val {
+      text-decoration: underline;
+      text-decoration-color: var(--coral);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+    .hero-spec-strip .spec-val {
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* Secondary project links: quieter than the main button */
+    .story-cta-row {
+      align-items: center;
+      gap: 12px 20px;
+    }
+    .story-cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+    }
+    .text-link {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--coral);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      transition: color 0.14s ease;
+    }
+    .text-link:hover,
+    .text-link:focus-visible {
+      color: var(--coral-dark);
+    }
+
+    /* Phones: the 4 story steps and the dashboard open on request */
+    .steps-toggle {
+      display: none;
+    }
+    @media (max-width: 720px) {
+      .story-cta-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .story-cta-row .btn-sm-brut.primary {
+        justify-content: center;
+        min-height: 44px;
+        font-size: 0.78rem;
+      }
+      .story-cta-links {
+        justify-content: space-between;
+      }
+      .text-link {
+        padding: 8px 0;
+      }
+      .story-block-header {
+        margin-bottom: 16px;
+      }
+      .steps-toggle {
+        display: flex;
+        width: 100%;
+        min-height: 44px;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        border: var(--grid-line);
+        background: var(--bg-stone);
+        color: var(--ink);
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .project-story-block.steps-open .steps-toggle {
+        margin-bottom: 18px;
+      }
+      .project-story-block:not(.steps-open) > .narrative-steps-list,
+      .project-story-block:not(.wb-open) > .scrolly-right-track {
+        display: none;
+      }
+    }
+
     @media (max-width: 1120px) {
       .project-story-block > .scrolly-right-track {
         margin-top: 28px;
@@ -3237,6 +3341,25 @@
             </div>
           </div>
         </div>
+
+        <div class="hero-spec-strip" role="list" aria-label="At a glance">
+          <div class="hero-spec-cell" role="listitem">
+            <div class="spec-kicker">Looking for</div>
+            <div class="spec-val">A Business Analytics internship</div>
+          </div>
+          <a class="hero-spec-cell" role="listitem" href="#selected-work">
+            <div class="spec-kicker">Projects</div>
+            <div class="spec-val">4 case studies, each with a dashboard you can try</div>
+          </a>
+          <div class="hero-spec-cell" role="listitem">
+            <div class="spec-kicker">Biggest dataset</div>
+            <div class="spec-val">129,880 survey responses</div>
+          </div>
+          <div class="hero-spec-cell" role="listitem">
+            <div class="spec-kicker">Main tools</div>
+            <div class="spec-val">Python · Looker Studio · Excel · Orange</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3256,7 +3379,7 @@
             <h2 id="work-heading" class="work-section-title">SELECTED<br/>WORK</h2>
           </div>
           <p style="font-size:0.93rem;color:var(--ink-soft);line-height:1.55;">
-            Scroll through each project and its dashboard follows along, or click <strong>Explore Dashboard Here</strong> to use it yourself. The dashboards are simplified versions built from each project’s real figures.
+            Scroll through each project and its dashboard follows along, or click <strong>Try the dashboard</strong> to use it yourself. The dashboards are simplified versions built from each project’s real figures.
           </p>
         </div>
 
@@ -3322,18 +3445,21 @@
               </dl>
               <div class="story-cta-row">
                 <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('transit')">
-                  <span>⚡ EXPLORE DASHBOARD HERE</span>
+                  <span>⚡ TRY THE DASHBOARD</span>
                 </button>
-                <a id="extLink-transit-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">
-                  <span>EXPLORE PROJECT (WEB REPORT) ↗</span>
-                </a>
-                <button type="button" class="btn-sm-brut" onclick="openCaseStudyModal('transit')">
-                  <span>VIEW CASE STUDY &amp; DATA ⊞</span>
-                </button>
+                <div class="story-cta-links">
+                  <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Read the case study &amp; data</button>
+                  <a id="extLink-transit-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the full web report ↗</a>
+                </div>
               </div>
             </div>
 
-            <div class="narrative-steps-list">
+            <button type="button" class="steps-toggle" aria-expanded="false" aria-controls="steps-transit" onclick="toggleStorySteps('transit')">
+              <span class="steps-toggle-label">See the full story (4 steps)</span>
+              <span class="steps-toggle-icon" aria-hidden="true">↓</span>
+            </button>
+
+            <div class="narrative-steps-list" id="steps-transit">
               <!-- Step 1: Problem -->
               <div class="narrative-step-card active-step" data-project="transit" data-step="1" onclick="triggerStoryStep('transit', 1, true)" tabindex="0" role="button" aria-label="Project 1 Step 1 Problem">
                 <div class="step-card-head">
@@ -3398,18 +3524,21 @@
               </dl>
               <div class="story-cta-row">
                 <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('climalert')">
-                  <span>⚡ EXPLORE DASHBOARD HERE</span>
+                  <span>⚡ TRY THE DASHBOARD</span>
                 </button>
-                <a id="extLink-climalert-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">
-                  <span>EXPLORE PROJECT (LOOKER STUDIO) ↗</span>
-                </a>
-                <button type="button" class="btn-sm-brut" onclick="openCaseStudyModal('climalert')">
-                  <span>VIEW CASE STUDY &amp; DATA ⊞</span>
-                </button>
+                <div class="story-cta-links">
+                  <button type="button" class="text-link" onclick="openCaseStudyModal('climalert')">Read the case study &amp; data</button>
+                  <a id="extLink-climalert-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Looker Studio report ↗</a>
+                </div>
               </div>
             </div>
 
-            <div class="narrative-steps-list">
+            <button type="button" class="steps-toggle" aria-expanded="false" aria-controls="steps-climalert" onclick="toggleStorySteps('climalert')">
+              <span class="steps-toggle-label">See the full story (4 steps)</span>
+              <span class="steps-toggle-icon" aria-hidden="true">↓</span>
+            </button>
+
+            <div class="narrative-steps-list" id="steps-climalert">
               <!-- Step 1: Problem -->
               <div class="narrative-step-card" data-project="climalert" data-step="1" onclick="triggerStoryStep('climalert', 1, true)" tabindex="0" role="button" aria-label="Project 2 Step 1 Problem">
                 <div class="step-card-head">
@@ -3474,18 +3603,21 @@
               </dl>
               <div class="story-cta-row">
                 <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('tourmate')">
-                  <span>⚡ EXPLORE PLANNER HERE</span>
+                  <span>⚡ TRY THE PLANNER</span>
                 </button>
-                <a id="extLink-tourmate-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">
-                  <span>EXPLORE PROJECT (AI STUDIO APP) ↗</span>
-                </a>
-                <button type="button" class="btn-sm-brut" onclick="openCaseStudyModal('tourmate')">
-                  <span>VIEW CASE STUDY &amp; DOCS ⊞</span>
-                </button>
+                <div class="story-cta-links">
+                  <button type="button" class="text-link" onclick="openCaseStudyModal('tourmate')">Read the case study &amp; docs</button>
+                  <a id="extLink-tourmate-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the AI Studio app ↗</a>
+                </div>
               </div>
             </div>
 
-            <div class="narrative-steps-list">
+            <button type="button" class="steps-toggle" aria-expanded="false" aria-controls="steps-tourmate" onclick="toggleStorySteps('tourmate')">
+              <span class="steps-toggle-label">See the full story (4 steps)</span>
+              <span class="steps-toggle-icon" aria-hidden="true">↓</span>
+            </button>
+
+            <div class="narrative-steps-list" id="steps-tourmate">
               <!-- Step 1: Problem -->
               <div class="narrative-step-card" data-project="tourmate" data-step="1" onclick="triggerStoryStep('tourmate', 1, true)" tabindex="0" role="button" aria-label="Project 3 Step 1 Problem">
                 <div class="step-card-head">
@@ -3549,18 +3681,21 @@
               </dl>
               <div class="story-cta-row">
                 <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('airline')">
-                  <span>⚡ EXPLORE DASHBOARD HERE</span>
+                  <span>⚡ TRY THE DASHBOARD</span>
                 </button>
-                <a id="extLink-airline-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">
-                  <span>EXPLORE PROJECT (DATA STUDIO) ↗</span>
-                </a>
-                <button type="button" class="btn-sm-brut" onclick="openCaseStudyModal('airline')">
-                  <span>VIEW CASE STUDY &amp; DATA ⊞</span>
-                </button>
+                <div class="story-cta-links">
+                  <button type="button" class="text-link" onclick="openCaseStudyModal('airline')">Read the case study &amp; data</button>
+                  <a id="extLink-airline-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Data Studio report ↗</a>
+                </div>
               </div>
             </div>
 
-            <div class="narrative-steps-list">
+            <button type="button" class="steps-toggle" aria-expanded="false" aria-controls="steps-airline" onclick="toggleStorySteps('airline')">
+              <span class="steps-toggle-label">See the full story (4 steps)</span>
+              <span class="steps-toggle-icon" aria-hidden="true">↓</span>
+            </button>
+
+            <div class="narrative-steps-list" id="steps-airline">
               <div class="narrative-step-card" data-project="airline" data-step="1" onclick="triggerStoryStep('airline', 1, true)" tabindex="0" role="button" aria-label="Project 4 Step 1 The Problem">
                 <div class="step-card-head">
                   <span class="step-phase-pill">THE PROBLEM</span>
@@ -4515,7 +4650,32 @@
       }
     }
 
+    // Phones keep each project's dashboard closed until the reader asks for it
+    function openWorkbenchFor(proj) {
+      document.querySelectorAll('.project-story-block').forEach(function(b) {
+        b.classList.toggle('wb-open', b.getAttribute('data-project') === proj);
+      });
+    }
+
+    function toggleStorySteps(proj) {
+      var block = document.getElementById('project-block-' + proj);
+      if (!block) return;
+      var open = block.classList.toggle('steps-open');
+      var btn = block.querySelector('.steps-toggle');
+      if (!btn) return;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.querySelector('.steps-toggle-label').textContent = open ? 'Hide the full story' : 'See the full story (4 steps)';
+      btn.querySelector('.steps-toggle-icon').textContent = open ? '↑' : '↓';
+      if (!open) {
+        var top = btn.getBoundingClientRect().top;
+        var headerEl = document.querySelector('.site-header');
+        var headerH = headerEl ? headerEl.offsetHeight : 58;
+        if (top < headerH) window.scrollTo({ top: window.scrollY + top - headerH - 12, behavior: 'instant' });
+      }
+    }
+
     function activateExploreModeFor(proj) {
+      openWorkbenchFor(proj);
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
       SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
@@ -4530,6 +4690,7 @@
       SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 900;
       if (window.innerWidth <= 1120) {
         SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
+        openWorkbenchFor(proj);
         placeWorkbenchForProject(proj);
         switchActiveProjectPane(proj, 1);
         scrollWorkbenchIntoViewOnMobile();
