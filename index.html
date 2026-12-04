@@ -3384,6 +3384,131 @@
       }
     }
       /* =================================================================
+       CRYPTEX SCROLL ANIMATION (v38): pure scroll-driven D · A · T · A rings
+       ================================================================= */
+    .cryptex-bar {
+      padding: 12px 32px;
+      background: var(--bg-stone);
+      border-bottom: var(--grid-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+    .cryptex-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .cryptex-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--coral-dark);
+    }
+    .cryptex-status {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      transition: color 0.25s ease;
+    }
+    #selected-work.cryptex-aligned .cryptex-status {
+      color: var(--coral-dark);
+      font-weight: 700;
+    }
+    .cryptex-dial {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border: 1px solid rgba(31, 27, 22, 0.2);
+      background: var(--bg-ivory);
+    }
+    .cryptex-sightline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(139, 46, 31, 0.28);
+      pointer-events: none;
+      transition: background-color 0.28s ease, height 0.28s ease;
+    }
+    #selected-work.cryptex-aligned .cryptex-sightline {
+      background: var(--coral);
+      height: 1.5px;
+    }
+    .cryptex-ring {
+      position: relative;
+      z-index: 1;
+      width: 32px;
+      height: 44px;
+      border: 1px solid rgba(31, 27, 22, 0.16);
+      background: var(--bg-stone);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      overflow: hidden;
+      font-family: var(--font-mono);
+      transition: border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .cryptex-ring .ring-adj {
+      font-size: 0.5rem;
+      line-height: 1;
+      color: var(--taupe);
+      opacity: 0.55;
+      user-select: none;
+    }
+    .cryptex-ring .ring-cur {
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink-muted);
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+    .cryptex-ring.is-aligned {
+      border-color: rgba(139, 46, 31, 0.55);
+      background: var(--bg-ivory);
+    }
+    .cryptex-ring.is-aligned .ring-cur {
+      color: var(--coral);
+    }
+    #selected-work .chart-cover {
+      opacity: 0.18;
+      transform: translateY(18px);
+      transition:
+        opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.2s ease;
+    }
+    #selected-work .chart-cover:nth-child(2) { transition-delay: 55ms, 55ms, 0ms; }
+    #selected-work .chart-cover:nth-child(3) { transition-delay: 110ms, 110ms, 0ms; }
+    #selected-work .chart-cover:nth-child(4) { transition-delay: 165ms, 165ms, 0ms; }
+    #selected-work.cryptex-aligned .chart-cover {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 720px) {
+      .cryptex-bar {
+        padding: 10px 20px;
+      }
+      .cryptex-ring {
+        width: 28px;
+        height: 40px;
+      }
+    }
+
+    /* =================================================================
        PROJECT COVERS: each project's own chart is its cover (v32)
        ================================================================= */
     .cover-grid {
@@ -4176,6 +4301,21 @@
          3 & 4. SELECTED WORK & INTERACTIVE EXPLORATION
          ================================================================= -->
     <section id="selected-work" class="work-section" aria-labelledby="work-heading">
+
+      <!-- Subtle Scroll-Driven Cryptex Dial -->
+      <div class="cryptex-bar" id="cryptexBar" aria-hidden="true">
+        <div class="cryptex-meta">
+          <span class="cryptex-kicker">/ ARCHIVE DIAL</span>
+          <span class="cryptex-status" id="cryptexStatus">ALIGNING · D A T A</span>
+        </div>
+        <div class="cryptex-dial" id="cryptexDial">
+          <span class="cryptex-sightline"></span>
+          <div class="cryptex-ring" data-ring="0"><span class="ring-adj" data-prev>B</span><span class="ring-cur" data-cur>C</span><span class="ring-adj" data-next>D</span></div>
+          <div class="cryptex-ring" data-ring="1"><span class="ring-adj" data-prev>Y</span><span class="ring-cur" data-cur>Z</span><span class="ring-adj" data-next>A</span></div>
+          <div class="cryptex-ring" data-ring="2"><span class="ring-adj" data-prev>R</span><span class="ring-cur" data-cur>S</span><span class="ring-adj" data-next>T</span></div>
+          <div class="cryptex-ring" data-ring="3"><span class="ring-adj" data-prev>Y</span><span class="ring-cur" data-cur>Z</span><span class="ring-adj" data-next>A</span></div>
+        </div>
+      </div>
 
       <!-- Brutalist Numbered Project Index -->
       <div class="work-intro-grid">
@@ -7745,6 +7885,8 @@
         siteHeader.classList.toggle('is-visible', heroBottom <= 80);
       }
 
+      if (typeof syncCryptexOnScroll === 'function') syncCryptexOnScroll();
+
       var sections = ['hero', 'selected-work', 'about', 'contact'];
       var currentSec = 'hero';
       sections.forEach(function(secId) {
@@ -7861,6 +8003,58 @@
 
       window.addEventListener('scroll', updateHeroScrollMotion, { passive: true });
       updateHeroScrollMotion();
+    }
+
+    // =================================================================
+    // CRYPTEX SCROLL ANIMATION (D · A · T · A)
+    // =================================================================
+    var CRYPTEX_TARGET = ['D', 'A', 'T', 'A'];
+    var CRYPTEX_SEQ = [
+      ['B', 'C', 'D', 'E'],
+      ['Y', 'Z', 'A', 'B'],
+      ['R', 'S', 'T', 'U'],
+      ['Y', 'Z', 'A', 'B']
+    ];
+
+    function syncCryptexOnScroll() {
+      var bar = document.getElementById('cryptexBar');
+      var sec = document.getElementById('selected-work');
+      var statusEl = document.getElementById('cryptexStatus');
+      var rings = document.querySelectorAll('#cryptexDial .cryptex-ring');
+      if (!bar || !sec || !rings.length) return;
+
+      var p = 1;
+      if (!prefersReducedMotion()) {
+        var r = bar.getBoundingClientRect();
+        var vh = window.innerHeight || 800;
+        p = Math.max(0, Math.min(1, (vh * 0.96 - r.top) / (vh * 0.42)));
+      }
+
+      var thresholds = [0.22, 0.44, 0.66, 0.85];
+      var allAligned = true;
+
+      rings.forEach(function(ring, i) {
+        var seq = CRYPTEX_SEQ[i];
+        var t = thresholds[i];
+        var idx = p >= t ? 2 : (p >= t * 0.5 ? 1 : 0);
+        var prev = seq[(idx - 1 + seq.length) % seq.length];
+        var cur = seq[idx];
+        var next = seq[(idx + 1) % seq.length];
+        var pEl = ring.querySelector('[data-prev]');
+        var cEl = ring.querySelector('[data-cur]');
+        var nEl = ring.querySelector('[data-next]');
+        if (pEl) pEl.textContent = prev;
+        if (cEl) cEl.textContent = cur;
+        if (nEl) nEl.textContent = next;
+        var aligned = cur === CRYPTEX_TARGET[i];
+        ring.classList.toggle('is-aligned', aligned);
+        if (!aligned) allAligned = false;
+      });
+
+      sec.classList.toggle('cryptex-aligned', allAligned);
+      if (statusEl) {
+        statusEl.textContent = allAligned ? 'D · A · T · A · OPEN' : 'ALIGNING · D A T A';
+      }
     }
 
     // Initialize everything on DOMContentLoaded
