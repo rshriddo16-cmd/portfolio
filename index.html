@@ -3502,13 +3502,6 @@
       border-bottom: none;
     }
 
-    /* Desktop: give each story step its own scroll moment so the dashboard stays pinned through all four */
-    @media (min-width: 1121px) {
-      #selected-work.has-open-file .narrative-steps-list {
-        gap: 34vh;
-        padding-bottom: 50vh;
-      }
-    }
 
     /* Bar above the open project, with the Fold button */
     .open-file-bar {
@@ -3601,6 +3594,179 @@
       .cv-bar,
       .cv-hi {
         transition: none;
+      }
+    }
+      /* =================================================================
+       STORY STEP WHEEL (v33)
+       ================================================================= */
+    html.wheel-snap-on {
+      scroll-snap-type: y proximity;
+    }
+    .open-file-bar {
+      scroll-snap-align: start;
+      scroll-margin-top: var(--header-h);
+    }
+    .steps-toggle {
+      display: none !important;
+    }
+    .step-wheel-track {
+      --stage-h: calc(100vh - var(--header-h));
+      --step-dist: 52vh;
+      position: relative;
+      height: calc(var(--stage-h) + (var(--steps, 4) - 1) * var(--step-dist));
+    }
+    @supports (height: 100svh) {
+      .step-wheel-track {
+        --stage-h: calc(100svh - var(--header-h));
+        --step-dist: 52svh;
+      }
+    }
+    .wheel-snap {
+      position: absolute;
+      left: 0;
+      top: calc(var(--k) * var(--step-dist));
+      width: 1px;
+      height: 1px;
+      scroll-snap-align: start;
+      scroll-margin-top: var(--header-h);
+      pointer-events: none;
+    }
+    .step-wheel-stage {
+      position: sticky;
+      top: var(--header-h);
+      height: var(--stage-h);
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 18px;
+      overflow: hidden;
+    }
+    .step-wheel-stage .narrative-steps-list {
+      position: relative;
+      display: block;
+      height: 100%;
+      padding: 0;
+      gap: 0;
+      perspective: 1100px;
+    }
+    .step-wheel-stage .narrative-step-card {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      margin: 0;
+      transform-origin: 50% 50%;
+      backface-visibility: hidden;
+      will-change: transform, opacity;
+      transition: background-color 0.35s ease, border-color 0.3s ease;
+    }
+    .step-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Progress rail */
+    .step-rail {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .step-rail::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      height: calc((var(--steps, 4) - 1) * 44px);
+      transform: translateY(-50%);
+      width: 1px;
+      background: rgba(18, 18, 16, 0.2);
+    }
+    .rail-tick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      transition: color 0.2s ease;
+    }
+    .rail-dot {
+      position: relative;
+      z-index: 1;
+      flex: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid var(--taupe);
+      background: var(--bg-ivory);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .rail-tick:hover,
+    .rail-tick:focus-visible,
+    .rail-tick.is-active {
+      color: var(--ink);
+    }
+    .rail-tick.is-active .rail-dot {
+      background: var(--coral);
+      border-color: var(--coral);
+      transform: scale(1.15);
+    }
+    .rail-tick:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+
+    /* After step 4 */
+    .next-project {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      padding: 24px 0 8px;
+      border-top: var(--grid-line);
+    }
+    .next-project .text-link {
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 720px) {
+      .step-wheel-stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 6px;
+        padding-top: 10px;
+      }
+      .step-rail {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+      .step-rail::before {
+        left: 12%;
+        right: 12%;
+        top: 7px;
+        width: auto;
+        height: 1px;
+        transform: none;
+      }
+      .rail-tick {
+        flex: 1;
+        height: auto;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 0.68rem;
+        text-align: center;
+      }
+      .step-wheel-stage .narrative-step-card {
+        padding: 16px 18px;
       }
     }
   </style>
@@ -4953,7 +5119,9 @@
         if (opts.scroll !== false) scrollToOpenFileBar();
         return;
       }
+      ensureStepWheels();
       OPEN_PROJECT = proj;
+      document.documentElement.classList.add('wheel-snap-on');
       section.classList.add('has-open-file');
       ws.classList.remove('is-folding');
       document.querySelectorAll('.project-story-block').forEach(function(b) {
@@ -4981,6 +5149,7 @@
       }
       if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
       if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
+      layoutStepWheel();
       setTimeout(function() {
         if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
         if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
@@ -4995,6 +5164,7 @@
       var closing = OPEN_PROJECT;
       function finish() {
         OPEN_PROJECT = null;
+        document.documentElement.classList.remove('wheel-snap-on');
         ws.classList.remove('is-folding');
         section.classList.remove('has-open-file');
         document.querySelectorAll('.project-story-block').forEach(function(b) { b.classList.remove('is-open-file'); });
@@ -5028,6 +5198,138 @@
       ws.classList.add('is-folding');
       setTimeout(finish, 320);
     }
+
+    // =================================================================
+    // STORY STEP WHEEL: the 4 steps turn like a drum as you scroll
+    // =================================================================
+    var STEP_WHEEL_READY = false;
+    var NEXT_PROJECT = { transit: 'climalert', climalert: 'tourmate', tourmate: 'airline', airline: 'transit' };
+    var PROJECT_SHORT = { transit: 'Cashless transit', climalert: 'ClimAlert', tourmate: 'Tourmate', airline: 'Airline satisfaction' };
+    var RAIL_LABELS = ['Problem', 'What I did', 'Try it', 'Found'];
+    var WHEEL_ANGLE = 34;
+
+    function headerHeightPx() {
+      var headerEl = document.querySelector('.site-header');
+      return headerEl ? headerEl.offsetHeight : 58;
+    }
+
+    function ensureStepWheels() {
+      if (STEP_WHEEL_READY) return;
+      STEP_WHEEL_READY = true;
+      document.querySelectorAll('.project-story-block').forEach(function(block) {
+        var proj = block.getAttribute('data-project');
+        var list = block.querySelector('.narrative-steps-list');
+        if (!list) return;
+        var track = document.createElement('div');
+        track.className = 'step-wheel-track';
+        track.setAttribute('data-project', proj);
+        var stage = document.createElement('div');
+        stage.className = 'step-wheel-stage';
+        var rail = document.createElement('nav');
+        rail.className = 'step-rail';
+        rail.setAttribute('aria-label', 'Story steps');
+        list.parentNode.insertBefore(track, list);
+        stage.appendChild(rail);
+        stage.appendChild(list);
+        track.appendChild(stage);
+
+        var cards = list.querySelectorAll('.narrative-step-card');
+        track.style.setProperty('--steps', cards.length);
+        cards.forEach(function(card, k) {
+          // The wheel positions these cards itself, so switch off the generic scroll-reveal on them
+          card.removeAttribute('data-scroll-reveal');
+          card.classList.remove('is-inview');
+          card.style.opacity = '';
+          var head = card.querySelector('.step-card-head');
+          if (head && !head.querySelector('.step-count')) {
+            var count = document.createElement('span');
+            count.className = 'step-count';
+            count.textContent = (k + 1) + ' / ' + cards.length;
+            head.appendChild(count);
+          }
+          var snap = document.createElement('div');
+          snap.className = 'wheel-snap';
+          snap.setAttribute('aria-hidden', 'true');
+          snap.style.setProperty('--k', k);
+          track.appendChild(snap);
+
+          var tick = document.createElement('button');
+          tick.type = 'button';
+          tick.className = 'rail-tick';
+          tick.innerHTML = '<span class="rail-dot" aria-hidden="true"></span><span class="rail-lbl">' + (RAIL_LABELS[k] || ('Step ' + (k + 1))) + '</span>';
+          tick.addEventListener('click', function() { scrollWheelTo(proj, k); });
+          rail.appendChild(tick);
+
+          card.addEventListener('click', function() { scrollWheelTo(proj, k); });
+          card.addEventListener('focus', function() { scrollWheelTo(proj, k); });
+        });
+
+        var next = NEXT_PROJECT[proj];
+        var nav = document.createElement('div');
+        nav.className = 'next-project';
+        nav.innerHTML =
+          '<button type="button" class="text-link" data-next="' + next + '">Next: ' + PROJECT_SHORT[next] + ' <span aria-hidden="true">→</span></button>' +
+          '<button type="button" class="text-link" data-fold="1">All projects <span aria-hidden="true">↑</span></button>';
+        nav.querySelector('[data-next]').addEventListener('click', function() { openProjectFile(next); });
+        nav.querySelector('[data-fold]').addEventListener('click', foldProjectFile);
+        track.parentNode.insertBefore(nav, track.nextSibling);
+      });
+    }
+
+    function scrollWheelTo(proj, k) {
+      var track = document.querySelector('.step-wheel-track[data-project="' + proj + '"]');
+      if (!track) return;
+      var snaps = track.querySelectorAll('.wheel-snap');
+      if (!snaps[k]) return;
+      var y = window.scrollY + snaps[k].getBoundingClientRect().top - headerHeightPx();
+      if (Math.abs(y - window.scrollY) < 2) return;
+      window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }
+
+    // Positions the open project's cards on the drum; returns the step in focus (1-based)
+    function layoutStepWheel() {
+      if (!OPEN_PROJECT) return null;
+      var track = document.querySelector('.step-wheel-track[data-project="' + OPEN_PROJECT + '"]');
+      if (!track || !track.offsetParent) return null;
+      var snaps = track.querySelectorAll('.wheel-snap');
+      var cards = track.querySelectorAll('.narrative-step-card');
+      if (snaps.length < 2 || !cards.length) return null;
+      var dist = snaps[1].offsetTop - snaps[0].offsetTop || 1;
+      var p = (headerHeightPx() - track.getBoundingClientRect().top) / dist;
+      p = Math.max(0, Math.min(cards.length - 1, p));
+
+      var list = track.querySelector('.narrative-steps-list');
+      var spread = (list ? list.clientHeight : 600) * 0.36;
+      var reduced = prefersReducedMotion();
+      var radius = spread / Math.sin(WHEEL_ANGLE * Math.PI / 180);
+
+      cards.forEach(function(card, i) {
+        var d = i - p;
+        var ad = Math.abs(d);
+        var opacity = ad <= 1 ? 1 - 0.62 * ad : Math.max(0, 0.38 - (ad - 1) * 0.38);
+        if (reduced) {
+          card.style.transform = 'translate3d(0, calc(-50% + ' + (d * spread).toFixed(1) + 'px), 0)';
+        } else {
+          var theta = Math.max(-80, Math.min(80, d * WHEEL_ANGLE)) * Math.PI / 180;
+          var y = radius * Math.sin(theta);
+          var z = -radius * (1 - Math.cos(theta));
+          card.style.transform = 'translate3d(0, calc(-50% + ' + y.toFixed(1) + 'px), ' + z.toFixed(1) + 'px) rotateX(' + (-theta * 180 / Math.PI).toFixed(2) + 'deg)';
+        }
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(10 - Math.round(ad * 2));
+        card.style.pointerEvents = ad > 1.4 ? 'none' : '';
+      });
+
+      var current = Math.round(p);
+      track.querySelectorAll('.rail-tick').forEach(function(t, i) {
+        var on = i === current;
+        t.classList.toggle('is-active', on);
+        if (on) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+      });
+      return current + 1;
+    }
+
+    window.addEventListener('resize', function() { layoutStepWheel(); });
 
     // The clicked cover chart grows into the dashboard (desktop) or the story header (phones).
     // Browsers without View Transitions get the plain unfold instead.
@@ -5122,7 +5424,8 @@
         var r = candidates[i].getBoundingClientRect();
         if (r.bottom > 0 && r.top < window.innerHeight) { anchor = candidates[i]; before = r.top; break; }
       }
-      target.appendChild(track);
+      var nextNav = target.querySelector(':scope > .next-project');
+      if (nextNav) target.insertBefore(track, nextNav); else target.appendChild(track);
       if (anchor) {
         var delta = anchor.getBoundingClientRect().top - before;
         if (Math.abs(delta) > 1) window.scrollTo({ top: window.scrollY + delta, behavior: 'instant' });
@@ -6706,6 +7009,7 @@
       // 2. Find the closest narrative step card within the active project block & apply smooth proximity opacity
       var allStepCards = document.querySelectorAll('.narrative-step-card');
       allStepCards.forEach(function(card) {
+        if (card.closest('.step-wheel-stage')) return;
         if (!card.classList.contains('is-inview')) return;
         var r = card.getBoundingClientRect();
         var cardMid = r.top + r.height * 0.45;
@@ -6727,6 +7031,9 @@
           bestStep = parseInt(card.getAttribute('data-step'), 10) || 1;
         }
       });
+
+      var wheelStep = layoutStepWheel();
+      if (wheelStep) bestStep = wheelStep;
 
       var track = document.getElementById('scrollyRightTrack');
       var wb = document.getElementById('stickyWorkbench');
