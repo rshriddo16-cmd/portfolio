@@ -3427,6 +3427,8 @@
     }
     .cover-meta {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
       font-family: var(--font-mono);
       font-size: 0.68rem;
@@ -3434,6 +3436,23 @@
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--ink-muted);
+    }
+    .cover-meta-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cover-steps {
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+      color: var(--taupe);
+      white-space: nowrap;
+      transition: color 0.2s ease;
+    }
+    .chart-cover:hover .cover-steps,
+    .chart-cover:focus-visible .cover-steps,
+    .chart-cover.is-open .cover-steps {
+      color: var(--coral);
     }
     .cover-num {
       color: var(--coral-dark);
@@ -3466,16 +3485,88 @@
       font-size: 0.8rem;
       color: var(--ink-muted);
     }
+    .cover-foot {
+      padding-top: 12px;
+      border-top: 1px solid rgba(31, 27, 22, 0.13);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cover-action {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      transition: color 0.2s ease;
+    }
+    .cover-btn-box {
+      width: 24px;
+      height: 24px;
+      border: 1px solid rgba(31, 27, 22, 0.32);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1;
+      color: var(--ink);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .chart-cover:hover .cover-action,
+    .chart-cover:focus-visible .cover-action,
+    .chart-cover.is-open .cover-action {
+      color: var(--coral);
+    }
+    .chart-cover:hover .cover-btn-box,
+    .chart-cover:focus-visible .cover-btn-box,
+    .chart-cover.is-open .cover-btn-box {
+      background: var(--coral);
+      border-color: var(--coral);
+      color: var(--bg-ivory);
+      transform: translate(2px, 2px);
+    }
 
-    /* Chart marks: quiet grey, one coral point */
-    .cv-bar { fill: #D3CCBE; transition: fill 0.2s ease; }
+    /* Chart marks: quiet parchment, one brick terracotta focal point */
+    .cv-bar {
+      fill: #D8CFC0;
+      transform-box: fill-box;
+      transform-origin: bottom;
+      transition: fill 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .chart-cover:hover .cv-bar,
-    .chart-cover:focus-visible .cv-bar { fill: #C6BEAE; }
-    .cv-hi { fill: var(--coral); transition: fill 0.2s ease; }
+    .chart-cover:focus-visible .cv-bar {
+      fill: #C8BDA9;
+      transform: scaleY(1.05);
+    }
+    .cv-hi {
+      fill: var(--coral);
+      transform-box: fill-box;
+      transform-origin: bottom;
+      transition: fill 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
     .chart-cover:hover .cv-hi,
-    .chart-cover:focus-visible .cv-hi { fill: #F06440; }
+    .chart-cover:focus-visible .cv-hi {
+      fill: var(--coral-dark);
+      transform: scaleY(1.09);
+    }
+    #cover-tourmate .cv-bar,
+    #cover-tourmate .cv-hi {
+      transform-origin: left center;
+    }
+    #cover-tourmate:hover .cv-bar,
+    #cover-tourmate:focus-visible .cv-bar {
+      transform: scaleX(1.03);
+    }
+    #cover-tourmate:hover .cv-hi,
+    #cover-tourmate:focus-visible .cv-hi {
+      transform: scaleX(1.18);
+    }
     .cv-line { fill: none; stroke: var(--taupe); stroke-width: 1.5; stroke-dasharray: 3 3; }
-    .cv-axis { stroke: rgba(18, 18, 16, 0.25); stroke-width: 1; }
+    .cv-axis { stroke: rgba(31, 27, 22, 0.22); stroke-width: 1; }
     .cv-lbl,
     .cv-key { fill: var(--ink-muted); font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; }
     .cv-key { font-size: 8.5px; }
@@ -4102,28 +4193,32 @@
 
         <div class="cover-grid" role="group" aria-label="Projects. Choose one to open its story and dashboard.">
           <button type="button" class="chart-cover" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('transit')">
-            <span class="cover-meta"><span class="cover-num">01</span>Cashless transit</span>
+            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">01</span>Cashless transit</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
             <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-bar" x="15.8" y="42.1" width="26" height="61.9" rx="2"/><text class="cv-val" x="28.8" y="37.1" text-anchor="middle">3.60</text><text class="cv-lbl" x="28.8" y="120" text-anchor="middle">Ease</text><rect class="cv-bar" x="61.4" y="42.9" width="26" height="61.1" rx="2"/><text class="cv-val" x="74.4" y="37.9" text-anchor="middle">3.55</text><text class="cv-lbl" x="74.4" y="120" text-anchor="middle">Time</text><rect class="cv-bar" x="107.0" y="43.8" width="26" height="60.2" rx="2"/><text class="cv-val" x="120.0" y="38.8" text-anchor="middle">3.50</text><text class="cv-lbl" x="120.0" y="120" text-anchor="middle">Disputes</text><rect class="cv-bar" x="152.6" y="54.1" width="26" height="49.9" rx="2"/><text class="cv-val" x="165.6" y="49.1" text-anchor="middle">2.90</text><text class="cv-lbl" x="165.6" y="120" text-anchor="middle">Drivers</text><rect class="cv-hi" x="198.2" y="77.0" width="26" height="27.0" rx="2"/><text class="cv-val cv-val-hi" x="211.2" y="72.0" text-anchor="middle">1.57</text><text class="cv-lbl" x="211.2" y="120" text-anchor="middle">Overall</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
             <span class="cover-headline">Easy to use, yet satisfaction is only 1.57 out of 5</span>
             <span class="cover-sub">Capstone · 2026–27</span>
+            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
           </button>
           <button type="button" class="chart-cover" data-proj="climalert" id="cover-climalert" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('climalert')">
-            <span class="cover-meta"><span class="cover-num">02</span>ClimAlert</span>
+            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">02</span>ClimAlert</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
             <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-bar" x="4.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="10" y="120" text-anchor="middle">J</text><rect class="cv-bar" x="24.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="30" y="120" text-anchor="middle">F</text><rect class="cv-bar" x="44.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="50" y="120" text-anchor="middle">M</text><rect class="cv-bar" x="64.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="70" y="120" text-anchor="middle">A</text><rect class="cv-bar" x="84.0" y="100.2" width="12" height="3.8" rx="2"/><text class="cv-lbl" x="90" y="120" text-anchor="middle">M</text><rect class="cv-bar" x="104.0" y="90.8" width="12" height="13.2" rx="2"/><text class="cv-lbl" x="110" y="120" text-anchor="middle">J</text><rect class="cv-bar" x="124.0" y="59.5" width="12" height="44.5" rx="2"/><text class="cv-lbl" x="130" y="120" text-anchor="middle">J</text><rect class="cv-hi" x="144.0" y="26.0" width="12" height="78.0" rx="2"/><text class="cv-lbl" x="150" y="120" text-anchor="middle">A</text><rect class="cv-bar" x="164.0" y="32.7" width="12" height="71.3" rx="2"/><text class="cv-lbl" x="170" y="120" text-anchor="middle">S</text><rect class="cv-bar" x="184.0" y="61.4" width="12" height="42.6" rx="2"/><text class="cv-lbl" x="190" y="120" text-anchor="middle">O</text><rect class="cv-bar" x="204.0" y="90.8" width="12" height="13.2" rx="2"/><text class="cv-lbl" x="210" y="120" text-anchor="middle">N</text><rect class="cv-bar" x="224.0" y="100.4" width="12" height="3.6" rx="2"/><text class="cv-lbl" x="230" y="120" text-anchor="middle">D</text><polyline class="cv-line" points="10,102.8 30,101.3 50,96.3 70,84.7 90,63.2 110,47.6 130,43.2 150,49.9 170,60.2 190,79.5 210,98.8 230,102.5"/><text class="cv-val cv-val-hi" x="150" y="21" text-anchor="middle">2,890</text><line class="cv-line" x1="2" y1="8" x2="16" y2="8"/><text class="cv-key" x="20" y="11">rainfall</text><rect class="cv-bar" x="62" y="4" width="8" height="8" rx="1"/><text class="cv-key" x="74" y="11">dengue cases</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
             <span class="cover-headline">Dengue peaks 6–8 weeks after heavy rain</span>
             <span class="cover-sub">Healthcare analytics · 2025–26</span>
+            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
           </button>
           <button type="button" class="chart-cover" data-proj="tourmate" id="cover-tourmate" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('tourmate')">
-            <span class="cover-meta"><span class="cover-num">03</span>Tourmate</span>
+            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">03</span>Tourmate</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
             <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><text class="cv-lbl" x="2" y="14">Whole market</text><text class="cv-val" x="238" y="14" text-anchor="end">BDT 150M</text><rect class="cv-bar" x="2" y="19" width="236.0" height="16" rx="2"/><text class="cv-lbl" x="2" y="52">Reachable online</text><text class="cv-val" x="238" y="52" text-anchor="end">BDT 75M</text><rect class="cv-bar" x="2" y="57" width="118.0" height="16" rx="2"/><text class="cv-lbl" x="2" y="90">Year-one target</text><text class="cv-val cv-val-hi" x="238" y="90" text-anchor="end">BDT 2.25M</text><rect class="cv-hi" x="2" y="95" width="4.0" height="16" rx="2"/></svg></span>
             <span class="cover-headline">A realistic first-year target: BDT 2.25M</span>
             <span class="cover-sub">AI in business · 2025–26</span>
+            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
           </button>
           <button type="button" class="chart-cover" data-proj="airline" id="cover-airline" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('airline')">
-            <span class="cover-meta"><span class="cover-num">04</span>Airline satisfaction</span>
+            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">04</span>Airline satisfaction</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
             <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-hi" x="16.0" y="44.3" width="48" height="59.7" rx="2"/><text class="cv-val cv-val-hi" x="40" y="39.3" text-anchor="middle">69%</text><text class="cv-lbl" x="40" y="120" text-anchor="middle">Business</text><rect class="cv-bar" x="96.0" y="82.8" width="48" height="21.2" rx="2"/><text class="cv-val" x="120" y="77.8" text-anchor="middle">25%</text><text class="cv-lbl" x="120" y="120" text-anchor="middle">Eco Plus</text><rect class="cv-bar" x="176.0" y="87.8" width="48" height="16.2" rx="2"/><text class="cv-val" x="200" y="82.8" text-anchor="middle">19%</text><text class="cv-lbl" x="200" y="120" text-anchor="middle">Economy</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
             <span class="cover-headline">69% of Business passengers are satisfied, 19% in Economy</span>
             <span class="cover-sub">Team project · 2025–26</span>
+            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
           </button>
         </div>
       </div>
