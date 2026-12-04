@@ -82,11 +82,11 @@
       font-size: 16px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
-      overflow-x: clip;
     }
 
     body {
       max-width: 100%;
+      overflow-x: clip;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1090,6 +1090,7 @@
     /* 3. SELECTED WORK — THE MAIN EXPERIENCE */
     .work-section {
       border-bottom: var(--grid-line);
+      overflow-x: clip;
     }
 
     .work-intro-grid {
@@ -3504,13 +3505,29 @@
     }
 
     /* =================================================================
-       KINETIC LETTERPRESS CYLINDER + TIPPED-IN SPECIMEN PLATE (v43)
+       KINETIC LETTERPRESS CYLINDER + TIPPED-IN SPECIMEN PLATE (v43-v45)
        ================================================================= */
-    .ledger-grid {
+    .sa-scroll-track {
+      --sa-stage-h: calc(100vh - var(--header-h));
+      --sa-step-h: 42vh;
       position: relative;
+      height: calc(var(--sa-stage-h) + 3 * var(--sa-step-h));
+    }
+    @supports (height: 100svh) {
+      .sa-scroll-track {
+        --sa-stage-h: calc(100svh - var(--header-h));
+        --sa-step-h: 42svh;
+      }
+    }
+    #selected-work.has-open-file .sa-scroll-track {
+      height: auto;
+    }
+    .ledger-grid.sa-sticky-stage {
+      position: sticky;
+      top: var(--header-h);
+      min-height: var(--sa-stage-h);
       background: var(--bg-ivory);
       color: var(--ink);
-      min-height: 510px;
       padding: 64px 48px 52px;
       display: grid;
       grid-template-columns: 1.18fr 0.82fr;
@@ -3518,6 +3535,11 @@
       gap: 40px;
       border-bottom: var(--grid-line);
       overflow-x: clip;
+    }
+    #selected-work.has-open-file .ledger-grid.sa-sticky-stage {
+      position: relative;
+      top: auto;
+      min-height: 0;
     }
     .sa-top-bar {
       position: absolute;
@@ -3629,7 +3651,6 @@
       transform-origin: left center;
       backface-visibility: hidden;
       will-change: transform, opacity;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
     }
     .sa-item:focus-visible {
       outline: 1px dashed var(--coral);
@@ -3880,17 +3901,18 @@
     }
 
     @media (max-width: 1020px) {
-      .ledger-grid {
+      .ledger-grid.sa-sticky-stage {
         grid-template-columns: 1fr;
-        padding: 58px 32px 48px;
-        gap: 32px;
+        padding: 58px 32px 44px;
+        gap: 28px;
+        align-content: center;
       }
       .sa-top-bar {
         left: 32px;
         right: 32px;
       }
       .sa-drum {
-        height: 330px;
+        height: 310px;
       }
       .sa-sight {
         left: -32px;
@@ -3901,20 +3923,23 @@
       }
     }
     @media (max-width: 720px) {
-      .ledger-grid {
-        padding: 56px 20px 40px;
-        gap: 28px;
+      .sa-scroll-track {
+        --sa-step-h: 34vh;
+      }
+      .ledger-grid.sa-sticky-stage {
+        padding: 46px 20px 28px;
+        gap: 20px;
       }
       .sa-top-bar {
         left: 20px;
         right: 20px;
-        top: 18px;
+        top: 16px;
       }
       .sa-kicker-sub {
         display: none;
       }
       .sa-drum {
-        height: 290px;
+        height: 230px;
       }
       .sa-sight {
         left: -20px;
@@ -3927,24 +3952,40 @@
         min-width: 24px;
       }
       .sa-title {
-        font-size: clamp(2.15rem, 10.5vw, 3rem);
+        font-size: clamp(2rem, 10vw, 2.85rem);
       }
       .sa-sub {
-        font-size: 1rem;
+        font-size: 0.95rem;
       }
       .sa-plate {
-        padding: 24px 20px;
+        padding: 20px 18px;
         box-shadow: -6px 8px 0 rgba(194, 168, 120, 0.24);
+      }
+      .sa-plate-cap {
+        font-size: 1.08rem;
+        margin: 6px 0 12px;
+      }
+      .sa-plate-svg {
+        padding: 10px 0 8px;
+        margin-bottom: 12px;
       }
       .sa-plate-meta {
         flex-wrap: wrap;
         gap: 4px 10px;
+        margin-bottom: 8px;
       }
       .open-file-bar {
         padding: 12px 20px;
       }
       .open-file-name {
         font-size: 1.1rem;
+      }
+    }
+    @supports (height: 100svh) {
+      @media (max-width: 720px) {
+        .sa-scroll-track {
+          --sa-step-h: 34svh;
+        }
       }
     }
 
@@ -4457,12 +4498,13 @@
       </div>
 
       <!-- Kinetic Letterpress Cylinder + Tipped-in Specimen Plate -->
-      <div class="ledger-grid">
-        <div class="sa-top-bar">
-          <div class="sa-kicker">
-            <h2 id="work-heading" class="sa-kicker-title">/ Selected Work</h2>
-            <span class="sa-kicker-sub">· Scroll or click to turn cylinder</span>
-          </div>
+      <div class="sa-scroll-track" id="saScrollTrack">
+        <div class="ledger-grid sa-sticky-stage" id="saStickyStage">
+          <div class="sa-top-bar">
+            <div class="sa-kicker">
+              <h2 id="work-heading" class="sa-kicker-title">/ Selected Work</h2>
+              <span class="sa-kicker-sub">· Scroll page or click to turn cylinder</span>
+            </div>
           <div class="sa-controls">
             <span id="ledgerDrumCounter">01 / 04</span>
             <button type="button" class="sa-step-btn" aria-label="Previous project on cylinder" onclick="stepLedgerDrum(-1)">↑</button>
@@ -4527,6 +4569,7 @@
             </button>
           </div>
         </aside>
+        </div>
       </div>
 
       <!-- OPEN FILE: the chosen project's story and dashboard unfold here -->
@@ -5777,9 +5820,15 @@
         });
         if (bar) bar.hidden = true;
         if (history.replaceState) history.replaceState(null, '', '#selected-work');
-        var headerEl = document.querySelector('.site-header');
-        var headerH = headerEl ? headerEl.offsetHeight : 58;
-        window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - headerH, behavior: 'instant' });
+        var closedIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(closing) : -1;
+        if (typeof scrollToLedgerIndex === 'function' && closedIdx >= 0) {
+          scrollToLedgerIndex(closedIdx, true);
+        } else {
+          var headerEl = document.querySelector('.site-header');
+          var headerH = headerEl ? headerEl.offsetHeight : 58;
+          window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - headerH, behavior: 'instant' });
+        }
+        if (typeof syncLedgerCylinderOnScroll === 'function') syncLedgerCylinderOnScroll();
         var cover = document.getElementById('cover-' + closing);
         if (cover) cover.focus({ preventScroll: true });
       }
@@ -6095,20 +6144,16 @@
     }
 
     var LEDGER_ORDER = ['transit', 'climalert', 'tourmate', 'airline'];
-    var LEDGER_WHEEL_LOCK_UNTIL = 0;
 
-    function layoutLedgerDrum(proj) {
-      var idx = LEDGER_ORDER.indexOf(proj);
-      if (idx < 0) idx = 0;
+    function layoutLedgerDrumFloat(floatIdx) {
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var compact = window.innerWidth <= 720;
-      var step1 = compact ? 74 : 96;
-      var step2 = compact ? 128 : 166;
+      var step1 = compact ? 64 : 102;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
-        var diff = i - idx;
+        var diff = i - floatIdx;
         var abs = Math.abs(diff);
-        if (abs > 2) {
+        if (abs > 2.2) {
           row.style.opacity = '0';
           row.style.pointerEvents = 'none';
           row.style.zIndex = '1';
@@ -6116,30 +6161,37 @@
         }
         row.style.pointerEvents = 'auto';
         if (reduced) {
-          row.style.transform = 'translateY(calc(-50% + ' + (diff * step1) + 'px))';
-          row.style.opacity = diff === 0 ? '1' : '0.45';
-          row.style.zIndex = String(4 - abs);
+          row.style.transform = 'translateY(calc(-50% + ' + (diff * step1).toFixed(1) + 'px))';
+          row.style.opacity = Math.max(0, 1 - abs * 0.55).toFixed(3);
+          row.style.zIndex = String(10 - Math.round(abs * 2));
           return;
         }
-        var yOffset = diff === 0 ? 0 : (diff > 0 ? 1 : -1) * (abs === 1 ? step1 : step2);
-        var zOffset = abs === 0 ? 0 : (abs === 1 ? -70 : -150);
-        var rotX = diff === 0 ? 0 : (diff > 0 ? -28 : 28) * (abs === 1 ? 1 : 1.7);
-        var scale = abs === 0 ? 1 : (abs === 1 ? 0.92 : 0.84);
+        var yOffset = diff === 0 ? 0 : (diff > 0 ? 1 : -1) * Math.pow(abs, 0.88) * step1;
+        var zOffset = -Math.min(175, abs * 74);
+        var rotX = Math.max(-54, Math.min(54, -diff * 28));
+        var scale = Math.max(0.80, 1 - abs * 0.08);
+        var op = Math.max(0, 1 - abs * 0.36);
         row.style.transform =
-          'translateY(calc(-50% + ' + yOffset + 'px)) ' +
-          'translateZ(' + zOffset + 'px) ' +
-          'rotateX(' + rotX + 'deg) ' +
-          'scale(' + scale + ')';
-        row.style.opacity = abs === 0 ? '1' : (abs === 1 ? '0.72' : '0.25');
-        row.style.zIndex = String(4 - abs);
+          'translateY(calc(-50% + ' + yOffset.toFixed(1) + 'px)) ' +
+          'translateZ(' + zOffset.toFixed(1) + 'px) ' +
+          'rotateX(' + rotX.toFixed(1) + 'deg) ' +
+          'scale(' + scale.toFixed(3) + ')';
+        row.style.opacity = op.toFixed(3);
+        row.style.zIndex = String(10 - Math.round(abs * 2));
       });
+    }
+
+    function layoutLedgerDrum(proj) {
+      var idx = LEDGER_ORDER.indexOf(proj);
+      if (idx < 0) idx = 0;
+      layoutLedgerDrumFloat(idx);
       var counter = document.getElementById('ledgerDrumCounter');
       if (counter) {
         counter.textContent = '0' + (idx + 1) + ' / 04';
       }
     }
 
-    function previewLedgerProject(proj, instant) {
+    function previewLedgerProject(proj, instant, fromScroll) {
       var d = LEDGER_PREVIEW_DATA[proj];
       if (!d) return;
       var changed = ACTIVE_LEDGER_PROJ !== proj;
@@ -6147,10 +6199,18 @@
       document.querySelectorAll('.ledger-row').forEach(function(r) {
         r.classList.toggle('is-previewing', r.getAttribute('data-proj') === proj);
       });
-      layoutLedgerDrum(proj);
+      if (!fromScroll) {
+        layoutLedgerDrum(proj);
+      } else {
+        var idx = LEDGER_ORDER.indexOf(proj);
+        var counter = document.getElementById('ledgerDrumCounter');
+        if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
+      }
       var stageEl = document.getElementById('ledgerStage');
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (!changed || instant || reduced || !stageEl) {
+      if (!changed || instant || fromScroll || reduced || !stageEl) {
+        clearTimeout(LEDGER_SWAP_TIMER);
+        if (stageEl) stageEl.classList.remove('is-swapping');
         applyLedgerStageData(d);
         return;
       }
@@ -6162,16 +6222,56 @@
       }, 120);
     }
 
+    function syncLedgerCylinderOnScroll() {
+      var track = document.getElementById('saScrollTrack');
+      var stage = document.getElementById('saStickyStage');
+      var section = document.getElementById('selected-work');
+      if (!track || !stage || !section) return;
+      if (section.classList.contains('has-open-file')) return;
+      var headerEl = document.querySelector('.site-header');
+      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      var runway = track.offsetHeight - stage.offsetHeight;
+      var scrolled = headerH - track.getBoundingClientRect().top;
+      var progress = runway > 0 ? Math.max(0, Math.min(1, scrolled / runway)) : 0;
+      var floatIdx = progress * (LEDGER_ORDER.length - 1);
+      layoutLedgerDrumFloat(floatIdx);
+      var nearestIdx = Math.round(floatIdx);
+      var nearestProj = LEDGER_ORDER[nearestIdx];
+      var counter = document.getElementById('ledgerDrumCounter');
+      if (counter) counter.textContent = '0' + (nearestIdx + 1) + ' / 04';
+      if (nearestProj && nearestProj !== ACTIVE_LEDGER_PROJ) {
+        previewLedgerProject(nearestProj, false, true);
+      }
+    }
+
+    function scrollToLedgerIndex(idx, instant) {
+      var clamped = Math.max(0, Math.min(LEDGER_ORDER.length - 1, idx));
+      var section = document.getElementById('selected-work');
+      var track = document.getElementById('saScrollTrack');
+      var stage = document.getElementById('saStickyStage');
+      if (!section || !track || !stage || section.classList.contains('has-open-file')) {
+        previewLedgerProject(LEDGER_ORDER[clamped], !!instant);
+        return;
+      }
+      var headerEl = document.querySelector('.site-header');
+      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      var runway = Math.max(0, track.offsetHeight - stage.offsetHeight);
+      var targetY = window.scrollY + track.getBoundingClientRect().top - headerH + (clamped / (LEDGER_ORDER.length - 1)) * runway;
+      var useInstant = instant || prefersReducedMotion();
+      window.scrollTo({ top: targetY, behavior: useInstant ? 'instant' : 'smooth' });
+      if (useInstant) syncLedgerCylinderOnScroll();
+    }
+
     function stepLedgerDrum(delta) {
       var cur = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
       if (cur < 0) cur = 0;
       var next = (cur + delta + LEDGER_ORDER.length) % LEDGER_ORDER.length;
-      previewLedgerProject(LEDGER_ORDER[next]);
+      scrollToLedgerIndex(next);
     }
 
     function handleLedgerRowClick(proj) {
       if (ACTIVE_LEDGER_PROJ !== proj) {
-        previewLedgerProject(proj);
+        scrollToLedgerIndex(LEDGER_ORDER.indexOf(proj));
         return;
       }
       openProjectFromCover(proj);
@@ -6182,34 +6282,19 @@
     }
 
     (function initLedgerInteractions() {
-      var drum = document.getElementById('ledgerDrum');
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
-      layoutLedgerDrum(ACTIVE_LEDGER_PROJ);
-      window.addEventListener('resize', function() { layoutLedgerDrum(ACTIVE_LEDGER_PROJ); });
+      syncLedgerCylinderOnScroll();
+      window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             var nextIdx = (idx + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length;
-            rows[nextIdx].focus();
-            previewLedgerProject(rows[nextIdx].getAttribute('data-proj'));
+            scrollToLedgerIndex(nextIdx);
+            rows[nextIdx].focus({ preventScroll: true });
           }
         });
       });
-      if (drum) {
-        drum.addEventListener('wheel', function(e) {
-          if (Math.abs(e.deltaY) < 12) return;
-          var cur = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
-          var dir = e.deltaY > 0 ? 1 : -1;
-          // Let page scroll naturally once at the top or bottom end of the drum
-          if ((cur === 0 && dir < 0) || (cur === LEDGER_ORDER.length - 1 && dir > 0)) return;
-          e.preventDefault();
-          var now = Date.now();
-          if (now < LEDGER_WHEEL_LOCK_UNTIL) return;
-          LEDGER_WHEEL_LOCK_UNTIL = now + 380;
-          previewLedgerProject(LEDGER_ORDER[cur + dir]);
-        }, { passive: false });
-      }
     })();
 
     function openProjectFromCover(proj) {
@@ -8227,6 +8312,7 @@
       }
 
       if (typeof syncCryptexOnScroll === 'function') syncCryptexOnScroll();
+      if (typeof syncLedgerCylinderOnScroll === 'function') syncLedgerCylinderOnScroll();
 
       var sections = ['hero', 'selected-work', 'about', 'contact'];
       var currentSec = 'hero';
