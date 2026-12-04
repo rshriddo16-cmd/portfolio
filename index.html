@@ -3647,6 +3647,8 @@
       padding: 0;
       gap: 0;
       perspective: 1100px;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
     }
     .step-wheel-stage .narrative-step-card {
       position: absolute;
@@ -3654,10 +3656,20 @@
       right: 0;
       top: 50%;
       margin: 0;
+      background: var(--bg-ivory);
+      border: 1px solid rgba(18, 18, 16, 0.14);
+      border-left: 3px solid transparent;
       transform-origin: 50% 50%;
       backface-visibility: hidden;
       will-change: transform, opacity;
-      transition: background-color 0.35s ease, border-color 0.3s ease;
+      transition: background-color 0.24s ease, border-left-color 0.24s ease;
+    }
+    .step-wheel-stage .narrative-step-card:hover,
+    .step-wheel-stage .narrative-step-card.active-step {
+      background: var(--bg-stone);
+    }
+    .step-wheel-stage .narrative-step-card.active-step {
+      border-left-color: var(--coral);
     }
     .step-count {
       font-family: var(--font-mono);
@@ -3764,6 +3776,10 @@
         gap: 4px;
         font-size: 0.68rem;
         text-align: center;
+      }
+      .step-wheel-stage .narrative-steps-list {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
       }
       .step-wheel-stage .narrative-step-card {
         padding: 16px 18px;
@@ -5316,7 +5332,7 @@
           card.style.transform = 'translate3d(0, calc(-50% + ' + y.toFixed(1) + 'px), ' + z.toFixed(1) + 'px) rotateX(' + (-theta * 180 / Math.PI).toFixed(2) + 'deg)';
         }
         card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = String(10 - Math.round(ad * 2));
+        card.style.zIndex = String(100 - Math.round(ad * 20));
         card.style.pointerEvents = ad > 1.4 ? 'none' : '';
       });
 
