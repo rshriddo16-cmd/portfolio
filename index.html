@@ -3578,12 +3578,31 @@
     }
     .sa-drum {
       position: relative;
-      height: 390px;
+      height: 410px;
       perspective: 1100px;
       perspective-origin: 40% 50%;
       display: flex;
       align-items: center;
       min-width: 0;
+      overflow: hidden;
+    }
+    .sa-drum::before,
+    .sa-drum::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 54px;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .sa-drum::before {
+      top: 0;
+      background: linear-gradient(to bottom, var(--bg-ivory) 10%, rgba(247, 243, 237, 0));
+    }
+    .sa-drum::after {
+      bottom: 0;
+      background: linear-gradient(to top, var(--bg-ivory) 10%, rgba(247, 243, 237, 0));
     }
     .sa-sight {
       position: absolute;
@@ -3871,7 +3890,7 @@
         right: 32px;
       }
       .sa-drum {
-        height: 320px;
+        height: 330px;
       }
       .sa-sight {
         left: -32px;
@@ -3895,7 +3914,7 @@
         display: none;
       }
       .sa-drum {
-        height: 280px;
+        height: 290px;
       }
       .sa-sight {
         left: -20px;
@@ -6083,8 +6102,8 @@
       if (idx < 0) idx = 0;
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var compact = window.innerWidth <= 720;
-      var step1 = compact ? 78 : 104;
-      var step2 = compact ? 138 : 184;
+      var step1 = compact ? 74 : 96;
+      var step2 = compact ? 128 : 166;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
         var diff = i - idx;
@@ -6166,19 +6185,20 @@
       var drum = document.getElementById('ledgerDrum');
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       layoutLedgerDrum(ACTIVE_LEDGER_PROJ);
+      window.addEventListener('resize', function() { layoutLedgerDrum(ACTIVE_LEDGER_PROJ); });
       rows.forEach(function(row, idx) {
-        row.addEventListener('focus', function() { previewLedgerProject(row.getAttribute('data-proj')); });
         row.addEventListener('keydown', function(e) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
             var nextIdx = (idx + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length;
             rows[nextIdx].focus();
+            previewLedgerProject(rows[nextIdx].getAttribute('data-proj'));
           }
         });
       });
       if (drum) {
         drum.addEventListener('wheel', function(e) {
-          if (Math.abs(e.deltaY) < 6) return;
+          if (Math.abs(e.deltaY) < 12) return;
           var cur = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
           var dir = e.deltaY > 0 ? 1 : -1;
           // Let page scroll naturally once at the top or bottom end of the drum
@@ -6186,7 +6206,7 @@
           e.preventDefault();
           var now = Date.now();
           if (now < LEDGER_WHEEL_LOCK_UNTIL) return;
-          LEDGER_WHEEL_LOCK_UNTIL = now + 210;
+          LEDGER_WHEEL_LOCK_UNTIL = now + 380;
           previewLedgerProject(LEDGER_ORDER[cur + dir]);
         }, { passive: false });
       }
