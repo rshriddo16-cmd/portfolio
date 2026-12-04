@@ -3558,7 +3558,7 @@
       align-items: center;
       gap: 16px;
       width: 100%;
-      padding: 22px 32px;
+      padding: 18px 32px;
       border: 0;
       border-bottom: var(--grid-line);
       border-left: 4px solid transparent;
@@ -3576,11 +3576,28 @@
     .ledger-row:focus-visible {
       background: var(--bg-stone);
       border-left-color: var(--coral);
-      padding-left: 38px;
+      padding: 23px 32px 23px 38px;
     }
     .ledger-row:focus-visible {
       outline: 2px solid var(--coral);
       outline-offset: -2px;
+    }
+    .ledger-context {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--coral-dark);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      margin-top: 0;
+      transition: max-height 0.24s ease, opacity 0.22s ease, margin-top 0.22s ease;
+    }
+    .ledger-row.is-previewing .ledger-context,
+    .ledger-row.is-open .ledger-context {
+      max-height: 28px;
+      opacity: 1;
+      margin-top: 6px;
     }
     .ledger-num {
       font-family: var(--font-mono);
@@ -3647,14 +3664,39 @@
     }
 
     .ledger-stage {
+      position: relative;
+      overflow: hidden;
       background: var(--ink);
       color: var(--bg-ivory);
       padding: 32px 34px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 22px;
+      gap: 20px;
       min-width: 0;
+    }
+    .ledger-stage::before,
+    .ledger-stage::after {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: rgba(194, 168, 120, 0.3);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .ledger-stage::before { content: "+"; top: 12px; right: 14px; }
+    .ledger-stage::after { content: "+"; bottom: 12px; left: 14px; }
+    .ledger-plate-wm {
+      position: absolute;
+      right: 22px;
+      top: 16px;
+      font-family: var(--font-display);
+      font-size: 8.5rem;
+      font-weight: 900;
+      line-height: 0.82;
+      color: rgba(247, 243, 237, 0.045);
+      pointer-events: none;
+      user-select: none;
     }
     .ledger-st-top {
       display: flex;
@@ -3662,11 +3704,13 @@
       align-items: center;
       gap: 12px;
       font-family: var(--font-mono);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 700;
       color: var(--amber);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
+      position: relative;
+      z-index: 1;
     }
     .ledger-st-big {
       font-family: var(--font-display);
@@ -3675,19 +3719,25 @@
       line-height: 0.88;
       color: #D96B52;
       margin-top: 10px;
+      position: relative;
+      z-index: 1;
     }
     .ledger-st-head {
       font-family: var(--font-sans);
-      font-size: 1.12rem;
-      font-weight: 700;
-      line-height: 1.35;
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.38;
       color: var(--bg-ivory);
       margin-top: 10px;
+      position: relative;
+      z-index: 1;
     }
     .ledger-stage-body {
       display: flex;
       flex-direction: column;
       gap: 18px;
+      position: relative;
+      z-index: 1;
       transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ledger-stage.is-swapping .ledger-stage-body {
@@ -3695,10 +3745,9 @@
       transform: translateY(6px);
     }
     .ledger-chart-box {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 6px;
-      padding: 14px 16px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.13);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+      padding: 16px 0 12px;
     }
     .ledger-chart-box svg {
       display: block;
@@ -3710,50 +3759,46 @@
     .lst-gold { fill: #C2A878; }
     .lst-hi { fill: #D96B52; }
     .lst-line { fill: none; stroke: #C2A878; stroke-width: 1.8; stroke-dasharray: 4 3; }
-    .lst-axis { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
-    .lst-lbl { fill: #A99F91; font-family: var(--font-sans); font-size: 9px; font-weight: 500; }
-    .lst-val { fill: #EAE2D6; font-family: var(--font-mono); font-size: 9px; font-weight: 700; }
+    .lst-axis { stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; }
+    .lst-lbl { fill: #A99F91; font-family: var(--font-sans); font-size: 8.8px; font-weight: 500; }
+    .lst-val { fill: #EAE2D6; font-family: var(--font-mono); font-size: 8.8px; font-weight: 700; }
     .lst-val-hi { fill: #D96B52; }
-    .ledger-interactive-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--amber);
-      padding: 6px 10px;
-      border: 1px solid rgba(194, 168, 120, 0.35);
-      background: rgba(194, 168, 120, 0.08);
-      border-radius: 4px;
-      align-self: flex-start;
-    }
+    .lst-note { fill: #E6D9C2; font-family: var(--font-mono); font-size: 7.4px; font-weight: 600; letter-spacing: 0.02em; }
+    .lst-leader { fill: none; stroke: rgba(217, 107, 82, 0.72); stroke-width: 1; stroke-dasharray: 2 2; }
     .ledger-stage-foot {
       display: flex;
-      flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .ledger-footnote {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: #A99F91;
+      letter-spacing: 0.03em;
     }
     .ledger-cta {
-      align-self: flex-start;
-      border: 0;
+      border: 1px solid #D96B52;
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       padding: 11px 18px;
       background: #D96B52;
       color: #FFFFFF;
-      border-radius: 4px;
+      border-radius: 0;
       cursor: pointer;
-      transition: background-color 0.2s ease, transform 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
     .ledger-cta:hover,
     .ledger-cta:focus-visible {
       background: var(--coral);
-      transform: translateY(-1px);
+      border-color: var(--coral);
+      transform: translate(1px, -1px);
     }
 
     /* The morph between the cover chart and the dashboard */
@@ -4421,6 +4466,7 @@
                 <span class="ledger-meta-tag">Capstone · 2026–27</span>
                 <span class="ledger-name">Multimodal Cashless Public Transit</span>
                 <span class="ledger-takeaway">Easy to use, yet satisfaction collapses to 1.57/5</span>
+                <span class="ledger-context">142 commuter &amp; driver surveys · Dhaka</span>
               </span>
               <span class="ledger-stat">1.57 / 5</span>
               <span class="ledger-arrow" aria-hidden="true">→</span>
@@ -4432,6 +4478,7 @@
                 <span class="ledger-meta-tag">Healthcare Analytics · 2025–26</span>
                 <span class="ledger-name">ClimAlert Public Health Surveillance</span>
                 <span class="ledger-takeaway">Dengue peaks 6–8 weeks after heavy monsoon rain</span>
+                <span class="ledger-context">8 divisions · 10 diseases · Looker Studio</span>
               </span>
               <span class="ledger-stat">2,890 PEAK</span>
               <span class="ledger-arrow" aria-hidden="true">→</span>
@@ -4443,6 +4490,7 @@
                 <span class="ledger-meta-tag">AI in Business · 2025–26</span>
                 <span class="ledger-name">Tourmate AI Group Trip Planner</span>
                 <span class="ledger-takeaway">Bangla/English prompt → itinerary + bKash split</span>
+                <span class="ledger-context">Market sizing + unit economics · 450 group trips</span>
               </span>
               <span class="ledger-stat">BDT 2.25M</span>
               <span class="ledger-arrow" aria-hidden="true">→</span>
@@ -4454,6 +4502,7 @@
                 <span class="ledger-meta-tag">Team Project · 2025–26</span>
                 <span class="ledger-name">Airline Passenger Satisfaction</span>
                 <span class="ledger-takeaway">69% Business satisfied vs. only 19% in Economy</span>
+                <span class="ledger-context">129,880 passenger records · driver correlation</span>
               </span>
               <span class="ledger-stat">129,880 ROWS</span>
               <span class="ledger-arrow" aria-hidden="true">→</span>
@@ -4462,25 +4511,26 @@
         </div>
 
         <aside class="ledger-stage" id="ledgerStage" aria-live="polite">
+          <span class="ledger-plate-wm" id="ledgerPlateNum" aria-hidden="true">01</span>
           <div class="ledger-stage-body" id="ledgerStageBody">
             <div>
               <div class="ledger-st-top">
-                <span id="ledgerTag">01 // CAPSTONE · 2026–27</span>
-                <span>4-STEP STORY + DASHBOARD</span>
+                <span id="ledgerTag">Plate 01 · Capstone 2026–27</span>
+                <span>4-step story</span>
               </div>
               <div class="ledger-st-big" id="ledgerBig">1.57 / 5</div>
               <div class="ledger-st-head" id="ledgerHead">Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses &amp; rickshaws.</div>
             </div>
 
             <div class="ledger-chart-box" id="ledgerChart" aria-hidden="true">
-              <svg viewBox="0 0 260 116"><rect class="lst-gold" x="18" y="34" width="28" height="62" rx="2"/><text class="lst-val" x="32" y="29" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="110" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="35" width="28" height="61" rx="2"/><text class="lst-val" x="80" y="30" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="110" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="36" width="28" height="60" rx="2"/><text class="lst-val" x="128" y="31" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="110" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="46" width="28" height="50" rx="2"/><text class="lst-val" x="176" y="41" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="110" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="69" width="28" height="27" rx="2"/><text class="lst-val lst-val-hi" x="224" y="64" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="110" text-anchor="middle">Overall</text><line class="lst-axis" x1="6" y1="96" x2="254" y2="96"/></svg>
+              <svg viewBox="0 0 260 120"><rect class="lst-gold" x="18" y="38" width="28" height="62" rx="1"/><text class="lst-val" x="32" y="33" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="114" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="39" width="28" height="61" rx="1"/><text class="lst-val" x="80" y="34" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="114" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="40" width="28" height="60" rx="1"/><text class="lst-val" x="128" y="35" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="114" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="50" width="28" height="50" rx="1"/><text class="lst-val" x="176" y="45" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="114" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="73" width="28" height="27" rx="1"/><text class="lst-val lst-val-hi" x="224" y="68" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="114" text-anchor="middle">Overall</text><path class="lst-leader" d="M224,60 L224,20 L206,20"/><text class="lst-note" x="202" y="22" text-anchor="end">Metro works; buses &amp; rickshaws fail</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>
             </div>
           </div>
 
           <div class="ledger-stage-foot">
-            <div class="ledger-interactive-pill" id="ledgerInteractive">⚡ Inside: 3-leg Dhaka fare splitter</div>
+            <span class="ledger-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
             <button type="button" class="ledger-cta" id="ledgerOpenBtn" onclick="openActiveLedgerProject()">
-              OPEN TRANSIT STORY &amp; DASHBOARD ↘
+              Open Transit case study ↘
             </button>
           </div>
         </aside>
@@ -5999,46 +6049,52 @@
     var LEDGER_SWAP_TIMER = null;
     var LEDGER_PREVIEW_DATA = {
       transit: {
-        tag: '01 // CAPSTONE · 2026–27',
+        plate: '01',
+        tag: 'Plate 01 · Capstone 2026–27',
         big: '1.57 / 5',
         head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
-        interactive: '⚡ Inside: 3-leg Dhaka fare splitter',
-        cta: 'OPEN TRANSIT STORY & DASHBOARD ↘',
-        svg: '<svg viewBox="0 0 260 116"><rect class="lst-gold" x="18" y="34" width="28" height="62" rx="2"/><text class="lst-val" x="32" y="29" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="110" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="35" width="28" height="61" rx="2"/><text class="lst-val" x="80" y="30" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="110" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="36" width="28" height="60" rx="2"/><text class="lst-val" x="128" y="31" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="110" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="46" width="28" height="50" rx="2"/><text class="lst-val" x="176" y="41" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="110" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="69" width="28" height="27" rx="2"/><text class="lst-val lst-val-hi" x="224" y="64" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="110" text-anchor="middle">Overall</text><line class="lst-axis" x1="6" y1="96" x2="254" y2="96"/></svg>'
+        interactive: 'Includes 3-leg Dhaka fare splitter',
+        cta: 'Open Transit case study ↘',
+        svg: '<svg viewBox="0 0 260 120"><rect class="lst-gold" x="18" y="38" width="28" height="62" rx="1"/><text class="lst-val" x="32" y="33" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="114" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="39" width="28" height="61" rx="1"/><text class="lst-val" x="80" y="34" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="114" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="40" width="28" height="60" rx="1"/><text class="lst-val" x="128" y="35" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="114" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="50" width="28" height="50" rx="1"/><text class="lst-val" x="176" y="45" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="114" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="73" width="28" height="27" rx="1"/><text class="lst-val lst-val-hi" x="224" y="68" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="114" text-anchor="middle">Overall</text><path class="lst-leader" d="M224,60 L224,20 L206,20"/><text class="lst-note" x="202" y="22" text-anchor="end">Metro works; buses &amp; rickshaws fail</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       },
       climalert: {
-        tag: '02 // HEALTHCARE ANALYTICS · 2025–26',
+        plate: '02',
+        tag: 'Plate 02 · Healthcare Analytics 2025–26',
         big: '2,890',
         head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
-        interactive: '⚡ Inside: Division & disease lag filter',
-        cta: 'OPEN CLIMALERT STORY & DASHBOARD ↘',
-        svg: '<svg viewBox="0 0 260 116"><rect class="lst-bar" x="10" y="94" width="12" height="2" rx="1"/><text class="lst-lbl" x="16" y="110" text-anchor="middle">J</text><rect class="lst-bar" x="30" y="94" width="12" height="2" rx="1"/><text class="lst-lbl" x="36" y="110" text-anchor="middle">F</text><rect class="lst-bar" x="50" y="94" width="12" height="2" rx="1"/><text class="lst-lbl" x="56" y="110" text-anchor="middle">M</text><rect class="lst-bar" x="70" y="94" width="12" height="2" rx="1"/><text class="lst-lbl" x="76" y="110" text-anchor="middle">A</text><rect class="lst-bar" x="90" y="92" width="12" height="4" rx="1"/><text class="lst-lbl" x="96" y="110" text-anchor="middle">M</text><rect class="lst-bar" x="110" y="83" width="12" height="13" rx="1"/><text class="lst-lbl" x="116" y="110" text-anchor="middle">J</text><rect class="lst-bar" x="130" y="54" width="12" height="42" rx="1"/><text class="lst-lbl" x="136" y="110" text-anchor="middle">J</text><rect class="lst-hi" x="150" y="22" width="12" height="74" rx="1"/><text class="lst-lbl" x="156" y="110" text-anchor="middle">A</text><rect class="lst-bar" x="170" y="29" width="12" height="67" rx="1"/><text class="lst-lbl" x="176" y="110" text-anchor="middle">S</text><rect class="lst-bar" x="190" y="56" width="12" height="40" rx="1"/><text class="lst-lbl" x="196" y="110" text-anchor="middle">O</text><rect class="lst-bar" x="210" y="83" width="12" height="13" rx="1"/><text class="lst-lbl" x="216" y="110" text-anchor="middle">N</text><rect class="lst-bar" x="230" y="92" width="12" height="4" rx="1"/><text class="lst-lbl" x="236" y="110" text-anchor="middle">D</text><polyline class="lst-line" points="16,95 36,93 56,88 76,77 96,57 116,42 136,38 156,44 176,54 196,72 216,91 236,94"/><text class="lst-val lst-val-hi" x="156" y="16" text-anchor="middle">2,890</text><line class="lst-line" x1="8" y1="10" x2="24" y2="10"/><text class="lst-lbl" x="28" y="13">rainfall lag</text><line class="lst-axis" x1="6" y1="96" x2="254" y2="96"/></svg>'
+        interactive: 'Includes division & disease lag filter',
+        cta: 'Open ClimAlert case study ↘',
+        svg: '<svg viewBox="0 0 260 120"><rect class="lst-bar" x="10" y="98" width="12" height="2"/><text class="lst-lbl" x="16" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="30" y="98" width="12" height="2"/><text class="lst-lbl" x="36" y="114" text-anchor="middle">F</text><rect class="lst-bar" x="50" y="98" width="12" height="2"/><text class="lst-lbl" x="56" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="70" y="98" width="12" height="2"/><text class="lst-lbl" x="76" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="90" y="96" width="12" height="4"/><text class="lst-lbl" x="96" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="110" y="87" width="12" height="13"/><text class="lst-lbl" x="116" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="130" y="58" width="12" height="42"/><text class="lst-lbl" x="136" y="114" text-anchor="middle">J</text><rect class="lst-hi" x="150" y="26" width="12" height="74"/><text class="lst-lbl" x="156" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="170" y="33" width="12" height="67"/><text class="lst-lbl" x="176" y="114" text-anchor="middle">S</text><rect class="lst-bar" x="190" y="60" width="12" height="40"/><text class="lst-lbl" x="196" y="114" text-anchor="middle">O</text><rect class="lst-bar" x="210" y="87" width="12" height="13"/><text class="lst-lbl" x="216" y="114" text-anchor="middle">N</text><rect class="lst-bar" x="230" y="96" width="12" height="4"/><text class="lst-lbl" x="236" y="114" text-anchor="middle">D</text><polyline class="lst-line" points="16,99 36,97 56,92 76,81 96,61 116,46 136,42 156,48 176,58 196,76 216,95 236,98"/><text class="lst-val lst-val-hi" x="156" y="20" text-anchor="middle">2,890</text><path class="lst-leader" d="M140,17 L133,17"/><text class="lst-note" x="130" y="19" text-anchor="end">6–8 wks after 150mm rain</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       },
       tourmate: {
-        tag: '03 // AI IN BUSINESS · 2025–26',
+        plate: '03',
+        tag: 'Plate 03 · AI in Business 2025–26',
         big: 'BDT 2.25M',
         head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
-        interactive: '⚡ Inside: Prompt → itinerary & bKash split',
-        cta: 'OPEN TOURMATE STORY & DASHBOARD ↘',
-        svg: '<svg viewBox="0 0 260 116"><text class="lst-lbl" x="6" y="16">Whole addressable market (TAM)</text><text class="lst-val" x="254" y="16" text-anchor="end">BDT 150M</text><rect class="lst-bar" x="6" y="22" width="248" height="14" rx="2"/><text class="lst-lbl" x="6" y="54">Reachable online (SAM · 50%)</text><text class="lst-val" x="254" y="54" text-anchor="end">BDT 75M</text><rect class="lst-gold" x="6" y="60" width="124" height="14" rx="2"/><text class="lst-lbl" x="6" y="92">Year-one realistic target (450 trips)</text><text class="lst-val lst-val-hi" x="254" y="92" text-anchor="end">BDT 2.25M</text><rect class="lst-hi" x="6" y="98" width="12" height="12" rx="2"/></svg>'
+        interactive: 'Includes prompt → itinerary & bKash split',
+        cta: 'Open Tourmate case study ↘',
+        svg: '<svg viewBox="0 0 260 120"><text class="lst-lbl" x="6" y="16">Whole addressable market (TAM)</text><text class="lst-val" x="254" y="16" text-anchor="end">BDT 150M</text><rect class="lst-bar" x="6" y="22" width="248" height="13"/><text class="lst-lbl" x="6" y="54">Reachable online (SAM · 50%)</text><text class="lst-val" x="254" y="54" text-anchor="end">BDT 75M</text><rect class="lst-gold" x="6" y="60" width="124" height="13"/><text class="lst-lbl" x="6" y="92">Year-one realistic target</text><text class="lst-val lst-val-hi" x="254" y="92" text-anchor="end">BDT 2.25M</text><rect class="lst-hi" x="6" y="98" width="12" height="12"/><path class="lst-leader" d="M22,104 L38,104"/><text class="lst-note" x="42" y="106">450 group trips (~70% domestic)</text></svg>'
       },
       airline: {
-        tag: '04 // TEAM PROJECT · 2025–26',
+        plate: '04',
+        tag: 'Plate 04 · Team Project 2025–26',
         big: '69% vs 19%',
         head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
-        interactive: '⚡ Inside: Passenger class & driver simulator',
-        cta: 'OPEN AIRLINE STORY & DASHBOARD ↘',
-        svg: '<svg viewBox="0 0 260 116"><rect class="lst-hi" x="24" y="34" width="52" height="62" rx="2"/><text class="lst-val lst-val-hi" x="50" y="28" text-anchor="middle">69.4%</text><text class="lst-lbl" x="50" y="110" text-anchor="middle">Business</text><rect class="lst-gold" x="104" y="74" width="52" height="22" rx="2"/><text class="lst-val" x="130" y="68" text-anchor="middle">24.6%</text><text class="lst-lbl" x="130" y="110" text-anchor="middle">Eco Plus</text><rect class="lst-bar" x="184" y="79" width="52" height="17" rx="2"/><text class="lst-val" x="210" y="73" text-anchor="middle">18.8%</text><text class="lst-lbl" x="210" y="110" text-anchor="middle">Economy</text><line class="lst-axis" x1="6" y1="96" x2="254" y2="96"/></svg>'
+        interactive: 'Includes passenger class & driver simulator',
+        cta: 'Open Airline case study ↘',
+        svg: '<svg viewBox="0 0 260 120"><rect class="lst-hi" x="24" y="38" width="52" height="62" rx="1"/><text class="lst-val lst-val-hi" x="50" y="32" text-anchor="middle">69.4%</text><text class="lst-lbl" x="50" y="114" text-anchor="middle">Business</text><rect class="lst-gold" x="104" y="78" width="52" height="22" rx="1"/><text class="lst-val" x="130" y="72" text-anchor="middle">24.6%</text><text class="lst-lbl" x="130" y="114" text-anchor="middle">Eco Plus</text><rect class="lst-bar" x="184" y="83" width="52" height="17" rx="1"/><text class="lst-val" x="210" y="77" text-anchor="middle">18.8%</text><text class="lst-lbl" x="210" y="114" text-anchor="middle">Economy</text><path class="lst-leader" d="M210,66 L210,22 L192,22"/><text class="lst-note" x="188" y="24" text-anchor="end">Online boarding (r=0.50) &gt; Wi-Fi</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       }
     };
 
     function applyLedgerStageData(d) {
+      var plateEl = document.getElementById('ledgerPlateNum');
       var tagEl = document.getElementById('ledgerTag');
       var bigEl = document.getElementById('ledgerBig');
       var headEl = document.getElementById('ledgerHead');
       var chartEl = document.getElementById('ledgerChart');
       var interEl = document.getElementById('ledgerInteractive');
       var btnEl = document.getElementById('ledgerOpenBtn');
+      if (plateEl) plateEl.textContent = d.plate;
       if (tagEl) tagEl.textContent = d.tag;
       if (bigEl) bigEl.textContent = d.big;
       if (headEl) headEl.textContent = d.head;
