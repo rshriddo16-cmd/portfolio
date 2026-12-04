@@ -3376,6 +3376,341 @@
         animation: none !important;
       }
     }
+      /* =================================================================
+       PROJECT FILES ON A SHELF (v31)
+       ================================================================= */
+    .file-shelf-zone {
+      padding: 40px 40px 32px;
+      display: flex;
+      align-items: flex-end;
+      min-width: 0;
+    }
+    .file-shelf {
+      display: flex;
+      align-items: flex-end;
+      gap: 14px;
+      min-height: 440px;
+      width: 100%;
+    }
+    .file-spine {
+      --spine-bg: #121210;
+      --spine-fg: #F3EFE6;
+      --spine-muted: #A9A296;
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      flex: 0 0 112px;
+      height: var(--spine-h, 400px);
+      padding: 0;
+      border: 0;
+      border-radius: 6px 6px 3px 3px;
+      background: var(--spine-bg);
+      color: var(--spine-fg);
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: inset 5px 0 0 rgba(255, 255, 255, 0.07), inset -6px 0 0 rgba(0, 0, 0, 0.14);
+      transition:
+        flex-basis 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.4s ease;
+    }
+    .file-spine[data-proj="climalert"] { --spine-bg: #E85D3B; --spine-fg: #121210; --spine-muted: rgba(18, 18, 16, 0.72); }
+    .file-spine[data-proj="tourmate"]  { --spine-bg: #DDD4C3; --spine-fg: #121210; --spine-muted: #57534C; }
+    .file-spine[data-proj="airline"]   { --spine-bg: #2A2926; --spine-fg: #F3EFE6; --spine-muted: #A9A296; }
+
+    .file-spine:hover,
+    .file-spine:focus-visible {
+      flex-basis: 372px;
+      transform: translateY(-14px);
+      box-shadow: inset 5px 0 0 rgba(255, 255, 255, 0.07), inset -6px 0 0 rgba(0, 0, 0, 0.14), 0 22px 30px -22px rgba(18, 18, 16, 0.55);
+    }
+    .file-spine:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 4px;
+    }
+    .file-spine.is-open {
+      transform: translateY(-14px);
+    }
+    /* The open file is pulled out and marked with a strip across its top */
+    .file-spine.is-open::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--coral);
+    }
+    .file-spine[data-proj="climalert"].is-open::after {
+      background: var(--ink);
+    }
+
+    /* The spine you see on the shelf */
+    .spine-face {
+      flex: 0 0 112px;
+      width: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 0 18px;
+    }
+    .spine-num {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .spine-label {
+      flex: 1;
+      width: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #F8F5EE;
+      color: #121210;
+      border-radius: 3px;
+      padding: 12px 0;
+      min-height: 0;
+    }
+    .spine-label span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .spine-year {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--spine-muted);
+    }
+    .spine-hole {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-ivory);
+      box-shadow: inset 0 3px 5px rgba(18, 18, 16, 0.35);
+    }
+
+    /* The preview that slides out on hover */
+    .spine-details {
+      flex: 0 0 260px;
+      width: 260px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 22px 24px 22px 6px;
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .file-spine:hover .spine-details,
+    .file-spine:focus-visible .spine-details {
+      opacity: 1;
+      transform: none;
+      transition-delay: 0.12s;
+    }
+    .spine-kind {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--spine-muted);
+    }
+    .spine-title {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      line-height: 0.95;
+    }
+    .spine-desc {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .spine-stat {
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--spine-muted);
+      margin-top: auto;
+    }
+    .spine-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--spine-fg);
+    }
+    .spine-open {
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+    }
+
+    /* Nothing open: only the shelf shows */
+    #selected-work:not(.has-open-file) .scrolly-workspace {
+      display: none;
+    }
+    #selected-work.has-open-file .project-story-block:not(.is-open-file) {
+      display: none;
+    }
+    #selected-work.has-open-file .project-story-block.is-open-file {
+      border-bottom: none;
+    }
+
+    /* Desktop: give each story step its own scroll moment so the dashboard stays pinned through all four */
+    @media (min-width: 1121px) {
+      #selected-work.has-open-file .narrative-steps-list {
+        gap: 34vh;
+        padding-bottom: 50vh;
+      }
+    }
+
+    /* Bar above the open file, with the Fold button */
+    .open-file-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 32px;
+      border-bottom: var(--grid-line);
+      background: var(--bg-ivory);
+    }
+    .open-file-bar[hidden] {
+      display: none;
+    }
+    .open-file-name {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+    .fold-btn {
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .fold-btn:hover,
+    .fold-btn:focus-visible {
+      background: var(--ink);
+      color: var(--bg-ivory);
+    }
+
+    /* Unfold / fold */
+    @keyframes fileUnfold {
+      from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+      to   { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+    @keyframes fileFold {
+      from { clip-path: inset(0 0 0 0); opacity: 1; }
+      to   { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+    }
+    .scrolly-workspace.is-unfolding {
+      animation: fileUnfold 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .scrolly-workspace.is-folding {
+      animation: fileFold 0.3s cubic-bezier(0.55, 0, 0.75, 0.2) both;
+    }
+
+    /* Phones and touch screens: no hover, so each file shows its preview as a row */
+    @media (max-width: 720px), (hover: none) {
+      .file-shelf-zone {
+        padding: 20px;
+      }
+      .file-shelf {
+        flex-direction: column;
+        align-items: stretch;
+        min-height: 0;
+        gap: 10px;
+      }
+      .file-spine,
+      .file-spine:hover,
+      .file-spine:focus-visible,
+      .file-spine.is-open {
+        flex: none;
+        height: auto;
+        width: 100%;
+        transform: none;
+        border-radius: 6px;
+      }
+      .spine-face {
+        flex: 0 0 64px;
+        width: 64px;
+        justify-content: space-between;
+        padding: 16px 0;
+      }
+      .spine-label,
+      .spine-year {
+        display: none;
+      }
+      .spine-hole {
+        width: 22px;
+        height: 22px;
+      }
+      .spine-details,
+      .file-spine:hover .spine-details {
+        flex: 1;
+        width: auto;
+        opacity: 1;
+        transform: none;
+        gap: 8px;
+        padding: 16px 18px 16px 4px;
+      }
+      .spine-title {
+        font-size: 1.45rem;
+      }
+      .spine-stat strong {
+        display: inline;
+        font-size: 1.15rem;
+      }
+      .file-spine.is-open {
+        outline: 3px solid var(--coral);
+        outline-offset: 2px;
+      }
+      .file-spine.is-open::after {
+        top: 0;
+        left: 0;
+        right: auto;
+        bottom: 0;
+        width: 6px;
+        height: auto;
+      }
+      .open-file-bar {
+        padding: 12px 20px;
+      }
+      .open-file-name {
+        font-size: 1.1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .file-spine,
+      .spine-details {
+        transition: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3502,51 +3837,84 @@
             <h2 id="work-heading" class="work-section-title">SELECTED<br/>WORK</h2>
           </div>
           <p style="font-size:0.93rem;color:var(--ink-soft);line-height:1.55;">
-            Scroll through each project and its dashboard follows along, or click <strong>Try the dashboard</strong> to use it yourself. The dashboards are simplified versions built from each project’s real figures.
+            Each file is one project. Hover to preview it, click to open it here. Inside, scroll through the story and the dashboard follows along, or click <strong>Try the dashboard</strong> to use it yourself. The dashboards are simplified versions built from each project’s real figures.
           </p>
         </div>
 
-        <div class="work-index-table" role="navigation" aria-label="Selected Projects Index">
-          <button type="button" class="project-index-row active" id="idxRow-transit" onclick="jumpToProject('transit')">
-            <span class="idx-num">01</span>
-            <div class="idx-info">
-              <span class="idx-title">Multimodal Cashless Public Transit</span>
-              <span class="idx-meta">2026–2027, Fall • BBA Capstone Project • Urban Mobility, Survey Analysis &amp; Fare-Split Simulator</span>
-            </div>
-            <span class="idx-action">Now showing</span>
+        <div class="file-shelf-zone">
+          <div class="file-shelf" role="group" aria-label="Projects. Choose one to open it.">
+          <button type="button" class="file-spine" data-proj="transit" id="spine-transit" style="--spine-h:410px;" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFile('transit')">
+            <span class="spine-face">
+              <span class="spine-num">01</span>
+              <span class="spine-label" aria-hidden="true"><span>Cashless Transit</span></span>
+              <span class="spine-year">2026–27</span>
+              <span class="spine-hole" aria-hidden="true"></span>
+            </span>
+            <span class="spine-details">
+              <span class="spine-kind">Capstone · 2026–27</span>
+              <span class="spine-title">Multimodal Cashless Public Transit</span>
+              <span class="spine-desc">Can a whole Dhaka commute be paid without cash? Surveys of 150 riders and 87 operators.</span>
+              <span class="spine-stat"><strong>1.57/5</strong> overall rider satisfaction</span>
+              <span class="spine-open">Open file <span aria-hidden="true">→</span></span>
+            </span>
           </button>
-
-          <button type="button" class="project-index-row" id="idxRow-climalert" onclick="jumpToProject('climalert')">
-            <span class="idx-num">02</span>
-            <div class="idx-info">
-              <span class="idx-title">ClimAlert: Public Health Surveillance Dashboard</span>
-              <span class="idx-meta">2025–2026, Spring • Analytics in Healthcare &amp; Medical Industries • Google Looker Studio (720 Records)</span>
-            </div>
-            <span class="idx-action">View →</span>
+          <button type="button" class="file-spine" data-proj="climalert" id="spine-climalert" style="--spine-h:384px;" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFile('climalert')">
+            <span class="spine-face">
+              <span class="spine-num">02</span>
+              <span class="spine-label" aria-hidden="true"><span>ClimAlert</span></span>
+              <span class="spine-year">2025–26</span>
+              <span class="spine-hole" aria-hidden="true"></span>
+            </span>
+            <span class="spine-details">
+              <span class="spine-kind">Healthcare analytics · 2025–26</span>
+              <span class="spine-title">ClimAlert: Public Health Surveillance</span>
+              <span class="spine-desc">Links rainfall and temperature to outbreaks of 10 diseases across Bangladesh’s 8 divisions.</span>
+              <span class="spine-stat"><strong>6–8 wks</strong> early warning for dengue</span>
+              <span class="spine-open">Open file <span aria-hidden="true">→</span></span>
+            </span>
           </button>
-
-          <button type="button" class="project-index-row" id="idxRow-tourmate" onclick="jumpToProject('tourmate')">
-            <span class="idx-num">03</span>
-            <div class="idx-info">
-              <span class="idx-title">Tourmate: AI-Powered Trip Planner &amp; Travel Website</span>
-              <span class="idx-meta">2025–2026, Fall • AI in Business • A-to-Z Bangla/English Itinerary Engine &amp; Group Cost Splitter</span>
-            </div>
-            <span class="idx-action">View →</span>
+          <button type="button" class="file-spine" data-proj="tourmate" id="spine-tourmate" style="--spine-h:400px;" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFile('tourmate')">
+            <span class="spine-face">
+              <span class="spine-num">03</span>
+              <span class="spine-label" aria-hidden="true"><span>Tourmate</span></span>
+              <span class="spine-year">2025–26</span>
+              <span class="spine-hole" aria-hidden="true"></span>
+            </span>
+            <span class="spine-details">
+              <span class="spine-kind">AI in business · 2025–26</span>
+              <span class="spine-title">Tourmate: AI Trip Planner</span>
+              <span class="spine-desc">One message in Bangla or English plans a whole group trip, with each person’s share.</span>
+              <span class="spine-stat"><strong>BDT 2.25M</strong> first-year booking target</span>
+              <span class="spine-open">Open file <span aria-hidden="true">→</span></span>
+            </span>
           </button>
-
-          <button type="button" class="project-index-row" id="idxRow-airline" onclick="jumpToProject('airline')">
-            <span class="idx-num">04</span>
-            <div class="idx-info">
-              <span class="idx-title">Airline Passenger Satisfaction Analysis</span>
-              <span class="idx-meta">2025–2026, Spring • Team Project • Google Data Studio (129,880 Responses)</span>
-            </div>
-            <span class="idx-action">View →</span>
+          <button type="button" class="file-spine" data-proj="airline" id="spine-airline" style="--spine-h:372px;" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFile('airline')">
+            <span class="spine-face">
+              <span class="spine-num">04</span>
+              <span class="spine-label" aria-hidden="true"><span>Airline Satisfaction</span></span>
+              <span class="spine-year">2025–26</span>
+              <span class="spine-hole" aria-hidden="true"></span>
+            </span>
+            <span class="spine-details">
+              <span class="spine-kind">Team project · 2025–26</span>
+              <span class="spine-title">Airline Passenger Satisfaction</span>
+              <span class="spine-desc">Who is satisfied, and why, across 129,880 airline passenger survey responses.</span>
+              <span class="spine-stat"><strong>69% vs 19%</strong> satisfied, Business vs Economy</span>
+              <span class="spine-open">Open file <span aria-hidden="true">→</span></span>
+            </span>
           </button>
+          </div>
         </div>
       </div>
 
+      <!-- OPEN FILE: the chosen project's story and dashboard unfold here -->
+      <div class="open-file-bar" id="openFileBar" hidden>
+        <span class="open-file-name" id="openFileName"></span>
+        <button type="button" class="fold-btn" onclick="foldProjectFile()">Fold <span aria-hidden="true">↑</span></button>
+      </div>
+
       <!-- STICKY SCROLLYTELLING WORKSPACE -->
-      <div class="scrolly-workspace">
+      <div class="scrolly-workspace" id="openFileArea">
         <!-- LEFT COLUMN: SCROLLING PROJECT NARRATIVES (Problem -> Contribution -> Key Interaction -> Insight) -->
         <div class="scrolly-narrative-col">
 
@@ -4699,6 +5067,107 @@
     }
 
     // =================================================================
+    // PROJECT FILES: open one project at a time, in place
+    // =================================================================
+    var OPEN_PROJECT = null;
+    var PROJECT_FILE_NAMES = {
+      transit: '01 · Multimodal Cashless Public Transit',
+      climalert: '02 · ClimAlert: Public Health Surveillance',
+      tourmate: '03 · Tourmate: AI Trip Planner',
+      airline: '04 · Airline Passenger Satisfaction'
+    };
+
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function scrollToOpenFileBar() {
+      var bar = document.getElementById('openFileBar');
+      if (!bar) return;
+      var headerEl = document.querySelector('.site-header');
+      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      window.scrollTo({ top: window.scrollY + bar.getBoundingClientRect().top - headerH, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }
+
+    function openProjectFile(proj, opts) {
+      opts = opts || {};
+      var section = document.getElementById('selected-work');
+      var ws = document.getElementById('openFileArea');
+      var bar = document.getElementById('openFileBar');
+      if (!section || !ws || !bar) return;
+      if (OPEN_PROJECT === proj) {
+        if (opts.scroll !== false) scrollToOpenFileBar();
+        return;
+      }
+      OPEN_PROJECT = proj;
+      section.classList.add('has-open-file');
+      ws.classList.remove('is-folding');
+      document.querySelectorAll('.project-story-block').forEach(function(b) {
+        b.classList.toggle('is-open-file', b.getAttribute('data-project') === proj);
+      });
+      document.querySelectorAll('.file-spine').forEach(function(sp) {
+        var on = sp.getAttribute('data-proj') === proj;
+        sp.classList.toggle('is-open', on);
+        sp.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+      bar.hidden = false;
+      document.getElementById('openFileName').textContent = PROJECT_FILE_NAMES[proj] || '';
+
+      LAST_SYNCED_PROJ = proj;
+      LAST_SYNCED_STEP = 1;
+      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1200;
+      placeWorkbenchForProject(proj);
+      triggerStoryStep(proj, 1, false);
+
+      if (!prefersReducedMotion()) {
+        ws.classList.remove('is-unfolding');
+        void ws.offsetWidth;
+        ws.classList.add('is-unfolding');
+        setTimeout(function() { ws.classList.remove('is-unfolding'); }, 800);
+      }
+      if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
+      if (opts.scroll !== false) scrollToOpenFileBar();
+      setTimeout(function() {
+        if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
+        if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
+      }, 60);
+    }
+
+    function foldProjectFile() {
+      var section = document.getElementById('selected-work');
+      var ws = document.getElementById('openFileArea');
+      var bar = document.getElementById('openFileBar');
+      if (!section || !ws || !OPEN_PROJECT) return;
+      var closing = OPEN_PROJECT;
+      function finish() {
+        OPEN_PROJECT = null;
+        ws.classList.remove('is-folding');
+        section.classList.remove('has-open-file');
+        document.querySelectorAll('.project-story-block').forEach(function(b) { b.classList.remove('is-open-file'); });
+        document.querySelectorAll('.file-spine').forEach(function(sp) {
+          sp.classList.remove('is-open');
+          sp.setAttribute('aria-expanded', 'false');
+        });
+        if (bar) bar.hidden = true;
+        if (history.replaceState) history.replaceState(null, '', '#selected-work');
+        var headerEl = document.querySelector('.site-header');
+        var headerH = headerEl ? headerEl.offsetHeight : 58;
+        window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - headerH, behavior: 'instant' });
+        var spine = document.getElementById('spine-' + closing);
+        if (spine) spine.focus({ preventScroll: true });
+      }
+      if (prefersReducedMotion()) { finish(); return; }
+      ws.classList.add('is-folding');
+      setTimeout(finish, 320);
+    }
+
+    // Open a project straight from a shared link such as #work-climalert
+    window.addEventListener('load', function() {
+      var m = (location.hash || '').match(/^#work-(transit|climalert|tourmate|airline)$/);
+      if (m) setTimeout(function() { openProjectFile(m[1]); }, 250);
+    });
+
+    // =================================================================
     // WORKBENCH STATE
     // =================================================================
     var WB_STATE = {
@@ -4829,6 +5298,13 @@
     }
 
     function userSelectProject(proj) {
+      if (OPEN_PROJECT && OPEN_PROJECT !== proj) {
+        openProjectFile(proj, { scroll: window.innerWidth > 1120 });
+        openWorkbenchFor(proj);
+        setWorkbenchMode('explore');
+        if (window.innerWidth <= 1120) scrollWorkbenchIntoViewOnMobile();
+        return;
+      }
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
       SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 900;
@@ -6303,6 +6779,9 @@
         }
       }
 
+      // Nothing is open: the shelf is showing and the dashboard is hidden
+      if (!OPEN_PROJECT) return;
+
       // 1. Determine which project block (Work 01, Work 02, Work 03) spans the reading focal line
       var projOrder = ['transit', 'climalert', 'tourmate', 'airline'];
       var activeProj = LAST_SYNCED_PROJ;
@@ -6322,6 +6801,8 @@
           }
         }
       }
+
+      activeProj = OPEN_PROJECT;
 
       // 2. Find the closest narrative step card within the active project block & apply smooth proximity opacity
       var allStepCards = document.querySelectorAll('.narrative-step-card');
