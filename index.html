@@ -3636,12 +3636,49 @@
       top: var(--header-h);
       height: var(--stage-h);
       display: grid;
-      grid-template-columns: 88px minmax(0, 1fr);
+      grid-template-columns: 108px minmax(0, 1fr);
       gap: 18px;
       overflow: hidden;
     }
-    .step-wheel-stage .narrative-steps-list {
+    .wheel-backdrop {
+      grid-column: 2;
+      grid-row: 1;
       position: relative;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 14px 4px 0 0;
+      overflow: hidden;
+      user-select: none;
+    }
+    .wheel-bg-num {
+      font-family: var(--font-display);
+      font-size: clamp(5.8rem, 10.5vw, 9.4rem);
+      font-weight: 900;
+      line-height: 0.86;
+      letter-spacing: -0.03em;
+      color: rgba(18, 18, 16, 0.048);
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+    .wheel-bg-unit {
+      margin-bottom: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(201, 73, 41, 0.68);
+      will-change: transform, opacity;
+    }
+    .step-wheel-stage .narrative-steps-list {
+      grid-column: 2;
+      grid-row: 1;
+      position: relative;
+      z-index: 1;
       display: block;
       height: 100%;
       padding: 0;
@@ -3656,7 +3693,7 @@
       right: 0;
       top: 50%;
       margin: 0;
-      background: var(--bg-ivory);
+      background: rgba(243, 239, 230, 0.94);
       border: 1px solid rgba(18, 18, 16, 0.14);
       border-left: 3px solid transparent;
       transform-origin: 50% 50%;
@@ -3678,29 +3715,96 @@
       color: var(--ink-muted);
     }
 
-    /* Progress rail */
+    /* Swiss Vernier Dial Progress Rail */
     .step-rail {
+      grid-column: 1;
+      grid-row: 1;
       position: relative;
+      z-index: 2;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
-    .step-rail::before {
+    .rail-readout {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rail-readout-int {
+      color: var(--coral-dark);
+      font-size: 0.78rem;
+    }
+    .rail-readout-frac {
+      color: var(--ink-muted);
+      opacity: 0.72;
+    }
+    .rail-body {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .rail-vernier {
+      position: absolute;
+      left: 0;
+      top: 22px;
+      bottom: 22px;
+      width: 14px;
+      border-left: 1px solid rgba(18, 18, 16, 0.24);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(18, 18, 16, 0.22) 0px,
+        rgba(18, 18, 16, 0.22) 1px,
+        transparent 1px,
+        transparent 8.8px
+      );
+      background-size: 6px 100%;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+    .rail-progress-fill {
+      position: absolute;
+      left: -1px;
+      top: 0;
+      width: 2px;
+      height: 100%;
+      background: var(--coral);
+      transform-origin: top center;
+      transform: scaleY(0);
+      will-change: transform;
+    }
+    .rail-needle {
+      position: absolute;
+      left: -2px;
+      top: 0%;
+      width: 18px;
+      height: 2px;
+      background: var(--coral);
+      transform: translateY(-50%);
+      will-change: top;
+    }
+    .rail-needle::after {
       content: "";
       position: absolute;
-      left: 6px;
+      right: -2px;
       top: 50%;
-      height: calc((var(--steps, 4) - 1) * 44px);
-      transform: translateY(-50%);
-      width: 1px;
-      background: rgba(18, 18, 16, 0.2);
+      width: 5px;
+      height: 5px;
+      background: var(--coral);
+      transform: translateY(-50%) rotate(45deg);
     }
     .rail-tick {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
       height: 44px;
-      padding: 0;
+      padding: 0 0 0 24px;
       border: 0;
       background: none;
       cursor: pointer;
@@ -3711,26 +3815,36 @@
       color: var(--ink-muted);
       transition: color 0.2s ease;
     }
-    .rail-dot {
-      position: relative;
-      z-index: 1;
-      flex: none;
-      width: 13px;
-      height: 13px;
-      border-radius: 50%;
-      border: 1.5px solid var(--taupe);
-      background: var(--bg-ivory);
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    .rail-tick::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 10px;
+      height: 1px;
+      background: rgba(18, 18, 16, 0.42);
+      transform: translateY(-50%);
+      transition: background-color 0.2s ease, width 0.2s ease;
+    }
+    .rail-lbl {
+      display: inline-block;
+      transition: transform 0.2s ease;
     }
     .rail-tick:hover,
     .rail-tick:focus-visible,
     .rail-tick.is-active {
       color: var(--ink);
     }
-    .rail-tick.is-active .rail-dot {
+    .rail-tick.is-active {
+      font-weight: 700;
+    }
+    .rail-tick.is-active::before {
       background: var(--coral);
-      border-color: var(--coral);
-      transform: scale(1.15);
+      width: 14px;
+      height: 1.5px;
+    }
+    .rail-tick.is-active .rail-lbl {
+      transform: translateX(3px);
     }
     .rail-tick:focus-visible {
       outline: 2px solid var(--coral);
@@ -3758,26 +3872,90 @@
         padding-top: 10px;
       }
       .step-rail {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .rail-readout {
+        display: none;
+      }
+      .rail-body {
         flex-direction: row;
         justify-content: space-between;
+        padding-top: 14px;
       }
-      .step-rail::before {
-        left: 12%;
-        right: 12%;
-        top: 7px;
+      .rail-vernier {
+        left: 12.5%;
+        right: 12.5%;
+        top: 4px;
+        bottom: auto;
         width: auto;
-        height: 1px;
-        transform: none;
+        height: 10px;
+        border-left: none;
+        border-top: 1px solid rgba(18, 18, 16, 0.24);
+        background-image: repeating-linear-gradient(
+          to right,
+          rgba(18, 18, 16, 0.22) 0px,
+          rgba(18, 18, 16, 0.22) 1px,
+          transparent 1px,
+          transparent 10px
+        );
+        background-size: 100% 5px;
+      }
+      .rail-progress-fill {
+        left: 0;
+        top: -1px;
+        width: 100%;
+        height: 2px;
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+      .rail-needle {
+        left: 0%;
+        top: -2px;
+        width: 2px;
+        height: 12px;
+        transform: translateX(-50%);
+      }
+      .rail-needle::after {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: -2px;
+        transform: translateX(-50%) rotate(45deg);
       }
       .rail-tick {
         flex: 1;
         height: auto;
-        flex-direction: column;
-        gap: 4px;
+        padding: 4px 0 0;
+        justify-content: center;
         font-size: 0.68rem;
         text-align: center;
       }
+      .rail-tick::before {
+        left: 50%;
+        top: -10px;
+        width: 1px;
+        height: 8px;
+        transform: translateX(-50%);
+      }
+      .rail-tick.is-active::before {
+        width: 1.5px;
+        height: 10px;
+      }
+      .rail-tick.is-active .rail-lbl {
+        transform: none;
+      }
+      .wheel-backdrop {
+        grid-column: 1;
+        grid-row: 2;
+        padding: 6px 4px 0 0;
+      }
+      .wheel-bg-num {
+        font-size: clamp(4.2rem, 20vw, 5.8rem);
+      }
       .step-wheel-stage .narrative-steps-list {
+        grid-column: 1;
+        grid-row: 2;
         -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
         mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
       }
@@ -5222,6 +5400,32 @@
     var NEXT_PROJECT = { transit: 'climalert', climalert: 'tourmate', tourmate: 'airline', airline: 'transit' };
     var PROJECT_SHORT = { transit: 'Cashless transit', climalert: 'ClimAlert', tourmate: 'Tourmate', airline: 'Airline satisfaction' };
     var RAIL_LABELS = ['Problem', 'What I did', 'Try it', 'Found'];
+    var WHEEL_METRICS = {
+      transit: [
+        { num: '1.57', unit: 'OVERALL SATISFACTION / 5' },
+        { num: '4 TIERS', unit: 'MATCHED VEHICLE MODES' },
+        { num: '3 LEGS', unit: 'CASH VS. CASHLESS SIM' },
+        { num: '+0.70', unit: 'EASE ↔ TIME CORRELATION' }
+      ],
+      climalert: [
+        { num: '2,890', unit: 'AUGUST DENGUE PEAK' },
+        { num: '720', unit: 'CLEAN MONTHLY RECORDS' },
+        { num: '150mm', unit: 'RAINFALL ALERT THRESHOLD' },
+        { num: '6–8 WK', unit: 'EARLY WARNING LEAD' }
+      ],
+      tourmate: [
+        { num: '70%', unit: 'DOMESTIC GROUP TRIPS' },
+        { num: '1 MSG', unit: 'FULL DAY-BY-DAY PLAN' },
+        { num: 'bKash', unit: 'PER-PERSON COST SPLIT' },
+        { num: '2.25M', unit: 'YEAR-1 BDT TARGET' }
+      ],
+      airline: [
+        { num: '43.4%', unit: 'PASSENGERS SATISFIED' },
+        { num: '130K', unit: 'SURVEY RESPONSES' },
+        { num: '69%', unit: 'BUSINESS CLASS SATISFIED' },
+        { num: '+0.50', unit: 'ONLINE BOARDING r' }
+      ]
+    };
     var WHEEL_ANGLE = 34;
 
     function headerHeightPx() {
@@ -5241,11 +5445,33 @@
         track.setAttribute('data-project', proj);
         var stage = document.createElement('div');
         stage.className = 'step-wheel-stage';
+
         var rail = document.createElement('nav');
         rail.className = 'step-rail';
         rail.setAttribute('aria-label', 'Story steps');
+        var readout = document.createElement('div');
+        readout.className = 'rail-readout';
+        readout.setAttribute('aria-hidden', 'true');
+        readout.innerHTML = '<span class="rail-readout-int">01</span><span class="rail-readout-frac">.00</span>';
+        var railBody = document.createElement('div');
+        railBody.className = 'rail-body';
+        var vernier = document.createElement('div');
+        vernier.className = 'rail-vernier';
+        vernier.setAttribute('aria-hidden', 'true');
+        vernier.innerHTML = '<span class="rail-progress-fill"></span><span class="rail-needle"></span>';
+        railBody.appendChild(vernier);
+        rail.appendChild(readout);
+        rail.appendChild(railBody);
+
+        var backdrop = document.createElement('div');
+        backdrop.className = 'wheel-backdrop';
+        backdrop.setAttribute('aria-hidden', 'true');
+        var initMetric = (WHEEL_METRICS[proj] && WHEEL_METRICS[proj][0]) || { num: '01', unit: '' };
+        backdrop.innerHTML = '<span class="wheel-bg-num">' + initMetric.num + '</span><span class="wheel-bg-unit">' + initMetric.unit + '</span>';
+
         list.parentNode.insertBefore(track, list);
         stage.appendChild(rail);
+        stage.appendChild(backdrop);
         stage.appendChild(list);
         track.appendChild(stage);
 
@@ -5272,9 +5498,9 @@
           var tick = document.createElement('button');
           tick.type = 'button';
           tick.className = 'rail-tick';
-          tick.innerHTML = '<span class="rail-dot" aria-hidden="true"></span><span class="rail-lbl">' + (RAIL_LABELS[k] || ('Step ' + (k + 1))) + '</span>';
+          tick.innerHTML = '<span class="rail-lbl">' + (RAIL_LABELS[k] || ('Step ' + (k + 1))) + '</span>';
           tick.addEventListener('click', function() { scrollWheelTo(proj, k); });
-          rail.appendChild(tick);
+          railBody.appendChild(tick);
 
           card.addEventListener('click', function() { scrollWheelTo(proj, k); });
           card.addEventListener('focus', function() { scrollWheelTo(proj, k); });
@@ -5337,6 +5563,50 @@
       });
 
       var current = Math.round(p);
+      var ratio = cards.length > 1 ? (p / (cards.length - 1)) : 0;
+      var isMobile = window.innerWidth <= 720;
+
+      // Update calibrated vernier needle, progress hairline & numeric readout
+      var needle = track.querySelector('.rail-needle');
+      var fill = track.querySelector('.rail-progress-fill');
+      if (needle) {
+        if (isMobile) {
+          needle.style.left = (ratio * 100).toFixed(2) + '%';
+          needle.style.top = '';
+        } else {
+          needle.style.top = (ratio * 100).toFixed(2) + '%';
+          needle.style.left = '';
+        }
+      }
+      if (fill) {
+        fill.style.transform = isMobile ? ('scaleX(' + ratio.toFixed(4) + ')') : ('scaleY(' + ratio.toFixed(4) + ')');
+      }
+      var rInt = track.querySelector('.rail-readout-int');
+      var rFrac = track.querySelector('.rail-readout-frac');
+      if (rInt && rFrac) {
+        var displayVal = (p + 1).toFixed(2).split('.');
+        rInt.textContent = '0' + displayVal[0];
+        rFrac.textContent = '.' + displayVal[1];
+      }
+
+      // Update giant editorial key-metric backdrop with subtle parallax & midpoint cross-fade
+      var bgNum = track.querySelector('.wheel-bg-num');
+      var bgUnit = track.querySelector('.wheel-bg-unit');
+      var metrics = WHEEL_METRICS[OPEN_PROJECT];
+      if (bgNum && bgUnit && metrics && metrics[current]) {
+        if (bgNum.textContent !== metrics[current].num) {
+          bgNum.textContent = metrics[current].num;
+          bgUnit.textContent = metrics[current].unit;
+        }
+        var localDelta = p - current; // -0.5 .. +0.5
+        var bgAlpha = Math.max(0.18, 1 - Math.abs(localDelta) * 1.5);
+        var bgShift = reduced ? 0 : (-localDelta * 26);
+        bgNum.style.opacity = bgAlpha.toFixed(3);
+        bgUnit.style.opacity = bgAlpha.toFixed(3);
+        bgNum.style.transform = 'translate3d(0,' + bgShift.toFixed(1) + 'px,0)';
+        bgUnit.style.transform = 'translate3d(0,' + (bgShift * 0.65).toFixed(1) + 'px,0)';
+      }
+
       track.querySelectorAll('.rail-tick').forEach(function(t, i) {
         var on = i === current;
         t.classList.toggle('is-active', on);
