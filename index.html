@@ -506,7 +506,7 @@
       background: var(--ink);
       transform: scaleX(0);
       transform-origin: left;
-      animation: heroLineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.67s forwards;
+      animation: heroLineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
     }
 
     @keyframes heroLineDraw {
@@ -559,7 +559,7 @@
       margin-bottom: 14px;
       opacity: 0;
       transform: translateY(14px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
     }
 
     .hero-name-display {
@@ -623,7 +623,7 @@
       gap: 12px;
       opacity: 0;
       transform: translateY(16px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.17s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.62s forwards;
     }
 
     .hero-sub-motto .motto-accent {
@@ -652,7 +652,7 @@
       letter-spacing: 0.05em;
       opacity: 0;
       transform: translateY(14px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.27s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.72s forwards;
     }
 
     .avail-dot {
@@ -697,7 +697,7 @@
       align-items: center;
       opacity: 0;
       transform: translateY(14px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.87s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
     }
 
     .hero-bio-text {
@@ -708,7 +708,7 @@
       font-weight: 500;
       opacity: 0;
       transform: translateY(18px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.97s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
     }
 
     .hero-bio-text strong {
@@ -723,7 +723,7 @@
       align-items: center;
       opacity: 0;
       transform: translateY(18px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.09s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.54s forwards;
     }
 
     .hero-index-zone {
@@ -732,7 +732,7 @@
       background: var(--bg-stone);
       opacity: 0;
       transform: translateY(18px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.21s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.66s forwards;
     }
 
     .hero-index-header {
@@ -821,7 +821,7 @@
       background: var(--bg-ivory);
       opacity: 0;
       transform: translateY(16px);
-      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1.33s forwards;
+      animation: heroFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.78s forwards;
     }
 
     .hero-spec-cell {
@@ -3239,24 +3239,148 @@
         display: none;
       }
     }
+      /* =================================================================
+       MINIMAL PASS (v30): fewer labels, softer lines, chart-first story mode
+       ================================================================= */
+    :root {
+      --grid-line: 1px solid rgba(18, 18, 16, 0.16);
+    }
+    .nav-link .nav-num,
+    .status-pulse {
+      display: none !important;
+    }
+
+    /* Name appears at once with one gentle fade, not letter by letter */
+    .char-inner {
+      animation: none !important;
+      transform: none !important;
+    }
+    .hero-greeting-line,
+    .hero-name-display {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.05s forwards;
+    }
+
+    /* Softer lines, no hard offset shadows */
+    .btn-brut,
+    .btn-brut:hover,
+    .btn-brut:focus-visible,
+    .btn-brut.primary,
+    .btn-brut.primary:hover,
+    .btn-brut.secondary:hover,
+    .tool-module-btn.active,
+    .tool-module-btn:hover {
+      box-shadow: none !important;
+    }
+    .btn-brut,
+    .btn-sm-brut,
+    .steps-toggle {
+      border: 1px solid var(--ink);
+    }
+    .project-story-block {
+      border-bottom: 1px solid rgba(18, 18, 16, 0.16);
+    }
+    .narrative-step-card {
+      border: 1px solid rgba(18, 18, 16, 0.12);
+      border-left: 3px solid transparent;
+      background: transparent;
+    }
+    .narrative-step-card.active-step {
+      border-left: 3px solid var(--coral);
+      background: var(--bg-stone);
+      box-shadow: none;
+      transform: none;
+    }
+
+    /* Dashboard header: plain project name and one mode button */
+    .wb-active-work-header {
+      background: var(--panel-bg);
+      color: var(--ivory-text);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .wb-mode-btn {
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ivory-text);
+      background: transparent;
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .wb-mode-btn:hover,
+    .wb-mode-btn:focus-visible {
+      border-color: var(--coral);
+      color: var(--coral);
+    }
+
+    /* Story mode: hide the controls, keep the chart */
+    #stickyWorkbench.story-mode .wb-topbar,
+    #stickyWorkbench.story-mode .dash-control-bar,
+    #stickyWorkbench.story-mode .sim-slider-grid,
+    #stickyWorkbench.story-mode .viz-subtitle,
+    #stickyWorkbench.story-mode .wb-data-badge,
+    #stickyWorkbench.story-mode .viz-header .filter-pill-group {
+      display: none !important;
+    }
+
+    /* Story mode: centre the chart in the space the controls used to take */
+    #stickyWorkbench.story-mode .dash-viz-card {
+      justify-content: flex-start;
+    }
+    #stickyWorkbench.story-mode .dash-viz-card > :not(.viz-header) {
+      margin-top: auto;
+      margin-bottom: auto;
+    }
+
+    /* Story mode: grey everything except the point the text is about */
+    #stickyWorkbench.story-mode .interactive-bar-list:has(.ibar-row.selected) .ibar-row:not(.selected) .ibar-fill {
+      background: #4A4843;
+    }
+    #stickyWorkbench.story-mode .interactive-bar-list:has(.ibar-row.selected) .ibar-row:not(.selected) .ibar-name,
+    #stickyWorkbench.story-mode .interactive-bar-list:has(.ibar-row.selected) .ibar-row:not(.selected) .ibar-score {
+      color: var(--ivory-muted);
+    }
+    #stickyWorkbench.story-mode .interactive-bar-list .ibar-row.selected .ibar-fill {
+      background: var(--coral);
+    }
+    #stickyWorkbench.story-mode .month-chart-stage:has(.active-month) .month-col:not(.active-month) .m-bar-cases {
+      background: #4A4843;
+    }
+    #stickyWorkbench.story-mode .month-col.active-month .m-bar-cases {
+      background: var(--coral);
+    }
+    #stickyWorkbench.story-mode .m-bar-rain {
+      background: var(--ivory-muted);
+      opacity: 0.35;
+    }
+    .ibar-fill,
+    .m-bar-cases,
+    .m-bar-rain {
+      transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s ease, background-color 0.35s ease, opacity 0.35s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-greeting-line,
+      .hero-name-display {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main portfolio content</a>
   <div class="paper-grain" aria-hidden="true"></div>
-
-  <!-- LANDING PAGE ENTRANCE CURTAIN -->
-  <div class="landing-curtain" id="landingCurtain" aria-hidden="true">
-    <div class="curtain-panel top">
-      <span class="curtain-brand">RESHAD HRIDDO</span>
-      <span class="curtain-counter" id="curtainCounter">00%</span>
-    </div>
-    <div class="curtain-rule"></div>
-    <div class="curtain-panel bottom">
-      <span class="curtain-sub">BUSINESS ANALYTICS PORTFOLIO</span>
-      <span class="curtain-sub">DHAKA, BD // 23.8103° N</span>
-    </div>
-  </div>
 
   <!-- TOP ARCHITECTURAL NAVIGATION BAR -->
   <header class="site-header" role="banner">
@@ -3265,9 +3389,8 @@
         <span class="brand-dot"></span>
         <span>RESHAD HRIDDO</span>
       </a>
-      <div class="header-cell header-coords" aria-label="Location telemetry">
-        <span class="status-pulse"></span>
-        <span>DHAKA, BD // 23.8103° N, 90.4125° E</span>
+      <div class="header-cell header-coords" aria-label="Location">
+        <span>Dhaka, Bangladesh</span>
       </div>
       <nav class="header-nav" aria-label="Primary Portfolio Navigation">
         <a href="#hero" class="nav-link active" data-sec="hero"><span class="nav-num">01</span>INTRO</a>
@@ -3390,7 +3513,7 @@
               <span class="idx-title">Multimodal Cashless Public Transit</span>
               <span class="idx-meta">2026–2027, Fall • BBA Capstone Project • Urban Mobility, Survey Analysis &amp; Fare-Split Simulator</span>
             </div>
-            <span class="idx-action">ACTIVE IN WORKBENCH →</span>
+            <span class="idx-action">Now showing</span>
           </button>
 
           <button type="button" class="project-index-row" id="idxRow-climalert" onclick="jumpToProject('climalert')">
@@ -3399,7 +3522,7 @@
               <span class="idx-title">ClimAlert: Public Health Surveillance Dashboard</span>
               <span class="idx-meta">2025–2026, Spring • Analytics in Healthcare &amp; Medical Industries • Google Looker Studio (720 Records)</span>
             </div>
-            <span class="idx-action">INSPECT DASHBOARD →</span>
+            <span class="idx-action">View →</span>
           </button>
 
           <button type="button" class="project-index-row" id="idxRow-tourmate" onclick="jumpToProject('tourmate')">
@@ -3408,7 +3531,7 @@
               <span class="idx-title">Tourmate: AI-Powered Trip Planner &amp; Travel Website</span>
               <span class="idx-meta">2025–2026, Fall • AI in Business • A-to-Z Bangla/English Itinerary Engine &amp; Group Cost Splitter</span>
             </div>
-            <span class="idx-action">LAUNCH PLANNER →</span>
+            <span class="idx-action">View →</span>
           </button>
 
           <button type="button" class="project-index-row" id="idxRow-airline" onclick="jumpToProject('airline')">
@@ -3417,7 +3540,7 @@
               <span class="idx-title">Airline Passenger Satisfaction Analysis</span>
               <span class="idx-meta">2025–2026, Spring • Team Project • Google Data Studio (129,880 Responses)</span>
             </div>
-            <span class="idx-action">INSPECT PROJECT →</span>
+            <span class="idx-action">View →</span>
           </button>
         </div>
       </div>
@@ -3742,14 +3865,11 @@
 
         <!-- RIGHT COLUMN: STICKY INTERACTIVE ANALYTICS WORKBENCH -->
         <div class="scrolly-right-track" id="scrollyRightTrack">
-        <aside class="scrolly-sticky-col" id="stickyWorkbench" aria-label="Interactive Project Dashboard Preview">
+        <aside class="scrolly-sticky-col story-mode" id="stickyWorkbench" aria-label="Interactive Project Dashboard Preview">
           <!-- Active Work Indicator Header -->
           <div class="wb-active-work-header" id="wbActiveWorkHeader">
-            <span id="wbActiveWorkTitle">ACTIVE WORK 01 // MULTIMODAL CASHLESS PUBLIC TRANSIT</span>
-            <span id="wbActiveStepBadge">STEP 1 OF 4 // THE PROBLEM</span>
-            <div class="wb-scroll-progress-track" aria-hidden="true">
-              <div class="wb-scroll-progress-fill" id="wbScrollProgressFill"></div>
-            </div>
+            <span id="wbActiveWorkTitle">Multimodal Cashless Public Transit</span>
+            <button type="button" class="wb-mode-btn" id="wbModeBtn" onclick="toggleWorkbenchMode()">Explore it yourself →</button>
           </div>
           <!-- Top Bar: Project Switcher + Explore Mode Lock + Reset -->
           <div class="wb-topbar">
@@ -4674,8 +4794,32 @@
       }
     }
 
+    // Story mode: the dashboard shows one clean chart that follows the text.
+    // Explore mode: tabs, filters, sliders and reset appear so readers can try it themselves.
+    function setWorkbenchMode(mode) {
+      var wb = document.getElementById('stickyWorkbench');
+      if (!wb) return;
+      var story = mode === 'story';
+      var btn = document.getElementById('wbModeBtn');
+      if (btn) btn.textContent = story ? 'Explore it yourself →' : '← Back to the story';
+      if (wb.classList.contains('story-mode') === story) return;
+      wb.classList.toggle('story-mode', story);
+      if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
+    }
+
+    function toggleWorkbenchMode() {
+      var wb = document.getElementById('stickyWorkbench');
+      if (wb && wb.classList.contains('story-mode')) {
+        SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 900;
+        setWorkbenchMode('explore');
+      } else {
+        triggerStoryStep(LAST_SYNCED_PROJ || WB_STATE.activeProject || 'transit', LAST_SYNCED_STEP || 1, false);
+      }
+    }
+
     function activateExploreModeFor(proj) {
       openWorkbenchFor(proj);
+      setWorkbenchMode('explore');
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
       SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
@@ -4712,10 +4856,10 @@
     }
 
     var WORK_TITLES = {
-      transit: 'ACTIVE WORK 01 // MULTIMODAL CASHLESS PUBLIC TRANSIT',
-      climalert: 'ACTIVE WORK 02 // CLIMALERT: PUBLIC HEALTH SURVEILLANCE DASHBOARD',
-      tourmate: 'ACTIVE WORK 03 // TOURMATE: AI-POWERED TRIP PLANNER & TRAVEL WEBSITE',
-      airline: 'ACTIVE WORK 04 // AIRLINE PASSENGER SATISFACTION ANALYSIS'
+      transit: 'Multimodal Cashless Public Transit',
+      climalert: 'ClimAlert: Public Health Surveillance',
+      tourmate: 'Tourmate: AI Trip Planner',
+      airline: 'Airline Passenger Satisfaction'
     };
 
     var STEP_LABELS = {
@@ -4756,7 +4900,7 @@
           idxRow.classList.toggle('active', p === proj);
           var actSpan = idxRow.querySelector('.idx-action');
           if (actSpan) {
-            actSpan.textContent = p === proj ? 'ACTIVE IN WORKBENCH ●' : 'INSPECT PROJECT →';
+            actSpan.textContent = p === proj ? 'Now showing' : 'View →';
           }
         }
       });
@@ -6016,6 +6160,7 @@
     // SCROLLYTELLING ENGINE (INTERSECTION OBSERVER + STEP TRIGGERS)
     // =================================================================
     function triggerStoryStep(proj, stepNum, isManualCardClick) {
+      setWorkbenchMode('story');
       // Highlight active narrative card
       var allCards = document.querySelectorAll('.narrative-step-card');
       allCards.forEach(function(c) {
