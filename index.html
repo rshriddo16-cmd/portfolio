@@ -3483,18 +3483,20 @@
     .cryptex-ring.is-aligned .ring-cur {
       color: var(--coral);
     }
-    #selected-work .chart-cover {
+    #selected-work .ledger-row {
       opacity: 0.18;
       transform: translateY(18px);
       transition:
         opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
         transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 0.2s ease;
+        background-color 0.2s ease,
+        border-left-color 0.2s ease,
+        padding-left 0.2s ease;
     }
-    #selected-work .chart-cover:nth-child(2) { transition-delay: 55ms, 55ms, 0ms; }
-    #selected-work .chart-cover:nth-child(3) { transition-delay: 110ms, 110ms, 0ms; }
-    #selected-work .chart-cover:nth-child(4) { transition-delay: 165ms, 165ms, 0ms; }
-    #selected-work.cryptex-aligned .chart-cover {
+    #selected-work .ledger-row:nth-child(2) { transition-delay: 55ms, 55ms, 0ms, 0ms, 0ms; }
+    #selected-work .ledger-row:nth-child(3) { transition-delay: 110ms, 110ms, 0ms, 0ms, 0ms; }
+    #selected-work .ledger-row:nth-child(4) { transition-delay: 165ms, 165ms, 0ms, 0ms, 0ms; }
+    #selected-work.cryptex-aligned .ledger-row {
       opacity: 1;
       transform: translateY(0);
     }
@@ -3509,194 +3511,213 @@
     }
 
     /* =================================================================
-       PROJECT COVERS: each project's own chart is its cover (v32)
+       INTERACTIVE EDITORIAL LEDGER + LIVE PREVIEW STAGE (v39)
        ================================================================= */
-    .cover-grid {
+    .ledger-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      min-width: 0;
+      grid-template-columns: 1.15fr 0.85fr;
+      border-bottom: var(--grid-line);
+      background: var(--bg-ivory);
     }
-    .chart-cover {
+    .ledger-left {
+      border-right: var(--grid-line);
       display: flex;
       flex-direction: column;
+      min-width: 0;
+    }
+    .ledger-head {
+      padding: 28px 32px 22px;
+      border-bottom: var(--grid-line);
+      background: var(--bg-stone);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .ledger-head .work-section-title {
+      font-size: clamp(2.8rem, 4.5vw, 4rem);
+      line-height: 0.88;
+    }
+    .ledger-sub {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      color: var(--ink-soft);
+      max-width: 34ch;
+      line-height: 1.5;
+      text-align: right;
+    }
+    .ledger-rows {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .ledger-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto 28px;
+      align-items: center;
       gap: 16px;
-      padding: 32px 26px 28px;
+      width: 100%;
+      padding: 22px 32px;
       border: 0;
-      border-left: var(--grid-line);
+      border-bottom: var(--grid-line);
+      border-left: 4px solid transparent;
       background: transparent;
       color: var(--ink);
       text-align: left;
       cursor: pointer;
-      position: relative;
-      transition: background-color 0.2s ease;
     }
-    .chart-cover:first-child {
-      border-left: 0;
+    .ledger-row:last-child {
+      border-bottom: 0;
     }
-    .chart-cover:hover,
-    .chart-cover.is-open {
+    .ledger-row:hover,
+    .ledger-row.is-previewing,
+    .ledger-row.is-open,
+    .ledger-row:focus-visible {
       background: var(--bg-stone);
+      border-left-color: var(--coral);
+      padding-left: 38px;
     }
-    .chart-cover:focus-visible {
+    .ledger-row:focus-visible {
       outline: 2px solid var(--coral);
       outline-offset: -2px;
     }
-    .chart-cover.is-open::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--coral);
-    }
-    .cover-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-muted);
-    }
-    .cover-meta-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .cover-steps {
-      font-size: 0.58rem;
-      letter-spacing: 0.08em;
-      color: var(--taupe);
-      white-space: nowrap;
-      transition: color 0.2s ease;
-    }
-    .chart-cover:hover .cover-steps,
-    .chart-cover:focus-visible .cover-steps,
-    .chart-cover.is-open .cover-steps {
-      color: var(--coral);
-    }
-    .cover-num {
-      color: var(--coral-dark);
-      font-weight: 700;
-    }
-    .cover-chart {
-      display: block;
-    }
-    .cover-chart svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      overflow: visible;
-    }
-    .cover-headline {
-      font-family: var(--font-sans);
-      font-size: 1.05rem;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--ink-soft);
-      transition: color 0.2s ease;
-    }
-    .chart-cover:hover .cover-headline,
-    .chart-cover:focus-visible .cover-headline {
-      color: var(--ink);
-    }
-    .cover-sub {
-      margin-top: auto;
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-    }
-    .cover-foot {
-      padding-top: 12px;
-      border-top: 1px solid rgba(31, 27, 22, 0.13);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .cover-action {
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-      transition: color 0.2s ease;
-    }
-    .cover-btn-box {
-      width: 24px;
-      height: 24px;
-      border: 1px solid rgba(31, 27, 22, 0.32);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .ledger-num {
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      line-height: 1;
-      color: var(--ink);
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-      flex-shrink: 0;
+      font-weight: 700;
+      color: var(--coral-dark);
     }
-    .chart-cover:hover .cover-action,
-    .chart-cover:focus-visible .cover-action,
-    .chart-cover.is-open .cover-action {
+    .ledger-name {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .ledger-takeaway {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .ledger-stat {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-ivory);
+      border: 1px solid rgba(31, 27, 22, 0.2);
+      padding: 5px 11px;
+      white-space: nowrap;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    .ledger-row.is-previewing .ledger-stat,
+    .ledger-row.is-open .ledger-stat {
+      border-color: var(--coral);
       color: var(--coral);
     }
-    .chart-cover:hover .cover-btn-box,
-    .chart-cover:focus-visible .cover-btn-box,
-    .chart-cover.is-open .cover-btn-box {
-      background: var(--coral);
-      border-color: var(--coral);
-      color: var(--bg-ivory);
-      transform: translate(2px, 2px);
+    .ledger-arrow {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .ledger-row.is-previewing .ledger-arrow,
+    .ledger-row.is-open .ledger-arrow {
+      color: var(--coral);
+      transform: translateX(4px);
     }
 
-    /* Chart marks: quiet parchment, one brick terracotta focal point */
-    .cv-bar {
-      fill: #D8CFC0;
-      transform-box: fill-box;
-      transform-origin: bottom;
-      transition: fill 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .ledger-stage {
+      background: var(--ink);
+      color: var(--bg-ivory);
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      min-width: 0;
     }
-    .chart-cover:hover .cv-bar,
-    .chart-cover:focus-visible .cv-bar {
-      fill: #C8BDA9;
-      transform: scaleY(1.05);
+    .ledger-st-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
-    .cv-hi {
-      fill: var(--coral);
-      transform-box: fill-box;
-      transform-origin: bottom;
-      transition: fill 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .ledger-st-big {
+      font-family: var(--font-display);
+      font-size: clamp(3.4rem, 5vw, 4.6rem);
+      font-weight: 900;
+      line-height: 0.88;
+      color: #D96B52;
+      margin-top: 10px;
     }
-    .chart-cover:hover .cv-hi,
-    .chart-cover:focus-visible .cv-hi {
-      fill: var(--coral-dark);
-      transform: scaleY(1.09);
+    .ledger-st-head {
+      font-family: var(--font-sans);
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--bg-ivory);
+      margin-top: 10px;
     }
-    #cover-tourmate .cv-bar,
-    #cover-tourmate .cv-hi {
-      transform-origin: left center;
+    .ledger-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    #cover-tourmate:hover .cv-bar,
-    #cover-tourmate:focus-visible .cv-bar {
-      transform: scaleX(1.03);
+    .ledger-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
     }
-    #cover-tourmate:hover .cv-hi,
-    #cover-tourmate:focus-visible .cv-hi {
-      transform: scaleX(1.18);
+    .ledger-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #D8D0C3;
     }
-    .cv-line { fill: none; stroke: var(--taupe); stroke-width: 1.5; stroke-dasharray: 3 3; }
-    .cv-axis { stroke: rgba(31, 27, 22, 0.22); stroke-width: 1; }
-    .cv-lbl,
-    .cv-key { fill: var(--ink-muted); font-family: var(--font-sans); font-size: 9.5px; font-weight: 500; }
-    .cv-key { font-size: 8.5px; }
-    .cv-val { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; }
-    .cv-val-hi { fill: var(--coral-dark); }
+    .ledger-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.11);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ledger-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ledger-cta {
+      align-self: flex-start;
+      border: 0;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      background: #D96B52;
+      color: #FFFFFF;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .ledger-cta:hover,
+    .ledger-cta:focus-visible {
+      background: var(--coral);
+      transform: translateY(-1px);
+    }
 
     /* The morph between the cover chart and the dashboard */
     ::view-transition-group(project-morph) {
@@ -3781,28 +3802,51 @@
       animation: fileFold 0.3s cubic-bezier(0.55, 0, 0.75, 0.2) both;
     }
 
-    @media (max-width: 1120px) {
-      .cover-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    @media (max-width: 1020px) {
+      .ledger-grid {
+        grid-template-columns: 1fr;
       }
-      .chart-cover:nth-child(odd) {
-        border-left: 0;
+      .ledger-left {
+        border-right: 0;
+        border-bottom: var(--grid-line);
       }
-      .chart-cover:nth-child(n+3) {
-        border-top: var(--grid-line);
+      .ledger-sub {
+        text-align: left;
+        max-width: none;
       }
     }
     @media (max-width: 720px) {
-      .cover-grid {
-        grid-template-columns: 1fr;
+      .ledger-grid {
+        overflow-x: hidden;
       }
-      .chart-cover {
-        border-left: 0;
+      .ledger-head {
+        padding: 22px 20px 18px;
+      }
+      .ledger-row {
+        padding: 16px 20px;
+        grid-template-columns: 28px minmax(0, 1fr);
+        gap: 6px 12px;
+      }
+      .ledger-row:hover,
+      .ledger-row.is-previewing,
+      .ledger-row.is-open,
+      .ledger-row:focus-visible {
+        padding-left: 24px;
+      }
+      .ledger-stat {
+        grid-column: 2;
+        justify-self: start;
+        margin-top: 4px;
+      }
+      .ledger-arrow {
+        display: none;
+      }
+      .ledger-stage {
         padding: 24px 20px;
-        gap: 12px;
       }
-      .chart-cover + .chart-cover {
-        border-top: var(--grid-line);
+      .ledger-st-top {
+        flex-wrap: wrap;
+        gap: 6px 12px;
       }
       .open-file-bar {
         padding: 12px 20px;
@@ -3813,9 +3857,10 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .chart-cover,
-      .cv-bar,
-      .cv-hi {
+      .ledger-row,
+      .ledger-arrow,
+      .ledger-fill,
+      .ledger-cta {
         transition: none;
       }
     }
@@ -4317,50 +4362,84 @@
         </div>
       </div>
 
-      <!-- Brutalist Numbered Project Index -->
-      <div class="work-intro-grid">
-        <div class="work-intro-left">
-          <div>
-            <div style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--coral-dark);margin-bottom:8px;">
-              / PROJECTS
+      <!-- Interactive Editorial Ledger + Live Preview Stage -->
+      <div class="ledger-grid">
+        <div class="ledger-left">
+          <div class="ledger-head">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.74rem;font-weight:700;color:var(--coral-dark);margin-bottom:6px;">
+                / PROJECTS · 01–04
+              </div>
+              <h2 id="work-heading" class="work-section-title">SELECTED<br/>WORK</h2>
             </div>
-            <h2 id="work-heading" class="work-section-title">SELECTED<br/>WORK</h2>
+            <p class="ledger-sub">
+              Hover any project to preview its core finding on the stage. Click to unfold its full 4-step story &amp; interactive dashboard.
+            </p>
           </div>
-          <p style="font-size:0.93rem;color:var(--ink-soft);line-height:1.55;">
-            Four projects, each shown through its own data. Click a chart to open the full story. As you scroll, its dashboard follows along, or click <strong>Try the dashboard</strong> to use it yourself. The dashboards are simplified versions built from each project’s real figures.
-          </p>
+
+          <div class="ledger-rows" role="group" aria-label="Projects. Hover to preview, click to open its story and dashboard.">
+            <button type="button" class="ledger-row chart-cover is-previewing" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('transit')">
+              <span class="ledger-num">01</span>
+              <span>
+                <span class="ledger-name">Multimodal Cashless Public Transit</span>
+                <span class="ledger-takeaway">Easy to use, yet satisfaction collapses to 1.57/5</span>
+              </span>
+              <span class="ledger-stat">1.57 / 5</span>
+              <span class="ledger-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="ledger-row chart-cover" data-proj="climalert" id="cover-climalert" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('climalert')">
+              <span class="ledger-num">02</span>
+              <span>
+                <span class="ledger-name">ClimAlert Public Health Surveillance</span>
+                <span class="ledger-takeaway">Dengue peaks 6–8 weeks after heavy monsoon rain</span>
+              </span>
+              <span class="ledger-stat">2,890 PEAK</span>
+              <span class="ledger-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="ledger-row chart-cover" data-proj="tourmate" id="cover-tourmate" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('tourmate')">
+              <span class="ledger-num">03</span>
+              <span>
+                <span class="ledger-name">Tourmate AI Group Trip Planner</span>
+                <span class="ledger-takeaway">Bangla/English prompt → itinerary + bKash split</span>
+              </span>
+              <span class="ledger-stat">BDT 2.25M</span>
+              <span class="ledger-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="ledger-row chart-cover" data-proj="airline" id="cover-airline" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('airline')">
+              <span class="ledger-num">04</span>
+              <span>
+                <span class="ledger-name">Airline Passenger Satisfaction</span>
+                <span class="ledger-takeaway">69% Business satisfied vs. only 19% in Economy</span>
+              </span>
+              <span class="ledger-stat">129,880 ROWS</span>
+              <span class="ledger-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
 
-        <div class="cover-grid" role="group" aria-label="Projects. Choose one to open its story and dashboard.">
-          <button type="button" class="chart-cover" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('transit')">
-            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">01</span>Cashless transit</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
-            <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-bar" x="15.8" y="42.1" width="26" height="61.9" rx="2"/><text class="cv-val" x="28.8" y="37.1" text-anchor="middle">3.60</text><text class="cv-lbl" x="28.8" y="120" text-anchor="middle">Ease</text><rect class="cv-bar" x="61.4" y="42.9" width="26" height="61.1" rx="2"/><text class="cv-val" x="74.4" y="37.9" text-anchor="middle">3.55</text><text class="cv-lbl" x="74.4" y="120" text-anchor="middle">Time</text><rect class="cv-bar" x="107.0" y="43.8" width="26" height="60.2" rx="2"/><text class="cv-val" x="120.0" y="38.8" text-anchor="middle">3.50</text><text class="cv-lbl" x="120.0" y="120" text-anchor="middle">Disputes</text><rect class="cv-bar" x="152.6" y="54.1" width="26" height="49.9" rx="2"/><text class="cv-val" x="165.6" y="49.1" text-anchor="middle">2.90</text><text class="cv-lbl" x="165.6" y="120" text-anchor="middle">Drivers</text><rect class="cv-hi" x="198.2" y="77.0" width="26" height="27.0" rx="2"/><text class="cv-val cv-val-hi" x="211.2" y="72.0" text-anchor="middle">1.57</text><text class="cv-lbl" x="211.2" y="120" text-anchor="middle">Overall</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
-            <span class="cover-headline">Easy to use, yet satisfaction is only 1.57 out of 5</span>
-            <span class="cover-sub">Capstone · 2026–27</span>
-            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
+        <aside class="ledger-stage" id="ledgerStage" aria-live="polite">
+          <div>
+            <div class="ledger-st-top">
+              <span id="ledgerTag">01 // CAPSTONE · 2026–27</span>
+              <span>4-STEP STORY + DASHBOARD</span>
+            </div>
+            <div class="ledger-st-big" id="ledgerBig">1.57 / 5</div>
+            <div class="ledger-st-head" id="ledgerHead">Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses &amp; rickshaws.</div>
+          </div>
+
+          <div class="ledger-bars" id="ledgerBars">
+            <div class="ledger-bar-item"><div class="ledger-bar-meta"><span>Perceived Ease</span><span>3.60 / 5</span></div><div class="ledger-track"><div class="ledger-fill" style="width:72%;background:#C2A878"></div></div></div>
+            <div class="ledger-bar-item"><div class="ledger-bar-meta"><span>Time Saved</span><span>3.55 / 5</span></div><div class="ledger-track"><div class="ledger-fill" style="width:71%;background:#8A8074"></div></div></div>
+            <div class="ledger-bar-item"><div class="ledger-bar-meta"><span>Overall Satisfaction</span><span>1.57 / 5</span></div><div class="ledger-track"><div class="ledger-fill" style="width:31%;background:#D96B52"></div></div></div>
+          </div>
+
+          <button type="button" class="ledger-cta" id="ledgerOpenBtn" onclick="openActiveLedgerProject()">
+            OPEN STORY &amp; INTERACTIVE WORKBENCH ↘
           </button>
-          <button type="button" class="chart-cover" data-proj="climalert" id="cover-climalert" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('climalert')">
-            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">02</span>ClimAlert</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
-            <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-bar" x="4.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="10" y="120" text-anchor="middle">J</text><rect class="cv-bar" x="24.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="30" y="120" text-anchor="middle">F</text><rect class="cv-bar" x="44.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="50" y="120" text-anchor="middle">M</text><rect class="cv-bar" x="64.0" y="102.5" width="12" height="1.5" rx="2"/><text class="cv-lbl" x="70" y="120" text-anchor="middle">A</text><rect class="cv-bar" x="84.0" y="100.2" width="12" height="3.8" rx="2"/><text class="cv-lbl" x="90" y="120" text-anchor="middle">M</text><rect class="cv-bar" x="104.0" y="90.8" width="12" height="13.2" rx="2"/><text class="cv-lbl" x="110" y="120" text-anchor="middle">J</text><rect class="cv-bar" x="124.0" y="59.5" width="12" height="44.5" rx="2"/><text class="cv-lbl" x="130" y="120" text-anchor="middle">J</text><rect class="cv-hi" x="144.0" y="26.0" width="12" height="78.0" rx="2"/><text class="cv-lbl" x="150" y="120" text-anchor="middle">A</text><rect class="cv-bar" x="164.0" y="32.7" width="12" height="71.3" rx="2"/><text class="cv-lbl" x="170" y="120" text-anchor="middle">S</text><rect class="cv-bar" x="184.0" y="61.4" width="12" height="42.6" rx="2"/><text class="cv-lbl" x="190" y="120" text-anchor="middle">O</text><rect class="cv-bar" x="204.0" y="90.8" width="12" height="13.2" rx="2"/><text class="cv-lbl" x="210" y="120" text-anchor="middle">N</text><rect class="cv-bar" x="224.0" y="100.4" width="12" height="3.6" rx="2"/><text class="cv-lbl" x="230" y="120" text-anchor="middle">D</text><polyline class="cv-line" points="10,102.8 30,101.3 50,96.3 70,84.7 90,63.2 110,47.6 130,43.2 150,49.9 170,60.2 190,79.5 210,98.8 230,102.5"/><text class="cv-val cv-val-hi" x="150" y="21" text-anchor="middle">2,890</text><line class="cv-line" x1="2" y1="8" x2="16" y2="8"/><text class="cv-key" x="20" y="11">rainfall</text><rect class="cv-bar" x="62" y="4" width="8" height="8" rx="1"/><text class="cv-key" x="74" y="11">dengue cases</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
-            <span class="cover-headline">Dengue peaks 6–8 weeks after heavy rain</span>
-            <span class="cover-sub">Healthcare analytics · 2025–26</span>
-            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
-          </button>
-          <button type="button" class="chart-cover" data-proj="tourmate" id="cover-tourmate" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('tourmate')">
-            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">03</span>Tourmate</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
-            <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><text class="cv-lbl" x="2" y="14">Whole market</text><text class="cv-val" x="238" y="14" text-anchor="end">BDT 150M</text><rect class="cv-bar" x="2" y="19" width="236.0" height="16" rx="2"/><text class="cv-lbl" x="2" y="52">Reachable online</text><text class="cv-val" x="238" y="52" text-anchor="end">BDT 75M</text><rect class="cv-bar" x="2" y="57" width="118.0" height="16" rx="2"/><text class="cv-lbl" x="2" y="90">Year-one target</text><text class="cv-val cv-val-hi" x="238" y="90" text-anchor="end">BDT 2.25M</text><rect class="cv-hi" x="2" y="95" width="4.0" height="16" rx="2"/></svg></span>
-            <span class="cover-headline">A realistic first-year target: BDT 2.25M</span>
-            <span class="cover-sub">AI in business · 2025–26</span>
-            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
-          </button>
-          <button type="button" class="chart-cover" data-proj="airline" id="cover-airline" aria-expanded="false" aria-controls="openFileArea" onclick="openProjectFromCover('airline')">
-            <span class="cover-meta"><span class="cover-meta-title"><span class="cover-num">04</span>Airline satisfaction</span><span class="cover-steps" aria-hidden="true">●○○○ 4 STEPS</span></span>
-            <span class="cover-chart"><svg viewBox="0 0 240 130" aria-hidden="true" focusable="false"><rect class="cv-hi" x="16.0" y="44.3" width="48" height="59.7" rx="2"/><text class="cv-val cv-val-hi" x="40" y="39.3" text-anchor="middle">69%</text><text class="cv-lbl" x="40" y="120" text-anchor="middle">Business</text><rect class="cv-bar" x="96.0" y="82.8" width="48" height="21.2" rx="2"/><text class="cv-val" x="120" y="77.8" text-anchor="middle">25%</text><text class="cv-lbl" x="120" y="120" text-anchor="middle">Eco Plus</text><rect class="cv-bar" x="176.0" y="87.8" width="48" height="16.2" rx="2"/><text class="cv-val" x="200" y="82.8" text-anchor="middle">19%</text><text class="cv-lbl" x="200" y="120" text-anchor="middle">Economy</text><line class="cv-axis" x1="2" y1="104" x2="238" y2="104"/></svg></span>
-            <span class="cover-headline">69% of Business passengers are satisfied, 19% in Economy</span>
-            <span class="cover-sub">Team project · 2025–26</span>
-            <span class="cover-foot"><span class="cover-action">Open story &amp; dashboard</span><span class="cover-btn-box" aria-hidden="true">↘</span></span>
-          </button>
-        </div>
+        </aside>
       </div>
 
       <!-- OPEN FILE: the chosen project's story and dashboard unfold here -->
@@ -5568,6 +5647,7 @@
         cv.classList.toggle('is-open', on);
         cv.setAttribute('aria-expanded', on ? 'true' : 'false');
       });
+      if (typeof previewLedgerProject === 'function') previewLedgerProject(proj);
       bar.hidden = false;
       document.getElementById('openFileName').textContent = PROJECT_FILE_NAMES[proj] || '';
 
@@ -5870,6 +5950,81 @@
       var block = document.getElementById('project-block-' + proj);
       return block ? block.querySelector('.story-block-header') : null;
     }
+
+    var ACTIVE_LEDGER_PROJ = 'transit';
+    var LEDGER_PREVIEW_DATA = {
+      transit: {
+        tag: '01 // CAPSTONE · 2026–27',
+        big: '1.57 / 5',
+        head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
+        bars: [
+          ['Perceived Ease', '3.60 / 5', 72, '#C2A878'],
+          ['Time Saved', '3.55 / 5', 71, '#8A8074'],
+          ['Overall Satisfaction', '1.57 / 5', 31, '#D96B52']
+        ]
+      },
+      climalert: {
+        tag: '02 // HEALTHCARE ANALYTICS · 2025–26',
+        big: '2,890',
+        head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
+        bars: [
+          ['Dengue ↔ Rainfall Lag', 'r = +0.82', 82, '#D96B52'],
+          ['Nipah ↔ Cold Temp', 'r = -0.78', 78, '#C2A878'],
+          ['Pneumonia ↔ Cold Temp', 'r = -0.72', 72, '#8A8074']
+        ]
+      },
+      tourmate: {
+        tag: '03 // AI IN BUSINESS · 2025–26',
+        big: 'BDT 2.25M',
+        head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
+        bars: [
+          ['Domestic Travel Share', '97.7%', 98, '#C2A878'],
+          ['Group / Family Trips', '~70%', 70, '#D96B52'],
+          ['SAM Digital Adoption', '50%', 50, '#8A8074']
+        ]
+      },
+      airline: {
+        tag: '04 // TEAM PROJECT · 2025–26',
+        big: '69% vs 19%',
+        head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
+        bars: [
+          ['Business Class Satisfied', '69.4%', 69, '#D96B52'],
+          ['Online Boarding Link', 'r = 0.50', 50, '#C2A878'],
+          ['Economy Class Satisfied', '18.8%', 19, '#8A8074']
+        ]
+      }
+    };
+
+    function previewLedgerProject(proj) {
+      var d = LEDGER_PREVIEW_DATA[proj];
+      if (!d) return;
+      ACTIVE_LEDGER_PROJ = proj;
+      document.querySelectorAll('.ledger-row').forEach(function(r) {
+        r.classList.toggle('is-previewing', r.getAttribute('data-proj') === proj);
+      });
+      var tagEl = document.getElementById('ledgerTag');
+      var bigEl = document.getElementById('ledgerBig');
+      var headEl = document.getElementById('ledgerHead');
+      var barsEl = document.getElementById('ledgerBars');
+      if (tagEl) tagEl.textContent = d.tag;
+      if (bigEl) bigEl.textContent = d.big;
+      if (headEl) headEl.textContent = d.head;
+      if (barsEl) {
+        barsEl.innerHTML = d.bars.map(function(b) {
+          return '<div class="ledger-bar-item"><div class="ledger-bar-meta"><span>' + b[0] + '</span><span>' + b[1] + '</span></div><div class="ledger-track"><div class="ledger-fill" style="width:' + b[2] + '%;background:' + b[3] + '"></div></div></div>';
+        }).join('');
+      }
+    }
+
+    function openActiveLedgerProject() {
+      openProjectFromCover(ACTIVE_LEDGER_PROJ || 'transit');
+    }
+
+    document.querySelectorAll('.ledger-row').forEach(function(row) {
+      var proj = row.getAttribute('data-proj');
+      row.addEventListener('mouseenter', function() { previewLedgerProject(proj); });
+      row.addEventListener('focus', function() { previewLedgerProject(proj); });
+    });
 
     function openProjectFromCover(proj) {
       var chart = document.querySelector('#cover-' + proj + ' .cover-chart');
