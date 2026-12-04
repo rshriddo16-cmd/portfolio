@@ -3519,9 +3519,6 @@
         --sa-step-h: 42svh;
       }
     }
-    #selected-work.has-open-file .sa-scroll-track {
-      height: auto;
-    }
     .ledger-grid.sa-sticky-stage {
       position: sticky;
       top: var(--header-h);
@@ -3535,11 +3532,6 @@
       gap: 40px;
       border-bottom: var(--grid-line);
       overflow-x: clip;
-    }
-    #selected-work.has-open-file .ledger-grid.sa-sticky-stage {
-      position: relative;
-      top: auto;
-      min-height: 0;
     }
     .sa-top-bar {
       position: absolute;
@@ -3817,23 +3809,12 @@
       transform: translateX(2px);
     }
 
-    /* The morph between the cover chart and the dashboard */
-    ::view-transition-group(project-morph) {
-      animation-duration: 0.55s;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    /* =================================================================
+       ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
+       ================================================================= */
+    body.work-overlay-open {
+      overflow: hidden;
     }
-    ::view-transition-old(project-morph),
-    ::view-transition-new(project-morph) {
-      height: 100%;
-      object-fit: cover;
-      object-position: top;
-    }
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation-duration: 0.3s;
-    }
-
-    /* Nothing open: only the covers show */
     #selected-work:not(.has-open-file) .scrolly-workspace {
       display: none;
     }
@@ -3844,60 +3825,169 @@
       border-bottom: none;
     }
 
-
-    /* Bar above the open project, with the Fold button */
-    .open-file-bar {
+    .work-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9600;
+      background: rgba(20, 17, 14, 0.72);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.36s ease;
+    }
+    .work-overlay[hidden] {
+      display: none;
+    }
+    .work-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .work-sheet {
+      --sheet-bar-h: 62px;
+      --sheet-top-gap: 20px;
+      --sheet-body-h: calc(100vh - var(--sheet-top-gap) - var(--sheet-bar-h));
+      position: absolute;
+      inset: var(--sheet-top-gap) 22px 0 22px;
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--ink);
+      border-bottom: 0;
+      border-top: 3px solid var(--yellow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -24px 64px rgba(15, 12, 9, 0.45);
+      transform: translateY(100%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @supports (height: 100svh) {
+      .work-sheet {
+        --sheet-body-h: calc(100svh - var(--sheet-top-gap) - var(--sheet-bar-h));
+      }
+    }
+    .work-overlay.is-open .work-sheet {
+      transform: translateY(0);
+    }
+    .work-sheet-bar {
+      flex-shrink: 0;
+      height: var(--sheet-bar-h);
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 14px 32px;
       border-bottom: var(--grid-line);
       background: var(--bg-ivory);
     }
-    .open-file-bar[hidden] {
-      display: none;
+    .work-sheet-title-wrap {
+      flex: 1;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .work-sheet-plate {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--coral-dark);
+      white-space: nowrap;
     }
     .open-file-name {
       font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 800;
+      font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+      font-weight: 900;
       text-transform: uppercase;
-      line-height: 1.05;
-    }
-    .fold-btn {
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--ink);
-      background: transparent;
-      border: 1px solid var(--ink);
-      border-radius: 999px;
-      padding: 6px 16px;
-      cursor: pointer;
+      line-height: 1;
       white-space: nowrap;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .fold-btn:hover,
-    .fold-btn:focus-visible {
-      background: var(--ink);
+    .work-sheet-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+    .work-sheet-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .work-sheet-dot {
+      border: 0;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 4px 7px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .work-sheet-dot.is-active,
+    .work-sheet-dot:hover,
+    .work-sheet-dot:focus-visible {
+      color: var(--coral);
+      border-bottom-color: var(--coral);
+    }
+    .work-sheet-close {
+      width: 40px;
+      height: 40px;
+      border: 1.5px solid var(--ink);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 1.5rem;
+      font-weight: 400;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .work-sheet-close:hover,
+    .work-sheet-close:focus-visible {
+      background: var(--coral);
+      border-color: var(--coral);
       color: var(--bg-ivory);
     }
-
-    /* Fallback open / close for browsers without View Transitions */
-    @keyframes fileUnfold {
-      from { clip-path: inset(0 0 100% 0); opacity: 0.4; }
-      to   { clip-path: inset(0 0 0 0); opacity: 1; }
+    .work-sheet-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: clip;
+      position: relative;
+      background: var(--bg-ivory);
+      scroll-snap-type: y proximity;
+      -webkit-overflow-scrolling: touch;
     }
-    @keyframes fileFold {
-      from { clip-path: inset(0 0 0 0); opacity: 1; }
-      to   { clip-path: inset(0 0 100% 0); opacity: 0.4; }
+    .work-sheet-scroll .scrolly-workspace {
+      border-top: 0;
     }
-    .scrolly-workspace.is-unfolding {
-      animation: fileUnfold 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    .work-sheet-scroll .scrolly-sticky-col {
+      top: 0;
+      height: var(--sheet-body-h);
+      max-height: var(--sheet-body-h);
     }
-    .scrolly-workspace.is-folding {
-      animation: fileFold 0.3s cubic-bezier(0.55, 0, 0.75, 0.2) both;
+    .work-sheet-scroll .step-wheel-track {
+      --stage-h: var(--sheet-body-h);
+      --step-dist: 48vh;
+    }
+    @supports (height: 100svh) {
+      .work-sheet-scroll .step-wheel-track {
+        --stage-h: var(--sheet-body-h);
+        --step-dist: 48svh;
+      }
+    }
+    .work-sheet-scroll .step-wheel-stage {
+      top: 0;
+      height: var(--sheet-body-h);
+    }
+    .work-sheet-scroll .wheel-snap {
+      scroll-margin-top: 0;
     }
 
     @media (max-width: 1020px) {
@@ -3974,11 +4064,26 @@
         gap: 4px 10px;
         margin-bottom: 8px;
       }
-      .open-file-bar {
-        padding: 12px 20px;
+      .work-sheet {
+        --sheet-top-gap: 0px;
+        --sheet-bar-h: 56px;
+        inset: 0;
+        border-left: 0;
+        border-right: 0;
+      }
+      .work-sheet-bar {
+        padding: 0 14px;
+      }
+      .work-sheet-switcher {
+        display: none;
+      }
+      .work-sheet-close {
+        width: 36px;
+        height: 36px;
+        font-size: 1.35rem;
       }
       .open-file-name {
-        font-size: 1.1rem;
+        font-size: 1.15rem;
       }
     }
     @supports (height: 100svh) {
@@ -3995,7 +4100,9 @@
       .sa-sub,
       .sa-plate,
       .sa-plate-body,
-      .sa-open {
+      .sa-open,
+      .work-overlay,
+      .work-sheet {
         transition: none;
       }
     }
@@ -4572,14 +4679,30 @@
         </div>
       </div>
 
-      <!-- OPEN FILE: the chosen project's story and dashboard unfold here -->
-      <div class="open-file-bar" id="openFileBar" hidden>
-        <span class="open-file-name" id="openFileName"></span>
-        <button type="button" class="fold-btn" onclick="foldProjectFile()">Fold <span aria-hidden="true">↑</span></button>
-      </div>
+      <!-- OPEN EXHIBITION WINDOW: the chosen project's story and interactive dashboard glide up here -->
+      <div class="work-overlay" id="workOverlay" role="dialog" aria-modal="true" aria-labelledby="openFileName" hidden onclick="if (event.target === this) foldProjectFile()">
+        <div class="work-sheet" id="workSheet">
+          <header class="work-sheet-bar" id="openFileBar">
+            <div class="work-sheet-title-wrap">
+              <span class="work-sheet-plate" id="openFilePlate">Plate 01</span>
+              <span class="open-file-name" id="openFileName"></span>
+            </div>
+            <div class="work-sheet-actions">
+              <nav class="work-sheet-switcher" aria-label="Switch project plate">
+                <button type="button" class="work-sheet-dot" data-proj="transit" onclick="openProjectFile('transit')">01</button>
+                <button type="button" class="work-sheet-dot" data-proj="climalert" onclick="openProjectFile('climalert')">02</button>
+                <button type="button" class="work-sheet-dot" data-proj="tourmate" onclick="openProjectFile('tourmate')">03</button>
+                <button type="button" class="work-sheet-dot" data-proj="airline" onclick="openProjectFile('airline')">04</button>
+              </nav>
+              <button type="button" class="work-sheet-close" id="workSheetClose" onclick="foldProjectFile()" aria-label="Close project window">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </header>
 
-      <!-- STICKY SCROLLYTELLING WORKSPACE -->
-      <div class="scrolly-workspace" id="openFileArea">
+          <div class="work-sheet-scroll" id="workSheetScroll">
+            <!-- STICKY SCROLLYTELLING WORKSPACE -->
+            <div class="scrolly-workspace" id="openFileArea">
         <!-- LEFT COLUMN: SCROLLING PROJECT NARRATIVES (Problem -> Contribution -> Key Interaction -> Insight) -->
         <div class="scrolly-narrative-col">
 
@@ -5414,6 +5537,9 @@
         </aside>
         </div>
       </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- =================================================================
@@ -5742,33 +5868,43 @@
       airline: '04 · Airline Passenger Satisfaction'
     };
 
+    var WORK_OVERLAY_HIDE_TIMER = null;
+
     function prefersReducedMotion() {
       return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
+    function sheetTopOffset() {
+      var sc = document.getElementById('workSheetScroll');
+      return sc ? sc.getBoundingClientRect().top : headerHeightPx();
+    }
+
     function scrollToOpenFileBar(instant) {
-      var bar = document.getElementById('openFileBar');
-      if (!bar) return;
-      var headerEl = document.querySelector('.site-header');
-      var headerH = headerEl ? headerEl.offsetHeight : 58;
-      window.scrollTo({ top: window.scrollY + bar.getBoundingClientRect().top - headerH, behavior: (instant || prefersReducedMotion()) ? 'instant' : 'smooth' });
+      var sc = document.getElementById('workSheetScroll');
+      if (sc) sc.scrollTo({ top: 0, behavior: (instant || prefersReducedMotion()) ? 'instant' : 'smooth' });
     }
 
     function openProjectFile(proj, opts) {
       opts = opts || {};
       var section = document.getElementById('selected-work');
+      var overlay = document.getElementById('workOverlay');
+      var sc = document.getElementById('workSheetScroll');
       var ws = document.getElementById('openFileArea');
       var bar = document.getElementById('openFileBar');
-      if (!section || !ws || !bar) return;
-      if (OPEN_PROJECT === proj) {
-        if (opts.scroll !== false) scrollToOpenFileBar();
+      if (!section || !overlay || !sc || !ws || !bar) return;
+
+      clearTimeout(WORK_OVERLAY_HIDE_TIMER);
+      var wasOpen = overlay.classList.contains('is-open') && !overlay.hidden;
+      if (OPEN_PROJECT === proj && wasOpen) {
+        if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
         return;
       }
+
       ensureStepWheels();
       OPEN_PROJECT = proj;
-      document.documentElement.classList.add('wheel-snap-on');
       section.classList.add('has-open-file');
-      ws.classList.remove('is-folding');
+      document.body.classList.add('work-overlay-open');
+
       document.querySelectorAll('.project-story-block').forEach(function(b) {
         b.classList.toggle('is-open-file', b.getAttribute('data-project') === proj);
       });
@@ -5777,78 +5913,74 @@
         cv.classList.toggle('is-open', on);
         cv.setAttribute('aria-expanded', on ? 'true' : 'false');
       });
-      if (typeof previewLedgerProject === 'function') previewLedgerProject(proj);
-      bar.hidden = false;
-      document.getElementById('openFileName').textContent = PROJECT_FILE_NAMES[proj] || '';
+      document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
+        dot.classList.toggle('is-active', dot.getAttribute('data-proj') === proj);
+      });
+
+      var plateIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(proj) : 0;
+      var plateEl = document.getElementById('openFilePlate');
+      if (plateEl) plateEl.textContent = 'Plate 0' + ((plateIdx >= 0 ? plateIdx : 0) + 1);
+      var nameEl = document.getElementById('openFileName');
+      if (nameEl) nameEl.textContent = PROJECT_FILE_NAMES[proj] || '';
+
+      if (typeof previewLedgerProject === 'function') previewLedgerProject(proj, true);
+
+      overlay.hidden = false;
+      sc.scrollTop = 0;
+      if (!wasOpen) {
+        void overlay.offsetWidth;
+        overlay.classList.add('is-open');
+      }
 
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
-      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1200;
+      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
       placeWorkbenchForProject(proj);
       triggerStoryStep(proj, 1, false);
-
-      if (!prefersReducedMotion() && !opts.noUnfold) {
-        ws.classList.remove('is-unfolding');
-        void ws.offsetWidth;
-        ws.classList.add('is-unfolding');
-        setTimeout(function() { ws.classList.remove('is-unfolding'); }, 800);
-      }
       if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
-      if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
+
       layoutStepWheel();
+      if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
+      if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
+
       setTimeout(function() {
+        layoutStepWheel();
         if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
         if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
       }, 60);
+      setTimeout(function() {
+        layoutStepWheel();
+        if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
+        if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
+      }, 520);
     }
 
     function foldProjectFile() {
       var section = document.getElementById('selected-work');
-      var ws = document.getElementById('openFileArea');
-      var bar = document.getElementById('openFileBar');
-      if (!section || !ws || !OPEN_PROJECT) return;
+      var overlay = document.getElementById('workOverlay');
+      if (!section || !overlay || !OPEN_PROJECT) return;
       var closing = OPEN_PROJECT;
       function finish() {
         OPEN_PROJECT = null;
-        document.documentElement.classList.remove('wheel-snap-on');
-        ws.classList.remove('is-folding');
+        overlay.hidden = true;
+        document.body.classList.remove('work-overlay-open');
         section.classList.remove('has-open-file');
         document.querySelectorAll('.project-story-block').forEach(function(b) { b.classList.remove('is-open-file'); });
         document.querySelectorAll('.chart-cover').forEach(function(cv) {
           cv.classList.remove('is-open');
           cv.setAttribute('aria-expanded', 'false');
         });
-        if (bar) bar.hidden = true;
+        document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
+          dot.classList.remove('is-active');
+        });
         if (history.replaceState) history.replaceState(null, '', '#selected-work');
-        var closedIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(closing) : -1;
-        if (typeof scrollToLedgerIndex === 'function' && closedIdx >= 0) {
-          scrollToLedgerIndex(closedIdx, true);
-        } else {
-          var headerEl = document.querySelector('.site-header');
-          var headerH = headerEl ? headerEl.offsetHeight : 58;
-          window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top - headerH, behavior: 'instant' });
-        }
-        if (typeof syncLedgerCylinderOnScroll === 'function') syncLedgerCylinderOnScroll();
         var cover = document.getElementById('cover-' + closing);
         if (cover) cover.focus({ preventScroll: true });
       }
+      clearTimeout(WORK_OVERLAY_HIDE_TIMER);
+      overlay.classList.remove('is-open');
       if (prefersReducedMotion()) { finish(); return; }
-      if (canMorphCharts()) {
-        var from = morphTargetFor(closing);
-        var toChart = document.querySelector('#cover-' + closing + ' .cover-chart');
-        if (from && toChart) {
-          from.style.viewTransitionName = 'project-morph';
-          var tFold = document.startViewTransition(function() {
-            from.style.viewTransitionName = '';
-            finish();
-            toChart.style.viewTransitionName = 'project-morph';
-          });
-          tFold.finished.finally(function() { toChart.style.viewTransitionName = ''; });
-          return;
-        }
-      }
-      ws.classList.add('is-folding');
-      setTimeout(finish, 320);
+      WORK_OVERLAY_HIDE_TIMER = setTimeout(finish, 460);
     }
 
     // =================================================================
@@ -5981,6 +6113,13 @@
       if (!track) return;
       var snaps = track.querySelectorAll('.wheel-snap');
       if (!snaps[k]) return;
+      var sc = document.getElementById('workSheetScroll');
+      if (sc) {
+        var target = sc.scrollTop + snaps[k].getBoundingClientRect().top - sc.getBoundingClientRect().top;
+        if (Math.abs(target - sc.scrollTop) < 2) return;
+        sc.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+        return;
+      }
       var y = window.scrollY + snaps[k].getBoundingClientRect().top - headerHeightPx();
       if (Math.abs(y - window.scrollY) < 2) return;
       window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
@@ -5995,7 +6134,7 @@
       var cards = track.querySelectorAll('.narrative-step-card');
       if (snaps.length < 2 || !cards.length) return null;
       var dist = snaps[1].offsetTop - snaps[0].offsetTop || 1;
-      var p = (headerHeightPx() - track.getBoundingClientRect().top) / dist;
+      var p = (sheetTopOffset() - track.getBoundingClientRect().top) / dist;
       p = Math.max(0, Math.min(cards.length - 1, p));
 
       var list = track.querySelector('.narrative-steps-list');
@@ -6298,22 +6437,7 @@
     })();
 
     function openProjectFromCover(proj) {
-      var chart = document.querySelector('#cover-' + proj + ' .cover-chart');
-      if (!canMorphCharts() || OPEN_PROJECT === proj || !chart) {
-        openProjectFile(proj);
-        return;
-      }
-      var target = null;
-      chart.style.viewTransitionName = 'project-morph';
-      var t = document.startViewTransition(function() {
-        chart.style.viewTransitionName = '';
-        openProjectFile(proj, { instant: true, noUnfold: true });
-        if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
-        if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
-        target = morphTargetFor(proj);
-        if (target) target.style.viewTransitionName = 'project-morph';
-      });
-      t.finished.finally(function() { if (target) target.style.viewTransitionName = ''; });
+      openProjectFile(proj);
     }
 
     // Open a project straight from a shared link such as #work-climalert
@@ -6463,7 +6587,7 @@
       }
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
-      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 900;
+      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
       if (window.innerWidth <= 1120) {
         SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
         openWorkbenchFor(proj);
@@ -7903,21 +8027,24 @@
     }
 
     function syncWorkbenchOnScroll() {
+      var sc = document.getElementById('workSheetScroll');
+      var scRect = (sc && OPEN_PROJECT) ? sc.getBoundingClientRect() : null;
       var headerEl = document.querySelector('.site-header');
       var headerH = headerEl ? headerEl.offsetHeight : 58;
-      var viewportFocalY = window.innerHeight * 0.38;
+      var topEdge = scRect ? scRect.top : headerH;
+      var viewH = scRect ? sc.clientHeight : window.innerHeight;
+      var viewportFocalY = topEdge + viewH * 0.38;
       var ws = document.querySelector('.scrolly-workspace');
       var firstStepCard = document.querySelector('.narrative-step-card[data-project="transit"][data-step="1"]');
 
       // 0. Compute smooth scroll-linked column width from wsRect.top (invariant to column reflow so scroll never fights/bounces)
       if (ws && window.innerWidth > 1120) {
         var wsRect = ws.getBoundingClientRect();
-        var minColPx = 360; // Matches .work-intro-grid left column (360px)
+        var minColPx = 360;
         var maxColPx = Math.max(minColPx, wsRect.width * 0.43);
 
-        // Progress t goes smoothly from 0.0 (at top of Project 01 header) to 1.0 (after scrolling 340px into workspace)
         var transitionRange = 340;
-        var scrolledIntoWs = headerH - wsRect.top;
+        var scrolledIntoWs = topEdge - wsRect.top;
         var clampedT = Math.max(0, Math.min(1, scrolledIntoWs / transitionRange));
         var easedT = 0.5 - 0.5 * Math.cos(Math.PI * clampedT);
         TARGET_LEFT_COL_PX = minColPx + (maxColPx - minColPx) * easedT;
@@ -7927,8 +8054,8 @@
         }
 
         // Update scroll progress bar inside the workbench header
-        var totalScrollable = Math.max(1, wsRect.height - (window.innerHeight - headerH));
-        var currentScrolled = Math.max(0, Math.min(totalScrollable, headerH - wsRect.top));
+        var totalScrollable = Math.max(1, wsRect.height - viewH);
+        var currentScrolled = Math.max(0, Math.min(totalScrollable, topEdge - wsRect.top));
         var wbProgFill = document.getElementById('wbScrollProgressFill');
         if (wbProgFill) {
           wbProgFill.style.width = ((currentScrolled / totalScrollable) * 100).toFixed(1) + '%';
@@ -8005,36 +8132,8 @@
         }
       }
 
-      // 3. Enforce rock-solid sticky/pinned positioning on desktop without ratcheting track height
-      if (track && wb && window.innerWidth > 1120) {
-        track.style.minHeight = '';
-        var trackRect = track.getBoundingClientRect();
-        var wbHeight = window.innerHeight - headerH;
-        var maxOffset = Math.max(0, trackRect.height - wbHeight);
-
-        if (trackRect.top <= headerH && trackRect.bottom > window.innerHeight) {
-          wb.style.position = 'fixed';
-          wb.style.top = headerH + 'px';
-          wb.style.left = trackRect.left.toFixed(1) + 'px';
-          wb.style.width = trackRect.width.toFixed(1) + 'px';
-          wb.style.height = wbHeight + 'px';
-          wb.style.maxHeight = wbHeight + 'px';
-        } else if (trackRect.bottom <= window.innerHeight && trackRect.height > wbHeight) {
-          wb.style.position = 'absolute';
-          wb.style.top = maxOffset + 'px';
-          wb.style.left = '0px';
-          wb.style.width = '100%';
-          wb.style.height = wbHeight + 'px';
-          wb.style.maxHeight = wbHeight + 'px';
-        } else {
-          wb.style.position = 'sticky';
-          wb.style.top = headerH + 'px';
-          wb.style.left = '0px';
-          wb.style.width = '100%';
-          wb.style.height = wbHeight + 'px';
-          wb.style.maxHeight = wbHeight + 'px';
-        }
-      } else if (wb && window.innerWidth <= 1120) {
+      // Sticky inside #workSheetScroll handles desktop pinning natively via CSS
+      if (wb) {
         if (track) track.style.minHeight = '';
         wb.style.position = '';
         wb.style.top = '';
@@ -8060,7 +8159,8 @@
       var h1 = document.getElementById('wbActiveWorkHeader');
       var h2 = document.querySelector('.wb-topbar');
       var chromeH = (h1 ? h1.offsetHeight : 30) + (h2 ? h2.offsetHeight : 42);
-      var availH = (window.innerHeight - headerH) - chromeH - 12;
+      var wbH = wb.clientHeight > 200 ? wb.clientHeight : (window.innerHeight - headerH);
+      var availH = wbH - chromeH - 12;
       var naturalH = stage.scrollHeight;
       if (naturalH > availH && availH > 300) {
         var ratio = Math.max(0.74, Math.min(1, availH / naturalH));
@@ -8072,6 +8172,8 @@
 
     function initScrollyObserver() {
       window.addEventListener('scroll', syncWorkbenchOnScroll, { passive: true });
+      var sheetScroll = document.getElementById('workSheetScroll');
+      if (sheetScroll) sheetScroll.addEventListener('scroll', syncWorkbenchOnScroll, { passive: true });
       window.addEventListener('resize', function() {
         placeWorkbenchForProject(WB_STATE.activeProject);
         syncWorkbenchOnScroll();
@@ -8290,7 +8392,16 @@
     }
 
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closePortfolioModal();
+      if (e.key === 'Escape') {
+        var modal = document.getElementById('portfolioModal');
+        if (modal && modal.classList.contains('open')) {
+          closePortfolioModal();
+          return;
+        }
+        if (typeof OPEN_PROJECT !== 'undefined' && OPEN_PROJECT) {
+          foldProjectFile();
+        }
+      }
     });
 
     // =================================================================
