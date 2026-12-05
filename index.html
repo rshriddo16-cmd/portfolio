@@ -3992,6 +3992,101 @@
       visibility: hidden;
     }
     /* =================================================================
+       v53 MAKE "THERE IS MORE HERE" OBVIOUS
+       ================================================================= */
+    #selected-work .sa-plate-foot {
+      align-items: center;
+    }
+    #selected-work .sa-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      padding: 11px 16px 11px 18px;
+      background: #1F1B16;
+      color: #F7F3ED;
+      border: 1px solid #1F1B16;
+      border-radius: 0;
+      text-align: left;
+      transform: none;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    #selected-work .sa-open-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    #selected-work .sa-open-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    #selected-work .sa-open-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: 0;
+      text-transform: none;
+      color: #CFC4B3;
+    }
+    #selected-work .sa-open-arrow {
+      font-size: 1.15rem;
+      line-height: 1;
+    }
+    #selected-work .sa-plate:hover .sa-open,
+    #selected-work .sa-open:hover,
+    #selected-work .sa-open:focus-visible {
+      background: #8B2E1F;
+      border-color: #8B2E1F;
+      color: #F7F3ED;
+    }
+    #selected-work .sa-plate:hover .sa-open-sub,
+    #selected-work .sa-open:hover .sa-open-sub,
+    #selected-work .sa-open:focus-visible .sa-open-sub {
+      color: #F1DDD4;
+    }
+    #selected-work .sa-open:focus-visible {
+      outline: 2px solid #8B2E1F;
+      outline-offset: 3px;
+    }
+    #selected-work .cap-hint {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 0 0 4px 15px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.04em;
+      color: #8B2E1F;
+      opacity: 0.85;
+      max-height: 3.4em;
+      overflow: hidden;
+      transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
+    }
+    #selected-work .cap-hint.is-dismissed {
+      opacity: 0;
+      max-height: 0;
+      margin-bottom: 0;
+    }
+    @media (max-width: 720px) {
+      #selected-work .sa-plate-foot {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      #selected-work .sa-open {
+        width: 100%;
+        justify-content: space-between;
+      }
+      #selected-work .cap-hint {
+        margin-left: 12px;
+      }
+      #selected-work .sa-footnote {
+        display: none;
+      }
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -4898,6 +4993,7 @@
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
             <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
+            <p class="cap-hint" id="capHint" aria-hidden="true"><span class="cap-hint-mark">↳</span><span class="cap-hint-text">Hover the underlined words to see them on the chart</span></p>
           </div>
 
           <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
@@ -4907,7 +5003,7 @@
           <div class="sa-plate-foot">
             <span class="sa-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
             <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
-              <span class="sa-open-label">Open Transit study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
+              <span class="sa-open-text"><span class="sa-open-label">Open Transit study</span><span class="sa-open-sub">4-step story · live dashboard</span></span><span class="sa-open-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </aside>
@@ -6512,6 +6608,7 @@
       if (bigEl) bigEl.textContent = d.big;
       if (headEl) { if (d.headHtml) headEl.innerHTML = d.headHtml; else headEl.textContent = d.head; }
       if (typeof applyChartMark === 'function') applyChartMark(null);
+      if (typeof fitLedgerStage === 'function') fitLedgerStage();
       if (interEl) interEl.textContent = d.interactive;
       if (btnEl) {
         var lbl = btnEl.querySelector('.sa-open-label');
@@ -6694,6 +6791,79 @@
       document.addEventListener('click', function(e) {
         if (MARK_STATE.pinned && !(e.target && e.target.closest && e.target.closest('#ledgerHead'))) applyChartMark(null);
       });
+    })();
+
+    // v53: the pinned stage must fit the screen, or the Open button sits below the fold.
+    // Shrink the chart first, then the cylinder, until the whole stage fits.
+    function fitLedgerStage() {
+      var stage = document.getElementById('saStickyStage');
+      var svg = document.getElementById('morphChart');
+      var drum = document.getElementById('ledgerDrum');
+      var headerEl = document.querySelector('.site-header');
+      if (!stage || !svg || !drum) return;
+      svg.style.maxHeight = '';
+      drum.style.height = '';
+      var avail = window.innerHeight - (headerEl ? headerEl.offsetHeight : 58) - 6;
+      var over = stage.offsetHeight - avail;
+      if (over <= 0) return;
+      var chartH = svg.getBoundingClientRect().height;
+      var cut = Math.min(over, Math.max(0, chartH - 140));
+      if (cut > 0) { svg.style.maxHeight = Math.floor(chartH - cut) + 'px'; over -= cut; }
+      if (over > 0) {
+        var drumH = drum.getBoundingClientRect().height;
+        var dcut = Math.min(over, Math.max(0, drumH - 170));
+        if (dcut > 0) drum.style.height = Math.floor(drumH - dcut) + 'px';
+      }
+      if (typeof updateSightline === 'function') updateSightline();
+    }
+    window.addEventListener('resize', function() { fitLedgerStage(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { fitLedgerStage(); });
+
+    // v53: teach the caption links once: a quiet hint plus a single short demo
+    var CAP_HINT = { seen: false, demoDone: false, demoTimer: 0 };
+    try { CAP_HINT.seen = window.localStorage && localStorage.getItem('rhCapHintSeen') === '1'; } catch (err) {}
+    function dismissCapHint() {
+      if (CAP_HINT.seen) return;
+      CAP_HINT.seen = true;
+      clearTimeout(CAP_HINT.demoTimer);
+      var hint = document.getElementById('capHint');
+      if (hint) hint.classList.add('is-dismissed');
+      try { localStorage.setItem('rhCapHintSeen', '1'); } catch (err) {}
+    }
+    (function initCaptionHint() {
+      var hint = document.getElementById('capHint');
+      var cap = document.getElementById('ledgerHead');
+      var plate = document.getElementById('ledgerStage');
+      if (!hint || !cap || !plate) return;
+      if (CAP_HINT.seen) { hint.classList.add('is-dismissed'); return; }
+      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+        var t = hint.querySelector('.cap-hint-text');
+        if (t) t.textContent = 'Tap the underlined words to see them on the chart';
+      }
+      ['pointerover', 'focusin', 'click'].forEach(function(type) {
+        cap.addEventListener(type, function(e) {
+          if (e.isTrusted && e.target && e.target.closest && e.target.closest('.cap-link')) dismissCapHint();
+        });
+      });
+      if (!('IntersectionObserver' in window)) return;
+      var io = new IntersectionObserver(function(entries) {
+        entries.forEach(function(en) {
+          if (!en.isIntersecting || CAP_HINT.demoDone || CAP_HINT.seen) return;
+          CAP_HINT.demoDone = true;
+          io.disconnect();
+          CAP_HINT.demoTimer = setTimeout(function() {
+            if (CAP_HINT.seen || MARK_STATE.mark) return;
+            var first = cap.querySelector('.cap-link');
+            if (!first) return;
+            var mk = first.getAttribute('data-mark');
+            applyChartMark(mk);
+            CAP_HINT.demoTimer = setTimeout(function() {
+              if (MARK_STATE.mark === mk && !MARK_STATE.pinned) applyChartMark(null);
+            }, 1900);
+          }, 1400);
+        });
+      }, { threshold: 0.6 });
+      io.observe(plate);
     })();
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -6961,6 +7131,7 @@
     (function initLedgerInteractions() {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       buildMorphChart();
+      fitLedgerStage();
       syncLedgerCylinderOnScroll();
       setMorphTarget(MORPH.target, true);
       window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
