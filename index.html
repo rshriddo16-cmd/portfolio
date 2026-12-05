@@ -5578,14 +5578,14 @@
     }
   </style>
   <script>
-    // v71: Motion switch (saved) and the once-per-visit press run, decided before the first paint
+    // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
     (function() {
       var d = document.documentElement;
       try { if (localStorage.getItem('rhMotion') === 'off') d.classList.add('motion-off'); } catch (e) {}
       var osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var seen = false;
-      try { seen = sessionStorage.getItem('rhPressRun') === '1'; } catch (e) {}
-      if (!osReduced && !d.classList.contains('motion-off') && !location.hash && !seen) {
+      if (!osReduced && !d.classList.contains('motion-off') && !location.hash) {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
         d.classList.add('press-intro');
         setTimeout(function() { d.classList.remove('press-intro'); }, 5000);
       }
@@ -8052,7 +8052,6 @@
         if (typeof updateScrollProgress === 'function') updateScrollProgress();
       }
       if (!main || !run || (window.scrollY || 0) > 40) { end(true); return; }
-      try { sessionStorage.setItem('rhPressRun', '1'); } catch (e) {}
       SKIP.forEach(function(ev) { window.addEventListener(ev, onSkip, { capture: true, passive: true }); });
       function frame(now) {
         if (done) return;
