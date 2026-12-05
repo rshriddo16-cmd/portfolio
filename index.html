@@ -4599,6 +4599,130 @@
       }
     }
     /* =================================================================
+       v72: PRESS-RUN UPGRADE (PHYSICS, SHEEN, REGISTRATION, COUNTERS)
+       ================================================================= */
+    html.press-intro {
+      overflow-x: clip;
+    }
+    .press-run {
+      overflow: hidden;
+    }
+    html.press-intro #main-content {
+      transform: perspective(1500px) translateY(58vh) rotateX(56deg) scale(0.85);
+    }
+    .press-bar {
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.press-intro .press-bar {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    .hero-spec-strip .hero-spec-cell {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-spec-strip .hero-spec-cell:nth-child(2) { transition-delay: 55ms; }
+    .hero-spec-strip .hero-spec-cell:nth-child(3) { transition-delay: 110ms; }
+    .hero-spec-strip .hero-spec-cell:nth-child(4) { transition-delay: 165ms; }
+    html.press-intro .hero-spec-strip .hero-spec-cell {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .press-bar,
+      .hero-spec-strip .hero-spec-cell {
+        transition: none !important;
+        transition-delay: 0ms !important;
+      }
+    }
+    .pr-sheen {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 28vh;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(249, 232, 172, 0.06) 42%,
+        rgba(249, 232, 172, 0.14) 50%,
+        rgba(249, 232, 172, 0.05) 58%,
+        transparent 100%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .pr-reg {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+    }
+    .pr-reg-tl { top: 22px; left: 22px; }
+    .pr-reg-tr { top: 22px; right: 22px; }
+    .pr-reg-bl { bottom: 50px; left: 22px; }
+    .pr-reg-br { bottom: 50px; right: 22px; }
+    .pr-reg-cream,
+    .pr-reg-red {
+      position: absolute;
+      inset: 0;
+      display: block;
+    }
+    .pr-reg-cream::before,
+    .pr-reg-cream::after,
+    .pr-reg-red::before,
+    .pr-reg-red::after {
+      content: "";
+      position: absolute;
+    }
+    .pr-reg-cream::before,
+    .pr-reg-red::before {
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      transform: translateY(-0.5px);
+    }
+    .pr-reg-cream::after,
+    .pr-reg-red::after {
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-0.5px);
+    }
+    .pr-reg-cream::before,
+    .pr-reg-cream::after {
+      background: rgba(249, 232, 172, 0.34);
+    }
+    .pr-reg-red {
+      transform: translate3d(var(--reg-x, 3px), var(--reg-y, -2.5px), 0);
+      will-change: transform;
+    }
+    .pr-reg-red::before,
+    .pr-reg-red::after {
+      background: rgba(204, 75, 59, 0.82);
+    }
+    @media (max-width: 640px) {
+      .pr-reg-tl { top: 14px; left: 14px; }
+      .pr-reg-tr { top: 14px; right: 14px; }
+      .pr-reg-bl { bottom: 48px; left: 14px; }
+      .pr-reg-br { bottom: 48px; right: 14px; }
+    }
+    html.press-intro .hero-name-line.accent,
+    html.press-intro .motto-accent {
+      display: inline-block;
+      transform: translate3d(var(--plate-reg-x, 2.5px), var(--plate-reg-y, -2px), 0);
+      will-change: transform;
+    }
+    .spec-count {
+      font-variant-numeric: tabular-nums;
+      display: inline-block;
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -5365,6 +5489,11 @@
   </svg>
   <div class="press-run" id="pressRun" aria-hidden="true">
     <span class="pr-shade"></span>
+    <span class="pr-sheen"></span>
+    <span class="pr-reg pr-reg-tl"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
+    <span class="pr-reg pr-reg-tr"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
+    <span class="pr-reg pr-reg-bl"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
+    <span class="pr-reg pr-reg-br"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-roller pr-roller-a"></span>
     <span class="pr-roller pr-roller-b"></span>
   </div>
@@ -5450,11 +5579,11 @@
           </div>
           <a class="hero-spec-cell" role="listitem" href="#selected-work">
             <div class="spec-kicker">Projects</div>
-            <div class="spec-val">4 case studies, each with a dashboard you can try</div>
+            <div class="spec-val"><span class="spec-count" data-count-to="4" data-count-from="1">4</span> case studies, each with a dashboard you can try</div>
           </a>
           <div class="hero-spec-cell" role="listitem">
             <div class="spec-kicker">Biggest dataset</div>
-            <div class="spec-val">129,880 survey responses</div>
+            <div class="spec-val"><span class="spec-count" data-count-to="129880" data-count-from="84000">129,880</span> survey responses</div>
           </div>
           <div class="hero-spec-cell" role="listitem">
             <div class="spec-kicker">Main tools</div>
@@ -7647,7 +7776,8 @@
     updatePressBar('hero', 0);
 
     // v71: on the first visit the page comes off the press: a tilted, blurred sheet runs out from
-    // under the rollers and lands flat. Once per visit; any click, key, wheel or touch skips it.
+    // under the rollers with two-beat physics, paper sheen, registration lock-in,
+    // staggered status bar/strip reveal, and hero press-counter settle.
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
@@ -7655,39 +7785,132 @@
       var run = document.getElementById('pressRun');
       var dev = document.getElementById('pressBlurDev');
       var shade = run ? run.querySelector('.pr-shade') : null;
+      var sheen = run ? run.querySelector('.pr-sheen') : null;
+      var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
       var ra = run ? run.querySelector('.pr-roller-a') : null;
       var rb = run ? run.querySelector('.pr-roller-b') : null;
-      var D = 1750, t0 = 0, done = false;
+      var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
+      var D = 1850, t0 = 0, done = false, counterRaf = 0;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
-      function end() {
+      function setFinalHeroCounters() {
+        if (counterRaf) {
+          cancelAnimationFrame(counterRaf);
+          counterRaf = 0;
+        }
+        counters.forEach(function(el) {
+          var target = parseInt(el.getAttribute('data-count-to'), 10);
+          if (!isNaN(target)) el.textContent = target.toLocaleString('en-US');
+        });
+      }
+      function runHeroCounters() {
+        if (!counters.length) return;
+        var items = counters.map(function(el) {
+          var to = parseInt(el.getAttribute('data-count-to'), 10) || 0;
+          var from = parseInt(el.getAttribute('data-count-from'), 10) || 0;
+          return { el: el, from: from, to: to };
+        });
+        items.forEach(function(item) {
+          item.el.textContent = item.from.toLocaleString('en-US');
+        });
+        var ct0 = 0, cDur = 650;
+        function cFrame(now) {
+          if (!ct0) ct0 = now;
+          var ct = Math.min(1, (now - ct0) / cDur);
+          var ce = 1 - Math.pow(1 - ct, 3);
+          items.forEach(function(item) {
+            var val = Math.round(item.from + (item.to - item.from) * ce);
+            item.el.textContent = val.toLocaleString('en-US');
+          });
+          if (ct < 1) {
+            counterRaf = requestAnimationFrame(cFrame);
+          } else {
+            counterRaf = 0;
+            setFinalHeroCounters();
+          }
+        }
+        counterRaf = requestAnimationFrame(cFrame);
+      }
+      function onSkip() { end(true); }
+      function end(skipped) {
         if (done) return;
         done = true;
-        SKIP.forEach(function(ev) { window.removeEventListener(ev, end, true); });
+        SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         d.classList.remove('press-intro');
+        d.style.removeProperty('--plate-reg-x');
+        d.style.removeProperty('--plate-reg-y');
         if (main) { main.style.transform = ''; main.style.willChange = ''; }
+        if (sheen) { sheen.style.opacity = '0'; sheen.style.transform = ''; }
+        regs.forEach(function(r) {
+          r.style.opacity = '0';
+          r.style.removeProperty('--reg-x');
+          r.style.removeProperty('--reg-y');
+        });
         if (run) run.style.display = 'none';
         if (dev) dev.setAttribute('stdDeviation', '0 0');
+        var reduced = typeof prefersReducedMotion === 'function'
+          ? prefersReducedMotion()
+          : (d.classList.contains('motion-off') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+        if (!skipped && !reduced) {
+          runHeroCounters();
+        } else {
+          setFinalHeroCounters();
+        }
         if (typeof fitLedgerStage === 'function') fitLedgerStage();
         if (typeof updateScrollProgress === 'function') updateScrollProgress();
       }
-      if (!main || !run || (window.scrollY || 0) > 40) { end(); return; }
+      if (!main || !run || (window.scrollY || 0) > 40) { end(true); return; }
       try { sessionStorage.setItem('rhPressRun', '1'); } catch (e) {}
-      SKIP.forEach(function(ev) { window.addEventListener(ev, end, { capture: true, passive: true }); });
+      SKIP.forEach(function(ev) { window.addEventListener(ev, onSkip, { capture: true, passive: true }); });
       function frame(now) {
         if (done) return;
         if (!t0) t0 = now;
         var t = Math.min(1, (now - t0) / D);
-        var e = 1 - Math.pow(1 - t, 3);
-        var k = 1 - e;
+        var yVh, rot, sc;
+        if (t <= 0.68) {
+          var u1 = t / 0.68;
+          var e1 = 1 - Math.pow(1 - u1, 2.8);
+          yVh = 58 - (58 - 2.2) * e1;
+          rot = 56 - (56 - 3.5) * e1;
+          sc = 0.85 + (0.992 - 0.85) * e1;
+        } else {
+          var u2 = (t - 0.68) / 0.32;
+          var e2 = 1 - Math.pow(1 - u2, 3);
+          yVh = 2.2 * (1 - e2);
+          rot = 3.5 * (1 - e2);
+          sc = 0.992 + 0.008 * e2;
+        }
         var vh = window.innerHeight || 800;
-        main.style.transform = 'perspective(1500px) translateY(' + (k * 62).toFixed(2) + 'vh) rotateX(' + (k * 60).toFixed(2) + 'deg) scale(' + (0.84 + 0.16 * e).toFixed(4) + ')';
-        if (dev) dev.setAttribute('stdDeviation', '0 ' + (24 * Math.pow(1 - t, 2.2)).toFixed(2));
-        var edge = k * 0.62 * vh;
+        main.style.transform = 'perspective(1500px) translateY(' + yVh.toFixed(2) + 'vh) rotateX(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        if (dev) dev.setAttribute('stdDeviation', '0 ' + (22 * Math.pow(Math.max(0, 1 - t / 0.72), 2.1)).toFixed(2));
+        var edge = (yVh / 100) * vh;
+        var pExit = 1 - yVh / 58;
         if (ra) ra.style.transform = 'translateY(' + (edge - 46).toFixed(1) + 'px)';
-        if (rb) rb.style.transform = 'translateY(' + (edge - 46 - 64 - e * 0.2 * vh).toFixed(1) + 'px)';
+        if (rb) rb.style.transform = 'translateY(' + (edge - 46 - 64 - pExit * 0.2 * vh).toFixed(1) + 'px)';
         if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.25).toFixed(3);
-        run.style.opacity = t < 0.6 ? '1' : Math.max(0, 1 - (t - 0.6) / 0.4).toFixed(3);
-        if (t < 1) requestAnimationFrame(frame); else end();
+        if (sheen) {
+          if (t >= 0.08 && t <= 0.85) {
+            var st = Math.min(1, (t - 0.08) / 0.74);
+            var sy = -20 + st * 135;
+            var sOp = Math.sin(((t - 0.08) / 0.77) * Math.PI) * 0.95;
+            sheen.style.transform = 'translate3d(0, ' + sy.toFixed(2) + 'vh, 0)';
+            sheen.style.opacity = Math.max(0, sOp).toFixed(3);
+          } else {
+            sheen.style.opacity = '0';
+          }
+        }
+        var regF = t <= 0.58 ? 1 : (t < 0.92 ? Math.pow(1 - (t - 0.58) / 0.34, 3) : 0);
+        var rx = (3 * regF).toFixed(2) + 'px';
+        var ry = (-2.5 * regF).toFixed(2) + 'px';
+        d.style.setProperty('--plate-reg-x', (2.5 * regF).toFixed(2) + 'px');
+        d.style.setProperty('--plate-reg-y', (-2 * regF).toFixed(2) + 'px');
+        var regOp = t < 0.15 ? 0 : (t < 0.35 ? (t - 0.15) / 0.2 : (t < 0.88 ? 1 : Math.max(0, 1 - (t - 0.88) / 0.12)));
+        regs.forEach(function(r) {
+          r.style.opacity = regOp.toFixed(3);
+          r.style.setProperty('--reg-x', rx);
+          r.style.setProperty('--reg-y', ry);
+        });
+        run.style.opacity = t < 0.65 ? '1' : Math.max(0, 1 - (t - 0.65) / 0.35).toFixed(3);
+        if (t < 1) requestAnimationFrame(frame); else end(false);
       }
       requestAnimationFrame(frame);
     })();
