@@ -5113,48 +5113,90 @@
       .sa-scroll-track {
         --sa-step-h: 34vh;
       }
+      .sa-drum {
+        height: 92px;
+        perspective: 900px;
+        perspective-origin: 50% 50%;
+      }
+      .sa-drum::before,
+      .sa-drum::after {
+        top: 0;
+        bottom: 0;
+        width: 34px;
+        height: auto;
+      }
+      .sa-drum::before {
+        left: 0;
+        right: auto;
+        background: linear-gradient(to right, var(--bg-ivory) 18%, rgba(21, 20, 19, 0));
+      }
+      .sa-drum::after {
+        right: 0;
+        left: auto;
+        background: linear-gradient(to left, var(--bg-ivory) 18%, rgba(21, 20, 19, 0));
+      }
+      .sa-sight {
+        display: none;
+      }
+      .sa-item {
+        left: 50%;
+        right: auto;
+        top: 50%;
+        width: max-content;
+        max-width: calc(100vw - 64px);
+        transform-origin: center center;
+        justify-content: center;
+        text-align: center;
+        gap: 8px;
+        padding: 2px 6px;
+      }
+      .sa-name {
+        text-align: center;
+      }
+      .sa-idx {
+        font-size: 0.92rem;
+        min-width: 0;
+      }
+      .sa-title {
+        font-size: clamp(1.95rem, 8.2vw, 2.5rem);
+        white-space: nowrap;
+      }
+      .sa-sub {
+        font-size: 0.86rem;
+        margin-top: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: calc(100vw - 56px);
+      }
       .ledger-grid.sa-sticky-stage {
-        padding: 46px 20px 28px;
-        gap: 20px;
+        padding: 44px 16px 16px;
+        gap: 12px;
+        align-content: center;
       }
       .sa-top-bar {
-        left: 20px;
-        right: 20px;
-        top: 16px;
+        left: 16px;
+        right: 16px;
+        top: 14px;
       }
       .sa-kicker-sub {
         display: none;
       }
-      .sa-drum {
-        height: 230px;
-      }
-      .sa-sight {
-        left: -20px;
-      }
-      .sa-item {
-        gap: 12px;
-      }
-      .sa-idx {
-        font-size: 1.15rem;
-        min-width: 24px;
-      }
-      .sa-title {
-        font-size: clamp(2rem, 10vw, 2.85rem);
-      }
-      .sa-sub {
-        font-size: 0.95rem;
-      }
       .sa-plate {
-        padding: 20px 18px;
+        padding: 14px 16px 12px;
         box-shadow: -6px 8px 0 rgba(163, 154, 69, 0.24);
       }
       .sa-plate-cap {
-        font-size: 1.08rem;
-        margin: 6px 0 12px;
+        font-size: 0.96rem;
+        line-height: 1.35;
+        margin: 4px 0 8px;
       }
       .sa-plate-svg {
-        padding: 10px 0 8px;
-        margin-bottom: 12px;
+        padding: 4px 0 6px;
+        margin-bottom: 8px;
+      }
+      #morphChart {
+        max-height: 150px;
       }
       .sa-plate-meta {
         flex-wrap: wrap;
@@ -8592,18 +8634,39 @@
     function layoutLedgerDrumFloat(floatIdx) {
       var reduced = prefersReducedMotion();
       var compact = window.innerWidth <= 720;
-      var step1 = compact ? 64 : 102;
+      var step1 = 102;
+      var xStep = compact ? Math.max(210, Math.min(270, Math.round(window.innerWidth * 0.64))) : 0;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
         var diff = i - floatIdx;
         var abs = Math.abs(diff);
-        if (abs > 2.2) {
+        if (abs > (compact ? 1.8 : 2.2)) {
           row.style.opacity = '0';
           row.style.pointerEvents = 'none';
           row.style.zIndex = '1';
           return;
         }
         row.style.pointerEvents = 'auto';
+        if (compact) {
+          var xOffset = diff * xStep;
+          if (reduced) {
+            row.style.transform = 'translate3d(calc(-50% + ' + xOffset.toFixed(1) + 'px), -50%, 0)';
+            row.style.opacity = Math.max(0, 1 - abs * 0.68).toFixed(3);
+            row.style.zIndex = String(10 - Math.round(abs * 2));
+            return;
+          }
+          var zMob = -Math.min(110, abs * 65);
+          var rotY = Math.max(-34, Math.min(34, diff * 22));
+          var scMob = Math.max(0.74, 1 - abs * 0.22);
+          var opMob = Math.max(0, 1 - abs * 0.62);
+          row.style.transform =
+            'translate3d(calc(-50% + ' + xOffset.toFixed(1) + 'px), -50%, ' + zMob.toFixed(1) + 'px) ' +
+            'rotateY(' + rotY.toFixed(1) + 'deg) ' +
+            'scale(' + scMob.toFixed(3) + ')';
+          row.style.opacity = opMob.toFixed(3);
+          row.style.zIndex = String(10 - Math.round(abs * 2));
+          return;
+        }
         if (reduced) {
           row.style.transform = 'translateY(calc(-50% + ' + (diff * step1).toFixed(1) + 'px))';
           row.style.opacity = Math.max(0, 1 - abs * 0.55).toFixed(3);
