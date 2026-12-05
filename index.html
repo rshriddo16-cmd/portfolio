@@ -4599,7 +4599,7 @@
       }
     }
     /* =================================================================
-       v73: PRESS-RUN POLISH (MACHINED PRESS SLOT, INKS READY, SEAMLESS SETTLE)
+       v74: LIVE TWO-PLATE PRINTING PASS + PRESS-NIP DATA TELEMETRY
        ================================================================= */
     html.press-intro {
       overflow-x: clip;
@@ -4619,14 +4619,23 @@
       transform: none !important;
       animation: none !important;
     }
+    html.press-intro .hero-clean-shell {
+      clip-path: inset(0 0 var(--ink-clip, 100%) 0);
+      will-change: clip-path;
+    }
     html.press-intro .hero-name-line.accent,
     html.press-intro .motto-accent {
       display: inline-block;
-      transform: translate3d(var(--plate-reg-x, 2.5px), var(--plate-reg-y, -2px), 0) !important;
-      will-change: transform;
+      opacity: var(--red-plate-op, 0) !important;
+      transform: translate3d(var(--plate-reg-x, 4px), var(--plate-reg-y, -3px), 0) scale(var(--red-plate-scale, 1.014)) !important;
+      transform-origin: left center;
+      will-change: transform, opacity;
+    }
+    html.press-intro .avail-dot {
+      opacity: var(--red-plate-op, 0) !important;
     }
     html.press-intro #main-content {
-      transform: perspective(1600px) translateY(42vh) rotateX(34deg) scale(0.91);
+      transform: perspective(1600px) translateY(28vh) rotateX(22deg) scale(0.93);
       box-shadow:
         0 -1px 0 rgba(249, 232, 172, calc(0.22 * var(--sheet-edge-op, 1))),
         0 -26px 64px rgba(0, 0, 0, calc(0.85 * var(--sheet-edge-op, 1)));
@@ -4640,6 +4649,14 @@
       background: linear-gradient(to bottom, #060605 82%, rgba(6, 6, 5, 0.96) 96%, rgba(6, 6, 5, 0) 100%);
       pointer-events: none;
       will-change: transform;
+    }
+    .pr-bar-unit {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
     }
     .pr-roller {
       left: 0;
@@ -4656,18 +4673,93 @@
         #060605 100%
       );
       box-shadow:
-        0 20px 44px rgba(0, 0, 0, 0.88),
-        0 -4px 16px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(249, 232, 172, 0.14);
+        0 18px 38px rgba(0, 0, 0, 0.86),
+        0 -4px 14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(249, 232, 172, 0.16);
     }
     .pr-roller-a {
-      height: 42px;
+      position: relative;
+      display: block;
+      height: 34px;
     }
     .pr-roller-b {
-      height: 22px;
+      height: 18px;
       left: 0;
       right: 0;
-      opacity: 0.72;
+      opacity: 0.65;
+    }
+    .pr-telemetry {
+      position: relative;
+      width: 100%;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(to bottom, rgba(11, 10, 9, 0.88), rgba(11, 10, 9, 0.18));
+      border-bottom: 1px solid rgba(249, 232, 172, 0.24);
+      overflow: hidden;
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+    .pr-tele-svg {
+      width: 100%;
+      height: 28px;
+      display: block;
+    }
+    .pr-tele-bar {
+      fill: rgba(249, 232, 172, 0.22);
+    }
+    .pr-tele-bar.is-hi {
+      fill: rgba(204, 75, 59, 0.55);
+    }
+    .pr-tele-wave {
+      fill: none;
+      stroke: #F9E8AC;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.9;
+    }
+    .pr-tele-peak {
+      fill: none;
+      stroke: #CC4B3B;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .pr-tele-readout {
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F9E8AC;
+      background: rgba(11, 10, 9, 0.82);
+      padding: 2px 8px;
+      border: 1px solid rgba(249, 232, 172, 0.24);
+      white-space: nowrap;
+    }
+    .pr-reg-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(
+        to right,
+        transparent 0%,
+        rgba(204, 75, 59, 0.72) 18%,
+        rgba(204, 75, 59, 0.92) 50%,
+        rgba(204, 75, 59, 0.72) 82%,
+        transparent 100%
+      );
+      opacity: 0;
+      transform: scaleX(0);
+      pointer-events: none;
+      will-change: transform, opacity;
     }
     .press-bar {
       transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
@@ -4746,18 +4838,23 @@
       background: rgba(249, 232, 172, 0.3);
     }
     .pr-reg-red {
-      transform: translate3d(var(--reg-x, 3px), var(--reg-y, -2.5px), 0);
+      transform: translate3d(var(--reg-x, 3.5px), var(--reg-y, -2.5px), 0);
       will-change: transform;
     }
     .pr-reg-red::before,
     .pr-reg-red::after {
-      background: rgba(204, 75, 59, 0.78);
+      background: rgba(204, 75, 59, 0.82);
     }
     @media (max-width: 640px) {
       .pr-reg-tl { top: 14px; left: 14px; }
       .pr-reg-tr { top: 14px; right: 14px; }
       .pr-reg-bl { bottom: 48px; left: 14px; }
       .pr-reg-br { bottom: 48px; right: 14px; }
+      .pr-tele-readout {
+        right: 12px;
+        font-size: 9px;
+        padding: 2px 6px;
+      }
     }
     .spec-count {
       font-variant-numeric: tabular-nums;
@@ -5526,17 +5623,46 @@
 
   <!-- v71: the page comes off the press on the first visit -->
   <svg class="press-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 6.5"/></filter>
+    <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 4"/></filter>
   </svg>
   <div class="press-run" id="pressRun" aria-hidden="true">
     <span class="pr-shade"></span>
     <span class="pr-sheen"></span>
+    <span class="pr-reg-line"></span>
     <span class="pr-reg pr-reg-tl"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-reg pr-reg-tr"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-reg pr-reg-bl"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-reg pr-reg-br"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-slot"></span>
-    <span class="pr-roller pr-roller-a"></span>
+    <div class="pr-bar-unit">
+      <span class="pr-roller pr-roller-a"></span>
+      <div class="pr-telemetry">
+        <svg class="pr-tele-svg" viewBox="0 0 1200 28" preserveAspectRatio="none">
+          <rect class="pr-tele-bar" x="28" y="8" width="14" height="20"/>
+          <rect class="pr-tele-bar" x="52" y="9" width="14" height="19"/>
+          <rect class="pr-tele-bar" x="76" y="10" width="14" height="18"/>
+          <rect class="pr-tele-bar" x="100" y="13" width="14" height="15"/>
+          <rect class="pr-tele-bar is-hi" x="124" y="19" width="14" height="9"/>
+          <rect class="pr-tele-bar" x="270" y="25" width="12" height="3"/>
+          <rect class="pr-tele-bar" x="290" y="24" width="12" height="4"/>
+          <rect class="pr-tele-bar" x="310" y="20" width="12" height="8"/>
+          <rect class="pr-tele-bar" x="330" y="12" width="12" height="16"/>
+          <rect class="pr-tele-bar is-hi" x="350" y="4" width="12" height="24"/>
+          <rect class="pr-tele-bar" x="370" y="7" width="12" height="21"/>
+          <rect class="pr-tele-bar" x="390" y="15" width="12" height="13"/>
+          <rect class="pr-tele-bar" x="410" y="22" width="12" height="6"/>
+          <rect class="pr-tele-bar" x="560" y="5" width="44" height="5"/>
+          <rect class="pr-tele-bar" x="560" y="13" width="24" height="5"/>
+          <rect class="pr-tele-bar is-hi" x="560" y="21" width="8" height="5"/>
+          <rect class="pr-tele-bar is-hi" x="760" y="5" width="18" height="23"/>
+          <rect class="pr-tele-bar" x="786" y="14" width="18" height="14"/>
+          <rect class="pr-tele-bar" x="812" y="21" width="18" height="7"/>
+          <path id="prTeleWave" class="pr-tele-wave" d="M 0 24 L 35 8 L 59 9 L 83 10 L 107 13 L 131 19 L 190 25 L 276 25 L 316 20 L 336 12 L 356 4 L 376 7 L 396 15 L 430 24 L 560 12 L 640 22 L 769 5 L 795 14 L 821 21 L 920 24 L 1200 24"/>
+          <path id="prTelePeak" class="pr-tele-peak" d="M 336 12 L 356 4 L 376 7 M 756 12 L 769 5 L 786 12"/>
+        </svg>
+        <span class="pr-tele-readout" id="prTeleReadout">PLATE 01 · 1.57 / 5</span>
+      </div>
+    </div>
     <span class="pr-roller pr-roller-b"></span>
   </div>
 
@@ -7818,8 +7944,8 @@
     updatePressBar('hero', 0);
 
     // v71: on the first visit the page comes off the press: a tilted, blurred sheet runs out from
-    // under the machined press slot with crisp inked type, satin sheen,
-    // registration lock-in, and hero press-counter settle.
+    // v74: live two-plate printing pass (cream sweep + press-nip data telemetry,
+    // then crimson ink stamp + registration lock-in) and hero press-counter settle.
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
@@ -7829,11 +7955,27 @@
       var shade = run ? run.querySelector('.pr-shade') : null;
       var sheen = run ? run.querySelector('.pr-sheen') : null;
       var slot = run ? run.querySelector('.pr-slot') : null;
+      var barUnit = run ? run.querySelector('.pr-bar-unit') : null;
+      var tele = run ? run.querySelector('.pr-telemetry') : null;
+      var teleWave = document.getElementById('prTeleWave');
+      var telePeak = document.getElementById('prTelePeak');
+      var teleReadout = document.getElementById('prTeleReadout');
+      var regLine = run ? run.querySelector('.pr-reg-line') : null;
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
-      var ra = run ? run.querySelector('.pr-roller-a') : null;
       var rb = run ? run.querySelector('.pr-roller-b') : null;
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
-      var D = 1450, t0 = 0, done = false, counterRaf = 0;
+      var READOUTS = ['PLATE 01 · 1.57 / 5', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
+      var waveLen = teleWave && teleWave.getTotalLength ? teleWave.getTotalLength() : 1400;
+      var peakLen = telePeak && telePeak.getTotalLength ? telePeak.getTotalLength() : 160;
+      if (teleWave) {
+        teleWave.style.strokeDasharray = waveLen.toFixed(1);
+        teleWave.style.strokeDashoffset = waveLen.toFixed(1);
+      }
+      if (telePeak) {
+        telePeak.style.strokeDasharray = peakLen.toFixed(1);
+        telePeak.style.strokeDashoffset = peakLen.toFixed(1);
+      }
+      var D = 1850, t0 = 0, done = false, counterRaf = 0, lastReadIdx = -1;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
       function setFinalHeroCounters() {
         if (counterRaf) {
@@ -7879,11 +8021,17 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         d.classList.remove('press-intro');
+        d.style.removeProperty('--ink-clip');
+        d.style.removeProperty('--red-plate-op');
+        d.style.removeProperty('--red-plate-scale');
         d.style.removeProperty('--sheet-edge-op');
         d.style.removeProperty('--plate-reg-x');
         d.style.removeProperty('--plate-reg-y');
         if (main) { main.style.transform = ''; main.style.willChange = ''; }
         if (slot) slot.style.transform = '';
+        if (barUnit) { barUnit.style.transform = ''; barUnit.style.opacity = ''; }
+        if (tele) { tele.style.transform = ''; tele.style.opacity = ''; }
+        if (regLine) { regLine.style.opacity = '0'; regLine.style.transform = ''; }
         if (sheen) { sheen.style.opacity = '0'; sheen.style.transform = ''; }
         regs.forEach(function(r) {
           r.style.opacity = '0';
@@ -7910,32 +8058,87 @@
         if (done) return;
         if (!t0) t0 = now;
         var t = Math.min(1, (now - t0) / D);
-        var yVh, rot, sc;
-        if (t <= 0.65) {
-          var u1 = t / 0.65;
-          var e1 = 1 - Math.pow(1 - u1, 2.9);
-          yVh = 42 - (42 - 1.4) * e1;
-          rot = 34 - (34 - 2.2) * e1;
-          sc = 0.91 + (0.994 - 0.91) * e1;
-        } else {
-          var u2 = (t - 0.65) / 0.35;
-          var e2 = 1 - Math.pow(1 - u2, 3);
-          yVh = 1.4 * (1 - e2);
-          rot = 2.2 * (1 - e2);
-          sc = 0.994 + 0.006 * e2;
-        }
         var vh = window.innerHeight || 800;
+
+        // Sheet settle (t = 0 -> 0.62)
+        var sT = Math.min(1, t / 0.62);
+        var eSheet = 1 - Math.pow(1 - sT, 2.8);
+        var yVh = 28 * (1 - eSheet);
+        var rot = 22 * (1 - eSheet);
+        var sc = 0.93 + 0.07 * eSheet;
         main.style.transform = 'perspective(1600px) translateY(' + yVh.toFixed(2) + 'vh) rotateX(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
-        if (dev) dev.setAttribute('stdDeviation', '0 ' + (6.5 * Math.pow(Math.max(0, 1 - t / 0.55), 2.0)).toFixed(2));
+        if (dev) dev.setAttribute('stdDeviation', '0 ' + (4 * Math.pow(Math.max(0, 1 - t / 0.40), 2.0)).toFixed(2));
+
         var edge = (yVh / 100) * vh;
-        var pExit = 1 - yVh / 42;
-        if (slot) slot.style.transform = 'translateY(' + (edge - 34).toFixed(1) + 'px)';
-        if (ra) ra.style.transform = 'translateY(' + (edge - 38).toFixed(1) + 'px)';
-        if (rb) rb.style.transform = 'translateY(' + (edge - 38 - 44 - pExit * 0.16 * vh).toFixed(1) + 'px)';
-        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.35).toFixed(3);
+        if (slot) slot.style.transform = 'translateY(' + (edge - 24).toFixed(1) + 'px)';
+        if (rb) rb.style.transform = 'translateY(' + (edge - 34 - eSheet * 0.14 * vh).toFixed(1) + 'px)';
+        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.65).toFixed(3);
+
+        // Pass 1: roller sweep down sheet + cream ink reveal + live telemetry (t = 0.02 -> 0.56)
+        var p1 = Math.max(0, Math.min(1, (t - 0.02) / 0.54));
+        var e1 = p1 < 0.5 ? 2 * p1 * p1 : 1 - Math.pow(-2 * p1 + 2, 2) / 2;
+        var sweepPx = edge + e1 * (vh - edge + 36) - 18;
+        d.style.setProperty('--ink-clip', (Math.max(0, 1 - e1) * 100).toFixed(2) + '%');
+        if (barUnit) {
+          barUnit.style.transform = 'translateY(' + sweepPx.toFixed(1) + 'px)';
+          barUnit.style.opacity = t < 0.54 ? '1' : Math.max(0, 1 - (t - 0.54) / 0.10).toFixed(3);
+        }
+        if (teleWave) {
+          var wP = Math.min(1, p1 / 0.88);
+          teleWave.style.strokeDashoffset = (waveLen * (1 - wP)).toFixed(1);
+        }
+        if (telePeak) {
+          var pkP = Math.max(0, Math.min(1, (p1 - 0.18) / 0.65));
+          telePeak.style.strokeDashoffset = (peakLen * (1 - pkP)).toFixed(1);
+        }
+        if (teleReadout) {
+          var rIdx = Math.min(READOUTS.length - 1, Math.floor(p1 * READOUTS.length));
+          if (rIdx !== lastReadIdx) {
+            lastReadIdx = rIdx;
+            teleReadout.textContent = READOUTS[rIdx];
+          }
+        }
+        if (tele) {
+          var tFold = t < 0.50 ? 0 : Math.min(1, (t - 0.50) / 0.12);
+          tele.style.transform = 'scaleY(' + (1 - 0.95 * tFold).toFixed(3) + ')';
+          tele.style.opacity = (1 - tFold).toFixed(3);
+        }
+
+        // Pass 2: crimson plate stamp + registration lock-in (t = 0.56 -> 0.90)
+        var redOp = t < 0.56 ? 0 : Math.min(1, (t - 0.56) / 0.11);
+        var redSc = t < 0.56 ? 1.014 : (t < 0.72 ? 1.014 - 0.014 * (1 - Math.pow(1 - (t - 0.56) / 0.16, 3)) : 1.0);
+        d.style.setProperty('--red-plate-op', redOp.toFixed(3));
+        d.style.setProperty('--red-plate-scale', redSc.toFixed(4));
+
+        var regF = t <= 0.60 ? 1 : (t < 0.88 ? Math.pow(1 - (t - 0.60) / 0.28, 3) : 0);
+        var rx = (3.5 * regF).toFixed(2) + 'px';
+        var ry = (-2.5 * regF).toFixed(2) + 'px';
+        d.style.setProperty('--plate-reg-x', (4 * regF).toFixed(2) + 'px');
+        d.style.setProperty('--plate-reg-y', (-3 * regF).toFixed(2) + 'px');
+
+        if (regLine) {
+          if (t >= 0.56 && t <= 0.80) {
+            var rlT = (t - 0.56) / 0.24;
+            var rlScale = Math.min(1, rlT * 2.2);
+            var rlOp = Math.sin(rlT * Math.PI) * 0.85;
+            regLine.style.transform = 'scaleX(' + rlScale.toFixed(3) + ')';
+            regLine.style.opacity = Math.max(0, rlOp).toFixed(3);
+          } else {
+            regLine.style.opacity = '0';
+          }
+        }
+
+        var regOp = t < 0.44 ? 0 : (t < 0.56 ? (t - 0.44) / 0.12 : (t < 0.88 ? 1 : Math.max(0, 1 - (t - 0.88) / 0.12)));
+        regs.forEach(function(r) {
+          r.style.opacity = regOp.toFixed(3);
+          r.style.setProperty('--reg-x', rx);
+          r.style.setProperty('--reg-y', ry);
+        });
+
+        // Satin sheen across newly inked two-color sheet (t = 0.50 -> 0.92)
         if (sheen) {
-          if (t >= 0.06 && t <= 0.80) {
-            var st = Math.min(1, (t - 0.06) / 0.74);
+          if (t >= 0.50 && t <= 0.92) {
+            var st = (t - 0.50) / 0.42;
             var sy = -25 + st * 140;
             var sOp = Math.sin(st * Math.PI) * 0.9;
             sheen.style.transform = 'translate3d(0, ' + sy.toFixed(2) + 'vh, 0)';
@@ -7944,20 +8147,10 @@
             sheen.style.opacity = '0';
           }
         }
-        var regF = t <= 0.52 ? 1 : (t < 0.88 ? Math.pow(1 - (t - 0.52) / 0.36, 3) : 0);
-        var rx = (3 * regF).toFixed(2) + 'px';
-        var ry = (-2.5 * regF).toFixed(2) + 'px';
-        d.style.setProperty('--plate-reg-x', (2.5 * regF).toFixed(2) + 'px');
-        d.style.setProperty('--plate-reg-y', (-2 * regF).toFixed(2) + 'px');
-        var regOp = t < 0.36 ? 0 : (t < 0.52 ? (t - 0.36) / 0.16 : (t < 0.86 ? 1 : Math.max(0, 1 - (t - 0.86) / 0.14)));
-        regs.forEach(function(r) {
-          r.style.opacity = regOp.toFixed(3);
-          r.style.setProperty('--reg-x', rx);
-          r.style.setProperty('--reg-y', ry);
-        });
-        var edgeOp = t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
+
+        var edgeOp = t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.25);
         d.style.setProperty('--sheet-edge-op', edgeOp.toFixed(3));
-        run.style.opacity = t < 0.74 ? '1' : Math.max(0, 1 - (t - 0.74) / 0.26).toFixed(3);
+        run.style.opacity = t < 0.86 ? '1' : Math.max(0, 1 - (t - 0.86) / 0.14).toFixed(3);
         if (t < 1) requestAnimationFrame(frame); else end(false);
       }
       frame(performance.now());
