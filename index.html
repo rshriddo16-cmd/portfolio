@@ -3774,23 +3774,6 @@
       display: block;
       overflow: visible;
     }
-    .lst-bar { fill: #5E554B; }
-    .lst-gold { fill: #C2A878; }
-    .lst-hi { fill: #D96B52; }
-    .lst-line { fill: none; stroke: #C2A878; stroke-width: 1.8; stroke-dasharray: 4 3; }
-    .lst-axis { stroke: rgba(255, 255, 255, 0.2); stroke-width: 1; }
-    .lst-lbl { fill: #A99F91; font-family: var(--font-sans); font-size: 8.8px; font-weight: 500; }
-    .lst-val { fill: #EAE2D6; font-family: var(--font-mono); font-size: 8.8px; font-weight: 700; }
-    .lst-val-hi { fill: #D96B52; }
-    .lst-note { fill: #E6D9C2; font-family: var(--font-mono); font-size: 7.4px; font-weight: 600; letter-spacing: 0.02em; }
-    .lst-leader { fill: none; stroke: rgba(217, 107, 82, 0.72); stroke-width: 1; stroke-dasharray: 2 2; }
-    /* v50: charts explain themselves — gap brackets, reference lines, inline keys */
-    .lst-ref { fill: none; stroke: rgba(234, 226, 214, 0.5); stroke-width: 0.9; stroke-dasharray: 1.5 2.5; }
-    .lst-brk { fill: none; stroke: #D96B52; stroke-width: 1.1; }
-    .lst-brk-lbl { fill: #D96B52; font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.02em; }
-    .lst-key { fill: #A99F91; font-family: var(--font-mono); font-size: 7px; font-weight: 500; letter-spacing: 0.04em; }
-    .lst-key-hi { fill: #C2A878; }
-    .lst-dot { fill: #1F1B16; stroke: #C2A878; stroke-width: 1.4; }
     .sa-plate-foot {
       display: flex;
       align-items: baseline;
@@ -3844,6 +3827,99 @@
       .sa-open-arrow { transition: none; }
     }
 
+    /* =================================================================
+       v51 PLATE AS AN OPEN PAGE: no card, the chart is printed on the paper
+       ================================================================= */
+    #selected-work .sa-plate,
+    #selected-work .sa-plate:hover {
+      background: transparent;
+      color: var(--ink);
+      padding: 14px 0 0;
+      border-top: 1.5px solid #1F1B16;
+      box-shadow: none;
+      transform: none;
+      outline: none;
+    }
+    #selected-work .sa-plate::before,
+    #selected-work .sa-plate::after {
+      content: none;
+    }
+    #selected-work .sa-plate-meta {
+      color: #7A6F62;
+      margin-bottom: 12px;
+    }
+    #selected-work .sa-plate-meta span:last-child {
+      color: #8B2E1F;
+    }
+    #selected-work .sa-plate-num {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    #selected-work .sa-plate-cap {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.22rem;
+      line-height: 1.34;
+      color: #3A332B;
+      margin: 0 0 8px;
+      padding-left: 14px;
+      border-left: 1.5px solid #8B2E1F;
+      max-width: 34em;
+    }
+    #selected-work .sa-plate-svg {
+      border: 0;
+      border-bottom: 1px solid rgba(31, 27, 22, 0.16);
+      padding: 6px 0 14px;
+      margin-bottom: 14px;
+    }
+    #selected-work .sa-plate-svg svg {
+      overflow: visible;
+    }
+    #selected-work .sa-footnote {
+      color: #7A6F62;
+    }
+    #selected-work .sa-open {
+      color: #1F1B16;
+      border-bottom-color: rgba(31, 27, 22, 0.28);
+    }
+    #selected-work .sa-plate:hover .sa-open,
+    #selected-work .sa-open:hover,
+    #selected-work .sa-open:focus-visible {
+      color: #8B2E1F;
+      border-bottom-color: #8B2E1F;
+    }
+    #selected-work .sa-plate:hover .mc-bar {
+      filter: saturate(1.08) brightness(0.97);
+    }
+    .mc-bar { transition: filter 0.25s ease; }
+    .mc-line { fill: none; stroke: #8A7550; stroke-width: 1.7; stroke-dasharray: 4 3; stroke-linejoin: round; }
+    .mc-line-key { fill: none; stroke: #8A7550; stroke-width: 1.7; stroke-dasharray: 4 3; }
+    .mc-key-sw { fill: rgb(214, 205, 190); }
+    .mc-axis { stroke: #1F1B16; stroke-width: 1; }
+    .mc-ref { fill: none; stroke: rgba(31, 27, 22, 0.42); stroke-width: 0.8; stroke-dasharray: 1.5 2.5; }
+    .mc-brk { fill: none; stroke: #8B2E1F; stroke-width: 1.1; }
+    .mc-brk-lbl { fill: #8B2E1F; font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.02em; }
+    .mc-big { fill: #8B2E1F; font-family: var(--font-serif); font-style: italic; font-weight: 500; font-size: 28px; }
+    .mc-val { fill: #1F1B16; font-family: var(--font-mono); font-size: 8.6px; font-weight: 700; }
+    .mc-lbl { fill: #6B6257; font-family: var(--font-sans); font-size: 8.8px; font-weight: 500; }
+    .mc-lbl-hi { fill: #8B2E1F; font-weight: 700; }
+    .mc-key { fill: #7A6F62; font-family: var(--font-mono); font-size: 7px; font-weight: 600; letter-spacing: 0.06em; }
+    .mc-note { fill: #5A5147; font-family: var(--font-mono); font-size: 7.4px; font-weight: 600; }
+    .mc-dot { fill: #F7F3ED; stroke: #8A7550; stroke-width: 1.4; }
+    @media (max-width: 720px) {
+      #selected-work .sa-plate,
+      #selected-work .sa-plate:hover {
+        padding: 12px 0 0;
+      }
+      #selected-work .sa-plate-cap {
+        font-size: 1.06rem;
+        padding-left: 11px;
+      }
+    }
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
@@ -4749,11 +4825,11 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <div class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses &amp; rickshaws.</div>
+            <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses &amp; rickshaws.</p>
+          </div>
 
-            <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
-              <svg viewBox="0 0 260 120"><text class="lst-key" x="8" y="11">Mean survey score · 1–5</text><rect class="lst-gold" x="18" y="38" width="28" height="62" rx="1"/><text class="lst-val" x="32" y="33" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="114" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="39" width="28" height="61" rx="1"/><text class="lst-val" x="80" y="34" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="114" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="40" width="28" height="60" rx="1"/><text class="lst-val" x="128" y="35" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="114" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="50" width="28" height="50" rx="1"/><text class="lst-val" x="176" y="45" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="114" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="73" width="28" height="27" rx="1"/><text class="lst-val lst-val-hi" x="224" y="68" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="114" text-anchor="middle">Overall</text><path class="lst-ref" d="M47,38 L250,38"/><path class="lst-brk" d="M243,38 L250,38 M246.5,38 L246.5,73 M243,73 L250,73"/><text class="lst-brk-lbl" x="224" y="50" text-anchor="middle">−2.03</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>
-            </div>
+          <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
+            <svg id="morphChart" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid meet"></svg>
           </div>
 
           <div class="sa-plate-foot">
@@ -6322,8 +6398,7 @@
         big: '1.57 / 5',
         head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
         interactive: 'Includes 3-leg Dhaka fare splitter',
-        cta: 'Open Transit study',
-        svg: '<svg viewBox="0 0 260 120"><text class="lst-key" x="8" y="11">Mean survey score · 1–5</text><rect class="lst-gold" x="18" y="38" width="28" height="62" rx="1"/><text class="lst-val" x="32" y="33" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="114" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="39" width="28" height="61" rx="1"/><text class="lst-val" x="80" y="34" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="114" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="40" width="28" height="60" rx="1"/><text class="lst-val" x="128" y="35" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="114" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="50" width="28" height="50" rx="1"/><text class="lst-val" x="176" y="45" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="114" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="73" width="28" height="27" rx="1"/><text class="lst-val lst-val-hi" x="224" y="68" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="114" text-anchor="middle">Overall</text><path class="lst-ref" d="M47,38 L250,38"/><path class="lst-brk" d="M243,38 L250,38 M246.5,38 L246.5,73 M243,73 L250,73"/><text class="lst-brk-lbl" x="224" y="50" text-anchor="middle">−2.03</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
+        cta: 'Open Transit study'
       },
       climalert: {
         plate: '02',
@@ -6331,8 +6406,7 @@
         big: '2,890',
         head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
         interactive: 'Includes division & disease lag filter',
-        cta: 'Open ClimAlert study',
-        svg: '<svg viewBox="0 0 260 120"><path class="lst-line" d="M8,8 L20,8"/><text class="lst-key" x="24" y="11">Rainfall</text><rect class="lst-bar" x="9" y="15" width="10" height="6"/><text class="lst-key" x="24" y="21">Dengue cases</text><rect class="lst-bar" x="10" y="98" width="12" height="2"/><text class="lst-lbl" x="16" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="30" y="98" width="12" height="2"/><text class="lst-lbl" x="36" y="114" text-anchor="middle">F</text><rect class="lst-bar" x="50" y="98" width="12" height="2"/><text class="lst-lbl" x="56" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="70" y="98" width="12" height="2"/><text class="lst-lbl" x="76" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="90" y="96" width="12" height="4"/><text class="lst-lbl" x="96" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="110" y="87" width="12" height="13"/><text class="lst-lbl" x="116" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="130" y="58" width="12" height="42"/><text class="lst-lbl" x="136" y="114" text-anchor="middle">J</text><rect class="lst-hi" x="150" y="26" width="12" height="74"/><text class="lst-lbl" x="156" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="170" y="33" width="12" height="67"/><text class="lst-lbl" x="176" y="114" text-anchor="middle">S</text><rect class="lst-bar" x="190" y="60" width="12" height="40"/><text class="lst-lbl" x="196" y="114" text-anchor="middle">O</text><rect class="lst-bar" x="210" y="87" width="12" height="13"/><text class="lst-lbl" x="216" y="114" text-anchor="middle">N</text><rect class="lst-bar" x="230" y="96" width="12" height="4"/><text class="lst-lbl" x="236" y="114" text-anchor="middle">D</text><polyline class="lst-line" points="16,99 36,97 56,92 76,81 96,61 116,46 136,42 156,48 176,58 196,76 216,95 236,98"/><circle class="lst-dot" cx="116" cy="46" r="2.4"/><text class="lst-key lst-key-hi" x="111" y="40" text-anchor="end">150 mm</text><path class="lst-ref" d="M116,43 L116,19"/><path class="lst-brk" d="M116,19 L116,15 L156,15 L156,22"/><text class="lst-brk-lbl" x="136" y="11" text-anchor="middle">6–8 wks</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
+        cta: 'Open ClimAlert study'
       },
       tourmate: {
         plate: '03',
@@ -6340,8 +6414,7 @@
         big: 'BDT 2.25M',
         head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
         interactive: 'Includes prompt → itinerary & bKash split',
-        cta: 'Open Tourmate study',
-        svg: '<svg viewBox="0 0 260 120"><text class="lst-lbl" x="6" y="16">Whole addressable market (TAM)</text><text class="lst-val" x="254" y="16" text-anchor="end">BDT 150M</text><rect class="lst-bar" x="6" y="22" width="248" height="13"/><text class="lst-lbl" x="6" y="54">Reachable online (SAM · 50%)</text><text class="lst-val" x="254" y="54" text-anchor="end">BDT 75M</text><rect class="lst-gold" x="6" y="60" width="124" height="13"/><path class="lst-ref" d="M130,60 L130,35 M254,35 L254,40"/><text class="lst-brk-lbl" x="138" y="70">÷2</text><text class="lst-lbl" x="6" y="92">Year-one realistic target</text><text class="lst-val lst-val-hi" x="254" y="92" text-anchor="end">BDT 2.25M</text><rect class="lst-hi" x="6" y="98" width="4" height="12"/><path class="lst-ref" d="M6,73 L6,98"/><path class="lst-leader" d="M14,104 L28,104"/><text class="lst-note" x="32" y="106">450 group trips (~70% domestic)</text><text class="lst-brk-lbl" x="254" y="107" text-anchor="end">÷33</text></svg>'
+        cta: 'Open Tourmate study'
       },
       airline: {
         plate: '04',
@@ -6349,8 +6422,7 @@
         big: '69% vs 19%',
         head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
         interactive: 'Includes passenger class & driver simulator',
-        cta: 'Open Airline study',
-        svg: '<svg viewBox="0 0 260 120"><text class="lst-key" x="8" y="11">% satisfied · by class</text><rect class="lst-hi" x="24" y="38" width="52" height="62" rx="1"/><text class="lst-val lst-val-hi" x="50" y="32" text-anchor="middle">69.4%</text><text class="lst-lbl" x="50" y="114" text-anchor="middle">Business</text><rect class="lst-gold" x="104" y="78" width="52" height="22" rx="1"/><text class="lst-val" x="130" y="72" text-anchor="middle">24.6%</text><text class="lst-lbl" x="130" y="114" text-anchor="middle">Eco Plus</text><rect class="lst-bar" x="184" y="83" width="52" height="17" rx="1"/><text class="lst-val" x="210" y="77" text-anchor="middle">18.8%</text><text class="lst-lbl" x="210" y="114" text-anchor="middle">Economy</text><path class="lst-ref" d="M77,38 L250,38"/><path class="lst-brk" d="M243,38 L250,38 M246.5,38 L246.5,83 M243,83 L250,83"/><text class="lst-brk-lbl" x="210" y="60" text-anchor="middle">3.7×</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
+        cta: 'Open Airline study'
       }
     };
 
@@ -6358,13 +6430,11 @@
       var tagEl = document.getElementById('ledgerTag');
       var bigEl = document.getElementById('ledgerBig');
       var headEl = document.getElementById('ledgerHead');
-      var chartEl = document.getElementById('ledgerChart');
       var interEl = document.getElementById('ledgerInteractive');
       var btnEl = document.getElementById('ledgerOpenBtn');
       if (tagEl) tagEl.textContent = d.tag;
       if (bigEl) bigEl.textContent = d.big;
       if (headEl) headEl.textContent = d.head;
-      if (chartEl) chartEl.innerHTML = d.svg;
       if (interEl) interEl.textContent = d.interactive;
       if (btnEl) {
         var lbl = btnEl.querySelector('.sa-open-label');
@@ -6373,6 +6443,183 @@
     }
 
     var LEDGER_ORDER = ['transit', 'climalert', 'tourmate', 'airline'];
+
+    // =================================================================
+    // v51 MORPHING PLATE CHART: one chart drawn on the page that
+    // reshapes from project to project as the cylinder turns
+    // =================================================================
+    var MORPH = { cur: 0, target: 0, raf: 0, built: false, bars: [], line: null, layers: [] };
+    var MORPH_COLORS = { bar: [214, 205, 190], gold: [184, 154, 99], hi: [139, 46, 31] };
+    var MORPH_SPECS = (function() {
+      function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
+      function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
+      function vbar(x, w, h, k) { return { x: x, y: 140 - h, w: w, h: h, k: k }; }
+      var flat = [], xs = [];
+      for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
+
+      var tv = [3.60, 3.55, 3.50, 2.90, 1.57], tk = ['gold', 'bar', 'bar', 'bar', 'hi'];
+      var transit = fill(tv.map(function(v, i) { return vbar(10 + i * 52, 36, v / 5 * 115, tk[i]); }));
+
+      var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
+      var rain = [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2];
+      var clim = cases.map(function(v, i) { return vbar(8 + i * 24, 15, v / 2890 * 104, i === 7 ? 'hi' : 'bar'); });
+
+      var tour = fill([
+        { x: 10, y: 26, w: 280, h: 18, k: 'bar' },
+        { x: 10, y: 76, w: 140, h: 18, k: 'gold' },
+        { x: 10, y: 126, w: 4.2, h: 18, k: 'hi' }
+      ]);
+
+      var av = [69.4, 24.6, 18.8], ak = ['hi', 'gold', 'bar'];
+      var air = fill(av.map(function(v, i) { return vbar(20 + i * 92, 60, v / 75 * 120, ak[i]); }));
+
+      return [
+        { bars: transit, line: flat, lineOn: 0 },
+        { bars: clim, line: rain.map(function(r) { return 140 - r * 1.75; }), lineOn: 1 },
+        { bars: tour, line: flat, lineOn: 0 },
+        { bars: air, line: flat, lineOn: 0 }
+      ].map(function(sp) { sp.xs = xs; return sp; });
+    })();
+
+    var MORPH_LAYERS = [
+      // 01 Transit: survey scores, gap from Ease to Overall
+      '<text class="mc-key" x="10" y="10">MEAN SURVEY SCORE · 1–5</text>' +
+      '<text class="mc-val" x="28" y="52" text-anchor="middle">3.60</text>' +
+      '<text class="mc-val" x="80" y="53" text-anchor="middle">3.55</text>' +
+      '<text class="mc-val" x="132" y="54.5" text-anchor="middle">3.50</text>' +
+      '<text class="mc-val" x="184" y="68" text-anchor="middle">2.90</text>' +
+      '<text class="mc-big" x="236" y="97" text-anchor="middle">1.57</text>' +
+      '<path class="mc-ref" d="M47,57.2 L276,57.2"/>' +
+      '<path class="mc-brk" d="M268,57.2 L276,57.2 M272,57.2 L272,103.9 M268,103.9 L276,103.9"/>' +
+      '<text class="mc-brk-lbl" transform="translate(285 80.5) rotate(90)" text-anchor="middle">−2.03</text>' +
+      '<text class="mc-lbl" x="28" y="156" text-anchor="middle">Ease</text>' +
+      '<text class="mc-lbl" x="80" y="156" text-anchor="middle">Time</text>' +
+      '<text class="mc-lbl" x="132" y="156" text-anchor="middle">Disputes</text>' +
+      '<text class="mc-lbl" x="184" y="156" text-anchor="middle">Drivers</text>' +
+      '<text class="mc-lbl mc-lbl-hi" x="236" y="156" text-anchor="middle">Overall</text>' +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+
+      // 02 ClimAlert: cases by month, rainfall line, lag on the time axis
+      '<path class="mc-line-key" d="M10,7 L22,7"/><text class="mc-key" x="26" y="10">RAINFALL</text>' +
+      '<rect class="mc-key-sw" x="11" y="15" width="10" height="6"/><text class="mc-key" x="26" y="21">DENGUE CASES</text>' +
+      '<text class="mc-big" x="183.5" y="29" text-anchor="middle">2,890</text>' +
+      '<circle class="mc-dot" cx="135.5" cy="45.5" r="2.6"/>' +
+      '<text class="mc-note" x="130" y="40" text-anchor="end">150 mm</text>' +
+      '<path class="mc-ref" d="M135.5,49 L135.5,160"/>' +
+      '<path class="mc-brk" d="M135.5,161 L135.5,166 L183.5,166 L183.5,161"/>' +
+      '<text class="mc-brk-lbl" x="159.5" y="177" text-anchor="middle">6–8 wks</text>' +
+      ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
+        return '<text class="mc-lbl' + (i === 7 ? ' mc-lbl-hi' : '') + '" x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
+      }).join('') +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+
+      // 03 Tourmate: market sizing funnel, drawn to scale
+      '<text class="mc-lbl" x="10" y="20">Whole addressable market (TAM)</text>' +
+      '<text class="mc-val" x="290" y="20" text-anchor="end">BDT 150M</text>' +
+      '<text class="mc-lbl" x="10" y="70">Reachable online (SAM · 50%)</text>' +
+      '<text class="mc-val" x="290" y="70" text-anchor="end">BDT 75M</text>' +
+      '<text class="mc-lbl" x="10" y="120">Year-one realistic target</text>' +
+      '<text class="mc-big" x="22" y="142">BDT 2.25M</text>' +
+      '<text class="mc-note" x="290" y="140" text-anchor="end">450 group trips · ~70% domestic</text>' +
+      '<path class="mc-ref" d="M150,76 L150,44"/>' +
+      '<text class="mc-brk-lbl" x="157" y="63">÷2</text>' +
+      '<path class="mc-ref" d="M14.2,94 L14.2,126"/>' +
+      '<text class="mc-brk-lbl" x="21" y="108">÷33</text>',
+
+      // 04 Airline: satisfaction by class, Business vs Economy gap
+      '<text class="mc-key" x="96" y="12">% SATISFIED · BY CLASS</text>' +
+      '<text class="mc-big" x="50" y="23" text-anchor="middle">69.4%</text>' +
+      '<text class="mc-val" x="142" y="95" text-anchor="middle">24.6%</text>' +
+      '<text class="mc-val" x="234" y="104" text-anchor="middle">18.8%</text>' +
+      '<path class="mc-ref" d="M81,29 L280,29"/>' +
+      '<path class="mc-brk" d="M272,29 L280,29 M276,29 L276,109.9 M272,109.9 L280,109.9"/>' +
+      '<text class="mc-brk-lbl" transform="translate(289 69.5) rotate(90)" text-anchor="middle">3.7×</text>' +
+      '<text class="mc-lbl mc-lbl-hi" x="50" y="156" text-anchor="middle">Business</text>' +
+      '<text class="mc-lbl" x="142" y="156" text-anchor="middle">Eco Plus</text>' +
+      '<text class="mc-lbl" x="234" y="156" text-anchor="middle">Economy</text>' +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>'
+    ];
+
+    function buildMorphChart() {
+      var svg = document.getElementById('morphChart');
+      if (!svg || MORPH.built) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var barsG = document.createElementNS(NS, 'g');
+      for (var i = 0; i < 12; i++) {
+        var r = document.createElementNS(NS, 'rect');
+        r.setAttribute('class', 'mc-bar');
+        barsG.appendChild(r);
+        MORPH.bars.push(r);
+      }
+      svg.appendChild(barsG);
+      var line = document.createElementNS(NS, 'polyline');
+      line.setAttribute('class', 'mc-line');
+      svg.appendChild(line);
+      MORPH.line = line;
+      MORPH_LAYERS.forEach(function(markup) {
+        var g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'mc-layer');
+        g.innerHTML = markup;
+        svg.appendChild(g);
+        MORPH.layers.push(g);
+      });
+      MORPH.built = true;
+    }
+
+    function renderMorph(f) {
+      if (!MORPH.built) return;
+      var last = MORPH_SPECS.length - 1;
+      f = Math.max(0, Math.min(last, f));
+      var i0 = Math.floor(f), i1 = Math.min(last, i0 + 1);
+      // Hold each project for most of the turn and reshape in the middle,
+      // so a paused scroll still shows one complete chart.
+      var t = Math.max(0, Math.min(1, (f - i0 - 0.28) / 0.44));
+      t = t * t * (3 - 2 * t);
+      var A = MORPH_SPECS[i0], B = MORPH_SPECS[i1];
+      function lerp(a, b) { return a + (b - a) * t; }
+      for (var s = 0; s < 12; s++) {
+        var a = A.bars[s], b = B.bars[s], el = MORPH.bars[s];
+        el.setAttribute('x', lerp(a.x, b.x).toFixed(2));
+        el.setAttribute('y', lerp(a.y, b.y).toFixed(2));
+        el.setAttribute('width', Math.max(0, lerp(a.w, b.w)).toFixed(2));
+        el.setAttribute('height', Math.max(0, lerp(a.h, b.h)).toFixed(2));
+        var ca = MORPH_COLORS[a.k], cb = MORPH_COLORS[b.k];
+        el.setAttribute('fill', 'rgb(' + Math.round(lerp(ca[0], cb[0])) + ',' + Math.round(lerp(ca[1], cb[1])) + ',' + Math.round(lerp(ca[2], cb[2])) + ')');
+      }
+      var pts = [];
+      for (var k = 0; k < 12; k++) pts.push(A.xs[k] + ',' + lerp(A.line[k], B.line[k]).toFixed(2));
+      MORPH.line.setAttribute('points', pts.join(' '));
+      MORPH.line.style.opacity = lerp(A.lineOn, B.lineOn).toFixed(3);
+      MORPH.layers.forEach(function(g, idx) {
+        var w = idx === i0 ? 1 - t : (idx === i1 ? t : 0);
+        if (i0 === i1 && idx === i0) w = 1;
+        var op = Math.max(0, (w - 0.55) / 0.45);
+        g.style.opacity = op.toFixed(3);
+        g.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+      });
+    }
+
+    function morphTick() {
+      MORPH.raf = 0;
+      var d = MORPH.target - MORPH.cur;
+      if (Math.abs(d) < 0.002) MORPH.cur = MORPH.target;
+      else MORPH.cur += d * 0.16;
+      renderMorph(MORPH.cur);
+      if (MORPH.cur !== MORPH.target) MORPH.raf = requestAnimationFrame(morphTick);
+    }
+
+    function setMorphTarget(f, instant) {
+      if (!MORPH.built || isNaN(f)) return;
+      MORPH.target = f;
+      if (instant || prefersReducedMotion()) {
+        if (MORPH.raf) { cancelAnimationFrame(MORPH.raf); MORPH.raf = 0; }
+        MORPH.cur = prefersReducedMotion() ? Math.round(f) : f;
+        MORPH.target = MORPH.cur;
+        renderMorph(MORPH.cur);
+        return;
+      }
+      if (!MORPH.raf) MORPH.raf = requestAnimationFrame(morphTick);
+    }
 
     function layoutLedgerDrumFloat(floatIdx) {
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6430,6 +6677,7 @@
       });
       if (!fromScroll) {
         layoutLedgerDrum(proj);
+        setMorphTarget(LEDGER_ORDER.indexOf(proj));
       } else {
         var idx = LEDGER_ORDER.indexOf(proj);
         var counter = document.getElementById('ledgerDrumCounter');
@@ -6464,6 +6712,7 @@
       var progress = runway > 0 ? Math.max(0, Math.min(1, scrolled / runway)) : 0;
       var floatIdx = progress * (LEDGER_ORDER.length - 1);
       layoutLedgerDrumFloat(floatIdx);
+      setMorphTarget(floatIdx);
       var nearestIdx = Math.round(floatIdx);
       var nearestProj = LEDGER_ORDER[nearestIdx];
       var counter = document.getElementById('ledgerDrumCounter');
@@ -6512,7 +6761,9 @@
 
     (function initLedgerInteractions() {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
+      buildMorphChart();
       syncLedgerCylinderOnScroll();
+      setMorphTarget(MORPH.target, true);
       window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
