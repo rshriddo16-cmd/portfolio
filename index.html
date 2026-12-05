@@ -4256,6 +4256,95 @@
       color: #F9E8AC;
     }
     /* =================================================================
+       v69 INFOGRAPHIC CHARTS: flat bars standing in full-scale hatched
+       tracks, values printed on the bars, big condensed numerals, and
+       segmented ring gauges on percentage KPIs
+       ================================================================= */
+    .mc-track {
+      fill: url(#mcHatch);
+    }
+    #morphChart .mc-big {
+      font-family: var(--font-display);
+      font-style: normal;
+      font-weight: 900;
+      font-size: 31px;
+      letter-spacing: 0.005em;
+      fill: #CC4B3B;
+    }
+    #morphChart .mc-big-in {
+      fill: #F9E8AC;
+    }
+    .mc-in {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 0.02em;
+      fill: #F9E8AC;
+    }
+
+    /* dashboards: square, flat, hatched tracks */
+    .ibar-track {
+      height: 14px !important;
+      border-radius: 0 !important;
+      background: repeating-linear-gradient(45deg, rgba(249, 232, 172, 0.16) 0 1.5px, rgba(249, 232, 172, 0.035) 1.5px 6px) !important;
+    }
+    .ibar-fill {
+      border-radius: 0 !important;
+    }
+    .ibar-row,
+    .dash-kpi-card,
+    .dash-viz-card,
+    .month-chart-stage,
+    .dash-detail-readout {
+      border-radius: 2px !important;
+    }
+    .month-bar-wrap {
+      background: repeating-linear-gradient(45deg, rgba(249, 232, 172, 0.13) 0 1.5px, rgba(249, 232, 172, 0.03) 1.5px 6px);
+      gap: 0 !important;
+    }
+    .m-bar-cases,
+    .m-bar-rain {
+      border-radius: 0 !important;
+    }
+    .m-bar-cases {
+      width: 66% !important;
+    }
+    .m-bar-rain {
+      width: 34% !important;
+    }
+
+    /* segmented ring gauge on percentage KPIs */
+    .dash-kpi-card {
+      position: relative;
+    }
+    .dash-kpi-card.has-ring {
+      padding-right: 62px !important;
+    }
+    .kpi-ring {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 42px;
+      height: 42px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .kpi-ring path {
+      fill: none;
+      stroke: rgba(249, 232, 172, 0.14);
+      stroke-width: 5.5;
+      transition: stroke 0.3s ease;
+    }
+    .kpi-ring path.on { stroke: #F9E8AC; }
+    .kpi-ring.is-coral path.on { stroke: #CC4B3B; }
+    .kpi-ring.is-yellow path.on { stroke: #A39A45; }
+    .kpi-ring text {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 11px;
+      fill: #F9E8AC;
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6823,7 +6912,7 @@
       ]);
 
       var av = [69.4, 24.6, 18.8], ak = ['hi', 'gold', 'bar'];
-      var air = fill(av.map(function(v, i) { return vbar(20 + i * 92, 60, v / 75 * 120, ak[i]); }));
+      var air = fill(av.map(function(v, i) { return vbar(20 + i * 92, 60, v / 100 * 115, ak[i]); }));
 
       return [
         { bars: transit, line: flat, lineOn: 0 },
@@ -6832,14 +6921,25 @@
         { bars: air, line: flat, lineOn: 0 }
       ].map(function(sp) { sp.xs = xs; return sp; });
     })();
+    // v69: each bar stands in a full-scale track (5 points, the August peak, the whole TAM, 100%)
+    (function addMorphTracks() {
+      var TOP = [25, 36, null, 25], N = [5, 12, 3, 3];
+      MORPH_SPECS.forEach(function(sp, p) {
+        sp.tracks = sp.bars.map(function(b, k) {
+          if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
+          if (TOP[p] === null) return { x: b.x, y: b.y, w: 280, h: b.h };
+          return { x: b.x, y: TOP[p], w: b.w, h: 140 - TOP[p] };
+        });
+      });
+    })();
 
     var MORPH_LAYERS = [
       // 01 Transit: survey scores, gap from Ease to Overall
       '<text class="mc-key" x="10" y="10">MEAN SURVEY SCORE · 1–5</text>' +
-      '<text class="mc-val" data-mark="ease" x="28" y="52" text-anchor="middle">3.60</text>' +
-      '<text class="mc-val" x="80" y="53" text-anchor="middle">3.55</text>' +
-      '<text class="mc-val" x="132" y="54.5" text-anchor="middle">3.50</text>' +
-      '<text class="mc-val" x="184" y="68" text-anchor="middle">2.90</text>' +
+      '<text class="mc-in" data-mark="ease" x="28" y="133" text-anchor="middle">3.60</text>' +
+      '<text class="mc-in" x="80" y="133" text-anchor="middle">3.55</text>' +
+      '<text class="mc-in" x="132" y="133" text-anchor="middle">3.50</text>' +
+      '<text class="mc-in" x="184" y="133" text-anchor="middle">2.90</text>' +
       '<text class="mc-big" data-mark="overall" x="236" y="97" text-anchor="middle">1.57</text>' +
       '<path class="mc-ref" data-mark="ease overall" d="M47,57.2 L276,57.2"/>' +
       '<path class="mc-brk" data-mark="overall" d="M268,57.2 L276,57.2 M272,57.2 L272,103.9 M268,103.9 L276,103.9"/>' +
@@ -6872,8 +6972,8 @@
       '<text class="mc-lbl" x="10" y="70">Reachable online (SAM · 50%)</text>' +
       '<text class="mc-val" x="290" y="70" text-anchor="end">BDT 75M</text>' +
       '<text class="mc-lbl" data-mark="target" x="10" y="120">Year-one realistic target</text>' +
-      '<text class="mc-big" data-mark="target" x="22" y="142">BDT 2.25M</text>' +
-      '<text class="mc-note" data-mark="target" x="290" y="140" text-anchor="end">450 group trips · ~70% domestic</text>' +
+      '<text class="mc-big" data-mark="target" x="10" y="174">BDT 2.25M</text>' +
+      '<text class="mc-note" data-mark="target" x="290" y="171" text-anchor="end">450 group trips · ~70% domestic</text>' +
       '<path class="mc-ref" data-mark="tam" d="M150,76 L150,44"/>' +
       '<text class="mc-brk-lbl" data-mark="tam" x="157" y="63">÷2</text>' +
       '<path class="mc-ref" data-mark="target" d="M14.2,94 L14.2,126"/>' +
@@ -6881,12 +6981,12 @@
 
       // 04 Airline: satisfaction by class, Business vs Economy gap
       '<text class="mc-key" x="96" y="12">% SATISFIED · BY CLASS</text>' +
-      '<text class="mc-big" data-mark="gap" x="50" y="23" text-anchor="middle">69.4%</text>' +
-      '<text class="mc-val" x="142" y="95" text-anchor="middle">24.6%</text>' +
-      '<text class="mc-val" data-mark="gap" x="234" y="104" text-anchor="middle">18.8%</text>' +
-      '<path class="mc-ref" data-mark="gap" d="M81,29 L280,29"/>' +
-      '<path class="mc-brk" data-mark="gap" d="M272,29 L280,29 M276,29 L276,109.9 M272,109.9 L280,109.9"/>' +
-      '<text class="mc-brk-lbl" data-mark="gap" transform="translate(289 69.5) rotate(90)" text-anchor="middle">3.7×</text>' +
+      '<text class="mc-big mc-big-in" data-mark="gap" x="50" y="106" text-anchor="middle">69.4%</text>' +
+      '<text class="mc-in" x="142" y="133" text-anchor="middle">24.6%</text>' +
+      '<text class="mc-in" data-mark="gap" x="234" y="134" text-anchor="middle">18.8%</text>' +
+      '<path class="mc-ref" data-mark="gap" d="M81,60.19 L280,60.19"/>' +
+      '<path class="mc-brk" data-mark="gap" d="M272,60.19 L280,60.19 M276,60.19 L276,118.38 M272,118.38 L280,118.38"/>' +
+      '<text class="mc-brk-lbl" data-mark="gap" transform="translate(289 89.3) rotate(90)" text-anchor="middle">3.7×</text>' +
       '<text class="mc-lbl mc-lbl-hi" data-mark="gap" x="50" y="156" text-anchor="middle">Business</text>' +
       '<text class="mc-lbl" x="142" y="156" text-anchor="middle">Eco Plus</text>' +
       '<text class="mc-lbl" data-mark="gap" x="234" y="156" text-anchor="middle">Economy</text>' +
@@ -7118,6 +7218,62 @@
       // the cylinder can turn under a still mouse: let the flood follow the centred title
       window.addEventListener('scroll', kick, { passive: true });
       drum.addEventListener('click', function() { setTimeout(kick, 0); });
+    })();
+
+    // v69: segmented ring gauges on KPI tiles whose value is a share (x/5, x/100 or x%)
+    (function initKpiRings() {
+      var NS = 'http://www.w3.org/2000/svg', SEG = 24, C = 21, R = 16.5;
+      function ratio(txt) {
+        txt = String(txt || '').replace(/\s+/g, ' ').trim();
+        var m = txt.match(/^([\d.]+)\s*\/\s*(5|100)\b/);
+        if (m) return parseFloat(m[1]) / parseFloat(m[2]);
+        m = txt.match(/^([\d.]+)\s*%/);
+        if (m) return parseFloat(m[1]) / 100;
+        return null;
+      }
+      function pt(a) { return (C + R * Math.cos(a)).toFixed(2) + ' ' + (C + R * Math.sin(a)).toFixed(2); }
+      function build(card) {
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'kpi-ring');
+        svg.setAttribute('viewBox', '0 0 42 42');
+        svg.setAttribute('aria-hidden', 'true');
+        var step = Math.PI * 2 / SEG, gap = step * 0.18;
+        for (var i = 0; i < SEG; i++) {
+          var a0 = -Math.PI / 2 + i * step + gap / 2, a1 = a0 + step - gap;
+          var path = document.createElementNS(NS, 'path');
+          path.setAttribute('d', 'M' + pt(a0) + ' A' + R + ' ' + R + ' 0 0 1 ' + pt(a1));
+          svg.appendChild(path);
+        }
+        card.appendChild(svg);
+        return svg;
+      }
+      function update(card) {
+        var val = card.querySelector('.kpi-value');
+        var svg = card.querySelector('.kpi-ring');
+        var r = val ? ratio(val.textContent) : null;
+        if (r === null || isNaN(r)) {
+          if (svg) svg.remove();
+          card.classList.remove('has-ring');
+          return;
+        }
+        r = Math.max(0, Math.min(1, r));
+        if (!svg) svg = build(card);
+        card.classList.add('has-ring');
+        svg.classList.toggle('is-coral', val.classList.contains('coral'));
+        svg.classList.toggle('is-yellow', val.classList.contains('yellow'));
+        var on = Math.round(r * SEG);
+        if (r > 0 && on === 0) on = 1;
+        Array.prototype.forEach.call(svg.querySelectorAll('path'), function(p, i) {
+          p.classList.toggle('on', i < on);
+        });
+      }
+      document.querySelectorAll('.dash-kpi-card').forEach(function(card) {
+        update(card);
+        var val = card.querySelector('.kpi-value');
+        if (val && 'MutationObserver' in window) {
+          new MutationObserver(function() { update(card); }).observe(val, { childList: true, characterData: true, subtree: true });
+        }
+      });
     })();
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -7448,6 +7604,21 @@
       var svg = document.getElementById('morphChart');
       if (!svg || MORPH.built) return;
       var NS = 'http://www.w3.org/2000/svg';
+      var defs = document.createElementNS(NS, 'defs');
+      defs.innerHTML = '<pattern id="mcHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<rect width="5" height="5" fill="rgba(249,232,172,0.04)"/>' +
+        '<line x1="0.8" y1="0" x2="0.8" y2="5" stroke="rgba(249,232,172,0.2)" stroke-width="1.3"/></pattern>';
+      svg.appendChild(defs);
+      var tracksG = document.createElementNS(NS, 'g');
+      tracksG.setAttribute('class', 'mc-tracks');
+      MORPH.tracks = [];
+      for (var q = 0; q < 12; q++) {
+        var tr = document.createElementNS(NS, 'rect');
+        tr.setAttribute('class', 'mc-track');
+        tracksG.appendChild(tr);
+        MORPH.tracks.push(tr);
+      }
+      svg.appendChild(tracksG);
       var barsG = document.createElementNS(NS, 'g');
       for (var i = 0; i < 12; i++) {
         var r = document.createElementNS(NS, 'rect');
@@ -7489,6 +7660,15 @@
         el.setAttribute('height', Math.max(0, lerp(a.h, b.h)).toFixed(2));
         var ca = MORPH_COLORS[a.k], cb = MORPH_COLORS[b.k];
         el.setAttribute('fill', 'rgb(' + Math.round(lerp(ca[0], cb[0])) + ',' + Math.round(lerp(ca[1], cb[1])) + ',' + Math.round(lerp(ca[2], cb[2])) + ')');
+      }
+      if (MORPH.tracks && A.tracks && B.tracks) {
+        for (var q = 0; q < 12; q++) {
+          var ta = A.tracks[q], tb = B.tracks[q], te = MORPH.tracks[q];
+          te.setAttribute('x', lerp(ta.x, tb.x).toFixed(2));
+          te.setAttribute('y', lerp(ta.y, tb.y).toFixed(2));
+          te.setAttribute('width', Math.max(0, lerp(ta.w, tb.w)).toFixed(2));
+          te.setAttribute('height', Math.max(0, lerp(ta.h, tb.h)).toFixed(2));
+        }
       }
       var pts = [];
       for (var k = 0; k < 12; k++) pts.push(A.xs[k] + ',' + lerp(A.line[k], B.line[k]).toFixed(2));
