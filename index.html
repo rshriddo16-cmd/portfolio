@@ -4155,7 +4155,8 @@
        ================================================================= */
     @media (hover: hover) and (pointer: fine) {
       #ledgerDrum .sa-title {
-        background-color: transparent;
+        --press-bg: transparent;
+        background-color: var(--press-bg);
         -webkit-background-clip: text;
         background-clip: text;
         transform-origin: left center;
@@ -4165,7 +4166,7 @@
       /* faint titles: a blind impression, the paper pressed without ink */
       #ledgerDrum .ledger-row:not(.is-previewing):hover .sa-title {
         color: transparent;
-        background-color: rgba(31, 27, 22, 0.42);
+        --press-bg: rgba(31, 27, 22, 0.42);
         -webkit-text-stroke-color: rgba(31, 27, 22, 0.25);
         text-shadow: 0 2px 2px rgba(255, 255, 255, 0.6);
         transform: translateY(1.5px) scale(0.992);
@@ -4173,7 +4174,7 @@
       /* centred title: inked type sunk into the sheet */
       #ledgerDrum .ledger-row.is-previewing:hover .sa-title {
         color: transparent;
-        background-color: #1F1B16;
+        --press-bg: #1F1B16;
         -webkit-text-stroke-color: #1F1B16;
         text-shadow: 0 2px 2px rgba(247, 243, 237, 0.22);
         transform: translateY(1.5px) scale(0.99);
@@ -4187,16 +4188,39 @@
       #ledgerDrum .ledger-row.is-previewing:active .sa-title,
       #ledgerDrum .ledger-row.is-previewing.is-pressing .sa-title {
         color: transparent;
-        background-color: #1F1B16;
+        --press-bg: #1F1B16;
         text-shadow: 0 3px 2.5px rgba(247, 243, 237, 0.32);
       }
       #ledgerDrum .ledger-row:not(.is-previewing):active .sa-title {
-        background-color: rgba(31, 27, 22, 0.55);
+        --press-bg: rgba(31, 27, 22, 0.55);
         text-shadow: 0 3px 2.5px rgba(255, 255, 255, 0.62);
       }
     }
     @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
       #ledgerDrum .ledger-row .sa-title { transform: none !important; }
+    }
+    /* =================================================================
+       v62 LOOSE TYPE: on hover the title's letters behave like loose metal
+       type nudged by a finger: they drift apart around the mouse and lean
+       toward it, then settle back into a tight line. Works with v61: each
+       letter carries the pressed-paper impression itself.
+       ================================================================= */
+    @media (hover: hover) and (pointer: fine) {
+      #ledgerDrum .sa-title.is-loose {
+        background-color: transparent;
+      }
+      #ledgerDrum .sa-title.is-loose .sa-word {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      #ledgerDrum .sa-title.is-loose .sa-ch {
+        display: inline-block;
+        background-color: var(--press-bg);
+        -webkit-background-clip: text;
+        background-clip: text;
+        transform-origin: 50% 90%;
+        transition: background-color 0.3s ease;
+      }
     }
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
@@ -6973,6 +6997,88 @@
         });
       }, { threshold: 0.6 });
       io.observe(plate);
+    })();
+
+    // v62: loose type. Cylinder titles are set in single letters (fine pointers only) that drift
+    // apart around the mouse and lean toward it, then settle back when the mouse leaves.
+    (function initLooseType() {
+      var drum = document.getElementById('ledgerDrum');
+      if (!drum || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var SPREAD = 5, LEAN = 6, JOG = 1.4, raf = 0, sets = [];
+      function measure(set) {
+        var t = set.title, tot = 0;
+        set.chars.forEach(function(c) {
+          var base = c.el.offsetParent === t ? 0 : t.offsetLeft;
+          c.cx = c.el.offsetLeft - base + c.el.offsetWidth / 2;
+          tot += c.el.offsetWidth;
+        });
+        set.avg = Math.max(8, tot / Math.max(1, set.chars.length));
+      }
+      function aim(set) {
+        var sig = set.avg * 1.8;
+        set.chars.forEach(function(c) {
+          if (!set.hover) { c.tx = 0; c.tr = 0; c.ty = 0; return; }
+          var d = c.cx - set.px;
+          var f = Math.exp(-(d * d) / (2 * sig * sig));
+          var dir = d > 0 ? 1 : (d < 0 ? -1 : 0);
+          var near = Math.min(1, Math.abs(d) / (set.avg * 0.6));
+          c.tx = dir * SPREAD * f * near;
+          c.tr = -dir * LEAN * f * near;
+          c.ty = c.j * JOG * f;
+        });
+      }
+      function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+      function tick() {
+        raf = 0;
+        var busy = false;
+        sets.forEach(function(set) {
+          set.chars.forEach(function(c) {
+            c.x += (c.tx - c.x) * 0.2;
+            c.r += (c.tr - c.r) * 0.2;
+            c.y += (c.ty - c.y) * 0.2;
+            if (Math.abs(c.tx - c.x) + Math.abs(c.tr - c.r) + Math.abs(c.ty - c.y) > 0.02) busy = true;
+            else { c.x = c.tx; c.r = c.tr; c.y = c.ty; }
+            var tf = (c.x || c.r || c.y) ? 'translate(' + c.x.toFixed(2) + 'px,' + c.y.toFixed(2) + 'px) rotate(' + c.r.toFixed(2) + 'deg)' : '';
+            if (tf !== c.last) { c.el.style.transform = tf; c.last = tf; }
+          });
+        });
+        if (busy) raf = requestAnimationFrame(tick);
+      }
+      drum.querySelectorAll('.ledger-row').forEach(function(row) {
+        var title = row.querySelector('.sa-title');
+        if (!title || title.querySelector('.sa-ch')) return;
+        var text = title.textContent.trim(), chars = [];
+        title.textContent = '';
+        text.split(' ').forEach(function(word, wi) {
+          if (wi) title.appendChild(document.createTextNode(' '));
+          var w = document.createElement('span');
+          w.className = 'sa-word';
+          for (var k = 0; k < word.length; k++) {
+            var ch = document.createElement('span');
+            ch.className = 'sa-ch';
+            ch.textContent = word.charAt(k);
+            w.appendChild(ch);
+            chars.push({ el: ch, cx: 0, x: 0, r: 0, y: 0, tx: 0, tr: 0, ty: 0, j: ((chars.length * 37) % 11) / 5 - 1, last: '' });
+          }
+          title.appendChild(w);
+        });
+        title.classList.add('is-loose');
+        var set = { row: row, title: title, chars: chars, hover: false, px: 0, avg: 20 };
+        sets.push(set);
+        row.addEventListener('pointermove', function(e) {
+          if (e.pointerType === 'touch') return;
+          var r = title.getBoundingClientRect();
+          if (!r.width) return;
+          if (!set.hover) measure(set);
+          set.hover = true;
+          set.px = (e.clientX - r.left) / r.width * title.offsetWidth;
+          aim(set);
+          kick();
+        });
+        row.addEventListener('pointerleave', function() { set.hover = false; aim(set); kick(); });
+      });
+      window.addEventListener('resize', function() { sets.forEach(measure); });
     })();
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
