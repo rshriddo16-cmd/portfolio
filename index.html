@@ -4226,6 +4226,379 @@
       fill: #F9E8AC;
     }
     /* =================================================================
+       v71 PRESS RUN, STATUS BAR AND INK PLATES
+       ================================================================= */
+    :root {
+      --pb-h: 34px;
+    }
+
+    /* ---- ink plates: one ink per project ---- */
+    [data-plate="transit"],
+    .work-sheet-dot[data-proj="transit"] { --plate-ink: #CC4B3B; --plate-fill: #912925; --plate-on: #F9E8AC; }
+    [data-plate="climalert"],
+    .work-sheet-dot[data-proj="climalert"] { --plate-ink: #A39A45; --plate-fill: #6A621C; --plate-on: #F9E8AC; }
+    [data-plate="tourmate"],
+    .work-sheet-dot[data-proj="tourmate"] { --plate-ink: #F9E8AC; --plate-fill: #F9E8AC; --plate-on: #151413; }
+    [data-plate="airline"],
+    .work-sheet-dot[data-proj="airline"] { --plate-ink: #7E9BB0; --plate-fill: #3E5A6E; --plate-on: #F9E8AC; }
+
+    .ink-tabs {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      margin-right: 8px;
+    }
+    .ink-tab {
+      border: 0;
+      background: transparent;
+      padding: 2px 0;
+      min-width: 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: left;
+      color: var(--ink-muted);
+      opacity: 0.5;
+      cursor: pointer;
+      transition: opacity 0.25s ease, color 0.25s ease;
+    }
+    .ink-tab i {
+      display: block;
+      height: 10px;
+      background: var(--plate-fill);
+      transform-origin: 50% 100%;
+      transition: transform 0.25s ease;
+    }
+    .ink-tab:hover,
+    .ink-tab:focus-visible {
+      opacity: 0.85;
+    }
+    .ink-tab.is-active {
+      opacity: 1;
+      color: var(--ink);
+    }
+    .ink-tab.is-active i {
+      transform: scaleY(1.4);
+    }
+
+    #selected-work .sa-plate[data-plate],
+    #selected-work .sa-plate[data-plate]:hover {
+      border-top-color: var(--plate-ink);
+      transition: border-color 0.3s ease;
+    }
+    #ledgerTag {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .ink-band {
+      background: var(--plate-fill);
+      color: var(--plate-on);
+      padding: 4px 8px 3px;
+      white-space: nowrap;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+    .ink-rest {
+      color: #A89D78;
+    }
+
+    #workSheet[data-plate] .work-sheet-bar {
+      box-shadow: inset 0 3px 0 var(--plate-fill);
+    }
+    #workSheet[data-plate] .work-sheet-plate {
+      color: var(--plate-ink);
+    }
+    .work-sheet-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      align-self: center;
+      background: var(--plate-fill);
+      opacity: 0.6;
+      transition: opacity 0.18s ease;
+    }
+    .work-sheet-dot:hover,
+    .work-sheet-dot:focus-visible {
+      border-bottom-color: var(--plate-ink);
+    }
+    .work-sheet-dot.is-active {
+      color: var(--plate-ink);
+      background: transparent;
+      border-bottom-color: var(--plate-ink);
+    }
+    .work-sheet-dot.is-active::before,
+    .work-sheet-dot:hover::before {
+      opacity: 1;
+    }
+
+    /* ---- status bar ---- */
+    body {
+      padding-bottom: var(--pb-h);
+    }
+    .sa-scroll-track {
+      --sa-stage-h: calc(100vh - var(--header-h) - var(--pb-h));
+    }
+    @supports (height: 100svh) {
+      .sa-scroll-track {
+        --sa-stage-h: calc(100svh - var(--header-h) - var(--pb-h));
+      }
+    }
+    .toast-msg {
+      bottom: calc(24px + var(--pb-h));
+    }
+    .press-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--pb-h);
+      z-index: 950;
+      display: flex;
+      align-items: stretch;
+      background: #151413;
+      border-top: 1px solid rgba(249, 232, 172, 0.2);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #A89D78;
+    }
+    .pb-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 18px;
+      border: 0;
+      border-right: 1px solid rgba(249, 232, 172, 0.16);
+      background: transparent;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .pb-name {
+      color: #F9E8AC;
+      cursor: pointer;
+    }
+    .pb-sq {
+      width: 9px;
+      height: 9px;
+      background: #CC4B3B;
+    }
+    .pb-pg {
+      color: #F9E8AC;
+    }
+    .pb-proj {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #F9E8AC;
+    }
+    .pb-proj[hidden] {
+      display: none;
+    }
+    .pb-proj i {
+      width: 16px;
+      height: 9px;
+      background: var(--plate-fill, #CC4B3B);
+      transition: background-color 0.3s ease;
+    }
+    .pb-ruler {
+      flex: 1;
+      position: relative;
+      min-width: 60px;
+      --pb-p: 0;
+    }
+    .pb-ticks {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 50%;
+      height: 12px;
+      transform: translateY(-50%);
+      background:
+        repeating-linear-gradient(90deg, rgba(249, 232, 172, 0.3) 0 1px, transparent 1px 60px) left bottom / 100% 12px no-repeat,
+        repeating-linear-gradient(90deg, rgba(249, 232, 172, 0.16) 0 1px, transparent 1px 6px) left bottom / 100% 6px no-repeat;
+    }
+    .pb-fill {
+      background:
+        repeating-linear-gradient(90deg, rgba(249, 232, 172, 0.95) 0 1px, transparent 1px 60px) left bottom / 100% 12px no-repeat,
+        repeating-linear-gradient(90deg, rgba(249, 232, 172, 0.7) 0 1px, transparent 1px 6px) left bottom / 100% 6px no-repeat;
+      clip-path: inset(0 calc((1 - var(--pb-p)) * 100%) 0 0);
+    }
+    .pb-needle {
+      position: absolute;
+      top: 50%;
+      left: calc(18px + (100% - 36px) * var(--pb-p));
+      width: 2px;
+      height: 16px;
+      margin-left: -1px;
+      transform: translateY(-50%);
+      background: #CC4B3B;
+    }
+    .pb-motion {
+      border-right: 0;
+      border-left: 1px solid rgba(249, 232, 172, 0.16);
+      cursor: pointer;
+      gap: 6px;
+    }
+    .pb-motion b {
+      color: #F9E8AC;
+      font-weight: 700;
+    }
+    .pb-motion[aria-pressed="false"] b {
+      color: #A89D78;
+    }
+    .pb-name:hover,
+    .pb-motion:hover:not(:disabled),
+    .pb-name:focus-visible,
+    .pb-motion:focus-visible {
+      background: rgba(249, 232, 172, 0.05);
+    }
+    .pb-motion:disabled {
+      cursor: default;
+    }
+
+    /* ---- Motion off: everything stands still ---- */
+    html.motion-off *,
+    html.motion-off *::before,
+    html.motion-off *::after {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+    html.motion-off [data-scroll-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+    html.motion-off .sa-ink {
+      display: none !important;
+    }
+
+    /* ---- press run (first visit) ---- */
+    .press-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+    .press-run {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9800;
+      pointer-events: none;
+    }
+    html.press-intro .press-run {
+      display: block;
+    }
+    html.press-intro #main-content {
+      transform-origin: 50% 0;
+      transform: perspective(1500px) translateY(62vh) rotateX(60deg) scale(0.84);
+      will-change: transform;
+    }
+    html.press-intro #hero {
+      filter: url(#pressBlur);
+    }
+    html.press-intro,
+    html.press-intro body {
+      background: #080807;
+    }
+    html.press-intro #main-content {
+      box-shadow: 0 0 0 1px rgba(249, 232, 172, 0.1), 0 -30px 80px rgba(0, 0, 0, 0.8);
+    }
+    html.press-intro .press-bar {
+      opacity: 0;
+    }
+    .pr-shade {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(8, 8, 7, 0) 35%, rgba(8, 8, 7, 0.92) 100%),
+        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(8, 8, 7, 0) 45%, rgba(8, 8, 7, 0.75) 100%);
+    }
+    .pr-roller {
+      position: absolute;
+      left: -2%;
+      right: -2%;
+      top: 0;
+      border-radius: 999px;
+      background: linear-gradient(to bottom, #0e0d0b 0%, #2f2b25 14%, #57513f 30%, #a99f7c 42%, #eadcae 48%, #b3a882 54%, #5e5845 68%, #2a2621 84%, #0e0d0b 100%);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.75), 0 -6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .pr-roller-a {
+      height: 56px;
+    }
+    .pr-roller-b {
+      height: 30px;
+      left: 6%;
+      right: 6%;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 1020px) {
+      .ink-tab {
+        min-width: 0;
+        width: 26px;
+        padding: 9px 0;
+      }
+      .ink-tab span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+      }
+    }
+    @media (max-width: 640px) {
+      :root {
+        --pb-h: 36px;
+      }
+      .pb-name {
+        display: none;
+      }
+      .pb-cell {
+        padding: 0 12px;
+      }
+      .pb-sec,
+      .pb-proj span {
+        max-width: 92px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .pb-proj span {
+        display: none;
+      }
+      .ink-rest {
+        display: none;
+      }
+      #ledgerDrumCounter {
+        display: none;
+      }
+      .sa-kicker-title {
+        white-space: nowrap;
+      }
+      .ink-tabs {
+        margin-right: 2px;
+      }
+      .ink-tab {
+        width: 22px;
+      }
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -4942,6 +5315,20 @@
       }
     }
   </style>
+  <script>
+    // v71: Motion switch (saved) and the once-per-visit press run, decided before the first paint
+    (function() {
+      var d = document.documentElement;
+      try { if (localStorage.getItem('rhMotion') === 'off') d.classList.add('motion-off'); } catch (e) {}
+      var osReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var seen = false;
+      try { seen = sessionStorage.getItem('rhPressRun') === '1'; } catch (e) {}
+      if (!osReduced && !d.classList.contains('motion-off') && !location.hash && !seen) {
+        d.classList.add('press-intro');
+        setTimeout(function() { d.classList.remove('press-intro'); }, 5000);
+      }
+    })();
+  </script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main portfolio content</a>
@@ -4971,6 +5358,32 @@
       <div class="reading-progress-bar" id="readingProgressBar"></div>
     </div>
   </header>
+
+  <!-- v71: the page comes off the press on the first visit -->
+  <svg class="press-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 24"/></filter>
+  </svg>
+  <div class="press-run" id="pressRun" aria-hidden="true">
+    <span class="pr-shade"></span>
+    <span class="pr-roller pr-roller-a"></span>
+    <span class="pr-roller pr-roller-b"></span>
+  </div>
+
+  <!-- v71: status bar along the foot of the page -->
+  <div class="press-bar" id="pressBar">
+    <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><span class="pb-sq" aria-hidden="true"></span>Reshad Hriddo</button>
+    <div class="pb-cell pb-page">
+      <span class="pb-pg" id="pbPage">Page 01</span>
+      <span class="pb-sec" id="pbSec">Intro</span>
+      <span class="pb-proj" id="pbProj" hidden><i aria-hidden="true"></i><span id="pbProjName"></span></span>
+    </div>
+    <div class="pb-cell pb-ruler" aria-hidden="true">
+      <span class="pb-ticks"></span>
+      <span class="pb-ticks pb-fill"></span>
+      <span class="pb-needle"></span>
+    </div>
+    <button type="button" class="pb-cell pb-motion" id="pbMotion" aria-pressed="true" onclick="toggleMotion()">Motion <b id="pbMotionState">On</b></button>
+  </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
   <main id="main-content" class="page-shell">
@@ -5067,6 +5480,12 @@
               <span class="sa-kicker-sub">· Scroll page or click to turn cylinder</span>
             </div>
           <div class="sa-controls">
+            <div class="ink-tabs" role="group" aria-label="Project plates">
+              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="scrollToLedgerIndex(0)" aria-label="01 Transit, red plate"><i></i><span>Transit</span></button>
+              <button type="button" class="ink-tab" data-plate="climalert" onclick="scrollToLedgerIndex(1)" aria-label="02 ClimAlert, olive plate"><i></i><span>ClimAlert</span></button>
+              <button type="button" class="ink-tab" data-plate="tourmate" onclick="scrollToLedgerIndex(2)" aria-label="03 Tourmate, cream plate"><i></i><span>Tourmate</span></button>
+              <button type="button" class="ink-tab" data-plate="airline" onclick="scrollToLedgerIndex(3)" aria-label="04 Airline, blue plate"><i></i><span>Airline</span></button>
+            </div>
             <span id="ledgerDrumCounter">01 / 04</span>
             <button type="button" class="sa-step-btn" aria-label="Previous project on cylinder" onclick="stepLedgerDrum(-1)">↑</button>
             <button type="button" class="sa-step-btn" aria-label="Next project on cylinder" onclick="stepLedgerDrum(1)">↓</button>
@@ -5113,10 +5532,10 @@
           </button>
         </div>
 
-        <aside class="sa-plate" id="ledgerStage" aria-live="polite" onclick="openActiveLedgerProject()">
+        <aside class="sa-plate" id="ledgerStage" data-plate="transit" aria-live="polite" onclick="openActiveLedgerProject()">
           <div class="sa-plate-body" id="ledgerStageBody">
             <div class="sa-plate-meta">
-              <span id="ledgerTag">Plate 01 · Capstone 2026–27</span>
+              <span id="ledgerTag"><span class="ink-band">Plate 01 · Red plate</span><span class="ink-rest">Capstone 2026–27</span></span>
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
@@ -5139,7 +5558,7 @@
 
       <!-- OPEN EXHIBITION WINDOW: the chosen project's story and interactive dashboard glide up here -->
       <div class="work-overlay" id="workOverlay" role="dialog" aria-modal="true" aria-labelledby="openFileName" hidden onclick="if (event.target === this) foldProjectFile()">
-        <div class="work-sheet" id="workSheet">
+        <div class="work-sheet" id="workSheet" data-plate="transit">
           <header class="work-sheet-bar" id="openFileBar">
             <div class="work-sheet-title-wrap">
               <span class="work-sheet-plate" id="openFilePlate">Plate 01</span>
@@ -6276,7 +6695,7 @@
       var curtain = document.getElementById('landingCurtain');
       var counter = document.getElementById('curtainCounter');
       if (!curtain) return;
-      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var prefersReduced = prefersReducedMotion();
       if (prefersReduced) {
         curtain.classList.add('is-revealed');
         curtain.style.display = 'none';
@@ -6329,7 +6748,8 @@
     var WORK_OVERLAY_HIDE_TIMER = null;
 
     function prefersReducedMotion() {
-      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      return document.documentElement.classList.contains('motion-off') ||
+        !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     }
 
     function sheetTopOffset() {
@@ -6378,6 +6798,8 @@
       var plateIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(proj) : 0;
       var plateEl = document.getElementById('openFilePlate');
       if (plateEl) plateEl.textContent = 'Plate 0' + ((plateIdx >= 0 ? plateIdx : 0) + 1);
+      var sheetEl = document.getElementById('workSheet');
+      if (sheetEl) sheetEl.setAttribute('data-plate', proj);
       var nameEl = document.getElementById('openFileName');
       if (nameEl) nameEl.textContent = PROJECT_FILE_NAMES[proj] || '';
 
@@ -6731,7 +7153,13 @@
       var headEl = document.getElementById('ledgerHead');
       var interEl = document.getElementById('ledgerInteractive');
       var btnEl = document.getElementById('ledgerOpenBtn');
-      if (tagEl) tagEl.textContent = d.tag;
+      if (tagEl) {
+        var tagParts = String(d.tag).split(' · ');
+        var tagHead = tagParts.shift();
+        var plateName = (typeof PLATE_INKS !== 'undefined' && PLATE_INKS[ACTIVE_LEDGER_PROJ]) ? PLATE_INKS[ACTIVE_LEDGER_PROJ].name : '';
+        tagEl.innerHTML = '<span class="ink-band">' + tagHead + (plateName ? ' · ' + plateName : '') + '</span>' +
+          (tagParts.length ? '<span class="ink-rest">' + tagParts.join(' · ') + '</span>' : '');
+      }
       if (bigEl) bigEl.textContent = d.big;
       if (headEl) { if (d.headHtml) headEl.innerHTML = d.headHtml; else headEl.textContent = d.head; }
       if (typeof applyChartMark === 'function') applyChartMark(null);
@@ -6947,7 +7375,8 @@
       if (!stage || !svg || !drum) return;
       svg.style.maxHeight = '';
       drum.style.height = '';
-      var avail = window.innerHeight - (headerEl ? headerEl.offsetHeight : 58) - 6;
+      var pbEl = document.getElementById('pressBar');
+      var avail = window.innerHeight - (headerEl ? headerEl.offsetHeight : 58) - (pbEl ? pbEl.offsetHeight : 0) - 6;
       var over = stage.offsetHeight - avail;
       if (over <= 0) return;
       var chartH = svg.getBoundingClientRect().height;
@@ -7140,6 +7569,127 @@
           new MutationObserver(function() { update(card); }).observe(val, { childList: true, characterData: true, subtree: true });
         }
       });
+    })();
+
+    // v71: one ink per project, shown on the tabs, the plate tag, the project window and the status bar
+    var PLATE_INKS = {
+      transit: { name: 'Red plate', label: '01 Transit' },
+      climalert: { name: 'Olive plate', label: '02 ClimAlert' },
+      tourmate: { name: 'Cream plate', label: '03 Tourmate' },
+      airline: { name: 'Blue plate', label: '04 Airline' }
+    };
+    function applyPlateInk(proj) {
+      if (typeof PLATE_INKS === 'undefined' || !PLATE_INKS[proj]) return;
+      var stage = document.getElementById('ledgerStage');
+      if (stage) stage.setAttribute('data-plate', proj);
+      document.querySelectorAll('.ink-tab').forEach(function(t) {
+        var on = t.getAttribute('data-plate') === proj;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (typeof updatePressBar === 'function') updatePressBar();
+    }
+
+    // v71: status bar along the foot of the page: where you are, how far down, and a Motion switch
+    var PRESS_BAR = { sec: 'hero', p: 0, key: '' };
+    var PRESS_BAR_PAGES = { hero: ['01', 'Intro'], 'selected-work': ['02', 'Selected work'], about: ['03', 'Toolkit & CV'], contact: ['04', 'Contact'] };
+    function updatePressBar(sec, p) {
+      if (typeof PRESS_BAR === 'undefined') return;
+      if (sec) PRESS_BAR.sec = sec;
+      if (typeof p === 'number' && !isNaN(p)) PRESS_BAR.p = Math.max(0, Math.min(1, p));
+      var ruler = document.querySelector('.pb-ruler');
+      if (ruler) ruler.style.setProperty('--pb-p', PRESS_BAR.p.toFixed(4));
+      var pg = PRESS_BAR_PAGES[PRESS_BAR.sec] || PRESS_BAR_PAGES.hero;
+      var proj = PRESS_BAR.sec === 'selected-work' && typeof ACTIVE_LEDGER_PROJ !== 'undefined' ? ACTIVE_LEDGER_PROJ : '';
+      var key = PRESS_BAR.sec + '|' + proj;
+      if (key === PRESS_BAR.key) return;
+      PRESS_BAR.key = key;
+      var pgEl = document.getElementById('pbPage'), secEl = document.getElementById('pbSec');
+      var projEl = document.getElementById('pbProj'), nameEl = document.getElementById('pbProjName');
+      if (pgEl) pgEl.textContent = 'Page ' + pg[0];
+      if (secEl) secEl.textContent = pg[1];
+      if (projEl) {
+        if (proj && PLATE_INKS[proj]) {
+          projEl.hidden = false;
+          projEl.setAttribute('data-plate', proj);
+          if (nameEl) nameEl.textContent = PLATE_INKS[proj].label;
+        } else {
+          projEl.hidden = true;
+        }
+      }
+    }
+    function pressBarToTop() {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+    }
+    function setMotion(on, save) {
+      var d = document.documentElement;
+      var osReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      d.classList.toggle('motion-off', !on);
+      if (save) { try { localStorage.setItem('rhMotion', on ? 'on' : 'off'); } catch (e) {} }
+      var btn = document.getElementById('pbMotion'), st = document.getElementById('pbMotionState');
+      var live = on && !osReduced;
+      if (btn) {
+        btn.setAttribute('aria-pressed', live ? 'true' : 'false');
+        btn.disabled = osReduced;
+        btn.title = osReduced ? 'Reduced motion is turned on in this device’s settings' : (live ? 'Turn motion off' : 'Turn motion on');
+      }
+      if (st) st.textContent = live ? 'On' : 'Off';
+      if (!live && typeof MORPH !== 'undefined' && MORPH.built) {
+        if (MORPH.raf) { cancelAnimationFrame(MORPH.raf); MORPH.raf = 0; }
+        MORPH.cur = MORPH.target = Math.round(MORPH.target);
+        renderMorph(MORPH.cur);
+      }
+    }
+    function toggleMotion() {
+      setMotion(document.documentElement.classList.contains('motion-off'), true);
+    }
+    setMotion(!document.documentElement.classList.contains('motion-off'), false);
+    updatePressBar('hero', 0);
+
+    // v71: on the first visit the page comes off the press: a tilted, blurred sheet runs out from
+    // under the rollers and lands flat. Once per visit; any click, key, wheel or touch skips it.
+    (function runPressIntro() {
+      var d = document.documentElement;
+      if (!d.classList.contains('press-intro')) return;
+      var main = document.getElementById('main-content');
+      var run = document.getElementById('pressRun');
+      var dev = document.getElementById('pressBlurDev');
+      var shade = run ? run.querySelector('.pr-shade') : null;
+      var ra = run ? run.querySelector('.pr-roller-a') : null;
+      var rb = run ? run.querySelector('.pr-roller-b') : null;
+      var D = 1750, t0 = 0, done = false;
+      var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+      function end() {
+        if (done) return;
+        done = true;
+        SKIP.forEach(function(ev) { window.removeEventListener(ev, end, true); });
+        d.classList.remove('press-intro');
+        if (main) { main.style.transform = ''; main.style.willChange = ''; }
+        if (run) run.style.display = 'none';
+        if (dev) dev.setAttribute('stdDeviation', '0 0');
+        if (typeof fitLedgerStage === 'function') fitLedgerStage();
+        if (typeof updateScrollProgress === 'function') updateScrollProgress();
+      }
+      if (!main || !run || (window.scrollY || 0) > 40) { end(); return; }
+      try { sessionStorage.setItem('rhPressRun', '1'); } catch (e) {}
+      SKIP.forEach(function(ev) { window.addEventListener(ev, end, { capture: true, passive: true }); });
+      function frame(now) {
+        if (done) return;
+        if (!t0) t0 = now;
+        var t = Math.min(1, (now - t0) / D);
+        var e = 1 - Math.pow(1 - t, 3);
+        var k = 1 - e;
+        var vh = window.innerHeight || 800;
+        main.style.transform = 'perspective(1500px) translateY(' + (k * 62).toFixed(2) + 'vh) rotateX(' + (k * 60).toFixed(2) + 'deg) scale(' + (0.84 + 0.16 * e).toFixed(4) + ')';
+        if (dev) dev.setAttribute('stdDeviation', '0 ' + (24 * Math.pow(1 - t, 2.2)).toFixed(2));
+        var edge = k * 0.62 * vh;
+        if (ra) ra.style.transform = 'translateY(' + (edge - 46).toFixed(1) + 'px)';
+        if (rb) rb.style.transform = 'translateY(' + (edge - 46 - 64 - e * 0.2 * vh).toFixed(1) + 'px)';
+        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.25).toFixed(3);
+        run.style.opacity = t < 0.6 ? '1' : Math.max(0, 1 - (t - 0.6) / 0.4).toFixed(3);
+        if (t < 1) requestAnimationFrame(frame); else end();
+      }
+      requestAnimationFrame(frame);
     })();
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -7576,7 +8126,7 @@
     }
 
     function layoutLedgerDrumFloat(floatIdx) {
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduced = prefersReducedMotion();
       var compact = window.innerWidth <= 720;
       var step1 = compact ? 64 : 102;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
@@ -7626,6 +8176,7 @@
       if (!d) return;
       var changed = ACTIVE_LEDGER_PROJ !== proj;
       ACTIVE_LEDGER_PROJ = proj;
+      applyPlateInk(proj);
       document.querySelectorAll('.ledger-row').forEach(function(r) {
         r.classList.toggle('is-previewing', r.getAttribute('data-proj') === proj);
       });
@@ -7638,7 +8189,7 @@
         if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
       }
       var stageEl = document.getElementById('ledgerStage');
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduced = prefersReducedMotion();
       if (!changed || instant || fromScroll || reduced || !stageEl) {
         clearTimeout(LEDGER_SWAP_TIMER);
         if (stageEl) stageEl.classList.remove('is-swapping');
@@ -7706,7 +8257,7 @@
     function handleLedgerRowClick(proj) {
       var row = document.querySelector('#ledgerDrum .ledger-row[data-proj="' + proj + '"]');
       var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var reduced = prefersReducedMotion();
       if (!row || !fine || reduced || !row.classList.contains('is-previewing')) return handleLedgerRowClickNow(proj);
       row.classList.add('is-pressing');
       setTimeout(function() {
@@ -9748,10 +10299,13 @@
         }
       });
 
+      if (docHeight > 0 && scrollTop >= docHeight - 4) currentSec = sections[sections.length - 1];
+
       var navLinks = document.querySelectorAll('.header-nav .nav-link');
       navLinks.forEach(function(link) {
         link.classList.toggle('active', link.getAttribute('data-sec') === currentSec);
       });
+      if (typeof updatePressBar === 'function') updatePressBar(currentSec, docHeight > 0 ? scrollTop / docHeight : 0);
     }
 
     window.addEventListener('scroll', updateScrollProgress, { passive: true });
@@ -9760,7 +10314,7 @@
     // SCROLL-LINKED REVEAL & PARALLAX CHOREOGRAPHY ENGINE
     // =================================================================
     function initScrollRevealChoreography() {
-      var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var prefersReduced = prefersReducedMotion();
 
       var revealGroups = [
         { selector: '.work-intro-left', mode: 'left', stagger: 0 },
@@ -9829,7 +10383,7 @@
       var heroRight = document.querySelector('.hero-context-col');
 
       function updateHeroScrollMotion() {
-        if (!heroSection || window.innerWidth <= 900) {
+        if (!heroSection || window.innerWidth <= 900 || prefersReducedMotion()) {
           if (heroLeft) { heroLeft.style.transform = ''; heroLeft.style.opacity = ''; }
           if (heroRight) { heroRight.style.transform = ''; heroRight.style.opacity = ''; }
           return;
