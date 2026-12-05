@@ -4027,6 +4027,65 @@
       #selected-work .sa-open.is-nudging .sa-open-arrow { animation: none; }
     }
     /* =================================================================
+       v55 READ & MEASURE on the plate chart
+       ================================================================= */
+    #morphChart {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      #morphChart { cursor: crosshair; }
+    }
+    .mc-probe,
+    .mc-measure {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .mc-probe.is-on,
+    .mc-measure.is-on {
+      opacity: 1;
+    }
+    .mc-cross {
+      stroke: #1F1B16;
+      stroke-width: 0.6;
+      stroke-dasharray: 2 2;
+      opacity: 0.55;
+    }
+    .mc-tag-bg {
+      fill: #F7F3ED;
+      stroke: #1F1B16;
+      stroke-width: 0.5;
+    }
+    .mc-tag {
+      fill: #1F1B16;
+      font-family: var(--font-mono);
+      font-size: 7.6px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .mc-probe.no-tag .mc-tag,
+    .mc-probe.no-tag .mc-tag-bg {
+      display: none;
+    }
+    .mc-measure .mc-m-line {
+      stroke: #8B2E1F;
+      stroke-width: 1.2;
+    }
+    .mc-measure circle {
+      fill: #8B2E1F;
+    }
+    .mc-measure .mc-tag-bg {
+      fill: #8B2E1F;
+      stroke: none;
+    }
+    .mc-measure .mc-tag {
+      fill: #F7F3ED;
+    }
+    #morphChart.is-probing .mc-bar:not(.is-probed) {
+      opacity: 0.45;
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6830,7 +6889,7 @@
       var x1 = tr.right - sr.left + 16;
       var y1 = tr.top + tr.height / 2 - sr.top;
       var gx = pr.left - sr.left - 22;
-      var vertical = br.height >= br.width;
+      var vertical = !(typeof MORPH_READ !== 'undefined' && MORPH_READ[idx] && MORPH_READ[idx].horiz);
       var ex = vertical ? br.left + br.width / 2 - sr.left : br.left - sr.left - 3;
       var ey = vertical ? br.bottom - sr.top : br.top + br.height / 2 - sr.top;
       path.setAttribute('d', 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' H' + gx.toFixed(1) + ' V' + ey.toFixed(1) + ' H' + ex.toFixed(1));
@@ -6841,6 +6900,188 @@
       svg.style.opacity = (isNaN(op) ? 1 : op).toFixed(3);
     }
     window.addEventListener('resize', function() { updateSightline(); });
+
+    // =================================================================
+    // v55 READ & MEASURE: hover the chart for a crosshair readout,
+    // press on one bar and drag to another to compare them
+    // =================================================================
+    var MORPH_READ = [
+      { kind: 'diff', names: ['Ease', 'Time', 'Disputes', 'Drivers', 'Overall'], vals: [3.60, 3.55, 3.50, 2.90, 1.57],
+        fmt: function(v) { return v.toFixed(2) + ' / 5'; } },
+      { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
+        fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
+      { kind: 'ratio', horiz: true, names: ['TAM', 'SAM', 'Year-one target'], vals: [150, 75, 2.25],
+        fmt: function(v) { return 'BDT ' + v + 'M'; } },
+      { kind: 'ratio-pts', names: ['Business', 'Eco Plus', 'Economy'], vals: [69.4, 24.6, 18.8],
+        fmt: function(v) { return v.toFixed(1) + '% satisfied'; } }
+    ];
+    var PROBE = { built: false, svg: null, g: null, vline: null, hline: null, tagBg: null, tag: null,
+                  m: null, mLine: null, mA: null, mB: null, mBg: null, mTag: null,
+                  drag: null, fadeTimer: 0, suppressClickUntil: 0 };
+
+    function probeIdx() {
+      var r = Math.round(MORPH.cur);
+      return Math.abs(MORPH.cur - r) < 0.2 ? r : -1;
+    }
+    function barGeo(idx, slot) {
+      var b = MORPH_SPECS[idx].bars[slot];
+      var vertical = !MORPH_READ[idx].horiz;
+      return { b: b, vertical: vertical, cx: b.x + b.w / 2, cy: b.y + b.h / 2, right: b.x + b.w,
+               ax: vertical ? b.x + b.w / 2 : b.x + b.w, ay: vertical ? b.y : b.y + b.h / 2 };
+    }
+    function nearestSlot(idx, pt) {
+      var n = MORPH_READ[idx].vals.length, best = 0, bd = 1e9;
+      for (var k = 0; k < n; k++) {
+        var g = barGeo(idx, k);
+        var d = g.vertical ? Math.abs(pt.x - g.cx) : Math.abs(pt.y - g.cy);
+        if (d < bd) { bd = d; best = k; }
+      }
+      return best;
+    }
+    function chartPoint(svg, e) {
+      var m = svg.getScreenCTM();
+      if (!m) return { x: 0, y: 0 };
+      var p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      return p.matrixTransform(m.inverse());
+    }
+    function placeTag(bg, txt, text, x, y, anchor) {
+      txt.textContent = text;
+      txt.setAttribute('x', x.toFixed(1));
+      txt.setAttribute('y', y.toFixed(1));
+      txt.setAttribute('text-anchor', anchor);
+      var bb = txt.getBBox();
+      var shift = 0;
+      if (bb.x < 2) shift = 2 - bb.x;
+      if (bb.x + bb.width > 298) shift = 298 - (bb.x + bb.width);
+      if (shift) { txt.setAttribute('x', (x + shift).toFixed(1)); bb = txt.getBBox(); }
+      bg.setAttribute('x', (bb.x - 4).toFixed(1));
+      bg.setAttribute('y', (bb.y - 2.5).toFixed(1));
+      bg.setAttribute('width', (bb.width + 8).toFixed(1));
+      bg.setAttribute('height', (bb.height + 5).toFixed(1));
+    }
+    function markProbed(slots) {
+      MORPH.bars.forEach(function(el, k) { el.classList.toggle('is-probed', slots.indexOf(k) >= 0); });
+    }
+    function hideProbe() {
+      if (!PROBE.built) return;
+      PROBE.g.classList.remove('is-on');
+      if (!PROBE.drag) {
+        PROBE.svg.classList.remove('is-probing');
+        markProbed([]);
+      }
+    }
+    function hideMeasure() {
+      if (!PROBE.built) return;
+      clearTimeout(PROBE.fadeTimer);
+      PROBE.m.classList.remove('is-on');
+    }
+    function showProbe(idx, slot) {
+      var g = barGeo(idx, slot), rd = MORPH_READ[idx];
+      if (MARK_STATE.mark && !MARK_STATE.pinned) applyChartMark(null);
+      PROBE.svg.classList.add('is-probing');
+      markProbed(PROBE.drag && PROBE.drag.moved ? [PROBE.drag.a, slot] : [slot]);
+      if (g.vertical) {
+        PROBE.vline.setAttribute('x1', g.cx); PROBE.vline.setAttribute('x2', g.cx);
+        PROBE.vline.setAttribute('y1', 2); PROBE.vline.setAttribute('y2', 140);
+        PROBE.hline.setAttribute('x1', 4); PROBE.hline.setAttribute('x2', 296);
+        PROBE.hline.setAttribute('y1', g.b.y); PROBE.hline.setAttribute('y2', g.b.y);
+        var right = g.cx > 170;
+        placeTag(PROBE.tagBg, PROBE.tag, rd.names[slot].toUpperCase() + ' · ' + rd.fmt(rd.vals[slot]),
+                 right ? g.cx - 8 : g.cx + 8, Math.max(12, g.b.y - 8), right ? 'end' : 'start');
+      } else {
+        PROBE.vline.setAttribute('x1', g.right); PROBE.vline.setAttribute('x2', g.right);
+        PROBE.vline.setAttribute('y1', 4); PROBE.vline.setAttribute('y2', 150);
+        PROBE.hline.setAttribute('x1', 4); PROBE.hline.setAttribute('x2', 296);
+        PROBE.hline.setAttribute('y1', g.cy); PROBE.hline.setAttribute('y2', g.cy);
+        var far = g.right > 180;
+        placeTag(PROBE.tagBg, PROBE.tag, rd.names[slot].toUpperCase() + ' · ' + rd.fmt(rd.vals[slot]),
+                 far ? g.right - 6 : g.right + 8, far ? g.b.y - 5 : g.cy + 3, far ? 'end' : 'start');
+      }
+      PROBE.g.classList.toggle('no-tag', !!(PROBE.drag && PROBE.drag.moved));
+      PROBE.g.classList.add('is-on');
+    }
+    function measureText(idx, a, b) {
+      var rd = MORPH_READ[idx], va = rd.vals[a], vb = rd.vals[b], na = rd.names[a], nb = rd.names[b];
+      function sgn(v) { return v < 0 ? '−' : '+'; }
+      if (rd.kind === 'diff') {
+        var d = vb - va, pct = d / va * 100;
+        return na + ' → ' + nb + ': ' + sgn(d) + Math.abs(d).toFixed(2) + ' (' + sgn(d) + Math.abs(pct).toFixed(0) + '%)';
+      }
+      var hiIsA = va >= vb, hi = hiIsA ? va : vb, lo = hiIsA ? vb : va;
+      var r = hi / lo, rt = r >= 10 ? String(Math.round(r)) : r.toFixed(1);
+      var txt = (hiIsA ? na : nb) + ' = ' + rt + '× ' + (hiIsA ? nb : na);
+      if (rd.kind === 'ratio-pts') txt += ' (+' + (hi - lo).toFixed(1) + ' pts)';
+      return txt;
+    }
+    function showMeasure(idx, a, b) {
+      var ga = barGeo(idx, a), gb = barGeo(idx, b);
+      clearTimeout(PROBE.fadeTimer);
+      PROBE.mLine.setAttribute('x1', ga.ax); PROBE.mLine.setAttribute('y1', ga.ay);
+      PROBE.mLine.setAttribute('x2', gb.ax); PROBE.mLine.setAttribute('y2', gb.ay);
+      PROBE.mA.setAttribute('cx', ga.ax); PROBE.mA.setAttribute('cy', ga.ay);
+      PROBE.mB.setAttribute('cx', gb.ax); PROBE.mB.setAttribute('cy', gb.ay);
+      // label sits on the middle of the line, like a dimension on a technical drawing
+      var mx = (ga.ax + gb.ax) / 2, my = (ga.ay + gb.ay) / 2 + 3;
+      if (!ga.vertical) { mx = Math.max(ga.ax, gb.ax) + 10; my = (ga.ay + gb.ay) / 2 + 3; }
+      placeTag(PROBE.mBg, PROBE.mTag, measureText(idx, a, b), mx, Math.max(11, my), ga.vertical ? 'middle' : 'start');
+      PROBE.m.classList.add('is-on');
+    }
+
+    function initChartProbe() {
+      var svg = document.getElementById('morphChart');
+      if (!svg || PROBE.built || !MORPH.built) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      function el(tag, cls, parent) { var e = document.createElementNS(NS, tag); if (cls) e.setAttribute('class', cls); parent.appendChild(e); return e; }
+      PROBE.svg = svg;
+      PROBE.g = el('g', 'mc-probe', svg);
+      PROBE.vline = el('line', 'mc-cross', PROBE.g);
+      PROBE.hline = el('line', 'mc-cross', PROBE.g);
+      PROBE.tagBg = el('rect', 'mc-tag-bg', PROBE.g);
+      PROBE.tag = el('text', 'mc-tag', PROBE.g);
+      PROBE.m = el('g', 'mc-measure', svg);
+      PROBE.mLine = el('line', 'mc-m-line', PROBE.m);
+      PROBE.mA = el('circle', '', PROBE.m); PROBE.mA.setAttribute('r', 2.6);
+      PROBE.mB = el('circle', '', PROBE.m); PROBE.mB.setAttribute('r', 2.6);
+      PROBE.mBg = el('rect', 'mc-tag-bg', PROBE.m);
+      PROBE.mTag = el('text', 'mc-tag', PROBE.m);
+      PROBE.built = true;
+
+      svg.addEventListener('pointermove', function(e) {
+        if (e.pointerType === 'touch') return;
+        var idx = probeIdx();
+        if (idx < 0) { hideProbe(); return; }
+        var slot = nearestSlot(idx, chartPoint(svg, e));
+        if (PROBE.drag) {
+          if (slot !== PROBE.drag.a) { PROBE.drag.moved = true; showMeasure(idx, PROBE.drag.a, slot); }
+          else if (PROBE.drag.moved) hideMeasure();
+        }
+        showProbe(idx, slot);
+      });
+      svg.addEventListener('pointerleave', function() { if (!PROBE.drag) hideProbe(); });
+      svg.addEventListener('pointerdown', function(e) {
+        if (e.pointerType === 'touch' || e.button !== 0) return;
+        var idx = probeIdx();
+        if (idx < 0) return;
+        e.preventDefault();
+        hideMeasure();
+        PROBE.drag = { a: nearestSlot(idx, chartPoint(svg, e)), idx: idx, moved: false };
+        try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      function endDrag(e) {
+        if (!PROBE.drag) return;
+        var moved = PROBE.drag.moved;
+        PROBE.drag = null;
+        try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
+        if (moved) {
+          PROBE.suppressClickUntil = Date.now() + 400;
+          PROBE.fadeTimer = setTimeout(function() { PROBE.m.classList.remove('is-on'); }, 2400);
+        }
+      }
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { updateSightline(); });
 
     function buildMorphChart() {
@@ -6901,6 +7142,7 @@
         g.style.visibility = op > 0.001 ? 'visible' : 'hidden';
       });
       if (MARK_STATE.mark && Math.round(f) !== Math.round(MORPH.target)) applyChartMark(null);
+      if (PROBE.built && Math.abs(f - Math.round(f)) >= 0.2) { hideProbe(); hideMeasure(); }
       updateSightline();
     }
 
@@ -7062,12 +7304,14 @@
     }
 
     function openActiveLedgerProject() {
+      if (typeof PROBE !== 'undefined' && Date.now() < PROBE.suppressClickUntil) return;
       openProjectFromCover(ACTIVE_LEDGER_PROJ || 'transit');
     }
 
     (function initLedgerInteractions() {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       buildMorphChart();
+      initChartProbe();
       fitLedgerStage();
       syncLedgerCylinderOnScroll();
       setMorphTarget(MORPH.target, true);
