@@ -3707,71 +3707,14 @@
       transform: rotate(0deg) translateY(-4px);
       box-shadow: -22px 26px 0 rgba(194, 168, 120, 0.36);
     }
-    .sa-plate.has-stamp-cursor,
-    .sa-plate.has-stamp-cursor *,
-    .sa-item.is-previewing.has-stamp-cursor,
-    .sa-item.is-previewing.has-stamp-cursor * {
-      cursor: none;
+    /* v49: the plate itself says "open" — brick hairline frame on hover */
+    .sa-plate {
+      outline: 1px solid transparent;
+      outline-offset: -1px;
     }
-    .sa-stamp-cursor {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: #D96B52;
-      color: #F4EFE6;
-      border: 1.5px solid rgba(244, 239, 230, 0.45);
-      box-shadow: 0 12px 28px rgba(24, 22, 20, 0.32);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      line-height: 1;
-      text-transform: uppercase;
-      pointer-events: none;
-      z-index: 950;
-      opacity: 0;
-      will-change: transform, opacity;
-      transition: opacity 0.18s ease;
-    }
-    .sa-stamp-cursor.is-visible {
-      opacity: 1;
-    }
-    .sa-stamp-cursor span:last-child {
-      font-size: 12px;
-      letter-spacing: 0;
-    }
-    .sa-touch-stamp {
-      display: none;
-      position: absolute;
-      top: -18px;
-      right: 16px;
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #D96B52;
-      color: #F4EFE6;
-      border: 1.5px solid rgba(244, 239, 230, 0.5);
-      box-shadow: 0 6px 16px rgba(24, 22, 20, 0.25);
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-family: var(--font-mono);
-      font-size: 8.5px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      line-height: 1.15;
-      text-transform: uppercase;
-      transform: rotate(9deg);
-      pointer-events: none;
-      z-index: 3;
+    .sa-plate:hover,
+    .sa-plate:has(.sa-open:focus-visible) {
+      outline-color: #D96B52;
     }
     .sa-plate::before,
     .sa-plate::after {
@@ -3871,10 +3814,27 @@
       cursor: pointer;
       transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
     }
+    .sa-open {
+      border-bottom-color: rgba(244, 239, 230, 0.32);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .sa-open-arrow {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sa-plate:hover .sa-open,
     .sa-open:hover,
     .sa-open:focus-visible {
       color: #D96B52;
-      transform: translateX(2px);
+      border-bottom-color: #D96B52;
+    }
+    .sa-plate:hover .sa-open-arrow,
+    .sa-open:hover .sa-open-arrow,
+    .sa-open:focus-visible .sa-open-arrow {
+      transform: translateX(5px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sa-open-arrow { transition: none; }
     }
 
     /* =================================================================
@@ -4206,14 +4166,6 @@
         font-size: 1.15rem;
       }
     }
-    @media (hover: none), (max-width: 720px) {
-      .sa-touch-stamp {
-        display: flex;
-      }
-      .sa-plate-meta {
-        padding-right: 54px;
-      }
-    }
     @supports (height: 100svh) {
       @media (max-width: 720px) {
         .sa-scroll-track {
@@ -4232,9 +4184,6 @@
       .work-overlay,
       .work-sheet {
         transition: none;
-      }
-      .sa-stamp-cursor {
-        display: none !important;
       }
     }
       /* =================================================================
@@ -4787,7 +4736,6 @@
         </div>
 
         <aside class="sa-plate" id="ledgerStage" aria-live="polite" onclick="openActiveLedgerProject()">
-          <span class="sa-touch-stamp" aria-hidden="true">OPEN<br>↗</span>
           <div class="sa-plate-body" id="ledgerStageBody">
             <div class="sa-plate-meta">
               <span id="ledgerTag">Plate 01 · Capstone 2026–27</span>
@@ -4804,13 +4752,12 @@
           <div class="sa-plate-foot">
             <span class="sa-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
             <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
-              Open Transit study ↘
+              <span class="sa-open-label">Open Transit study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </aside>
         </div>
       </div>
-      <div class="sa-stamp-cursor" id="saStampCursor" aria-hidden="true"><span>OPEN</span><span>↗</span></div>
 
       <!-- OPEN EXHIBITION WINDOW: the chosen project's story and interactive dashboard glide up here -->
       <div class="work-overlay" id="workOverlay" role="dialog" aria-modal="true" aria-labelledby="openFileName" hidden onclick="if (event.target === this) foldProjectFile()">
@@ -6033,7 +5980,6 @@
         return;
       }
 
-      if (typeof hideStampCursor === 'function') hideStampCursor();
       ensureStepWheels();
       OPEN_PROJECT = proj;
       section.classList.add('has-open-file');
@@ -6369,7 +6315,7 @@
         big: '1.57 / 5',
         head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
         interactive: 'Includes 3-leg Dhaka fare splitter',
-        cta: 'Open Transit study ↘',
+        cta: 'Open Transit study',
         svg: '<svg viewBox="0 0 260 120"><rect class="lst-gold" x="18" y="38" width="28" height="62" rx="1"/><text class="lst-val" x="32" y="33" text-anchor="middle">3.60</text><text class="lst-lbl" x="32" y="114" text-anchor="middle">Ease</text><rect class="lst-bar" x="66" y="39" width="28" height="61" rx="1"/><text class="lst-val" x="80" y="34" text-anchor="middle">3.55</text><text class="lst-lbl" x="80" y="114" text-anchor="middle">Time</text><rect class="lst-bar" x="114" y="40" width="28" height="60" rx="1"/><text class="lst-val" x="128" y="35" text-anchor="middle">3.50</text><text class="lst-lbl" x="128" y="114" text-anchor="middle">Disputes</text><rect class="lst-bar" x="162" y="50" width="28" height="50" rx="1"/><text class="lst-val" x="176" y="45" text-anchor="middle">2.90</text><text class="lst-lbl" x="176" y="114" text-anchor="middle">Drivers</text><rect class="lst-hi" x="210" y="73" width="28" height="27" rx="1"/><text class="lst-val lst-val-hi" x="224" y="68" text-anchor="middle">1.57</text><text class="lst-lbl" x="224" y="114" text-anchor="middle">Overall</text><path class="lst-leader" d="M224,60 L224,20 L206,20"/><text class="lst-note" x="202" y="22" text-anchor="end">Metro works; buses &amp; rickshaws fail</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       },
       climalert: {
@@ -6378,7 +6324,7 @@
         big: '2,890',
         head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
         interactive: 'Includes division & disease lag filter',
-        cta: 'Open ClimAlert study ↘',
+        cta: 'Open ClimAlert study',
         svg: '<svg viewBox="0 0 260 120"><rect class="lst-bar" x="10" y="98" width="12" height="2"/><text class="lst-lbl" x="16" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="30" y="98" width="12" height="2"/><text class="lst-lbl" x="36" y="114" text-anchor="middle">F</text><rect class="lst-bar" x="50" y="98" width="12" height="2"/><text class="lst-lbl" x="56" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="70" y="98" width="12" height="2"/><text class="lst-lbl" x="76" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="90" y="96" width="12" height="4"/><text class="lst-lbl" x="96" y="114" text-anchor="middle">M</text><rect class="lst-bar" x="110" y="87" width="12" height="13"/><text class="lst-lbl" x="116" y="114" text-anchor="middle">J</text><rect class="lst-bar" x="130" y="58" width="12" height="42"/><text class="lst-lbl" x="136" y="114" text-anchor="middle">J</text><rect class="lst-hi" x="150" y="26" width="12" height="74"/><text class="lst-lbl" x="156" y="114" text-anchor="middle">A</text><rect class="lst-bar" x="170" y="33" width="12" height="67"/><text class="lst-lbl" x="176" y="114" text-anchor="middle">S</text><rect class="lst-bar" x="190" y="60" width="12" height="40"/><text class="lst-lbl" x="196" y="114" text-anchor="middle">O</text><rect class="lst-bar" x="210" y="87" width="12" height="13"/><text class="lst-lbl" x="216" y="114" text-anchor="middle">N</text><rect class="lst-bar" x="230" y="96" width="12" height="4"/><text class="lst-lbl" x="236" y="114" text-anchor="middle">D</text><polyline class="lst-line" points="16,99 36,97 56,92 76,81 96,61 116,46 136,42 156,48 176,58 196,76 216,95 236,98"/><text class="lst-val lst-val-hi" x="156" y="20" text-anchor="middle">2,890</text><path class="lst-leader" d="M140,17 L133,17"/><text class="lst-note" x="130" y="19" text-anchor="end">6–8 wks after 150mm rain</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       },
       tourmate: {
@@ -6387,7 +6333,7 @@
         big: 'BDT 2.25M',
         head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
         interactive: 'Includes prompt → itinerary & bKash split',
-        cta: 'Open Tourmate study ↘',
+        cta: 'Open Tourmate study',
         svg: '<svg viewBox="0 0 260 120"><text class="lst-lbl" x="6" y="16">Whole addressable market (TAM)</text><text class="lst-val" x="254" y="16" text-anchor="end">BDT 150M</text><rect class="lst-bar" x="6" y="22" width="248" height="13"/><text class="lst-lbl" x="6" y="54">Reachable online (SAM · 50%)</text><text class="lst-val" x="254" y="54" text-anchor="end">BDT 75M</text><rect class="lst-gold" x="6" y="60" width="124" height="13"/><text class="lst-lbl" x="6" y="92">Year-one realistic target</text><text class="lst-val lst-val-hi" x="254" y="92" text-anchor="end">BDT 2.25M</text><rect class="lst-hi" x="6" y="98" width="12" height="12"/><path class="lst-leader" d="M22,104 L38,104"/><text class="lst-note" x="42" y="106">450 group trips (~70% domestic)</text></svg>'
       },
       airline: {
@@ -6396,7 +6342,7 @@
         big: '69% vs 19%',
         head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
         interactive: 'Includes passenger class & driver simulator',
-        cta: 'Open Airline study ↘',
+        cta: 'Open Airline study',
         svg: '<svg viewBox="0 0 260 120"><rect class="lst-hi" x="24" y="38" width="52" height="62" rx="1"/><text class="lst-val lst-val-hi" x="50" y="32" text-anchor="middle">69.4%</text><text class="lst-lbl" x="50" y="114" text-anchor="middle">Business</text><rect class="lst-gold" x="104" y="78" width="52" height="22" rx="1"/><text class="lst-val" x="130" y="72" text-anchor="middle">24.6%</text><text class="lst-lbl" x="130" y="114" text-anchor="middle">Eco Plus</text><rect class="lst-bar" x="184" y="83" width="52" height="17" rx="1"/><text class="lst-val" x="210" y="77" text-anchor="middle">18.8%</text><text class="lst-lbl" x="210" y="114" text-anchor="middle">Economy</text><path class="lst-leader" d="M210,66 L210,22 L192,22"/><text class="lst-note" x="188" y="24" text-anchor="end">Online boarding (r=0.50) &gt; Wi-Fi</text><line class="lst-axis" x1="6" y1="100" x2="254" y2="100"/></svg>'
       }
     };
@@ -6413,7 +6359,10 @@
       if (headEl) headEl.textContent = d.head;
       if (chartEl) chartEl.innerHTML = d.svg;
       if (interEl) interEl.textContent = d.interactive;
-      if (btnEl) btnEl.textContent = d.cta;
+      if (btnEl) {
+        var lbl = btnEl.querySelector('.sa-open-label');
+        if (lbl) lbl.textContent = d.cta; else btnEl.textContent = d.cta;
+      }
     }
 
     var LEDGER_ORDER = ['transit', 'climalert', 'tourmate', 'airline'];
@@ -6554,36 +6503,10 @@
       openProjectFromCover(ACTIVE_LEDGER_PROJ || 'transit');
     }
 
-    var saStampState = {
-      el: null,
-      host: null,
-      active: false,
-      tx: -120,
-      ty: -120,
-      cx: -120,
-      cy: -120,
-      raf: 0
-    };
-
-    function hideStampCursor() {
-      var cursor = saStampState.el || document.getElementById('saStampCursor');
-      saStampState.active = false;
-      if (saStampState.host) {
-        saStampState.host.classList.remove('has-stamp-cursor');
-        saStampState.host = null;
-      }
-      if (cursor) cursor.classList.remove('is-visible');
-      if (saStampState.raf) {
-        cancelAnimationFrame(saStampState.raf);
-        saStampState.raf = 0;
-      }
-    }
-
     (function initLedgerInteractions() {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       syncLedgerCylinderOnScroll();
       window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
-      window.addEventListener('scroll', hideStampCursor, { passive: true });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -6593,76 +6516,6 @@
             rows[nextIdx].focus({ preventScroll: true });
           }
         });
-      });
-
-      var cursor = document.getElementById('saStampCursor');
-      var stage = document.getElementById('ledgerStage');
-      if (!cursor) return;
-      saStampState.el = cursor;
-
-      var reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-      var tickStamp = function() {
-        saStampState.raf = 0;
-        if (!saStampState.active) return;
-        saStampState.cx += (saStampState.tx - saStampState.cx) * 0.22;
-        saStampState.cy += (saStampState.ty - saStampState.cy) * 0.22;
-        cursor.style.transform = 'translate3d(' + saStampState.cx.toFixed(1) + 'px, ' + saStampState.cy.toFixed(1) + 'px, 0) translate(-50%, -50%) rotate(-6deg)';
-        if (Math.abs(saStampState.tx - saStampState.cx) > 0.35 || Math.abs(saStampState.ty - saStampState.cy) > 0.35) {
-          saStampState.raf = requestAnimationFrame(tickStamp);
-        }
-      };
-
-      var bindStampTarget = function(target, requirePreviewing) {
-        if (!target) return;
-        target.addEventListener('pointerenter', function(e) {
-          if (e.pointerType === 'touch') return;
-          if (reduceMotionQuery && reduceMotionQuery.matches) return;
-          if (requirePreviewing && !target.classList.contains('is-previewing')) return;
-          saStampState.tx = e.clientX;
-          saStampState.ty = e.clientY;
-          if (!saStampState.active) {
-            saStampState.cx = e.clientX;
-            saStampState.cy = e.clientY;
-            cursor.style.transform = 'translate3d(' + e.clientX.toFixed(1) + 'px, ' + e.clientY.toFixed(1) + 'px, 0) translate(-50%, -50%) rotate(-6deg)';
-          }
-          if (saStampState.host && saStampState.host !== target) {
-            saStampState.host.classList.remove('has-stamp-cursor');
-          }
-          saStampState.host = target;
-          saStampState.active = true;
-          target.classList.add('has-stamp-cursor');
-          cursor.classList.add('is-visible');
-        });
-        target.addEventListener('pointermove', function(e) {
-          if (e.pointerType === 'touch') return;
-          if (reduceMotionQuery && reduceMotionQuery.matches) {
-            hideStampCursor();
-            return;
-          }
-          if (requirePreviewing && !target.classList.contains('is-previewing')) {
-            if (saStampState.host === target) hideStampCursor();
-            return;
-          }
-          if (!saStampState.active) {
-            saStampState.host = target;
-            saStampState.active = true;
-            saStampState.cx = e.clientX;
-            saStampState.cy = e.clientY;
-            target.classList.add('has-stamp-cursor');
-            cursor.classList.add('is-visible');
-          }
-          saStampState.tx = e.clientX;
-          saStampState.ty = e.clientY;
-          if (!saStampState.raf) saStampState.raf = requestAnimationFrame(tickStamp);
-        });
-        target.addEventListener('pointerleave', function() {
-          if (saStampState.host === target) hideStampCursor();
-        });
-      };
-
-      bindStampTarget(stage, false);
-      rows.forEach(function(row) {
-        bindStampTarget(row, true);
       });
     })();
 
