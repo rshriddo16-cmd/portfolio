@@ -3921,6 +3921,77 @@
       }
     }
     /* =================================================================
+       v52 CAPTION LINKS + SIGHTLINE
+       ================================================================= */
+    #selected-work .cap-link {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: rgba(139, 46, 31, 0.55);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      cursor: help;
+      border-radius: 1px;
+      transition: color 0.2s ease, background-color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+    #selected-work .cap-link:hover,
+    #selected-work .cap-link:focus-visible,
+    #selected-work .cap-link.is-active {
+      color: #8B2E1F;
+      text-decoration-color: #8B2E1F;
+      background-color: rgba(139, 46, 31, 0.07);
+      outline: none;
+    }
+    #morphChart .mc-bar,
+    #morphChart .mc-layer > * {
+      transition: opacity 0.22s ease, filter 0.25s ease;
+    }
+    #morphChart .mc-line {
+      transition: stroke-opacity 0.22s ease;
+    }
+    #morphChart.is-focusing .mc-bar:not(.is-marked),
+    #morphChart.is-focusing .mc-layer > *:not(.is-marked) {
+      opacity: 0.2;
+    }
+    #morphChart.is-focusing .mc-line:not(.is-marked) {
+      stroke-opacity: 0.2;
+    }
+    #morphChart.is-focusing .mc-line.is-marked {
+      stroke: #8B2E1F;
+    }
+    #morphChart.is-focusing .mc-brk.is-marked {
+      stroke-width: 1.6;
+    }
+    .sa-sightline {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+    }
+    .sa-sightline .sl-path {
+      fill: none;
+      stroke: #8B2E1F;
+      stroke-width: 1;
+      stroke-linejoin: miter;
+    }
+    .sa-sightline .sl-start,
+    .sa-sightline .sl-end {
+      fill: #8B2E1F;
+    }
+    .sa-sightline .sl-end {
+      fill: #F7F3ED;
+      stroke: #8B2E1F;
+      stroke-width: 1.2;
+    }
+    #selected-work:not(.cryptex-aligned) .sa-sightline,
+    #selected-work.has-open-file .sa-sightline {
+      visibility: hidden;
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -4770,6 +4841,7 @@
       <!-- Kinetic Letterpress Cylinder + Tipped-in Specimen Plate -->
       <div class="sa-scroll-track" id="saScrollTrack">
         <div class="ledger-grid sa-sticky-stage" id="saStickyStage">
+          <svg class="sa-sightline" id="saSightline" aria-hidden="true" focusable="false"><path class="sl-path" d=""/><circle class="sl-start" r="2.2" cx="0" cy="0"/><circle class="sl-end" r="2.6" cx="0" cy="0"/></svg>
           <div class="sa-top-bar">
             <div class="sa-kicker">
               <h2 id="work-heading" class="sa-kicker-title">/ Selected Work</h2>
@@ -4825,7 +4897,7 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses &amp; rickshaws.</p>
+            <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
           </div>
 
           <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
@@ -6397,6 +6469,7 @@
         tag: 'Plate 01 · Capstone 2026–27',
         big: '1.57 / 5',
         head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
+        headHtml: 'Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.',
         interactive: 'Includes 3-leg Dhaka fare splitter',
         cta: 'Open Transit study'
       },
@@ -6405,6 +6478,7 @@
         tag: 'Plate 02 · Healthcare Analytics 2025–26',
         big: '2,890',
         head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
+        headHtml: '<span class="cap-link" data-mark="august" tabindex="0">August dengue cases</span> surge <span class="cap-link" data-mark="lag" tabindex="0">6–8 weeks</span> after monsoon <span class="cap-link" data-mark="rain" tabindex="0">rainfall crosses 150 mm</span> (r = +0.82).',
         interactive: 'Includes division & disease lag filter',
         cta: 'Open ClimAlert study'
       },
@@ -6413,6 +6487,7 @@
         tag: 'Plate 03 · AI in Business 2025–26',
         big: 'BDT 2.25M',
         head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
+        headHtml: 'Corrected <span class="cap-link" data-mark="tam" tabindex="0">generic LLM hype</span> down to <span class="cap-link" data-mark="target" tabindex="0">450 group trips</span> (~70% of domestic outings) with bKash cost splits.',
         interactive: 'Includes prompt → itinerary & bKash split',
         cta: 'Open Tourmate study'
       },
@@ -6421,6 +6496,7 @@
         tag: 'Plate 04 · Team Project 2025–26',
         big: '69% vs 19%',
         head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
+        headHtml: 'Across 129,880 passengers, online boarding (r = 0.50) drives <span class="cap-link" data-mark="gap" tabindex="0">satisfaction</span> far more than cabin Wi-Fi.',
         interactive: 'Includes passenger class & driver simulator',
         cta: 'Open Airline study'
       }
@@ -6434,7 +6510,8 @@
       var btnEl = document.getElementById('ledgerOpenBtn');
       if (tagEl) tagEl.textContent = d.tag;
       if (bigEl) bigEl.textContent = d.big;
-      if (headEl) headEl.textContent = d.head;
+      if (headEl) { if (d.headHtml) headEl.innerHTML = d.headHtml; else headEl.textContent = d.head; }
+      if (typeof applyChartMark === 'function') applyChartMark(null);
       if (interEl) interEl.textContent = d.interactive;
       if (btnEl) {
         var lbl = btnEl.querySelector('.sa-open-label');
@@ -6484,61 +6561,180 @@
     var MORPH_LAYERS = [
       // 01 Transit: survey scores, gap from Ease to Overall
       '<text class="mc-key" x="10" y="10">MEAN SURVEY SCORE · 1–5</text>' +
-      '<text class="mc-val" x="28" y="52" text-anchor="middle">3.60</text>' +
+      '<text class="mc-val" data-mark="ease" x="28" y="52" text-anchor="middle">3.60</text>' +
       '<text class="mc-val" x="80" y="53" text-anchor="middle">3.55</text>' +
       '<text class="mc-val" x="132" y="54.5" text-anchor="middle">3.50</text>' +
       '<text class="mc-val" x="184" y="68" text-anchor="middle">2.90</text>' +
-      '<text class="mc-big" x="236" y="97" text-anchor="middle">1.57</text>' +
-      '<path class="mc-ref" d="M47,57.2 L276,57.2"/>' +
-      '<path class="mc-brk" d="M268,57.2 L276,57.2 M272,57.2 L272,103.9 M268,103.9 L276,103.9"/>' +
-      '<text class="mc-brk-lbl" transform="translate(285 80.5) rotate(90)" text-anchor="middle">−2.03</text>' +
-      '<text class="mc-lbl" x="28" y="156" text-anchor="middle">Ease</text>' +
+      '<text class="mc-big" data-mark="overall" x="236" y="97" text-anchor="middle">1.57</text>' +
+      '<path class="mc-ref" data-mark="ease overall" d="M47,57.2 L276,57.2"/>' +
+      '<path class="mc-brk" data-mark="overall" d="M268,57.2 L276,57.2 M272,57.2 L272,103.9 M268,103.9 L276,103.9"/>' +
+      '<text class="mc-brk-lbl" data-mark="overall" transform="translate(285 80.5) rotate(90)" text-anchor="middle">−2.03</text>' +
+      '<text class="mc-lbl" data-mark="ease" x="28" y="156" text-anchor="middle">Ease</text>' +
       '<text class="mc-lbl" x="80" y="156" text-anchor="middle">Time</text>' +
       '<text class="mc-lbl" x="132" y="156" text-anchor="middle">Disputes</text>' +
       '<text class="mc-lbl" x="184" y="156" text-anchor="middle">Drivers</text>' +
-      '<text class="mc-lbl mc-lbl-hi" x="236" y="156" text-anchor="middle">Overall</text>' +
-      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+      '<text class="mc-lbl mc-lbl-hi" data-mark="overall" x="236" y="156" text-anchor="middle">Overall</text>' +
+      '<line class="mc-axis" data-mark="ease overall" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 02 ClimAlert: cases by month, rainfall line, lag on the time axis
-      '<path class="mc-line-key" d="M10,7 L22,7"/><text class="mc-key" x="26" y="10">RAINFALL</text>' +
-      '<rect class="mc-key-sw" x="11" y="15" width="10" height="6"/><text class="mc-key" x="26" y="21">DENGUE CASES</text>' +
-      '<text class="mc-big" x="183.5" y="29" text-anchor="middle">2,890</text>' +
-      '<circle class="mc-dot" cx="135.5" cy="45.5" r="2.6"/>' +
-      '<text class="mc-note" x="130" y="40" text-anchor="end">150 mm</text>' +
-      '<path class="mc-ref" d="M135.5,49 L135.5,160"/>' +
-      '<path class="mc-brk" d="M135.5,161 L135.5,166 L183.5,166 L183.5,161"/>' +
-      '<text class="mc-brk-lbl" x="159.5" y="177" text-anchor="middle">6–8 wks</text>' +
+      '<path class="mc-line-key" data-mark="rain" d="M10,7 L22,7"/><text class="mc-key" data-mark="rain" x="26" y="10">RAINFALL</text>' +
+      '<rect class="mc-key-sw" data-mark="august" x="11" y="15" width="10" height="6"/><text class="mc-key" data-mark="august" x="26" y="21">DENGUE CASES</text>' +
+      '<text class="mc-big" data-mark="august lag" x="183.5" y="29" text-anchor="middle">2,890</text>' +
+      '<circle class="mc-dot" data-mark="rain lag" cx="135.5" cy="45.5" r="2.6"/>' +
+      '<text class="mc-note" data-mark="rain" x="130" y="40" text-anchor="end">150 mm</text>' +
+      '<path class="mc-ref" data-mark="lag" d="M135.5,49 L135.5,160"/>' +
+      '<path class="mc-brk" data-mark="lag" d="M135.5,161 L135.5,166 L183.5,166 L183.5,161"/>' +
+      '<text class="mc-brk-lbl" data-mark="lag" x="159.5" y="177" text-anchor="middle">6–8 wks</text>' +
       ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
-        return '<text class="mc-lbl' + (i === 7 ? ' mc-lbl-hi' : '') + '" x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
+        var mk = i === 7 ? ' data-mark="august lag"' : (i === 5 ? ' data-mark="lag rain"' : '');
+        return '<text class="mc-lbl' + (i === 7 ? ' mc-lbl-hi' : '') + '"' + mk + ' x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
       }).join('') +
-      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+      '<line class="mc-axis" data-mark="august lag rain" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 03 Tourmate: market sizing funnel, drawn to scale
-      '<text class="mc-lbl" x="10" y="20">Whole addressable market (TAM)</text>' +
-      '<text class="mc-val" x="290" y="20" text-anchor="end">BDT 150M</text>' +
+      '<text class="mc-lbl" data-mark="tam" x="10" y="20">Whole addressable market (TAM)</text>' +
+      '<text class="mc-val" data-mark="tam" x="290" y="20" text-anchor="end">BDT 150M</text>' +
       '<text class="mc-lbl" x="10" y="70">Reachable online (SAM · 50%)</text>' +
       '<text class="mc-val" x="290" y="70" text-anchor="end">BDT 75M</text>' +
-      '<text class="mc-lbl" x="10" y="120">Year-one realistic target</text>' +
-      '<text class="mc-big" x="22" y="142">BDT 2.25M</text>' +
-      '<text class="mc-note" x="290" y="140" text-anchor="end">450 group trips · ~70% domestic</text>' +
-      '<path class="mc-ref" d="M150,76 L150,44"/>' +
-      '<text class="mc-brk-lbl" x="157" y="63">÷2</text>' +
-      '<path class="mc-ref" d="M14.2,94 L14.2,126"/>' +
-      '<text class="mc-brk-lbl" x="21" y="108">÷33</text>',
+      '<text class="mc-lbl" data-mark="target" x="10" y="120">Year-one realistic target</text>' +
+      '<text class="mc-big" data-mark="target" x="22" y="142">BDT 2.25M</text>' +
+      '<text class="mc-note" data-mark="target" x="290" y="140" text-anchor="end">450 group trips · ~70% domestic</text>' +
+      '<path class="mc-ref" data-mark="tam" d="M150,76 L150,44"/>' +
+      '<text class="mc-brk-lbl" data-mark="tam" x="157" y="63">÷2</text>' +
+      '<path class="mc-ref" data-mark="target" d="M14.2,94 L14.2,126"/>' +
+      '<text class="mc-brk-lbl" data-mark="target" x="21" y="108">÷33</text>',
 
       // 04 Airline: satisfaction by class, Business vs Economy gap
       '<text class="mc-key" x="96" y="12">% SATISFIED · BY CLASS</text>' +
-      '<text class="mc-big" x="50" y="23" text-anchor="middle">69.4%</text>' +
+      '<text class="mc-big" data-mark="gap" x="50" y="23" text-anchor="middle">69.4%</text>' +
       '<text class="mc-val" x="142" y="95" text-anchor="middle">24.6%</text>' +
-      '<text class="mc-val" x="234" y="104" text-anchor="middle">18.8%</text>' +
-      '<path class="mc-ref" d="M81,29 L280,29"/>' +
-      '<path class="mc-brk" d="M272,29 L280,29 M276,29 L276,109.9 M272,109.9 L280,109.9"/>' +
-      '<text class="mc-brk-lbl" transform="translate(289 69.5) rotate(90)" text-anchor="middle">3.7×</text>' +
-      '<text class="mc-lbl mc-lbl-hi" x="50" y="156" text-anchor="middle">Business</text>' +
+      '<text class="mc-val" data-mark="gap" x="234" y="104" text-anchor="middle">18.8%</text>' +
+      '<path class="mc-ref" data-mark="gap" d="M81,29 L280,29"/>' +
+      '<path class="mc-brk" data-mark="gap" d="M272,29 L280,29 M276,29 L276,109.9 M272,109.9 L280,109.9"/>' +
+      '<text class="mc-brk-lbl" data-mark="gap" transform="translate(289 69.5) rotate(90)" text-anchor="middle">3.7×</text>' +
+      '<text class="mc-lbl mc-lbl-hi" data-mark="gap" x="50" y="156" text-anchor="middle">Business</text>' +
       '<text class="mc-lbl" x="142" y="156" text-anchor="middle">Eco Plus</text>' +
-      '<text class="mc-lbl" x="234" y="156" text-anchor="middle">Economy</text>' +
-      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>'
+      '<text class="mc-lbl" data-mark="gap" x="234" y="156" text-anchor="middle">Economy</text>' +
+      '<line class="mc-axis" data-mark="gap" x1="4" y1="140" x2="296" y2="140"/>'
     ];
+
+    // Which bar slots each caption phrase points at, per project
+    var MORPH_MARK_SLOTS = [
+      { ease: [0], overall: [4] },
+      { august: [7], lag: [5, 7], rain: [] },
+      { tam: [0], target: [2] },
+      { gap: [0, 2] }
+    ];
+    var MARK_STATE = { mark: null, pinned: false };
+
+    // v52: a phrase in the caption lights up the part of the chart it talks about
+    function applyChartMark(mark, pinned) {
+      var svg = document.getElementById('morphChart');
+      var cap = document.getElementById('ledgerHead');
+      if (!svg || !MORPH.built) return;
+      MARK_STATE.mark = mark || null;
+      MARK_STATE.pinned = !!(mark && pinned);
+      var marked = svg.querySelectorAll('.is-marked');
+      for (var m = 0; m < marked.length; m++) marked[m].classList.remove('is-marked');
+      if (cap) {
+        var links = cap.querySelectorAll('.cap-link');
+        for (var c = 0; c < links.length; c++) links[c].classList.toggle('is-active', !!mark && links[c].getAttribute('data-mark') === mark);
+      }
+      if (!mark) { svg.classList.remove('is-focusing'); return; }
+      var idx = Math.max(0, Math.min(MORPH_LAYERS.length - 1, Math.round(MORPH.cur)));
+      svg.classList.add('is-focusing');
+      var els = MORPH.layers[idx].querySelectorAll('[data-mark]');
+      for (var e = 0; e < els.length; e++) {
+        if ((' ' + els[e].getAttribute('data-mark') + ' ').indexOf(' ' + mark + ' ') >= 0) els[e].classList.add('is-marked');
+      }
+      (MORPH_MARK_SLOTS[idx][mark] || []).forEach(function(slotIdx) { MORPH.bars[slotIdx].classList.add('is-marked'); });
+      if (mark === 'rain') MORPH.line.classList.add('is-marked');
+    }
+
+    (function initCaptionLinks() {
+      var cap = document.getElementById('ledgerHead');
+      if (!cap) return;
+      function linkOf(e) { return e.target && e.target.closest ? e.target.closest('.cap-link') : null; }
+      cap.addEventListener('mouseover', function(e) {
+        var l = linkOf(e);
+        if (l && !MARK_STATE.pinned) applyChartMark(l.getAttribute('data-mark'));
+      });
+      cap.addEventListener('mouseout', function(e) {
+        var l = linkOf(e);
+        if (l && !MARK_STATE.pinned && !(e.relatedTarget && l.contains(e.relatedTarget))) applyChartMark(null);
+      });
+      cap.addEventListener('focusin', function(e) {
+        var l = linkOf(e);
+        if (l) applyChartMark(l.getAttribute('data-mark'));
+      });
+      cap.addEventListener('focusout', function(e) {
+        if (linkOf(e) && !MARK_STATE.pinned) applyChartMark(null);
+      });
+      cap.addEventListener('click', function(e) {
+        var l = linkOf(e);
+        if (!l) return;
+        e.stopPropagation();
+        var mk = l.getAttribute('data-mark');
+        if (MARK_STATE.pinned && MARK_STATE.mark === mk) applyChartMark(null);
+        else applyChartMark(mk, true);
+      });
+      cap.addEventListener('keydown', function(e) {
+        var l = linkOf(e);
+        if (!l) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          var mk = l.getAttribute('data-mark');
+          if (MARK_STATE.pinned && MARK_STATE.mark === mk) applyChartMark(null);
+          else applyChartMark(mk, true);
+        } else if (e.key === 'Escape') {
+          applyChartMark(null);
+        }
+      });
+      document.addEventListener('click', function(e) {
+        if (MARK_STATE.pinned && !(e.target && e.target.closest && e.target.closest('#ledgerHead'))) applyChartMark(null);
+      });
+    })();
+
+    // v52: brick sightline from the centred title across the gutter to the highlighted bar
+    function updateSightline() {
+      var svg = document.getElementById('saSightline');
+      var stage = document.getElementById('saStickyStage');
+      var section = document.getElementById('selected-work');
+      var plate = document.getElementById('ledgerStage');
+      var path = svg && svg.querySelector('.sl-path');
+      if (!svg || !stage || !plate || !path || !MORPH.built) return;
+      function hide() { svg.style.opacity = '0'; }
+      if (section && section.classList.contains('has-open-file')) return hide();
+      var row = document.querySelector('#ledgerDrum .ledger-row.is-previewing');
+      var title = row && row.querySelector('.sa-title');
+      if (!title) return hide();
+      var idx = Math.max(0, Math.min(MORPH_SPECS.length - 1, Math.round(MORPH.cur)));
+      var hiSlot = -1;
+      MORPH_SPECS[idx].bars.forEach(function(b, k) { if (hiSlot < 0 && b.k === 'hi' && b.h > 0) hiSlot = k; });
+      if (hiSlot < 0) return hide();
+      var range = document.createRange();
+      range.selectNodeContents(title);
+      var tr = range.getBoundingClientRect();
+      var sr = stage.getBoundingClientRect();
+      var pr = plate.getBoundingClientRect();
+      var br = MORPH.bars[hiSlot].getBoundingClientRect();
+      if (!tr.width || pr.left < tr.right + 60 || !br.width) return hide();
+      var x1 = tr.right - sr.left + 16;
+      var y1 = tr.top + tr.height / 2 - sr.top;
+      var gx = pr.left - sr.left - 22;
+      var vertical = br.height >= br.width;
+      var ex = vertical ? br.left + br.width / 2 - sr.left : br.left - sr.left - 3;
+      var ey = vertical ? br.bottom - sr.top : br.top + br.height / 2 - sr.top;
+      path.setAttribute('d', 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' H' + gx.toFixed(1) + ' V' + ey.toFixed(1) + ' H' + ex.toFixed(1));
+      var a = svg.querySelector('.sl-start'), b = svg.querySelector('.sl-end');
+      a.setAttribute('cx', x1.toFixed(1)); a.setAttribute('cy', y1.toFixed(1));
+      b.setAttribute('cx', ex.toFixed(1)); b.setAttribute('cy', ey.toFixed(1));
+      var op = parseFloat(MORPH.layers[idx].style.opacity);
+      svg.style.opacity = (isNaN(op) ? 1 : op).toFixed(3);
+    }
+    window.addEventListener('resize', function() { updateSightline(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { updateSightline(); });
 
     function buildMorphChart() {
       var svg = document.getElementById('morphChart');
@@ -6597,6 +6793,8 @@
         g.style.opacity = op.toFixed(3);
         g.style.visibility = op > 0.001 ? 'visible' : 'hidden';
       });
+      if (MARK_STATE.mark && Math.round(f) !== Math.round(MORPH.target)) applyChartMark(null);
+      updateSightline();
     }
 
     function morphTick() {
@@ -6713,6 +6911,7 @@
       var floatIdx = progress * (LEDGER_ORDER.length - 1);
       layoutLedgerDrumFloat(floatIdx);
       setMorphTarget(floatIdx);
+      updateSightline();
       var nearestIdx = Math.round(floatIdx);
       var nearestProj = LEDGER_ORDER[nearestIdx];
       var counter = document.getElementById('ledgerDrumCounter');
