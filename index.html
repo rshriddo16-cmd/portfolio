@@ -4599,7 +4599,7 @@
       }
     }
     /* =================================================================
-       v72: PRESS-RUN UPGRADE (PHYSICS, SHEEN, REGISTRATION, COUNTERS)
+       v73: PRESS-RUN POLISH (MACHINED PRESS SLOT, INKS READY, SEAMLESS SETTLE)
        ================================================================= */
     html.press-intro {
       overflow-x: clip;
@@ -4607,8 +4607,67 @@
     .press-run {
       overflow: hidden;
     }
+    html.press-intro .hero-greeting-line,
+    html.press-intro .hero-name-display,
+    html.press-intro .hero-sub-motto,
+    html.press-intro .hero-availability-line,
+    html.press-intro .hero-zone-label,
+    html.press-intro .hero-bio-text,
+    html.press-intro .hero-actions,
+    html.press-intro .hero-spec-strip {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    html.press-intro .hero-name-line.accent,
+    html.press-intro .motto-accent {
+      display: inline-block;
+      transform: translate3d(var(--plate-reg-x, 2.5px), var(--plate-reg-y, -2px), 0) !important;
+      will-change: transform;
+    }
     html.press-intro #main-content {
-      transform: perspective(1500px) translateY(58vh) rotateX(56deg) scale(0.85);
+      transform: perspective(1600px) translateY(42vh) rotateX(34deg) scale(0.91);
+      box-shadow:
+        0 -1px 0 rgba(249, 232, 172, calc(0.22 * var(--sheet-edge-op, 1))),
+        0 -26px 64px rgba(0, 0, 0, calc(0.85 * var(--sheet-edge-op, 1)));
+    }
+    .pr-slot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -100vh;
+      height: 100vh;
+      background: linear-gradient(to bottom, #060605 82%, rgba(6, 6, 5, 0.96) 96%, rgba(6, 6, 5, 0) 100%);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .pr-roller {
+      left: 0;
+      right: 0;
+      border-radius: 0;
+      background: linear-gradient(
+        to bottom,
+        #070706 0%,
+        #171512 18%,
+        #343029 36%,
+        #565043 46%,
+        #2a2721 56%,
+        #13110f 78%,
+        #060605 100%
+      );
+      box-shadow:
+        0 20px 44px rgba(0, 0, 0, 0.88),
+        0 -4px 16px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(249, 232, 172, 0.14);
+    }
+    .pr-roller-a {
+      height: 42px;
+    }
+    .pr-roller-b {
+      height: 22px;
+      left: 0;
+      right: 0;
+      opacity: 0.72;
     }
     .press-bar {
       transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
@@ -4617,21 +4676,9 @@
       opacity: 0;
       transform: translateY(100%);
     }
-    .hero-spec-strip .hero-spec-cell {
-      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .hero-spec-strip .hero-spec-cell:nth-child(2) { transition-delay: 55ms; }
-    .hero-spec-strip .hero-spec-cell:nth-child(3) { transition-delay: 110ms; }
-    .hero-spec-strip .hero-spec-cell:nth-child(4) { transition-delay: 165ms; }
-    html.press-intro .hero-spec-strip .hero-spec-cell {
-      opacity: 0;
-      transform: translateY(10px);
-    }
     @media (prefers-reduced-motion: reduce) {
-      .press-bar,
-      .hero-spec-strip .hero-spec-cell {
+      .press-bar {
         transition: none !important;
-        transition-delay: 0ms !important;
       }
     }
     .pr-sheen {
@@ -4639,13 +4686,13 @@
       left: 0;
       right: 0;
       top: 0;
-      height: 28vh;
+      height: 42vh;
       background: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(249, 232, 172, 0.06) 42%,
-        rgba(249, 232, 172, 0.14) 50%,
-        rgba(249, 232, 172, 0.05) 58%,
+        rgba(249, 232, 172, 0.03) 34%,
+        rgba(249, 232, 172, 0.085) 50%,
+        rgba(249, 232, 172, 0.025) 66%,
         transparent 100%
       );
       mix-blend-mode: screen;
@@ -4655,8 +4702,8 @@
     }
     .pr-reg {
       position: absolute;
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
       opacity: 0;
       pointer-events: none;
       will-change: opacity;
@@ -4696,7 +4743,7 @@
     }
     .pr-reg-cream::before,
     .pr-reg-cream::after {
-      background: rgba(249, 232, 172, 0.34);
+      background: rgba(249, 232, 172, 0.3);
     }
     .pr-reg-red {
       transform: translate3d(var(--reg-x, 3px), var(--reg-y, -2.5px), 0);
@@ -4704,19 +4751,13 @@
     }
     .pr-reg-red::before,
     .pr-reg-red::after {
-      background: rgba(204, 75, 59, 0.82);
+      background: rgba(204, 75, 59, 0.78);
     }
     @media (max-width: 640px) {
       .pr-reg-tl { top: 14px; left: 14px; }
       .pr-reg-tr { top: 14px; right: 14px; }
       .pr-reg-bl { bottom: 48px; left: 14px; }
       .pr-reg-br { bottom: 48px; right: 14px; }
-    }
-    html.press-intro .hero-name-line.accent,
-    html.press-intro .motto-accent {
-      display: inline-block;
-      transform: translate3d(var(--plate-reg-x, 2.5px), var(--plate-reg-y, -2px), 0);
-      will-change: transform;
     }
     .spec-count {
       font-variant-numeric: tabular-nums;
@@ -5485,7 +5526,7 @@
 
   <!-- v71: the page comes off the press on the first visit -->
   <svg class="press-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 24"/></filter>
+    <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 6.5"/></filter>
   </svg>
   <div class="press-run" id="pressRun" aria-hidden="true">
     <span class="pr-shade"></span>
@@ -5494,6 +5535,7 @@
     <span class="pr-reg pr-reg-tr"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-reg pr-reg-bl"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
     <span class="pr-reg pr-reg-br"><i class="pr-reg-cream"></i><i class="pr-reg-red"></i></span>
+    <span class="pr-slot"></span>
     <span class="pr-roller pr-roller-a"></span>
     <span class="pr-roller pr-roller-b"></span>
   </div>
@@ -7776,8 +7818,8 @@
     updatePressBar('hero', 0);
 
     // v71: on the first visit the page comes off the press: a tilted, blurred sheet runs out from
-    // under the rollers with two-beat physics, paper sheen, registration lock-in,
-    // staggered status bar/strip reveal, and hero press-counter settle.
+    // under the machined press slot with crisp inked type, satin sheen,
+    // registration lock-in, and hero press-counter settle.
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
@@ -7786,11 +7828,12 @@
       var dev = document.getElementById('pressBlurDev');
       var shade = run ? run.querySelector('.pr-shade') : null;
       var sheen = run ? run.querySelector('.pr-sheen') : null;
+      var slot = run ? run.querySelector('.pr-slot') : null;
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
       var ra = run ? run.querySelector('.pr-roller-a') : null;
       var rb = run ? run.querySelector('.pr-roller-b') : null;
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
-      var D = 1850, t0 = 0, done = false, counterRaf = 0;
+      var D = 1450, t0 = 0, done = false, counterRaf = 0;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
       function setFinalHeroCounters() {
         if (counterRaf) {
@@ -7836,9 +7879,11 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         d.classList.remove('press-intro');
+        d.style.removeProperty('--sheet-edge-op');
         d.style.removeProperty('--plate-reg-x');
         d.style.removeProperty('--plate-reg-y');
         if (main) { main.style.transform = ''; main.style.willChange = ''; }
+        if (slot) slot.style.transform = '';
         if (sheen) { sheen.style.opacity = '0'; sheen.style.transform = ''; }
         regs.forEach(function(r) {
           r.style.opacity = '0';
@@ -7866,52 +7911,56 @@
         if (!t0) t0 = now;
         var t = Math.min(1, (now - t0) / D);
         var yVh, rot, sc;
-        if (t <= 0.68) {
-          var u1 = t / 0.68;
-          var e1 = 1 - Math.pow(1 - u1, 2.8);
-          yVh = 58 - (58 - 2.2) * e1;
-          rot = 56 - (56 - 3.5) * e1;
-          sc = 0.85 + (0.992 - 0.85) * e1;
+        if (t <= 0.65) {
+          var u1 = t / 0.65;
+          var e1 = 1 - Math.pow(1 - u1, 2.9);
+          yVh = 42 - (42 - 1.4) * e1;
+          rot = 34 - (34 - 2.2) * e1;
+          sc = 0.91 + (0.994 - 0.91) * e1;
         } else {
-          var u2 = (t - 0.68) / 0.32;
+          var u2 = (t - 0.65) / 0.35;
           var e2 = 1 - Math.pow(1 - u2, 3);
-          yVh = 2.2 * (1 - e2);
-          rot = 3.5 * (1 - e2);
-          sc = 0.992 + 0.008 * e2;
+          yVh = 1.4 * (1 - e2);
+          rot = 2.2 * (1 - e2);
+          sc = 0.994 + 0.006 * e2;
         }
         var vh = window.innerHeight || 800;
-        main.style.transform = 'perspective(1500px) translateY(' + yVh.toFixed(2) + 'vh) rotateX(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
-        if (dev) dev.setAttribute('stdDeviation', '0 ' + (22 * Math.pow(Math.max(0, 1 - t / 0.72), 2.1)).toFixed(2));
+        main.style.transform = 'perspective(1600px) translateY(' + yVh.toFixed(2) + 'vh) rotateX(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')';
+        if (dev) dev.setAttribute('stdDeviation', '0 ' + (6.5 * Math.pow(Math.max(0, 1 - t / 0.55), 2.0)).toFixed(2));
         var edge = (yVh / 100) * vh;
-        var pExit = 1 - yVh / 58;
-        if (ra) ra.style.transform = 'translateY(' + (edge - 46).toFixed(1) + 'px)';
-        if (rb) rb.style.transform = 'translateY(' + (edge - 46 - 64 - pExit * 0.2 * vh).toFixed(1) + 'px)';
-        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.25).toFixed(3);
+        var pExit = 1 - yVh / 42;
+        if (slot) slot.style.transform = 'translateY(' + (edge - 34).toFixed(1) + 'px)';
+        if (ra) ra.style.transform = 'translateY(' + (edge - 38).toFixed(1) + 'px)';
+        if (rb) rb.style.transform = 'translateY(' + (edge - 38 - 44 - pExit * 0.16 * vh).toFixed(1) + 'px)';
+        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.35).toFixed(3);
         if (sheen) {
-          if (t >= 0.08 && t <= 0.85) {
-            var st = Math.min(1, (t - 0.08) / 0.74);
-            var sy = -20 + st * 135;
-            var sOp = Math.sin(((t - 0.08) / 0.77) * Math.PI) * 0.95;
+          if (t >= 0.06 && t <= 0.80) {
+            var st = Math.min(1, (t - 0.06) / 0.74);
+            var sy = -25 + st * 140;
+            var sOp = Math.sin(st * Math.PI) * 0.9;
             sheen.style.transform = 'translate3d(0, ' + sy.toFixed(2) + 'vh, 0)';
             sheen.style.opacity = Math.max(0, sOp).toFixed(3);
           } else {
             sheen.style.opacity = '0';
           }
         }
-        var regF = t <= 0.58 ? 1 : (t < 0.92 ? Math.pow(1 - (t - 0.58) / 0.34, 3) : 0);
+        var regF = t <= 0.52 ? 1 : (t < 0.88 ? Math.pow(1 - (t - 0.52) / 0.36, 3) : 0);
         var rx = (3 * regF).toFixed(2) + 'px';
         var ry = (-2.5 * regF).toFixed(2) + 'px';
         d.style.setProperty('--plate-reg-x', (2.5 * regF).toFixed(2) + 'px');
         d.style.setProperty('--plate-reg-y', (-2 * regF).toFixed(2) + 'px');
-        var regOp = t < 0.15 ? 0 : (t < 0.35 ? (t - 0.15) / 0.2 : (t < 0.88 ? 1 : Math.max(0, 1 - (t - 0.88) / 0.12)));
+        var regOp = t < 0.36 ? 0 : (t < 0.52 ? (t - 0.36) / 0.16 : (t < 0.86 ? 1 : Math.max(0, 1 - (t - 0.86) / 0.14)));
         regs.forEach(function(r) {
           r.style.opacity = regOp.toFixed(3);
           r.style.setProperty('--reg-x', rx);
           r.style.setProperty('--reg-y', ry);
         });
-        run.style.opacity = t < 0.65 ? '1' : Math.max(0, 1 - (t - 0.65) / 0.35).toFixed(3);
+        var edgeOp = t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
+        d.style.setProperty('--sheet-edge-op', edgeOp.toFixed(3));
+        run.style.opacity = t < 0.74 ? '1' : Math.max(0, 1 - (t - 0.74) / 0.26).toFixed(3);
         if (t < 1) requestAnimationFrame(frame); else end(false);
       }
+      frame(performance.now());
       requestAnimationFrame(frame);
     })();
 
