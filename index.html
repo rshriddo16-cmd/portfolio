@@ -3699,11 +3699,79 @@
       padding: 32px 32px 28px;
       box-shadow: -18px 22px 0 rgba(194, 168, 120, 0.28);
       transform: rotate(-1.2deg);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       min-width: 0;
+      cursor: pointer;
     }
     .sa-plate:hover {
-      transform: rotate(0deg);
+      transform: rotate(0deg) translateY(-4px);
+      box-shadow: -22px 26px 0 rgba(194, 168, 120, 0.36);
+    }
+    .sa-plate.has-stamp-cursor,
+    .sa-plate.has-stamp-cursor *,
+    .sa-item.is-previewing.has-stamp-cursor,
+    .sa-item.is-previewing.has-stamp-cursor * {
+      cursor: none;
+    }
+    .sa-stamp-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #D96B52;
+      color: #F4EFE6;
+      border: 1.5px solid rgba(244, 239, 230, 0.45);
+      box-shadow: 0 12px 28px rgba(24, 22, 20, 0.32);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      line-height: 1;
+      text-transform: uppercase;
+      pointer-events: none;
+      z-index: 950;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.18s ease;
+    }
+    .sa-stamp-cursor.is-visible {
+      opacity: 1;
+    }
+    .sa-stamp-cursor span:last-child {
+      font-size: 12px;
+      letter-spacing: 0;
+    }
+    .sa-touch-stamp {
+      display: none;
+      position: absolute;
+      top: -18px;
+      right: 16px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #D96B52;
+      color: #F4EFE6;
+      border: 1.5px solid rgba(244, 239, 230, 0.5);
+      box-shadow: 0 6px 16px rgba(24, 22, 20, 0.25);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      line-height: 1.15;
+      text-transform: uppercase;
+      transform: rotate(9deg);
+      pointer-events: none;
+      z-index: 3;
     }
     .sa-plate::before,
     .sa-plate::after {
@@ -4138,6 +4206,14 @@
         font-size: 1.15rem;
       }
     }
+    @media (hover: none), (max-width: 720px) {
+      .sa-touch-stamp {
+        display: flex;
+      }
+      .sa-plate-meta {
+        padding-right: 54px;
+      }
+    }
     @supports (height: 100svh) {
       @media (max-width: 720px) {
         .sa-scroll-track {
@@ -4156,6 +4232,9 @@
       .work-overlay,
       .work-sheet {
         transition: none;
+      }
+      .sa-stamp-cursor {
+        display: none !important;
       }
     }
       /* =================================================================
@@ -4707,7 +4786,8 @@
           </button>
         </div>
 
-        <aside class="sa-plate" id="ledgerStage" aria-live="polite">
+        <aside class="sa-plate" id="ledgerStage" aria-live="polite" onclick="openActiveLedgerProject()">
+          <span class="sa-touch-stamp" aria-hidden="true">OPEN<br>↗</span>
           <div class="sa-plate-body" id="ledgerStageBody">
             <div class="sa-plate-meta">
               <span id="ledgerTag">Plate 01 · Capstone 2026–27</span>
@@ -4723,13 +4803,14 @@
 
           <div class="sa-plate-foot">
             <span class="sa-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
-            <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="openActiveLedgerProject()">
+            <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
               Open Transit study ↘
             </button>
           </div>
         </aside>
         </div>
       </div>
+      <div class="sa-stamp-cursor" id="saStampCursor" aria-hidden="true"><span>OPEN</span><span>↗</span></div>
 
       <!-- OPEN EXHIBITION WINDOW: the chosen project's story and interactive dashboard glide up here -->
       <div class="work-overlay" id="workOverlay" role="dialog" aria-modal="true" aria-labelledby="openFileName" hidden onclick="if (event.target === this) foldProjectFile()">
@@ -5952,6 +6033,7 @@
         return;
       }
 
+      if (typeof hideStampCursor === 'function') hideStampCursor();
       ensureStepWheels();
       OPEN_PROJECT = proj;
       section.classList.add('has-open-file');
@@ -6472,10 +6554,36 @@
       openProjectFromCover(ACTIVE_LEDGER_PROJ || 'transit');
     }
 
+    var saStampState = {
+      el: null,
+      host: null,
+      active: false,
+      tx: -120,
+      ty: -120,
+      cx: -120,
+      cy: -120,
+      raf: 0
+    };
+
+    function hideStampCursor() {
+      var cursor = saStampState.el || document.getElementById('saStampCursor');
+      saStampState.active = false;
+      if (saStampState.host) {
+        saStampState.host.classList.remove('has-stamp-cursor');
+        saStampState.host = null;
+      }
+      if (cursor) cursor.classList.remove('is-visible');
+      if (saStampState.raf) {
+        cancelAnimationFrame(saStampState.raf);
+        saStampState.raf = 0;
+      }
+    }
+
     (function initLedgerInteractions() {
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       syncLedgerCylinderOnScroll();
       window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
+      window.addEventListener('scroll', hideStampCursor, { passive: true });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -6485,6 +6593,76 @@
             rows[nextIdx].focus({ preventScroll: true });
           }
         });
+      });
+
+      var cursor = document.getElementById('saStampCursor');
+      var stage = document.getElementById('ledgerStage');
+      if (!cursor) return;
+      saStampState.el = cursor;
+
+      var reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      var tickStamp = function() {
+        saStampState.raf = 0;
+        if (!saStampState.active) return;
+        saStampState.cx += (saStampState.tx - saStampState.cx) * 0.22;
+        saStampState.cy += (saStampState.ty - saStampState.cy) * 0.22;
+        cursor.style.transform = 'translate3d(' + saStampState.cx.toFixed(1) + 'px, ' + saStampState.cy.toFixed(1) + 'px, 0) translate(-50%, -50%) rotate(-6deg)';
+        if (Math.abs(saStampState.tx - saStampState.cx) > 0.35 || Math.abs(saStampState.ty - saStampState.cy) > 0.35) {
+          saStampState.raf = requestAnimationFrame(tickStamp);
+        }
+      };
+
+      var bindStampTarget = function(target, requirePreviewing) {
+        if (!target) return;
+        target.addEventListener('pointerenter', function(e) {
+          if (e.pointerType === 'touch') return;
+          if (reduceMotionQuery && reduceMotionQuery.matches) return;
+          if (requirePreviewing && !target.classList.contains('is-previewing')) return;
+          saStampState.tx = e.clientX;
+          saStampState.ty = e.clientY;
+          if (!saStampState.active) {
+            saStampState.cx = e.clientX;
+            saStampState.cy = e.clientY;
+            cursor.style.transform = 'translate3d(' + e.clientX.toFixed(1) + 'px, ' + e.clientY.toFixed(1) + 'px, 0) translate(-50%, -50%) rotate(-6deg)';
+          }
+          if (saStampState.host && saStampState.host !== target) {
+            saStampState.host.classList.remove('has-stamp-cursor');
+          }
+          saStampState.host = target;
+          saStampState.active = true;
+          target.classList.add('has-stamp-cursor');
+          cursor.classList.add('is-visible');
+        });
+        target.addEventListener('pointermove', function(e) {
+          if (e.pointerType === 'touch') return;
+          if (reduceMotionQuery && reduceMotionQuery.matches) {
+            hideStampCursor();
+            return;
+          }
+          if (requirePreviewing && !target.classList.contains('is-previewing')) {
+            if (saStampState.host === target) hideStampCursor();
+            return;
+          }
+          if (!saStampState.active) {
+            saStampState.host = target;
+            saStampState.active = true;
+            saStampState.cx = e.clientX;
+            saStampState.cy = e.clientY;
+            target.classList.add('has-stamp-cursor');
+            cursor.classList.add('is-visible');
+          }
+          saStampState.tx = e.clientX;
+          saStampState.ty = e.clientY;
+          if (!saStampState.raf) saStampState.raf = requestAnimationFrame(tickStamp);
+        });
+        target.addEventListener('pointerleave', function() {
+          if (saStampState.host === target) hideStampCursor();
+        });
+      };
+
+      bindStampTarget(stage, false);
+      rows.forEach(function(row) {
+        bindStampTarget(row, true);
       });
     })();
 
