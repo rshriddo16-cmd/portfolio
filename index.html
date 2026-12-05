@@ -4086,6 +4086,67 @@
       opacity: 0.45;
     }
     /* =================================================================
+       v56 PEEK + HOVER COMPARISON
+       ================================================================= */
+    .mc-ghost {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .mc-ghost.is-on {
+      opacity: 1;
+    }
+    .mc-ghost rect {
+      fill: none;
+      stroke: #8B2E1F;
+      stroke-width: 0.8;
+      stroke-dasharray: 3 2;
+    }
+    .mc-ghost rect.is-key {
+      fill: rgba(139, 46, 31, 0.12);
+    }
+    .mc-ghost polyline {
+      fill: none;
+      stroke: #8B2E1F;
+      stroke-width: 0.9;
+      stroke-dasharray: 3 2;
+    }
+    .mc-ghost text {
+      fill: #8B2E1F;
+      font-family: var(--font-mono);
+      font-size: 7.4px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    #morphChart .mc-line {
+      transition: stroke-opacity 0.22s ease;
+    }
+    #morphChart.is-peeking .mc-bar,
+    #morphChart.is-peeking .mc-layer > * {
+      opacity: 0.28;
+    }
+    #morphChart.is-peeking .mc-line {
+      stroke-opacity: 0.28;
+    }
+    .sa-item.is-peeking .sa-title {
+      color: rgba(139, 46, 31, 0.07);
+      -webkit-text-stroke-color: rgba(139, 46, 31, 0.9);
+    }
+    .mc-tag .mc-tag-cmp {
+      fill: #8B2E1F;
+    }
+    .mc-measure.is-auto .mc-m-line {
+      stroke-width: 0.9;
+      stroke-dasharray: 3 2.5;
+    }
+    .mc-measure.is-auto circle {
+      r: 2px;
+    }
+    .mc-measure.is-auto .mc-tag,
+    .mc-measure.is-auto .mc-tag-bg {
+      display: none;
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6918,7 +6979,7 @@
     ];
     var PROBE = { built: false, svg: null, g: null, vline: null, hline: null, tagBg: null, tag: null,
                   m: null, mLine: null, mA: null, mB: null, mBg: null, mTag: null,
-                  drag: null, fadeTimer: 0, suppressClickUntil: 0 };
+                  drag: null, fadeTimer: 0, suppressClickUntil: 0, holdUntil: 0 };
 
     function probeIdx() {
       var r = Math.round(MORPH.cur);
@@ -6947,19 +7008,40 @@
       return p.matrixTransform(m.inverse());
     }
     function placeTag(bg, txt, text, x, y, anchor) {
-      txt.textContent = text;
+      // text may be one string or a list of lines; the second line is the comparison (brick)
+      var lines = typeof text === 'string' ? [text] : text;
+      var NS = 'http://www.w3.org/2000/svg';
+      while (txt.firstChild) txt.removeChild(txt.firstChild);
+      var top = Math.max(11, y - 9.5 * (lines.length - 1));
       txt.setAttribute('x', x.toFixed(1));
-      txt.setAttribute('y', y.toFixed(1));
+      txt.setAttribute('y', top.toFixed(1));
       txt.setAttribute('text-anchor', anchor);
+      var spans = lines.map(function(line, k) {
+        var t = document.createElementNS(NS, 'tspan');
+        t.setAttribute('x', x.toFixed(1));
+        if (k > 0) { t.setAttribute('dy', '9.5'); t.setAttribute('class', 'mc-tag-cmp'); }
+        t.textContent = line;
+        txt.appendChild(t);
+        return t;
+      });
       var bb = txt.getBBox();
       var shift = 0;
       if (bb.x < 2) shift = 2 - bb.x;
       if (bb.x + bb.width > 298) shift = 298 - (bb.x + bb.width);
-      if (shift) { txt.setAttribute('x', (x + shift).toFixed(1)); bb = txt.getBBox(); }
+      if (shift) {
+        txt.setAttribute('x', (x + shift).toFixed(1));
+        spans.forEach(function(t) { t.setAttribute('x', (x + shift).toFixed(1)); });
+        bb = txt.getBBox();
+      }
       bg.setAttribute('x', (bb.x - 4).toFixed(1));
       bg.setAttribute('y', (bb.y - 2.5).toFixed(1));
       bg.setAttribute('width', (bb.width + 8).toFixed(1));
       bg.setAttribute('height', (bb.height + 5).toFixed(1));
+    }
+    function keySlot(idx) {
+      var bars = MORPH_SPECS[idx].bars;
+      for (var k = 0; k < bars.length; k++) if (bars[k].k === 'hi' && bars[k].h > 0) return k;
+      return -1;
     }
     function markProbed(slots) {
       MORPH.bars.forEach(function(el, k) { el.classList.toggle('is-probed', slots.indexOf(k) >= 0); });
@@ -6967,6 +7049,7 @@
     function hideProbe() {
       if (!PROBE.built) return;
       PROBE.g.classList.remove('is-on');
+      if (PROBE.m.classList.contains('is-auto')) PROBE.m.classList.remove('is-on', 'is-auto');
       if (!PROBE.drag) {
         PROBE.svg.classList.remove('is-probing');
         markProbed([]);
@@ -6975,20 +7058,26 @@
     function hideMeasure() {
       if (!PROBE.built) return;
       clearTimeout(PROBE.fadeTimer);
-      PROBE.m.classList.remove('is-on');
+      PROBE.m.classList.remove('is-on', 'is-auto');
     }
     function showProbe(idx, slot) {
       var g = barGeo(idx, slot), rd = MORPH_READ[idx];
       if (MARK_STATE.mark && !MARK_STATE.pinned) applyChartMark(null);
       PROBE.svg.classList.add('is-probing');
-      markProbed(PROBE.drag && PROBE.drag.moved ? [PROBE.drag.a, slot] : [slot]);
+      var key = keySlot(idx);
+      var auto = !PROBE.drag && key >= 0 && slot !== key && Date.now() > PROBE.holdUntil;
+      markProbed(PROBE.drag && PROBE.drag.moved ? [PROBE.drag.a, slot] : (auto ? [slot, key] : [slot]));
+      var reading = rd.names[slot].toUpperCase() + ' · ' + rd.fmt(rd.vals[slot]);
+      var lines = auto ? [reading, measureText(idx, slot, key)] : reading;
+      if (auto) showAutoLine(idx, slot, key);
+      else if (PROBE.m.classList.contains('is-auto')) PROBE.m.classList.remove('is-on', 'is-auto');
       if (g.vertical) {
         PROBE.vline.setAttribute('x1', g.cx); PROBE.vline.setAttribute('x2', g.cx);
         PROBE.vline.setAttribute('y1', 2); PROBE.vline.setAttribute('y2', 140);
         PROBE.hline.setAttribute('x1', 4); PROBE.hline.setAttribute('x2', 296);
         PROBE.hline.setAttribute('y1', g.b.y); PROBE.hline.setAttribute('y2', g.b.y);
         var right = g.cx > 170;
-        placeTag(PROBE.tagBg, PROBE.tag, rd.names[slot].toUpperCase() + ' · ' + rd.fmt(rd.vals[slot]),
+        placeTag(PROBE.tagBg, PROBE.tag, lines,
                  right ? g.cx - 8 : g.cx + 8, Math.max(12, g.b.y - 8), right ? 'end' : 'start');
       } else {
         PROBE.vline.setAttribute('x1', g.right); PROBE.vline.setAttribute('x2', g.right);
@@ -6996,11 +7085,19 @@
         PROBE.hline.setAttribute('x1', 4); PROBE.hline.setAttribute('x2', 296);
         PROBE.hline.setAttribute('y1', g.cy); PROBE.hline.setAttribute('y2', g.cy);
         var far = g.right > 180;
-        placeTag(PROBE.tagBg, PROBE.tag, rd.names[slot].toUpperCase() + ' · ' + rd.fmt(rd.vals[slot]),
+        placeTag(PROBE.tagBg, PROBE.tag, lines,
                  far ? g.right - 6 : g.right + 8, far ? g.b.y - 5 : g.cy + 3, far ? 'end' : 'start');
       }
       PROBE.g.classList.toggle('no-tag', !!(PROBE.drag && PROBE.drag.moved));
       PROBE.g.classList.add('is-on');
+    }
+    function showAutoLine(idx, a, b) {
+      var ga = barGeo(idx, a), gb = barGeo(idx, b);
+      PROBE.mLine.setAttribute('x1', ga.ax); PROBE.mLine.setAttribute('y1', ga.ay);
+      PROBE.mLine.setAttribute('x2', gb.ax); PROBE.mLine.setAttribute('y2', gb.ay);
+      PROBE.mA.setAttribute('cx', ga.ax); PROBE.mA.setAttribute('cy', ga.ay);
+      PROBE.mB.setAttribute('cx', gb.ax); PROBE.mB.setAttribute('cy', gb.ay);
+      PROBE.m.classList.add('is-on', 'is-auto');
     }
     function measureText(idx, a, b) {
       var rd = MORPH_READ[idx], va = rd.vals[a], vb = rd.vals[b], na = rd.names[a], nb = rd.names[b];
@@ -7026,7 +7123,71 @@
       var mx = (ga.ax + gb.ax) / 2, my = (ga.ay + gb.ay) / 2 + 3;
       if (!ga.vertical) { mx = Math.max(ga.ax, gb.ax) + 10; my = (ga.ay + gb.ay) / 2 + 3; }
       placeTag(PROBE.mBg, PROBE.mTag, measureText(idx, a, b), mx, Math.max(11, my), ga.vertical ? 'middle' : 'start');
+      PROBE.m.classList.remove('is-auto');
       PROBE.m.classList.add('is-on');
+    }
+
+    // v56 PEEK: hover a faint title on the cylinder to see that project's chart as an outline
+    var PEEK = { g: null, rects: [], line: null, label: null, idx: -1, row: null };
+    function hidePeek() {
+      if (!PEEK.g) return;
+      PEEK.g.classList.remove('is-on');
+      if (PROBE.svg) PROBE.svg.classList.remove('is-peeking');
+      if (PEEK.row) PEEK.row.classList.remove('is-peeking');
+      PEEK.idx = -1;
+      PEEK.row = null;
+    }
+    function showPeek(idx, row) {
+      if (!PEEK.g || idx < 0 || idx === Math.round(MORPH.cur) || probeIdx() < 0) { hidePeek(); return; }
+      var spec = MORPH_SPECS[idx];
+      spec.bars.forEach(function(b, k) {
+        var r = PEEK.rects[k], on = b.h > 0.5 && b.w > 0.5;
+        r.style.display = on ? '' : 'none';
+        if (!on) return;
+        r.setAttribute('x', b.x); r.setAttribute('y', b.y);
+        r.setAttribute('width', b.w); r.setAttribute('height', b.h);
+        r.classList.toggle('is-key', b.k === 'hi');
+      });
+      PEEK.line.style.display = spec.lineOn ? '' : 'none';
+      if (spec.lineOn) PEEK.line.setAttribute('points', spec.xs.map(function(x, k) { return x + ',' + spec.line[k].toFixed(1); }).join(' '));
+      var title = row.querySelector('.sa-title');
+      PEEK.label.textContent = 'PEEK · 0' + (idx + 1) + ' ' + (title ? title.textContent.trim().toUpperCase() : '');
+      if (PEEK.row && PEEK.row !== row) PEEK.row.classList.remove('is-peeking');
+      PEEK.row = row;
+      row.classList.add('is-peeking');
+      PEEK.idx = idx;
+      PROBE.svg.classList.add('is-peeking');
+      PEEK.g.classList.add('is-on');
+    }
+    function initPeek() {
+      var svg = document.getElementById('morphChart');
+      if (!svg || PEEK.g || !MORPH.built) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      PEEK.g = document.createElementNS(NS, 'g');
+      PEEK.g.setAttribute('class', 'mc-ghost');
+      for (var k = 0; k < 12; k++) {
+        var r = document.createElementNS(NS, 'rect');
+        PEEK.g.appendChild(r);
+        PEEK.rects.push(r);
+      }
+      PEEK.line = document.createElementNS(NS, 'polyline');
+      PEEK.g.appendChild(PEEK.line);
+      PEEK.label = document.createElementNS(NS, 'text');
+      PEEK.label.setAttribute('x', '296');
+      PEEK.label.setAttribute('y', '-4');
+      PEEK.label.setAttribute('text-anchor', 'end');
+      PEEK.g.appendChild(PEEK.label);
+      var firstProbe = svg.querySelector('.mc-probe');
+      svg.insertBefore(PEEK.g, firstProbe || null);
+      var fine = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (!fine) return;
+      document.querySelectorAll('#ledgerDrum .ledger-row').forEach(function(row) {
+        row.addEventListener('pointerenter', function(e) {
+          if (e.pointerType === 'touch' || row.classList.contains('is-previewing')) return;
+          showPeek(LEDGER_ORDER.indexOf(row.getAttribute('data-proj')), row);
+        });
+        row.addEventListener('pointerleave', function() { if (PEEK.row === row) hidePeek(); });
+      });
     }
 
     function initChartProbe() {
@@ -7076,6 +7237,8 @@
         try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
         if (moved) {
           PROBE.suppressClickUntil = Date.now() + 400;
+          PROBE.holdUntil = Date.now() + 2400;
+          PROBE.g.classList.remove('is-on');
           PROBE.fadeTimer = setTimeout(function() { PROBE.m.classList.remove('is-on'); }, 2400);
         }
       }
@@ -7143,6 +7306,7 @@
       });
       if (MARK_STATE.mark && Math.round(f) !== Math.round(MORPH.target)) applyChartMark(null);
       if (PROBE.built && Math.abs(f - Math.round(f)) >= 0.2) { hideProbe(); hideMeasure(); }
+      if (PEEK.idx >= 0 && (Math.abs(f - Math.round(f)) >= 0.2 || PEEK.idx === Math.round(f))) hidePeek();
       updateSightline();
     }
 
@@ -7312,6 +7476,7 @@
       var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
       buildMorphChart();
       initChartProbe();
+      initPeek();
       fitLedgerStage();
       syncLedgerCylinderOnScroll();
       setMorphTarget(MORPH.target, true);
