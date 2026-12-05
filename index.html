@@ -4199,6 +4199,33 @@
       #ledgerDrum .ledger-row .sa-title { transform: none !important; }
     }
     /* =================================================================
+       v64 INK ROLLER + PRESS: the mouse rolls brick ink across the titles
+       (a trail on faint titles that dries away; a flood on the centred one).
+       The ink is a brick copy of the title that shares the v61 press rules,
+       so inked letters sink into the paper with the title.
+       ================================================================= */
+    #ledgerDrum .sa-name {
+      position: relative;
+      display: block;
+    }
+    #ledgerDrum .sa-title.sa-ink {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      color: #8B2E1F;
+      background-color: #8B2E1F !important;
+      -webkit-text-stroke-color: #8B2E1F !important;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(transparent, transparent);
+      mask-image: linear-gradient(transparent, transparent);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+    }
+    @media (hover: none), (pointer: coarse) {
+      #ledgerDrum .sa-title.sa-ink { display: none; }
+    }
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -5066,32 +5093,36 @@
 
           <button type="button" class="sa-item ledger-row chart-cover is-previewing" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('transit')">
             <span class="sa-idx">01</span>
-            <span>
+            <span class="sa-name">
               <span class="sa-title">Cashless Transit</span>
+              <span class="sa-title sa-ink" aria-hidden="true">Cashless Transit</span>
               <span class="sa-sub">Easy to tap, yet satisfaction collapses to 1.57 / 5</span>
             </span>
           </button>
 
           <button type="button" class="sa-item ledger-row chart-cover" data-proj="climalert" id="cover-climalert" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('climalert')">
             <span class="sa-idx">02</span>
-            <span>
+            <span class="sa-name">
               <span class="sa-title">ClimAlert</span>
+              <span class="sa-title sa-ink" aria-hidden="true">ClimAlert</span>
               <span class="sa-sub">Dengue surges 6–8 weeks after 150mm monsoon rain</span>
             </span>
           </button>
 
           <button type="button" class="sa-item ledger-row chart-cover" data-proj="tourmate" id="cover-tourmate" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('tourmate')">
             <span class="sa-idx">03</span>
-            <span>
+            <span class="sa-name">
               <span class="sa-title">Tourmate AI</span>
+              <span class="sa-title sa-ink" aria-hidden="true">Tourmate AI</span>
               <span class="sa-sub">From LLM hype down to 450 real group trips</span>
             </span>
           </button>
 
           <button type="button" class="sa-item ledger-row chart-cover" data-proj="airline" id="cover-airline" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('airline')">
             <span class="sa-idx">04</span>
-            <span>
+            <span class="sa-name">
               <span class="sa-title">Airline Study</span>
+              <span class="sa-title sa-ink" aria-hidden="true">Airline Study</span>
               <span class="sa-sub">69% Business satisfied vs. 19% in Economy</span>
             </span>
           </button>
@@ -6973,6 +7004,90 @@
         });
       }, { threshold: 0.6 });
       io.observe(plate);
+    })();
+
+    // v64 (from v60): ink roller. The mouse rolls brick ink over the cylinder titles: a trail on faint
+    // titles that holds for a moment and dries away, and a full flood on the centred title.
+    (function initInkRoller() {
+      var drum = document.getElementById('ledgerDrum');
+      if (!drum || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      var HOLD = 650, FADE = 800, MAXPTS = 32, raf = 0, lastTick = 0;
+      var states = [];
+      function radius(st) { return st.ink.offsetHeight * 0.6; }
+      function local(st, e) {
+        var r = st.ink.getBoundingClientRect();
+        if (!r.width || !r.height) return { x: 0, y: 0 };
+        return { x: (e.clientX - r.left) / r.width * st.ink.offsetWidth,
+                 y: (e.clientY - r.top) / r.height * st.ink.offsetHeight };
+      }
+      function blot(x, y, r, a, solid) {
+        return 'radial-gradient(circle ' + r.toFixed(1) + 'px at ' + x.toFixed(1) + 'px ' + y.toFixed(1) + 'px, ' +
+               'rgba(0,0,0,' + a.toFixed(3) + ') 0, rgba(0,0,0,' + a.toFixed(3) + ') ' + (solid || 52) + '%, rgba(0,0,0,0) 100%)';
+      }
+      function kick() { if (!raf) { lastTick = 0; raf = requestAnimationFrame(tick); } }
+      function ease(k, m) { return 1 - Math.pow(1 - k, m); }
+      function tick() {
+        raf = 0;
+        var now = performance.now(), busy = false;
+        var m = lastTick ? Math.min(6, (now - lastTick) / 16.67) : 1;
+        lastTick = now;
+        states.forEach(function(st) {
+          var flood = st.hover && st.row.classList.contains('is-previewing');
+          if (flood) {
+            if (st.spread === 0) { st.fx = st.px; st.fy = st.py; }
+            st.alpha = 1;
+            st.spread += (1 - st.spread) * ease(0.085, m);
+            if (st.spread > 0.996) st.spread = 1; else busy = true;
+          } else if (st.alpha > 0) {
+            st.alpha += (0 - st.alpha) * ease(0.12, m);
+            if (st.alpha < 0.01) { st.alpha = 0; st.spread = 0; } else busy = true;
+          }
+          var R = radius(st), layers = [];
+          st.pts = st.pts.filter(function(p) { return now - p.t < HOLD + FADE; });
+          st.pts.forEach(function(p) {
+            var age = now - p.t;
+            var a = age < HOLD ? 1 : 1 - (age - HOLD) / FADE;
+            var r = R * (0.5 + 0.5 * Math.min(1, age / 140));
+            layers.push(blot(p.x, p.y, r, a));
+          });
+          if (st.pts.length) busy = true;
+          if (st.alpha > 0) {
+            var w = st.ink.offsetWidth, h = st.ink.offsetHeight;
+            var reach = Math.sqrt(Math.pow(Math.max(st.fx, w - st.fx), 2) + Math.pow(Math.max(st.fy, h - st.fy), 2)) * 1.25;
+            layers.push(blot(st.fx, st.fy, Math.max(1, reach * st.spread), st.alpha, 84));
+          }
+          var str = layers.length ? layers.join(', ') : 'linear-gradient(transparent, transparent)';
+          if (str !== st.last) {
+            st.ink.style.webkitMaskImage = str;
+            st.ink.style.maskImage = str;
+            st.last = str;
+          }
+        });
+        if (busy) raf = requestAnimationFrame(tick); else lastTick = 0;
+      }
+      drum.querySelectorAll('.ledger-row').forEach(function(row) {
+        var ink = row.querySelector('.sa-ink');
+        if (!ink) return;
+        var st = { row: row, ink: ink, pts: [], hover: false, spread: 0, alpha: 0, fx: 0, fy: 0, px: 0, py: 0, last: '' };
+        states.push(st);
+        row.addEventListener('pointermove', function(e) {
+          if (e.pointerType === 'touch') return;
+          var pt = local(st, e), now = performance.now();
+          st.hover = true; st.px = pt.x; st.py = pt.y;
+          var last = st.pts[st.pts.length - 1];
+          if (!last || Math.sqrt(Math.pow(pt.x - last.x, 2) + Math.pow(pt.y - last.y, 2)) > radius(st) * 0.3) {
+            st.pts.push({ x: pt.x, y: pt.y, t: now });
+            if (st.pts.length > MAXPTS) st.pts.shift();
+          } else {
+            last.t = now;
+          }
+          kick();
+        });
+        row.addEventListener('pointerleave', function() { st.hover = false; kick(); });
+      });
+      // the cylinder can turn under a still mouse: let the flood follow the centred title
+      window.addEventListener('scroll', kick, { passive: true });
+      drum.addEventListener('click', function() { setTimeout(kick, 0); });
     })();
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
