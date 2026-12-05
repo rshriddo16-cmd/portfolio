@@ -3992,99 +3992,39 @@
       visibility: hidden;
     }
     /* =================================================================
-       v53 MAKE "THERE IS MORE HERE" OBVIOUS
+       v54 OPEN LINK: no new block, just the existing link made unmistakable
+       (brick = the page's action colour) and a single arrow nudge per project
        ================================================================= */
     #selected-work .sa-plate-foot {
-      align-items: center;
+      align-items: baseline;
     }
     #selected-work .sa-open {
-      display: inline-flex;
-      align-items: center;
-      gap: 18px;
-      padding: 11px 16px 11px 18px;
-      background: #1F1B16;
-      color: #F7F3ED;
-      border: 1px solid #1F1B16;
-      border-radius: 0;
-      text-align: left;
-      transform: none;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-    #selected-work .sa-open-text {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    #selected-work .sa-open-label {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    #selected-work .sa-open-sub {
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 500;
-      font-size: 0.95rem;
-      letter-spacing: 0;
-      text-transform: none;
-      color: #CFC4B3;
-    }
-    #selected-work .sa-open-arrow {
-      font-size: 1.15rem;
-      line-height: 1;
+      color: #8B2E1F;
+      font-size: 0.76rem;
+      border-bottom: 1.5px solid #8B2E1F;
+      padding: 0 0 5px;
     }
     #selected-work .sa-plate:hover .sa-open,
     #selected-work .sa-open:hover,
     #selected-work .sa-open:focus-visible {
-      background: #8B2E1F;
-      border-color: #8B2E1F;
-      color: #F7F3ED;
-    }
-    #selected-work .sa-plate:hover .sa-open-sub,
-    #selected-work .sa-open:hover .sa-open-sub,
-    #selected-work .sa-open:focus-visible .sa-open-sub {
-      color: #F1DDD4;
+      color: #1F1B16;
+      border-bottom-color: #1F1B16;
     }
     #selected-work .sa-open:focus-visible {
       outline: 2px solid #8B2E1F;
-      outline-offset: 3px;
+      outline-offset: 4px;
     }
-    #selected-work .cap-hint {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      margin: 0 0 4px 15px;
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      letter-spacing: 0.04em;
-      color: #8B2E1F;
-      opacity: 0.85;
-      max-height: 3.4em;
-      overflow: hidden;
-      transition: opacity 0.35s ease, max-height 0.35s ease, margin 0.35s ease;
+    @keyframes saOpenNudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(6px); }
+      50% { transform: translateX(0); }
+      70% { transform: translateX(3px); }
     }
-    #selected-work .cap-hint.is-dismissed {
-      opacity: 0;
-      max-height: 0;
-      margin-bottom: 0;
+    #selected-work .sa-open.is-nudging .sa-open-arrow {
+      animation: saOpenNudge 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s 1;
     }
-    @media (max-width: 720px) {
-      #selected-work .sa-plate-foot {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      #selected-work .sa-open {
-        width: 100%;
-        justify-content: space-between;
-      }
-      #selected-work .cap-hint {
-        margin-left: 12px;
-      }
-      #selected-work .sa-footnote {
-        display: none;
-      }
+    @media (prefers-reduced-motion: reduce) {
+      #selected-work .sa-open.is-nudging .sa-open-arrow { animation: none; }
     }
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
@@ -4993,7 +4933,6 @@
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
             <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
-            <p class="cap-hint" id="capHint" aria-hidden="true"><span class="cap-hint-mark">↳</span><span class="cap-hint-text">Hover the underlined words to see them on the chart</span></p>
           </div>
 
           <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
@@ -5003,7 +4942,7 @@
           <div class="sa-plate-foot">
             <span class="sa-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
             <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
-              <span class="sa-open-text"><span class="sa-open-label">Open Transit study</span><span class="sa-open-sub">4-step story · live dashboard</span></span><span class="sa-open-arrow" aria-hidden="true">→</span>
+              <span class="sa-open-label">Open Transit study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </aside>
@@ -6613,6 +6552,12 @@
       if (btnEl) {
         var lbl = btnEl.querySelector('.sa-open-label');
         if (lbl) lbl.textContent = d.cta; else btnEl.textContent = d.cta;
+        if (btnEl.getAttribute('data-cta') !== d.cta) {
+          btnEl.setAttribute('data-cta', d.cta);
+          btnEl.classList.remove('is-nudging');
+          void btnEl.offsetWidth;
+          btnEl.classList.add('is-nudging');
+        }
       }
     }
 
@@ -6819,27 +6764,19 @@
     window.addEventListener('resize', function() { fitLedgerStage(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { fitLedgerStage(); });
 
-    // v53: teach the caption links once: a quiet hint plus a single short demo
+    // v54: show once what the underlined caption words do (no hint text, just a short demo)
     var CAP_HINT = { seen: false, demoDone: false, demoTimer: 0 };
     try { CAP_HINT.seen = window.localStorage && localStorage.getItem('rhCapHintSeen') === '1'; } catch (err) {}
     function dismissCapHint() {
       if (CAP_HINT.seen) return;
       CAP_HINT.seen = true;
       clearTimeout(CAP_HINT.demoTimer);
-      var hint = document.getElementById('capHint');
-      if (hint) hint.classList.add('is-dismissed');
       try { localStorage.setItem('rhCapHintSeen', '1'); } catch (err) {}
     }
-    (function initCaptionHint() {
-      var hint = document.getElementById('capHint');
+    (function initCaptionDemo() {
       var cap = document.getElementById('ledgerHead');
       var plate = document.getElementById('ledgerStage');
-      if (!hint || !cap || !plate) return;
-      if (CAP_HINT.seen) { hint.classList.add('is-dismissed'); return; }
-      if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
-        var t = hint.querySelector('.cap-hint-text');
-        if (t) t.textContent = 'Tap the underlined words to see them on the chart';
-      }
+      if (!cap || !plate || CAP_HINT.seen) return;
       ['pointerover', 'focusin', 'click'].forEach(function(type) {
         cap.addEventListener(type, function(e) {
           if (e.isTrusted && e.target && e.target.closest && e.target.closest('.cap-link')) dismissCapHint();
