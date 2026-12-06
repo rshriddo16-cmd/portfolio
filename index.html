@@ -4861,6 +4861,151 @@
       display: inline-block;
     }
     /* =================================================================
+       v78 TOOLKIT AS A PRINTED SHEET + ONE KEY RESULT PER PROJECT WINDOW
+       ================================================================= */
+    .tool-sheet {
+      display: flex;
+      flex-direction: column;
+      border-top: 2px solid var(--ink);
+    }
+    .tool-sheet-head,
+    .tool-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 132px 46px;
+      align-items: center;
+      column-gap: 14px;
+    }
+    .tool-sheet-head {
+      padding: 7px 0 6px;
+      border-bottom: var(--grid-line);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .tool-sheet-head .ts-cols span {
+      color: var(--plate-ink);
+      text-align: center;
+    }
+    .tool-sheet .ts-cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tool-sheet .ts-count {
+      text-align: right;
+    }
+    .tool-row {
+      width: 100%;
+      padding: 9px 0;
+      background: none;
+      border: 0;
+      border-bottom: var(--grid-line);
+      border-radius: 0;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      transition: padding-left 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tool-row .ts-name {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 800;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      transition: color 0.16s ease;
+    }
+    .tool-row .ts-cols i {
+      display: block;
+      height: 16px;
+      background: repeating-linear-gradient(45deg, rgba(249, 232, 172, 0.16) 0 1.5px, rgba(249, 232, 172, 0.035) 1.5px 6px);
+    }
+    .tool-row .ts-cols i.on {
+      background: var(--plate-fill);
+    }
+    .tool-row .ts-count {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .tool-row .ts-count small {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-left: 1px;
+    }
+    .tool-row:hover .ts-name,
+    .tool-row:focus-visible .ts-name {
+      color: var(--coral);
+    }
+    .tool-row:focus-visible {
+      outline: 2px solid var(--coral);
+      outline-offset: 2px;
+    }
+    .tool-row.is-active {
+      padding-left: 12px;
+      box-shadow: inset 3px 0 0 var(--coral);
+    }
+    .tool-row.is-active .ts-name {
+      color: var(--coral);
+    }
+    #about .toolkit-detail-box {
+      background: none;
+      border: 0;
+      padding: 14px 0 0;
+    }
+    @media (max-width: 420px) {
+      .tool-sheet-head,
+      .tool-row {
+        grid-template-columns: minmax(0, 1fr) 112px 40px;
+        column-gap: 10px;
+      }
+      .tool-row .ts-name {
+        font-size: 1.15rem;
+      }
+    }
+
+    /* the one number each project comes down to, set at its Found step */
+    .found-figure {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      margin: 2px 0 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(249, 232, 172, 0.14);
+    }
+    .found-figure .ff-num {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 4.2vw, 3.6rem);
+      font-weight: 900;
+      line-height: 0.9;
+      letter-spacing: 0.005em;
+      color: var(--plate-ink, #CC4B3B);
+      white-space: nowrap;
+    }
+    .found-figure .ff-num small {
+      font-size: 0.5em;
+      font-weight: 800;
+      margin-left: 2px;
+    }
+    .found-figure .ff-unit {
+      flex: 1 1 140px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1.45;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -5994,6 +6139,7 @@
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
                 <h4 class="step-card-title">What we found</h4>
+                <div class="found-figure"><span class="ff-num">1.57<small> / 5</small></span><span class="ff-unit">Overall readiness for cashless fares, even though ease scored 3.60</span></div>
                 <p class="step-card-text">
                   Riders who found it easy also said it saved time (<strong>r = +0.70</strong>), but drivers were split because of cash-out fees. Cashless payment only works if it suits drivers too.
                 </p>
@@ -6073,6 +6219,7 @@
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
                 <h4 class="step-card-title">What we found</h4>
+                <div class="found-figure"><span class="ff-num">6–8<small> wks</small></span><span class="ff-unit">Early warning: dengue follows rainfall above 150 mm (r = +0.82)</span></div>
                 <p class="step-card-text">
                   Dengue rises <strong>6–8 weeks</strong> after rainfall passes 150 mm (<strong>r = +0.82</strong>), and cold below 20°C is followed by Nipah and pneumonia within 1–3 weeks. These are correlations, not proof of cause, but they work as early-warning signals.
                 </p>
@@ -6152,6 +6299,7 @@
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
                 <h4 class="step-card-title">A realistic market size</h4>
+                <div class="found-figure"><span class="ff-num">BDT 2.25M</span><span class="ff-unit">Realistic year-one target, about 450 group trips</span></div>
                 <p class="step-card-text">
                   We replaced the AI’s inflated estimate with a realistic one: a BDT 150M market, BDT 75M of it digital, and a first-year target of <strong>BDT 2.25M</strong> (about 450 travelers).
                 </p>
@@ -6226,6 +6374,7 @@
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
                 <h4 class="step-card-title">What we found</h4>
+                <div class="found-figure"><span class="ff-num">r = 0.50</span><span class="ff-unit">Online boarding, the strongest of 13 services</span></div>
                 <p class="step-card-text">
                   Online boarding matters most (<strong>r = 0.50</strong>). Wi-Fi scores lowest (2.73/5) but is more weakly linked to satisfaction (r = 0.28). Personal travelers are the least satisfied group (<strong>10%</strong>), and satisfaction falls from about 45% to about 36% once delays pass 45 minutes.
                 </p>
@@ -6780,29 +6929,39 @@
             <span>TECHNICAL TOOLKIT</span>
           </h3>
           <p style="font-size:0.9rem;color:var(--ink-soft);">
-            The tools I use most. Click one to see where I used it:
+            Which of my four projects used each tool. Click a row for the details:
           </p>
 
-          <div class="toolkit-grid" role="tablist" aria-label="Technical Skills Toolkit">
-            <button type="button" class="tool-module-btn active" id="skillBtn-bi" onclick="selectSkillModule('bi')">
-              <div class="tool-ring-icon">BI</div>
-              <span class="tool-name">Looker Studio</span>
+          <div class="tool-sheet" role="group" aria-label="Tools and the projects they were used in">
+            <div class="tool-sheet-head" aria-hidden="true">
+              <span class="ts-name">Tool</span>
+              <span class="ts-cols"><span data-plate="transit">01</span><span data-plate="climalert">02</span><span data-plate="tourmate">03</span><span data-plate="airline">04</span></span>
+              <span class="ts-count">Used</span>
+            </div>
+            <button type="button" class="tool-row is-active" id="skillBtn-bi" onclick="selectSkillModule('bi')" aria-pressed="true" aria-label="Looker Studio: used in 2 of 4 projects (ClimAlert, Airline)">
+              <span class="ts-name">Looker Studio</span>
+              <span class="ts-cols" aria-hidden="true"><i></i><i class="on" data-plate="climalert"></i><i></i><i class="on" data-plate="airline"></i></span>
+              <span class="ts-count" aria-hidden="true">2<small>/4</small></span>
             </button>
-            <button type="button" class="tool-module-btn" id="skillBtn-odm" onclick="selectSkillModule('odm')">
-              <div class="tool-ring-icon">ODM</div>
-              <span class="tool-name">Orange</span>
+            <button type="button" class="tool-row" id="skillBtn-odm" onclick="selectSkillModule('odm')" aria-pressed="false" aria-label="Orange: used in 1 of 4 projects (Transit)">
+              <span class="ts-name">Orange</span>
+              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i></i><i></i><i></i></span>
+              <span class="ts-count" aria-hidden="true">1<small>/4</small></span>
             </button>
-            <button type="button" class="tool-module-btn" id="skillBtn-ai" onclick="selectSkillModule('ai')">
-              <div class="tool-ring-icon">AI</div>
-              <span class="tool-name">AI Tools</span>
+            <button type="button" class="tool-row" id="skillBtn-ai" onclick="selectSkillModule('ai')" aria-pressed="false" aria-label="AI tools: used in 1 of 4 projects (Tourmate)">
+              <span class="ts-name">AI tools</span>
+              <span class="ts-cols" aria-hidden="true"><i></i><i></i><i class="on" data-plate="tourmate"></i><i></i></span>
+              <span class="ts-count" aria-hidden="true">1<small>/4</small></span>
             </button>
-            <button type="button" class="tool-module-btn" id="skillBtn-py" onclick="selectSkillModule('py')">
-              <div class="tool-ring-icon">PY</div>
-              <span class="tool-name">Python</span>
+            <button type="button" class="tool-row" id="skillBtn-py" onclick="selectSkillModule('py')" aria-pressed="false" aria-label="Python: used in 2 of 4 projects (Transit, ClimAlert)">
+              <span class="ts-name">Python</span>
+              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i class="on" data-plate="climalert"></i><i></i><i></i></span>
+              <span class="ts-count" aria-hidden="true">2<small>/4</small></span>
             </button>
-            <button type="button" class="tool-module-btn" id="skillBtn-xls" onclick="selectSkillModule('xls')">
-              <div class="tool-ring-icon">XLS</div>
-              <span class="tool-name">Excel</span>
+            <button type="button" class="tool-row" id="skillBtn-xls" onclick="selectSkillModule('xls')" aria-pressed="false" aria-label="Excel and Sheets: used in 3 of 4 projects (Transit, ClimAlert, Tourmate)">
+              <span class="ts-name">Excel &amp; Sheets</span>
+              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i class="on" data-plate="climalert"></i><i class="on" data-plate="tourmate"></i><i></i></span>
+              <span class="ts-count" aria-hidden="true">3<small>/4</small></span>
             </button>
           </div>
 
@@ -10621,7 +10780,10 @@
       if (!d) return;
       ['bi', 'odm', 'ai', 'py', 'xls'].forEach(function(k) {
         var b = document.getElementById('skillBtn-' + k);
-        if (b) b.classList.toggle('active', k === key);
+        if (b) {
+          b.classList.toggle('is-active', k === key);
+          b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
+        }
       });
       document.getElementById('skillDetailTitle').textContent = d.title;
       document.getElementById('skillDetailDesc').textContent = d.desc;
@@ -10856,7 +11018,7 @@
         { selector: '.story-block-header', mode: 'up', stagger: 0 },
         { selector: '.narrative-step-card', mode: 'up', stagger: 70 },
         { selector: '.about-col', mode: 'up', stagger: 110 },
-        { selector: '.tool-module-btn', mode: 'scale', stagger: 60 },
+        { selector: '.tool-row', mode: 'right', stagger: 60 },
         { selector: '.edu-item', mode: 'up', stagger: 90 },
         { selector: '.contact-left > *', mode: 'left', stagger: 90 },
         { selector: '.contact-row-cell', mode: 'right', stagger: 80 }
