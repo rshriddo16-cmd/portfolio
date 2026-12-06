@@ -5037,11 +5037,11 @@
     }
 
     /* =================================================================
-       v83 MARBLED ENDPAPER: ink floated on the sheet and combed by the
-       scroll, like a bookbinder's marbled paper. Drawn with "lighten" in
-       dark, muted inks, so it reads as the paper behind the type.
+       v84 FOLDING PAPER SHEET: one sheet of cream paper in low light,
+       behind the page, folded by the scroll into a small card. Drawn
+       with "lighten" in dim tones, so type always sits on top.
        ================================================================= */
-    .marble-sheet {
+    .paper-sheet {
       position: fixed;
       top: 0;
       left: 0;
@@ -5053,11 +5053,12 @@
       opacity: 1;
       transition: opacity 1.4s ease;
     }
-    html.press-intro .marble-sheet {
+    html.press-intro .paper-sheet {
       opacity: 0;
       transition: none;
     }
-    .marble-sheet.is-off {
+    html.motion-off .paper-sheet,
+    .paper-sheet.is-off {
       display: none;
     }
 
@@ -5926,8 +5927,8 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
-  <!-- v83: marbled endpaper behind the page (initMarble) -->
-  <canvas id="marbleSheet" class="marble-sheet" aria-hidden="true"></canvas>
+  <!-- v84: one sheet of paper behind the page that folds as you scroll (initPaperSheet) -->
+  <canvas id="paperSheet" class="paper-sheet" aria-hidden="true"></canvas>
 
   <main id="main-content" class="page-shell">
 
@@ -8419,216 +8420,348 @@
     })();
 
     // =================================================================
-    // v83 MARBLED ENDPAPER
-    // Mathematical marbling (ink drops, tine combs, swirls) computed per
-    // pixel by walking the operations backwards. Every operation has a
-    // stretch of the page where it happens, so the sheet is made by the
-    // scroll: drops land and open as a section arrives, combs drag the
-    // ink as you move between projects, and scrolling back up un-combs
-    // it. Positions are seeded once per visit, so every sheet differs.
+    // v84 FOLDING PAPER SHEET
+    // One sheet of paper (1 : root 2, like A-series paper) under a soft
+    // lamp in a dark room, drawn in WebGL2. The vertex shader folds it
+    // along up to four lines in order (a corner curl, then three
+    // printer's folds); each fold wraps the paper round a radius above
+    // the stack, so layers never cut through each other, and the newest
+    // fold springs a little open, as real paper does. Each pose is pinned
+    // to a quiet spot on the page (under the bio, the gutter below the
+    // plate's sightline, under About me, above the contact rows) and
+    // moves with the page there; the scroll carries the sheet from one
+    // spot to the next and folds it on the way: flat at Transit, in half
+    // at ClimAlert, in four at Tourmate, in eight at Airline, a small
+    // folded card by Contact. Drawn only when the scroll moves.
     // =================================================================
-    var MARBLE = { ok: false, gl: null, canvas: null, prog: null, u: {}, W: 0, H: 0, dpr: 1, AR: 1,
-                   ops: [], seed: 0, raf: 0, layoutTimer: 0, A: new Float32Array(48 * 4), B: new Float32Array(48 * 4) };
-    // fill and vein (the fine rim line) per ink: muted cream, red, olive, blue, and a near-paper dark for the rings between
-    var MARBLE_INKS = [
-      [[60, 55, 43], [96, 88, 68]],
-      [[84, 33, 28], [124, 50, 40]],
-      [[66, 62, 28], [100, 94, 44]],
-      [[33, 48, 58], [58, 80, 96]],
-      [[27, 26, 23], [48, 45, 38]]
+    var PAPER = { ok: false, gl: null, canvas: null, prog: null, u: {}, W: 0, H: 0, dpr: 1, nIdx: 0,
+                  keys: [], side: true, P0: 0, P1: 0, raf: 0, layoutTimer: 0 };
+    var PAPER_VS = [
+      '#version 300 es',
+      'in vec2 aUV;',
+      'uniform vec2 uSize; uniform vec4 uFA[4]; uniform vec4 uFB[4]; uniform vec2 uShift; uniform float uBow; uniform float uWave;',
+      'uniform mat4 uModel; uniform mat4 uViewProj;',
+      'out vec3 vN; out vec3 vPos; out vec2 vUV; out float vCrease;',
+      'void main() {',
+      '  vec3 p = vec3((aUV.x - 0.5) * uSize.x, (aUV.y - 0.5) * uSize.y, 0.0);',
+      '  vec3 n = vec3(0.0, 0.0, 1.0);',
+      '  float crease = 0.0;',
+      '  for (int i = 0; i < 4; i++) {',
+      '    vec4 A = uFA[i]; vec4 B = uFB[i];',
+      '    float th = B.z;',
+      '    if (th <= 0.0001) continue;',
+      '    vec2 o = A.xy; vec2 a = A.zw; vec2 b = B.xy; float Rc = B.w;',
+      '    vec2 q = p.xy - o; float d = dot(q, b);',
+      '    if (i > 0) crease = max(crease, (th / 3.14159) * (1.0 - smoothstep(0.0, 0.045 * uSize.x, abs(d))));',
+      '    if (d <= 0.0) continue;',
+      '    float al = dot(q, a); float rho = max(Rc - p.z, 0.0001);',
+      '    float ang, D, Z;',
+      '    if (d < rho * th) { ang = d / rho; D = rho * sin(ang); Z = Rc - rho * cos(ang); }',
+      '    else { ang = th; float e = d - rho * th; D = rho * sin(th) + e * cos(th); Z = Rc - rho * cos(th) + e * sin(th); }',
+      '    p = vec3(o + a * al + b * D, Z);',
+      '    float nb = dot(n.xy, b), na = dot(n.xy, a);',
+      '    float nb2 = nb * cos(ang) - n.z * sin(ang); float nz2 = nb * sin(ang) + n.z * cos(ang);',
+      '    n = vec3(a * na + b * nb2, nz2);',
+      '  }',
+      '  p.xy -= uShift;',
+      // paper never lies quite flat: a shallow cup across the sheet (edges lifted) and a slow
+      // wave in it, added as a shear of z, so the normal is exact: n - grad(z) * n.z
+      '  float S = max(uSize.x, 0.0001), k = uBow / S;',
+      '  float ph1 = p.x * 5.0 / S + 1.3, ph2 = p.y * 6.5 / S + p.x * 2.0 / S + 0.4;',
+      '  p.z += k * p.x * p.x + uWave * S * (0.6 * sin(ph1) + 0.4 * sin(ph2));',
+      '  float gx = 2.0 * k * p.x + uWave * (3.0 * cos(ph1) + 0.8 * cos(ph2));',
+      '  float gy = uWave * 2.6 * cos(ph2);',
+      '  n = vec3(n.x - gx * n.z, n.y - gy * n.z, n.z);',
+      '  vec4 w = uModel * vec4(p, 1.0);',
+      '  vPos = w.xyz; vN = mat3(uModel) * n; vUV = aUV; vCrease = crease;',
+      '  gl_Position = uViewProj * w;',
+      '}'
     ];
-    var MARBLE_FS = [
+    var PAPER_FS = [
       '#version 300 es',
       'precision highp float;',
-      'uniform vec2 uRes; uniform int uN; uniform vec4 uA[48]; uniform vec4 uB[48];',
-      'uniform vec3 uFill[5]; uniform vec3 uVein[5]; uniform vec4 uQuiet; uniform float uQuietPad; uniform float uStrength;',
+      'in vec3 vN; in vec3 vPos; in vec2 vUV; in float vCrease;',
+      'uniform vec3 uCam; uniform vec3 uLight; uniform float uLightD0; uniform float uExposure; uniform vec4 uQuiet; uniform float uQuietPad;',
+      'uniform float uAspect; uniform float uEdge;',
       'out vec4 o;',
+      'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float vnoise(vec2 p) {',
+      '  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+      '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);',
+      '}',
+      'float seg(vec2 p, vec2 a, vec2 b, float w) {',
+      '  vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);',
+      '  return 1.0 - smoothstep(w * 0.5, w, length(pa - ba * h));',
+      '}',
       'void main() {',
-      '  vec2 frag = gl_FragCoord.xy;',
-      '  vec2 p = vec2(frag.x, uRes.y - frag.y) / uRes.y;',
-      '  int hit = -1; float s = 0.0;',
-      '  for (int i = 47; i >= 0; i--) {',
-      '    if (i >= uN) continue;',
-      '    vec4 a = uA[i]; vec4 b = uB[i];',
-      '    int t = int(a.x + 0.5);',
-      '    if (t == 0) {',
-      '      vec2 d = p - a.yz; float d2 = dot(d, d); float r2 = a.w * a.w;',
-      '      if (r2 <= 0.0) continue;',
-      '      if (d2 < r2) { hit = int(b.x + 0.5); s = sqrt(d2) / a.w; break; }',
-      '      p = a.yz + d * sqrt(1.0 - r2 / d2);',
-      '    } else if (t == 1) {',
-      '      vec2 M = vec2(cos(a.w), sin(a.w)); vec2 N = vec2(-M.y, M.x);',
-      '      float dd = dot(p - a.yz, N);',
-      '      float k = floor(dd / b.z + 0.5);',
-      '      float dn = abs(dd - k * b.z);',
-      '      float z = b.x * b.y / (dn + b.y);',
-      '      float sg = (b.w > 0.5 && mod(k, 2.0) > 0.5) ? -1.0 : 1.0;',
-      '      p -= sg * z * M;',
-      '    } else {',
-      '      vec2 d = p - a.yz; float r = length(d);',
-      '      float th = -(b.x * b.y / (r + b.y));',
-      '      float c = cos(th), sn = sin(th);',
-      '      p = a.yz + vec2(c * d.x - sn * d.y, sn * d.x + c * d.y);',
+      '  vec3 n = normalize(vN); vec3 V = normalize(uCam - vPos);',
+      '  bool front = dot(n, V) > 0.0;',
+      '  if (!front) n = -n;',
+      // one soft lamp above and to the left, with falloff, so light runs across the sheet
+      '  vec3 Lv = uLight - vPos; float dist = length(Lv); vec3 L = Lv / dist;',
+      '  float att = 1.25 * (1.0 + 0.6 * uLightD0 * uLightD0) / (1.0 + 0.6 * dist * dist);',
+      '  float ndl = dot(n, L);',
+      '  float diff = max(ndl, 0.0) * 0.8 + pow(ndl * 0.5 + 0.5, 2.0) * 0.2;',
+      '  float trans = max(-ndl, 0.0) * 0.24;',
+      '  vec3 Hh = normalize(L + V);',
+      '  float sheen = pow(max(dot(n, Hh), 0.0), 14.0) * 0.06;',
+      '  vec3 paper = front ? vec3(1.0, 0.925, 0.765) : vec3(0.93, 0.86, 0.73);',
+      '  float fib = vnoise(vUV * vec2(24.0 * uAspect, 24.0)) * 0.6 + vnoise(vUV * vec2(70.0 * uAspect, 70.0)) * 0.4;',
+      '  float grain = (hash(floor(vUV * vec2(1400.0, 990.0))) - 0.5) * 0.035 + (fib - 0.5) * 0.07;',
+      '  vec3 col = paper * (0.08 + att * (diff + trans)) * (1.0 + grain) + vec3(1.0, 0.96, 0.86) * sheen * att;',
+      // a fold shades itself where the two layers close on each other
+      '  col *= 1.0 - 0.36 * vCrease;',
+      // the cut edges catch a hairline of light
+      '  vec2 ed = min(vUV, 1.0 - vUV) * vec2(uAspect, 1.0);',
+      '  col += paper * (1.0 - smoothstep(0.0, uEdge, min(ed.x, ed.y))) * 0.1 * att;',
+      '  if (front) {',
+      // printer's marks, in sheet units (x stretched by the 1 : root 2 aspect)
+      '    vec2 m = vec2(vUV.x * uAspect, vUV.y);',
+      '    float w = 0.0035, k = 0.0, A = uAspect;',
+      '    k = max(k, seg(m, vec2(0.5 * A, 0.0), vec2(0.5 * A, 0.045), w));',
+      '    k = max(k, seg(m, vec2(0.5 * A, 1.0), vec2(0.5 * A, 0.955), w));',
+      '    k = max(k, seg(m, vec2(0.0, 0.5), vec2(0.045, 0.5), w));',
+      '    k = max(k, seg(m, vec2(A, 0.5), vec2(A - 0.045, 0.5), w));',
+      '    k = max(k, seg(m, vec2(0.75 * A, 0.0), vec2(0.75 * A, 0.03), w));',
+      '    k = max(k, seg(m, vec2(0.75 * A, 1.0), vec2(0.75 * A, 0.97), w));',
+      '    for (int c = 0; c < 4; c++) {',
+      '      vec2 cn = vec2(c == 1 || c == 2 ? A - 0.06 : 0.06, c >= 2 ? 0.94 : 0.06);',
+      '      vec2 dx = vec2(c == 1 || c == 2 ? 0.035 : -0.035, 0.0), dy = vec2(0.0, c >= 2 ? 0.035 : -0.035);',
+      '      k = max(k, seg(m, cn, cn + dx, w)); k = max(k, seg(m, cn, cn + dy, w));',
       '    }',
+      '    col = mix(col, col * 0.4, k * 0.7);',
+      '    vec2 rg = m - vec2(A - 0.11, 0.11);',
+      '    float ring = 1.0 - smoothstep(0.0015, 0.0035, abs(length(rg) - 0.016));',
+      '    float cross = max(seg(m, vec2(A - 0.135, 0.11), vec2(A - 0.085, 0.11), w), seg(m, vec2(A - 0.11, 0.085), vec2(A - 0.11, 0.135), w));',
+      '    col = mix(col, vec3(0.8, 0.29, 0.23) * (0.25 + att * diff * 0.75), max(ring, cross) * 0.75);',
       '  }',
-      '  if (hit < 0) { o = vec4(0.0); return; }',
-      '  vec3 col = mix(uFill[hit], uVein[hit], smoothstep(0.86, 0.985, s));',
-      '  vec2 qd = max(uQuiet.xy - frag, frag - uQuiet.zw);',
-      '  float quiet = 1.0 - 0.9 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
-      '  col = mix(vec3(21.0, 20.0, 19.0) / 255.0, col, uStrength * quiet);',
+      '  col *= uExposure;',
+      '  vec2 qd = max(uQuiet.xy - gl_FragCoord.xy, gl_FragCoord.xy - uQuiet.zw);',
+      '  float quiet = 1.0 - 0.85 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
+      '  col = mix(vec3(21.0, 20.0, 19.0) / 255.0, col, quiet);',
       '  o = vec4(col, 1.0);',
       '}'
     ];
-    var MARBLE_VS = ['#version 300 es', 'in vec2 aPos;', 'void main() { gl_Position = vec4(aPos, 0.0, 1.0); }'];
 
-    function marbleRand(seed) {
-      var a = seed >>> 0;
-      return function() {
-        a = (a + 0x6D2B79F5) >>> 0;
-        var t = a;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
+    function paperMat() {
+      var m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m;
     }
-    function marbleDocTop(el) { return el ? el.getBoundingClientRect().top + window.scrollY : 0; }
+    function paperMul(a, b) {
+      var r = new Float32Array(16);
+      for (var c = 0; c < 4; c++) for (var rr = 0; rr < 4; rr++) {
+        var v = 0;
+        for (var k = 0; k < 4; k++) v += a[k * 4 + rr] * b[c * 4 + k];
+        r[c * 4 + rr] = v;
+      }
+      return r;
+    }
+    function paperRot(axis, deg) {
+      var m = paperMat(), t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+      if (axis === 'x') { m[5] = c; m[6] = s; m[9] = -s; m[10] = c; }
+      else if (axis === 'y') { m[0] = c; m[2] = -s; m[8] = s; m[10] = c; }
+      else { m[0] = c; m[1] = s; m[4] = -s; m[5] = c; }
+      return m;
+    }
+    function paperTrans(x, y, z) { var m = paperMat(); m[12] = x; m[13] = y; m[14] = z; return m; }
 
-    // the sheet's history, laid out along the page (scroll positions in px)
-    function marbleTimeline() {
+    // One pose per stop. v = [x, y (screen fractions at that scroll), flat width (fraction of the
+    // screen width), tilt, turn, spin, curl, fold 1, fold 2, fold 3]. 'page' poses ride with the
+    // page; 'stage' poses ride with the pinned Selected Work stage.
+    function paperKeys() {
       var track = document.getElementById('saScrollTrack'), stage = document.getElementById('saStickyStage');
-      var about = document.getElementById('about'), contact = document.getElementById('contact');
-      if (!track || !stage || !about || !contact) return [];
-      var vh = window.innerHeight, W = document.documentElement.clientWidth, AR = W / vh;
+      var plate = document.getElementById('ledgerStage');
+      var bio = document.querySelector('.hero-bio-text'), heroAct = document.querySelector('#hero .hero-actions');
+      var aboutCol = document.querySelector('#about .about-col'), aboutP = aboutCol ? aboutCol.querySelector('p') : null;
+      var cRight = document.querySelector('#contact .contact-right'), cRow = document.querySelector('#contact .contact-row-cell');
+      if (!track || !stage || !plate || !bio || !heroAct || !aboutCol || !aboutP || !cRight || !cRow) return [];
+      var sy = window.scrollY, vh = window.innerHeight, W = document.documentElement.clientWidth;
       var hh = headerHeightPx();
-      var T = marbleDocTop(track), R = Math.max(1, track.offsetHeight - stage.offsetHeight);
-      var sk = [0, 1, 2, 3].map(function(k) { return Math.max(60, T - hh + R * k / 3); });
+      function rect(el) { var r = el.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top + sy, b: r.bottom + sy, w: r.width, h: r.height }; }
+      var tr = rect(track), st = rect(stage), pr = rect(plate);
+      var R = Math.max(1, track.offsetHeight - stage.offsetHeight);
+      var P0 = Math.max(0, tr.t - hh), P1 = P0 + R;
+      PAPER.P0 = P0; PAPER.P1 = P1;
+      var sk = [0, 1, 2, 3].map(function(k) { return P0 + R * k / 3; });
       var maxS = Math.max(1, document.documentElement.scrollHeight - vh);
-      var aS = Math.max(sk[3] + 60, Math.min(maxS, marbleDocTop(about) - vh * 0.5));
-      var cS = Math.max(aS + 60, Math.min(maxS, marbleDocTop(contact) - vh * 0.5));
-      var endS = Math.max(cS + 60, maxS);
-      MARBLE.aS = aS;
+      var side = !!(pr.w && pr.l > W * 0.4);
+      PAPER.side = side;
+      function K(sv, mode, v) { return { s: sv, mode: mode, v: v }; }
+      // where the stage's parts sit once it is pinned under the header
+      var stTop = hh, stH = stage.offsetHeight, plRelT = pr.t - st.t, plRelB = pr.b - st.t;
+      var keys = [];
+      // 1. hero: in the empty space between the bio and the buttons
+      var hb = rect(bio), ha = rect(heroAct), gap = ha.t - hb.b;
+      // stacked hero: else beside the name, if the name leaves room at its right
+      var nameR = 0, nameT = 1e9, nameB = 0;
+      document.querySelectorAll('#hero-title .hero-name-line').forEach(function(el) {
+        var rg = document.createRange(); rg.selectNodeContents(el);
+        var rr = rg.getBoundingClientRect();
+        if (rr.width) { nameR = Math.max(nameR, rr.right); nameT = Math.min(nameT, rr.top + sy); nameB = Math.max(nameB, rr.bottom + sy); }
+      });
+      var nameRoom = W - 24 - (nameR + 32);
+      if (side && gap > 110) keys.push(K(0, 'page', [(hb.l + hb.r) / 2 / W, (hb.b + gap * 0.5) / vh, Math.min(0.5 * hb.w, gap * 1.7) / W, -58, 8, -10, 0.35, 0, 0, 0]));
+      else if (!side && nameR && nameRoom > 170) keys.push(K(0, 'page', [(nameR + 32 + nameRoom / 2) / W, (nameT + nameB) / 2 / vh, Math.min(nameRoom * 0.8, 300) / W, -58, 8, -10, 0.35, 0, 0, 0]));
+      else keys.push(K(0, 'page', [side ? 0.72 : 0.7, 1.35, side ? 0.2 : 0.42, -58, 8, -10, 0.35, 0, 0, 0]));
+      // 2-5. Selected Work: the four projects fold the sheet in half, in four, in eight
+      var sx, sY, sz;
+      if (side) {
+        sx = (pr.l - 0.135 * W) / W;
+        sY = (stTop + stH * 0.775) / vh;
+        sz = [0.19, 0.25, 0.31, 0.38];
+      } else {
+        // stacked: in the band above the plate, at the right of the title reel
+        sx = 0.8;
+        sY = (stTop + Math.max(60, plRelT * 0.5)) / vh;
+        sz = W < 560 ? [0.3, 0.36, 0.44, 0.52] : [0.22, 0.27, 0.33, 0.4];
+      }
+      keys.push(K(sk[0], 'stage', [sx, sY, sz[0], -56, -6, 7, 0.15, 0, 0, 0]));
+      keys.push(K(sk[1], 'stage', [sx, sY, sz[1], -50, 10, -5, 0, 1, 0, 0]));
+      keys.push(K(sk[2], 'stage', [sx, sY, sz[2], -52, -8, 8, 0, 1, 1, 0]));
+      keys.push(K(sk[3], 'stage', [sx, sY, sz[3], -54, 6, -6, 0, 1, 1, 1]));
+      // 6. Toolkit: under the About me paragraph
+      var ac = rect(aboutCol), ap = rect(aboutP);
+      var aS = Math.min(maxS - 60, Math.max(sk[3] + 240, rect(document.getElementById('about')).t - hh));
+      var aboutGap = ac.b - ap.b;
+      if (aS > sk[3] + 200 && aboutGap > 140) keys.push(K(aS, 'page', [(ac.l + ac.r) / 2 / W, (ap.b + aboutGap * 0.5 - aS) / vh, Math.min(sz[3] * W, ac.w * 1.4) / W, -58, -10, 14, 0, 1, 1, 1]));
+      // 7. Contact: a small folded card above the contact rows
+      var cr = rect(cRight), cw = rect(cRow), cGap = cw.t - cr.t;
+      var cx = (cr.l + cr.r) / 2, cy = cr.t + cGap * 0.58, cS = maxS;
+      if (cGap < 120 || cr.w < 200) {
+        // stacked: at the right of the Contact label, settling as Contact reaches the top
+        var ct = rect(document.getElementById('contact')).t;
+        cx = W * 0.82; cy = ct + (W < 560 ? 52 : 70); cS = Math.min(maxS, ct - hh - 12);
+      }
+      cS = Math.max(cS, keys[keys.length - 1].s + 80);
+      keys.push(K(cS, 'page', [cx / W, (cy - cS) / vh, sz[3] * (side ? 1 : 0.85), -60, 4, -12, 0, 1, 1, 1]));
+      return keys;
+    }
+    // how far a pose's anchor has scrolled away since its own stop
+    function paperDrift(k, sy) {
+      if (k.mode === 'stage') {
+        var P0 = PAPER.P0, P1 = PAPER.P1;
+        return sy < P0 ? sy - P0 : sy > P1 ? sy - P1 : 0;
+      }
+      return sy - k.s;
+    }
+    function paperPose(sy) {
+      var K = PAPER.keys, vh = window.innerHeight;
+      if (!K.length) return null;
+      function at(k) { var v = k.v.slice(); v[1] -= paperDrift(k, sy) / vh; return v; }
+      if (sy <= K[0].s) return at(K[0]);
+      for (var i = 0; i < K.length - 1; i++) {
+        if (sy <= K[i + 1].s) {
+          var t = (sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s);
+          t = Math.max(0, Math.min(1, (t - 0.12) / 0.76));
+          t = t * t * (3 - 2 * t);
+          var tx = Math.max(0, Math.min(1, ((sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s) - 0.06) / 0.5));
+          tx = tx * tx * (3 - 2 * tx);
+          var A = at(K[i]), B = at(K[i + 1]);
+          return A.map(function(a, j) { return a + (B[j] - a) * (j === 0 ? tx : t); });
+        }
+      }
+      return at(K[K.length - 1]);
+    }
+
+    function paperRender() {
+      var P = PAPER, gl = P.gl;
+      P.raf = 0;
+      if (!P.ok || OPEN_PROJECT || prefersReducedMotion()) return;
+      var v = paperPose(window.scrollY);
+      if (!v) return;
+      var aspect = P.W / P.H, fov = 28 * Math.PI / 180, camZ = 1 / Math.tan(fov / 2);
+      var w = v[2] * 2 * aspect, h = w / Math.SQRT2, r = 0.0013 * w;
+      function sm(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+      var s1 = sm(v[7]), s2 = sm(v[8]), s3 = sm(v[9]), curl = v[6] * (1 - s1);
+      // the newest fold springs about 12 degrees open; the next fold presses it flat
+      var SPRING = 0.07;
+      var th1 = Math.PI * s1 * (1 - SPRING * (1 - s2));
+      var th2 = Math.PI * s2 * (1 - SPRING * (1 - s3));
+      var th3 = Math.PI * s3 * (1 - SPRING);
+      // a fold lifts round the stack below it, including a flap that is still springing open
+      var lift1 = s1 > 0.999 ? (w / 2) * Math.sin(Math.PI - th1) : 0;
+      var lift2 = s2 > 0.999 ? (h / 2) * Math.sin(Math.PI - th2) : 0;
+      var bc = [Math.SQRT1_2, Math.SQRT1_2];
+      var corner = [w / 2 - bc[0] * 0.2 * w, h / 2 - bc[1] * 0.2 * w];
+      var FA = new Float32Array([
+        corner[0], corner[1], -bc[1], bc[0],
+        0, 0, 0, 1,
+        0, 0, 1, 0,
+        w / 4, 0, 0, 1
+      ]);
+      var FB = new Float32Array([
+        bc[0], bc[1], curl * 0.9, 0.09 * w,
+        -1, 0, th1, r,
+        0, 1, th2, 3 * r + lift1 * 1.05,
+        -1, 0, th3, 7 * r + lift2 * 1.05
+      ]);
+      // keep the folded shape centred on its spot
+      var shift = [w / 4 * s1 + w / 8 * s3, -h / 4 * s2];
+      var cx = (2 * v[0] - 1) * aspect, cy = 1 - 2 * v[1];
+      var model = paperMul(paperTrans(cx, cy, 0), paperMul(paperRot('y', v[4]), paperMul(paperRot('x', v[3]), paperRot('z', v[5]))));
+      var f = 1 / Math.tan(fov / 2), near = 0.1, far = 20;
+      var proj = new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
+      var viewProj = paperMul(proj, paperTrans(0, 0, -camZ));
       var plate = document.getElementById('ledgerStage');
       var pr = plate ? plate.getBoundingClientRect() : null;
-      var side = !!(pr && pr.width && pr.left > W * 0.4);
-      var rnd = marbleRand(MARBLE.seed);
-      function J(v, a) { return v + (rnd() - 0.5) * 2 * a; }
-      function X(f) { return f * AR; }
-      function flip() { return rnd() < 0.5 ? -1 : 1; }
-      var ops = [];
-      function drop(x, y, r, ink, s0, s1) { ops.push({ t: 0, x: x, y: y, r: r, ink: ink, s0: s0, s1: s1 }); }
-      function bull(x, y, rr, inks, s0, s1) {
-        var n = inks.length;
-        inks.forEach(function(ink, i) { drop(x, y, rr, ink, s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n); });
-      }
-      function comb(x, y, ang, alpha, lam, sp, alt, s0, s1) { ops.push({ t: 1, x: x, y: y, ang: ang, alpha: alpha, lam: lam, sp: sp, alt: alt, s0: s0, s1: s1 }); }
-      function swirl(x, y, alpha, lam, s0, s1) { ops.push({ t: 2, x: x, y: y, alpha: alpha, lam: lam, s0: s0, s1: s1 }); }
-      var CR = 0, RED = 1, OL = 2, BL = 3, DK = 4;
-      // where each project's ink lands: beside the cylinder on desktop, above the plate when stacked
-      var lx = side ? 0.27 : 0.5, ly = side ? 0.52 : 0.3, sc = side ? 1 : 0.82;
-
-      // already on the sheet when the page opens: a quiet "stone" pattern of floating drops,
-      // lighter on the left where the name sits; the scroll combs it into feathers
-      var stone = [DK, CR, DK, OL, CR, DK, CR, DK, OL, CR, DK, CR, DK, RED, CR, DK, OL, CR, DK, CR, DK, OL, CR, DK, CR, DK];
-      stone.forEach(function(ink, i) {
-        var x = 0.02 + 0.98 * Math.pow(rnd(), 0.75);
-        var y = -0.02 + 1.04 * rnd();
-        var r = (ink === RED ? 0.05 : 0.08 + 0.08 * rnd()) * sc;
-        drop(X(x), y, r, ink, -3 + i * 0.01, -2.995 + i * 0.01);
-      });
-      // leaving the intro: a slow comb drags the cream rings into feathers, then Transit's red lands
-      var a = sk[0];
-      comb(X(0.5), 0.5, Math.PI + J(0, 0.15), 0.3, 0.04, 0.17, true, a * 0.05, a * 0.5);
-      bull(X(J(lx, 0.04)), J(ly, 0.05), 0.068 * sc, [RED, DK, RED], a * 0.5, a * 0.98);
-      // Transit to ClimAlert: a horizontal comb, then olive
-      var b, m;
-      a = sk[0]; b = sk[1]; m = (a + b) / 2;
-      comb(X(0.5), J(0.5, 0.1), J(0, 0.2), 0.26, 0.03, 0.12, true, a, m);
-      bull(X(J(lx - 0.04, 0.04)), J(ly - 0.12 * sc, 0.05), 0.064 * sc, [OL, DK, OL], m, b);
-      // ClimAlert to Tourmate: a vertical comb, then cream
-      a = sk[1]; b = sk[2]; m = (a + b) / 2;
-      comb(X(J(0.4, 0.1)), 0.5, Math.PI / 2 + J(0, 0.2), 0.2, 0.025, 0.1, true, a, m);
-      bull(X(J(lx + 0.05, 0.04)), J(ly + 0.16 * sc, 0.04), 0.062 * sc, [CR, DK, CR], m, b);
-      // Tourmate to Airline: a swirl, then blue
-      a = sk[2]; b = sk[3]; m = (a + b) / 2;
-      swirl(X(J(lx, 0.04)), J(ly, 0.05), J(2.4, 0.4) * flip(), 0.14, a, m);
-      bull(X(J(lx - 0.02, 0.04)), J(ly - 0.04, 0.04), 0.062 * sc, [BL, DK, BL], m, b);
-      // out of Selected Work: one long, gentle comb stroke
-      comb(X(0.5), 0.5, J(0.45, 0.2), 0.14, 0.05, 0.22, true, sk[3] + (aS - sk[3]) * 0.1, aS);
-      // Toolkit to Contact: one broad, slow swirl
-      swirl(X(J(0.55, 0.08)), J(0.5, 0.06), J(1.7, 0.3) * flip(), 0.3, aS, cS);
-      // the last drop, a red seal, comes to rest at the foot of the page
-      drop(X(J(0.72, 0.05)), J(0.6, 0.06), 0.045 * sc, RED, cS, endS);
-      return ops.slice(0, 48);
-    }
-
-    function marbleLayout() {
-      if (!MARBLE.ok) return;
-      MARBLE.ops = marbleTimeline();
-      requestMarble();
-    }
-    function scheduleMarbleLayout() {
-      clearTimeout(MARBLE.layoutTimer);
-      MARBLE.layoutTimer = setTimeout(marbleLayout, 160);
-    }
-
-    function marbleResize() {
-      var M = MARBLE;
-      if (!M.ok) return;
-      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
-      M.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      M.W = Math.max(1, Math.round(cw * M.dpr)); M.H = Math.max(1, Math.round(ch * M.dpr));
-      M.canvas.width = M.W; M.canvas.height = M.H;
-      scheduleMarbleLayout();
-      requestMarble();
-    }
-
-    function marbleRender() {
-      var M = MARBLE, gl = M.gl;
-      M.raf = 0;
-      if (!M.ok || OPEN_PROJECT) return;
-      // with motion off the sheet is shown finished and still
-      var sy = prefersReducedMotion() ? 1e9 : window.scrollY;
-      var n = 0;
-      M.ops.forEach(function(op) {
-        if (n >= 48) return;
-        var k = op.s1 <= op.s0 ? 1 : Math.max(0, Math.min(1, (sy - op.s0) / (op.s1 - op.s0)));
-        if (k <= 0) return;
-        k = k * k * (3 - 2 * k);
-        var o = n * 4;
-        if (op.t === 0) { M.A.set([0, op.x, op.y, op.r * Math.sqrt(k)], o); M.B.set([op.ink, 0, 0, 0], o); }
-        else if (op.t === 1) { M.A.set([1, op.x, op.y, op.ang], o); M.B.set([op.alpha * k, op.lam, op.sp, op.alt ? 1 : 0], o); }
-        else { M.A.set([2, op.x, op.y, 0], o); M.B.set([op.alpha * k, op.lam, 0, 0], o); }
-        n++;
-      });
-      var plate = document.getElementById('ledgerStage');
-      var r = plate ? plate.getBoundingClientRect() : null;
       var quiet = [-1, -1, -1, -1];
-      if (r && r.width && r.bottom > 0 && r.top < window.innerHeight) {
-        quiet = [(r.left - 16) * M.dpr, M.H - (r.bottom + 16) * M.dpr, (r.right + 16) * M.dpr, M.H - (r.top - 16) * M.dpr];
+      if (pr && pr.width && pr.bottom > 0 && pr.top < window.innerHeight) {
+        quiet = [(pr.left - 16) * P.dpr, P.H - (pr.bottom + 16) * P.dpr, (pr.right + 16) * P.dpr, P.H - (pr.top - 16) * P.dpr];
       }
-      gl.viewport(0, 0, M.W, M.H);
-      gl.useProgram(M.prog);
-      gl.uniform2f(M.u.uRes, M.W, M.H);
-      gl.uniform1i(M.u.uN, n);
-      gl.uniform4fv(M.u.uA, M.A);
-      gl.uniform4fv(M.u.uB, M.B);
-      gl.uniform4f(M.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
-      gl.uniform1f(M.u.uQuietPad, 40 * M.dpr);
-      // strongest around the projects, softer behind the reading in Toolkit and Contact
-      var fade = Math.max(0, Math.min(1, (window.scrollY - ((M.aS || 1e9) - window.innerHeight * 0.3)) / (window.innerHeight * 0.6)));
-      gl.uniform1f(M.u.uStrength, prefersReducedMotion() ? 0.45 : 0.55 - 0.14 * fade);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.viewport(0, 0, P.W, P.H);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(P.prog);
+      gl.uniform2f(P.u.uSize, w, h);
+      gl.uniform4fv(P.u.uFA, FA);
+      gl.uniform4fv(P.u.uFB, FB);
+      gl.uniform2f(P.u.uShift, shift[0], shift[1]);
+      gl.uniform1f(P.u.uBow, 0.05);
+      gl.uniformMatrix4fv(P.u.uModel, false, model);
+      gl.uniformMatrix4fv(P.u.uViewProj, false, viewProj);
+      gl.uniform3f(P.u.uCam, 0, 0, camZ);
+      // the lamp travels with the sheet: low, up and to the left of it, close enough that
+      // the light falls off across the paper; the wave settles as the folds stiffen it
+      var lw = Math.max(w, 0.45), lo = [-1.5 * lw, 0.9 * lw, 0.9 * lw];
+      gl.uniform3f(P.u.uLight, cx + lo[0], cy + lo[1], lo[2]);
+      gl.uniform1f(P.u.uLightD0, Math.sqrt(lo[0] * lo[0] + lo[1] * lo[1] + lo[2] * lo[2]));
+      gl.uniform1f(P.u.uWave, 0.012 * (1 - 0.45 * s1 - 0.3 * s2 - 0.2 * s3));
+      gl.uniform1f(P.u.uExposure, 0.4);
+      gl.uniform4f(P.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
+      gl.uniform1f(P.u.uQuietPad, 40 * P.dpr);
+      gl.uniform1f(P.u.uAspect, Math.SQRT2);
+      gl.uniform1f(P.u.uEdge, 1.6 / Math.max(20, h * P.H / 2));
+      gl.drawElements(gl.TRIANGLES, P.nIdx, gl.UNSIGNED_SHORT, 0);
     }
-    function requestMarble() {
-      if (MARBLE.ok && !MARBLE.raf) MARBLE.raf = requestAnimationFrame(marbleRender);
+    function requestPaper() {
+      if (PAPER.ok && !PAPER.raf) PAPER.raf = requestAnimationFrame(paperRender);
+    }
+    function paperLayout() {
+      if (!PAPER.ok) return;
+      PAPER.keys = paperKeys();
+      requestPaper();
+    }
+    function schedulePaperLayout() {
+      clearTimeout(PAPER.layoutTimer);
+      PAPER.layoutTimer = setTimeout(paperLayout, 160);
+    }
+    function paperResize() {
+      var P = PAPER;
+      if (!P.ok) return;
+      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
+      P.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      P.W = Math.max(1, Math.round(cw * P.dpr)); P.H = Math.max(1, Math.round(ch * P.dpr));
+      P.canvas.width = P.W; P.canvas.height = P.H;
+      schedulePaperLayout();
+      requestPaper();
     }
 
-    function initMarble() {
-      var M = MARBLE;
-      var canvas = document.getElementById('marbleSheet');
+    function initPaperSheet() {
+      var P = PAPER;
+      var canvas = document.getElementById('paperSheet');
       if (!canvas) return;
       var gl = null;
-      try { gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
+      try { gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
       if (!gl) { canvas.classList.add('is-off'); return; }
       function sh(type, src) {
         var o = gl.createShader(type);
@@ -8639,44 +8772,54 @@
       }
       try {
         var pr = gl.createProgram();
-        gl.attachShader(pr, sh(gl.VERTEX_SHADER, MARBLE_VS));
-        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, MARBLE_FS));
-        gl.bindAttribLocation(pr, 0, 'aPos');
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, PAPER_VS));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, PAPER_FS));
+        gl.bindAttribLocation(pr, 0, 'aUV');
         gl.linkProgram(pr);
         if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-        M.prog = pr;
+        P.prog = pr;
       } catch (err) { canvas.classList.add('is-off'); return; }
-      ['uRes', 'uN', 'uA', 'uB', 'uFill', 'uVein', 'uQuiet', 'uQuietPad', 'uStrength'].forEach(function(nm) { M.u[nm] = gl.getUniformLocation(M.prog, nm); });
-      var buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      ['uSize', 'uFA', 'uFB', 'uShift', 'uBow', 'uWave', 'uModel', 'uViewProj', 'uCam', 'uLight', 'uLightD0', 'uExposure', 'uQuiet', 'uQuietPad', 'uAspect', 'uEdge'].forEach(function(nm) { P.u[nm] = gl.getUniformLocation(P.prog, nm); });
+      // the sheet: a fine grid so the folds bend smoothly
+      var NX = 112, NY = 80, uv = new Float32Array((NX + 1) * (NY + 1) * 2), idx = new Uint16Array(NX * NY * 6), q = 0, k = 0;
+      for (var j = 0; j <= NY; j++) for (var i = 0; i <= NX; i++) { uv[q++] = i / NX; uv[q++] = j / NY; }
+      for (var jj = 0; jj < NY; jj++) for (var ii = 0; ii < NX; ii++) {
+        var a = jj * (NX + 1) + ii, b = a + 1, c = a + NX + 1, d = c + 1;
+        idx[k++] = a; idx[k++] = b; idx[k++] = c; idx[k++] = b; idx[k++] = d; idx[k++] = c;
+      }
+      P.nIdx = idx.length;
+      var vb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+      gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.useProgram(M.prog);
-      var fill = [], vein = [];
-      MARBLE_INKS.forEach(function(ink) {
-        fill.push(ink[0][0] / 255, ink[0][1] / 255, ink[0][2] / 255);
-        vein.push(ink[1][0] / 255, ink[1][1] / 255, ink[1][2] / 255);
-      });
-      gl.uniform3fv(M.u.uFill, new Float32Array(fill));
-      gl.uniform3fv(M.u.uVein, new Float32Array(vein));
-      M.gl = gl; M.canvas = canvas; M.ok = true;
-      M.seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-      marbleResize();
-      M.ops = marbleTimeline();
-      window.addEventListener('scroll', requestMarble, { passive: true });
-      window.addEventListener('resize', marbleResize);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMarbleLayout);
+      var ib = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+      P.gl = gl; P.canvas = canvas; P.ok = true;
+      paperResize();
+      P.keys = paperKeys();
+      window.addEventListener('scroll', requestPaper, { passive: true });
+      window.addEventListener('resize', paperResize);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedulePaperLayout);
       if (window.ResizeObserver) {
         var lastH = 0;
         new ResizeObserver(function() {
-          var h = document.documentElement.scrollHeight;
-          if (Math.abs(h - lastH) > 2) { lastH = h; scheduleMarbleLayout(); }
+          var hgt = document.documentElement.scrollHeight;
+          if (Math.abs(hgt - lastH) > 2) { lastH = hgt; schedulePaperLayout(); }
         }).observe(document.getElementById('main-content'));
       }
-      new MutationObserver(requestMarble).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); M.ok = false; canvas.classList.add('is-off'); });
-      requestMarble();
+      // the press run tilts and clips the page while it plays, so measure the quiet spots
+      // again once it ends (and after its last transitions settle)
+      var wasIntro = document.documentElement.classList.contains('press-intro');
+      new MutationObserver(function() {
+        var intro = document.documentElement.classList.contains('press-intro');
+        if (wasIntro && !intro) { schedulePaperLayout(); setTimeout(paperLayout, 1000); }
+        wasIntro = intro;
+        requestPaper();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); P.ok = false; canvas.classList.add('is-off'); });
+      requestPaper();
     }
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -11442,7 +11585,7 @@
       initScrollRevealChoreography();
       initScrollyObserver();
       updateScrollProgress();
-      initMarble();
+      initPaperSheet();
     });
   </script>
 </body>
