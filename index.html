@@ -5037,28 +5037,32 @@
     }
 
     /* =================================================================
-       v87 BLIND IMPRESSION: the data pressed into the paper without ink.
-       One canvas over the page in "soft-light": flat paper is drawn as
-       exact mid-grey (no change), so only the walls of the impressions
-       show, lit on one side and shaded on the other; type is untouched.
+       v88 SIGNAL TO HORIZON: 3D WebGL2 statistical topography.
+       36 hidden-line contour ribbons sculpted from the owner's real
+       datasets (Intro raw signal -> Transit canyon -> ClimAlert lag ->
+       Tourmate terraces -> Airline harmonics -> Toolkit grid ->
+       Contact single clear horizon). Drawn back-to-front with opaque
+       black skirts inside WebGL and composited over the dark paper in
+       "lighten" mode so occlusion stays crisp while bright type stays
+       untouched.
        ================================================================= */
-    .blind-press {
+    .topo-stage {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       z-index: 2;
       pointer-events: none;
-      mix-blend-mode: soft-light;
+      mix-blend-mode: lighten;
       opacity: 1;
-      transition: opacity 1.2s ease;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    html.press-intro .blind-press {
+    html.press-intro .topo-stage,
+    body.work-overlay-open .topo-stage {
       opacity: 0;
-      transition: none;
+      transition: opacity 0.25s ease;
     }
-    .blind-press.is-off {
+    .topo-stage.is-off {
       display: none;
     }
 
@@ -5927,8 +5931,8 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
-  <!-- v87: the data pressed into the paper as a blind impression, lit by one raking light (initBlindPress) -->
-  <canvas id="blindPress" class="blind-press" aria-hidden="true"></canvas>
+  <!-- v88: 3D WebGL2 statistical topography — Complex data to Clear horizon (initTopoStage) -->
+  <canvas id="topoStage" class="topo-stage" aria-hidden="true"></canvas>
 
   <main id="main-content" class="page-shell">
 
@@ -8420,298 +8424,469 @@
     })();
 
     // =================================================================
-    // v87 BLIND IMPRESSION
-    // The data pressed into the paper without ink, the way a letterpress
-    // leaves a blind impression. In the intro the owner's name is pressed
-    // into the empty space above the bio (beside the name on tablets); in
-    // Selected Work the current project's chart is pressed into the stage
-    // behind the cylinder, the key bar pressed deepest, and it is
-    // pressed afresh as the cylinder turns.
-    // One low light rakes across the page and turns slowly with the scroll,
-    // so the walls of the impressions catch it and fall into shade. One
-    // WebGL2 pass drawn with "soft-light": flat paper is exact mid-grey, so
-    // type and panels are untouched. Redrawn only when the scroll moves.
+    // v88 SIGNAL TO HORIZON — 3D WebGL2 Statistical Topography
+    // Sculptural 3D hidden-line contour ribbons embodying "Complex data. Clear stories."
+    // Morphs continuously with scroll across 7 real-data states:
+    //   0 Hero (sweeping signal topography bathed in studio light) ->
+    //   1 Transit (3.60..2.90 plateaus shearing into 1.57 crimson canyon) ->
+    //   2 ClimAlert (golden-olive monsoon swell + 6-8 wk August 2,890 spire) ->
+    //   3 Tourmate (150M -> 75M -> 2.25M terraced amphitheater) ->
+    //   4 Airline (7 calibrated driver ridges peaking at r=0.50 boarding) ->
+    //   5 Toolkit (crystallized Swiss architectural perspective grid) ->
+    //   6 Contact (all 40 ridges converging into ONE radiant clear horizon line).
     // =================================================================
-    var BLIND = { ok: false, gl: null, canvas: null, prog: null, u: {}, W: 0, H: 0, dpr: 1, s: 1,
-                  hero: null, heroSize: [1, 1], heroBox: null, proj: [], projSize: [1, 1], stageBox: null,
-                  raf: 0, layoutTimer: 0, fonts: false };
-    var BLIND_VS = [
-      '#version 300 es',
-      'in vec2 aP;',
-      'void main() { gl_Position = vec4(aP, 0.0, 1.0); }'
-    ];
-    var BLIND_FS = [
+    var TOPO = {
+      ok: false, gl: null, canvas: null, prog: null, u: {},
+      vao: null, rows: 40, segs: 168, vertsPerRow: 0,
+      W: 0, H: 0, dpr: 1, raf: 0, t0: 0,
+      mx: 0, my: 0, tmx: 0, tmy: 0,
+      morphSmooth: 0,
+      quiet: [0, 0, 0, 0, 0],
+      quiet2: [0, 0, 0, 0, 0],
+      dirty: true
+    };
+
+    var TOPO_VS = [
       '#version 300 es',
       'precision highp float;',
-      'uniform sampler2D uHero; uniform sampler2D uA; uniform sampler2D uB;',
-      'uniform vec4 uHeroBox; uniform vec4 uStageBox; uniform vec2 uHeroTex; uniform vec2 uStageTex;',
-      'uniform float uHeroOn; uniform float uWA; uniform float uWB;',
-      'uniform vec3 uL; uniform float uSteep; uniform float uGain;',
-      'out vec4 o;',
-      // slope of the pressed mask, per device pixel
-      'vec2 slope(sampler2D t, vec2 uv, vec2 px) {',
-      '  float l = texture(t, uv - vec2(px.x, 0.0)).r, r = texture(t, uv + vec2(px.x, 0.0)).r;',
-      '  float d = texture(t, uv - vec2(0.0, px.y)).r, u = texture(t, uv + vec2(0.0, px.y)).r;',
-      '  return vec2(r - l, u - d) * 0.5;',
+      'layout(location = 0) in vec3 aPos;',
+      'uniform vec2 uRes;',
+      'uniform float uTime;',
+      'uniform vec2 uMouse;',
+      'uniform vec4 uW0;',
+      'uniform vec3 uW1;',
+      'uniform float uCompact;',
+      'out float vV;',
+      'out float vRow;',
+      'out float vU;',
+      'out float vElev;',
+      'out float vPeak;',
+      'out vec2 vScreen;',
+      '',
+      'float gauss(float x, float mu, float sig) {',
+      '  float d = (x - mu) / sig;',
+      '  return exp(-0.5 * d * d);',
       '}',
-      'bool inside(vec2 uv) { return uv.x >= 0.0 && uv.y >= 0.0 && uv.x <= 1.0 && uv.y <= 1.0; }',
+      '',
       'void main() {',
-      '  vec2 f = gl_FragCoord.xy, g = vec2(0.0); bool any = false;',
-      '  if (uHeroOn > 0.001) {',
-      '    vec2 uv = (f - uHeroBox.xy) / uHeroBox.zw;',
-      '    if (inside(uv)) { g += slope(uHero, uv, 1.0 / uHeroTex) * uHeroOn; any = true; }',
-      '  }',
-      '  if (uWA + uWB > 0.001) {',
-      '    vec2 uv = (f - uStageBox.xy) / uStageBox.zw;',
-      '    if (inside(uv)) { vec2 px = 1.0 / uStageTex; g += slope(uA, uv, px) * uWA + slope(uB, uv, px) * uWB; any = true; }',
-      '  }',
-      '  if (!any) { o = vec4(0.0); return; }',
-      // pressed in: the paper surface is -mask, so its normal leans along +grad(mask)
-      '  vec3 n = normalize(vec3(g * uSteep, 1.0));',
-      '  float shade = dot(n, uL) - uL.z;',
-      '  float v = clamp(0.5 + uGain * shade, 0.0, 1.0);',
-      '  o = vec4(v, v, v, 1.0);',
+      '  float u = aPos.x;',
+      '  float rawRow = aPos.y;',
+      '  float v = aPos.z;',
+      '  float wHero = uW0.x;',
+      '  float wTrans = uW0.y;',
+      '  float wClim = uW0.z;',
+      '  float wTour = uW0.w;',
+      '  float wAir = uW1.x;',
+      '  float wTool = uW1.y;',
+      '  float wCont = uW1.z;',
+      '',
+      '  // Contact smoothly collapses all 40 ridges into ONE clear horizon line',
+      '  float row = mix(rawRow, 0.56, pow(wCont, 0.85) * 0.96);',
+      '  float t = uTime;',
+      '',
+      '  // 0. HERO: sweeping sculptural signal landscape rising in the open upper-right',
+      '  float hHero = 0.24 * sin(u * 7.8 + row * 4.6 - t * 0.34)',
+      '              + 0.14 * sin(u * 15.2 - row * 5.8 + t * 0.22)',
+      '              + 0.12 * cos(u * 4.2 + row * 7.2 + t * 0.15);',
+      '  float heroCrest = 0.58 * gauss(u, 0.72, 0.20) * gauss(row, 0.62, 0.28);',
+      '  float heroSwirl = 0.30 * gauss(u, 0.36, 0.22) * gauss(row, 0.28, 0.24);',
+      '  hHero = (hHero * 0.52 + 0.20) * (0.45 + 0.55 * sin(row * 3.14159)) + heroCrest + heroSwirl;',
+      '  float scanU = fract(t * 0.055) * 1.24 - 0.12;',
+      '  float pHero = gauss(u, scanU, 0.075) * smoothstep(0.10, 0.82, row) * 0.88;',
+      '',
+      '  // 1. TRANSIT: high satisfaction plateaus (3.60..2.90) shearing into 1.57 crimson canyon',
+      '  float tPlat = 0.64 * smoothstep(0.05, 0.15, u) * (1.0 - smoothstep(0.38, 0.46, u));',
+      '  float tMid  = 0.44 * smoothstep(0.36, 0.43, u) * (1.0 - smoothstep(0.49, 0.54, u));',
+      '  float tDrop = -0.58 * gauss(u, 0.53, 0.055) * gauss(row, 0.48, 0.30);',
+      '  float tRim  = 0.24 * gauss(u, 0.46, 0.04) * gauss(row, 0.48, 0.28);',
+      '  float tWave = 0.05 * sin(u * 22.0 + row * 5.2 - t * 0.32);',
+      '  float hTrans = (tPlat + tMid + tWave + 0.12) * (0.35 + 0.65 * sin(row * 3.14159)) + tDrop + tRim;',
+      '  float pTrans = (gauss(u, 0.53, 0.068) + 0.65 * gauss(u, 0.46, 0.045)) * gauss(row, 0.48, 0.34);',
+      '',
+      '  // 2. CLIMALERT: golden-olive monsoon swell + 6-8 wk lagging August surge (2,890)',
+      '  float cRain  = 0.46 * gauss(u, 0.28, 0.15) * (0.45 + 0.55 * sin(row * 3.14159 + 0.35));',
+      '  float cSurge = 1.08 * gauss(u, 0.47, 0.048) * gauss(row, 0.52, 0.25);',
+      '  float cTail  = 0.36 * gauss(u, 0.56, 0.065) * gauss(row, 0.54, 0.28);',
+      '  float cFlow  = 0.04 * sin(u * 14.0 - t * 0.40 + row * 4.4);',
+      '  float hClim  = cRain + cSurge + cTail + cFlow;',
+      '  float pClim  = gauss(u, 0.47, 0.060) * gauss(row, 0.52, 0.30);',
+      '',
+      '  // 3. TOURMATE: 150M -> 75M -> 2.25M terraced amphitheater',
+      '  float tr1 = 0.72 * smoothstep(0.06, 0.13, u) * (1.0 - smoothstep(0.28, 0.33, u));',
+      '  float tr2 = 0.42 * smoothstep(0.30, 0.35, u) * (1.0 - smoothstep(0.47, 0.52, u));',
+      '  float tr3 = 0.66 * gauss(u, 0.54, 0.038) * gauss(row, 0.50, 0.24);',
+      '  float trW = 0.03 * sin(u * 13.0 + row * 3.8 + t * 0.24);',
+      '  float hTour = (tr1 + tr2 + trW) * (0.38 + 0.62 * sin(row * 3.14159)) + tr3;',
+      '  float pTour = gauss(u, 0.54, 0.052) * gauss(row, 0.50, 0.28);',
+      '',
+      '  // 4. AIRLINE: 7 service drivers peaking sharply at r=0.50 boarding',
+      '  float a1 = 0.92 * gauss(u, 0.36, 0.044);',
+      '  float a2 = 0.56 * gauss(u, 0.43, 0.040);',
+      '  float a3 = 0.48 * gauss(u, 0.50, 0.040);',
+      '  float a4 = 0.40 * gauss(u, 0.28, 0.042);',
+      '  float a5 = 0.32 * gauss(u, 0.21, 0.042);',
+      '  float a6 = 0.14 * gauss(u, 0.58, 0.040);',
+      '  float aW = 0.03 * cos(u * 18.0 - t * 0.28 + row * 4.2);',
+      '  float hAir = (a1 + a2 + a3 + a4 + a5 + a6 + aW) * (0.35 + 0.65 * sin(row * 3.14159));',
+      '  float pAir = gauss(u, 0.36, 0.056) * gauss(row, 0.50, 0.34);',
+      '',
+      '  // 5. TOOLKIT: calm crystallized Swiss perspective plane with subtle architectural waves',
+      '  float hTool = 0.09 * sin(u * 12.56637) * sin(row * 9.42478) * 0.5 + 0.05;',
+      '  float pTool = gauss(u, 0.5 + 0.28 * sin(t * 0.20), 0.09) * 0.45;',
+      '',
+      '  // 6. CONTACT: single clear serene horizon line',
+      '  float hCont = 0.022 * sin(u * 6.28318 - t * 0.24) * smoothstep(0.05, 0.35, u) * smoothstep(0.95, 0.65, u);',
+      '  float pCont = gauss(u, 0.62, 0.26) * 0.90;',
+      '',
+      '  float h = wHero * hHero + wTrans * hTrans + wClim * hClim + wTour * hTour',
+      '          + wAir * hAir + wTool * hTool + wCont * hCont;',
+      '  float pk = wHero * pHero + wTrans * pTrans + wClim * pClim + wTour * pTour',
+      '           + wAir * pAir + wTool * pTool + wCont * pCont;',
+      '',
+      '  float edgeTaper = smoothstep(0.0, 0.07, u) * smoothstep(1.0, 0.93, u);',
+      '  h *= edgeTaper * mix(1.0, 0.68, uCompact);',
+      '',
+      '  // Cathedral-scale 3D perspective: wide foreground, finely converging far horizon',
+      '  float wx = (u - 0.5) * mix(3.75, 2.75, uCompact);',
+      '  float wz = mix(-0.42, 3.10, pow(row, 1.12));',
+      '  float baseY = mix(-0.92, 0.68, row);',
+      '  float wy = (v > 0.5) ? (baseY + h * 0.58) : -2.40;',
+      '',
+      '  float yaw = uMouse.x * 0.065;',
+      '  float pitch = 0.52 + uMouse.y * 0.036 - wCont * 0.14;',
+      '  float cy = cos(yaw), sy = sin(yaw);',
+      '  float rx = wx * cy - (wz - 1.0) * sy;',
+      '  float rz = wx * sy + (wz - 1.0) * cy + 1.0;',
+      '  float cp = cos(pitch), sp = sin(pitch);',
+      '  float ry = wy * cp - rz * sp;',
+      '  float rz2 = wy * sp + rz * cp + 2.35;',
+      '',
+      '  float aspect = uRes.x / max(1.0, uRes.y);',
+      '  float fov = mix(1.88, 1.48, uCompact);',
+      '  float sx = (rx * fov) / (rz2 * max(0.72, aspect * 0.64));',
+      '  float yShift = mix(0.06, -0.26, uCompact) + wHero * 0.10 + wCont * 0.34;',
+      '  float sy2 = (ry * fov) / rz2 + yShift;',
+      '',
+      '  gl_Position = vec4(sx, sy2, 0.0, 1.0);',
+      '  vV = v;',
+      '  vRow = rawRow;',
+      '  vU = u;',
+      '  vElev = clamp(h * 0.95, 0.0, 1.0);',
+      '  vPeak = clamp(pk, 0.0, 1.0);',
+      '  vScreen = vec2(sx * 0.5 + 0.5, 0.5 - sy2 * 0.5);',
       '}'
+    ].join('\n');
+
+    var TOPO_FS = [
+      '#version 300 es',
+      'precision highp float;',
+      'in float vV;',
+      'in float vRow;',
+      'in float vU;',
+      'in float vElev;',
+      'in float vPeak;',
+      'in vec2 vScreen;',
+      'uniform vec3 uAccent;',
+      'uniform vec2 uMouse;',
+      'uniform vec4 uQuiet;',
+      'uniform float uQuietOn;',
+      'uniform vec4 uQuiet2;',
+      'uniform float uQuiet2On;',
+      'uniform float uContact;',
+      'uniform float uHero;',
+      'uniform float uCompact;',
+      'out vec4 fragColor;',
+      '',
+      'float boxMask(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
+      '  if (on <= 0.01) return 1.0;',
+      '  float inX = smoothstep(q.x - pad.x, q.x + 0.02, p.x) * (1.0 - smoothstep(q.z - 0.02, q.z + pad.x, p.x));',
+      '  float inY = smoothstep(q.y - pad.y, q.y + 0.02, p.y) * (1.0 - smoothstep(q.w - 0.02, q.w + pad.y, p.y));',
+      '  return mix(1.0, floorVal, inX * inY * on);',
+      '}',
+      '',
+      'void main() {',
+      '  // Anti-aliased razor-sharp architectural crest line + opaque occluding black skirt',
+      '  float fw = max(fwidth(vV), 0.0018);',
+      '  float outerAA = smoothstep(1.0, 1.0 - fw * 0.95, vV);',
+      '  float strokeW = mix(1.60, 0.88, vRow) * fw;',
+      '  float crest = smoothstep(1.0 - strokeW * 2.15, 1.0 - strokeW * 0.35, vV) * outerAA;',
+      '',
+      '  // Subtle drafting-lamp glow beneath elevated crests & focal data peaks',
+      '  float distBelow = max(0.0, 1.0 - vV);',
+      '  float underGlow = exp(-distBelow * mix(18.0, 32.0, vRow)) * (0.06 + 0.24 * vElev + 0.28 * vPeak) * outerAA;',
+      '',
+      '  // Smooth atmospheric depth fade (every ribbon breathes into the dark studio)',
+      '  float depthFade = smoothstep(0.0, 0.14, vRow) * (1.0 - smoothstep(0.74, 1.0, vRow));',
+      '  depthFade = mix(depthFade, exp(-abs(vRow - 0.56) * 18.0), pow(uContact, 0.85) * 0.92);',
+      '',
+      '  // Overhead directional studio lamp',
+      '  vec2 lampPos = vec2(0.62 + uMouse.x * 0.10, 0.34 - uMouse.y * 0.08);',
+      '  float lamp = 0.44 + 0.56 * exp(-dot((vScreen - lampPos) * vec2(1.0, 1.25), (vScreen - lampPos) * vec2(1.0, 1.25)) * 1.35);',
+      '',
+      '  // Quiet zones: keep specimen plate chart & hero bio text 100% razor-sharp',
+      '  float q1 = boxMask(vScreen, uQuiet, vec2(0.035, 0.045), 0.12, uQuietOn);',
+      '  float q2 = boxMask(vScreen, uQuiet2, vec2(0.04, 0.05), 0.18, uQuiet2On);',
+      '',
+      '  // Subtle top/bottom vignette so edges melt smoothly into header & status bar',
+      '  float vVig = smoothstep(0.03, 0.14, vScreen.y) * smoothstep(0.97, 0.86, vScreen.y);',
+      '',
+      '  // Archival cream ink + vibrant per-project plate accent on statistical peaks',
+      '  vec3 creamInk = vec3(0.64, 0.57, 0.39);',
+      '  vec3 peakAccent = uAccent * 1.12;',
+      '  vec3 lineCol = mix(creamInk, peakAccent, clamp(vPeak * 0.95 + uContact * 0.35, 0.0, 0.96));',
+      '  vec3 glowCol = mix(vec3(0.38, 0.32, 0.19), peakAccent * 0.88, clamp(vPeak * 0.95, 0.0, 1.0));',
+      '',
+      '  float vis = depthFade * lamp * q1 * q2 * vVig * mix(1.0, 0.58, uCompact);',
+      '  vec3 col = (lineCol * crest * (0.52 + 0.56 * vElev + 0.48 * vPeak) + glowCol * underGlow) * vis;',
+      '',
+      '  // Cap below #F9E8AC so lighten blend never washes out bright headlines',
+      '  col = min(col, vec3(0.60, 0.54, 0.38) + uAccent * 0.30);',
+      '  fragColor = vec4(col, outerAA);',
+      '}'
+    ].join('\n');
+
+    var TOPO_ACCENTS = [
+      [0.82, 0.30, 0.23],
+      [0.82, 0.30, 0.23],
+      [0.80, 0.30, 0.23], // ClimAlert August dengue surge glows crimson over olive-cream rain swell
+      [0.82, 0.74, 0.52],
+      [0.38, 0.56, 0.70],
+      [0.66, 0.60, 0.38],
+      [0.82, 0.30, 0.23]
     ];
 
-    // one channel of pressed depth (0 = paper, 1 = deepest), softened into a bevel by three box blurs
-    function blindPlate(w, h, draw) {
-      var sc = BLIND.s, cw = Math.max(2, Math.round(w * sc)), ch = Math.max(2, Math.round(h * sc));
-      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
-      var x = c.getContext('2d');
-      x.fillStyle = '#000'; x.fillRect(0, 0, cw, ch);
-      x.scale(sc, sc);
-      draw(x, w, h);
-      var px = x.getImageData(0, 0, cw, ch).data, n = cw * ch;
-      var a = new Float32Array(n), t = new Float32Array(n);
-      for (var i = 0; i < n; i++) a[i] = px[i * 4];
-      var rad = Math.max(1, Math.round(1.4 * sc));
-      function pass(src, dst, len, count, stride, step) {
-        for (var k = 0; k < count; k++) {
-          var base = k * stride, acc = 0, win = 2 * rad + 1;
-          for (var j = -rad; j <= rad; j++) acc += src[base + Math.min(len - 1, Math.max(0, j)) * step];
-          for (var q = 0; q < len; q++) {
-            dst[base + q * step] = acc / win;
-            acc += src[base + Math.min(len - 1, q + rad + 1) * step] - src[base + Math.max(0, q - rad) * step];
-          }
-        }
-      }
-      for (var r = 0; r < 3; r++) { pass(a, t, cw, ch, cw, 1); pass(t, a, ch, cw, 1, cw); }
-      var out = new Uint8Array(n);
-      // flip rows so v runs up the screen, like gl_FragCoord
-      for (var yy = 0; yy < ch; yy++) for (var xx = 0; xx < cw; xx++) out[(ch - 1 - yy) * cw + xx] = a[yy * cw + xx];
-      var gl = BLIND.gl, tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, cw, ch, 0, gl.RED, gl.UNSIGNED_BYTE, out);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      return { tex: tex, w: cw, h: ch };
+    function topoMeasureRect(el) {
+      if (!el || !TOPO.W || !TOPO.H) return [0, 0, 0, 0, 0];
+      var r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > TOPO.H || r.width < 10 || r.height < 10) return [0, 0, 0, 0, 0];
+      return [r.left / TOPO.W, r.top / TOPO.H, r.right / TOPO.W, r.bottom / TOPO.H, 1];
     }
 
-    // the projects' own figures (as on the plate chart)
-    var BLIND_DATA = [
-      { kind: 'v', vals: [3.60, 3.55, 3.50, 2.90, 1.57], full: 5, key: 4 },
-      { kind: 'v', vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133], full: 2890, key: 7,
-        line: [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2], lineFull: 58 },
-      { kind: 'h', vals: [150, 75, 2.25], full: 150, key: 2 },
-      { kind: 'v', vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28], full: 1, key: 0 }
-    ];
-    function blindChart(x, w, h, d) {
-      var m = 34, base = h - 30, top = 22, n = d.vals.length;
-      // a shade of white is a depth: the bars pressed, the key bar deepest
-      function depth(v) { var k = Math.round(255 * v); return 'rgb(' + k + ',' + k + ',' + k + ')'; }
-      x.lineWidth = 2;
-      if (d.kind === 'v') {
-        var slot = (w - 2 * m) / n, bw = slot * (n > 8 ? 0.62 : 0.5), full = base - top;
-        for (var i = 0; i < n; i++) {
-          var bx = m + i * slot + (slot - bw) / 2, bh = Math.max(4, d.vals[i] / d.full * full);
-          x.fillStyle = depth(i === d.key ? 1 : 0.58); x.fillRect(bx, base - bh, bw, bh);
-        }
-        if (d.line) {
-          x.strokeStyle = depth(0.5); x.lineWidth = 4; x.setLineDash([14, 12]); x.beginPath();
-          d.line.forEach(function(v, i) {
-            var px = m + i * slot + slot / 2, py = base - v / d.lineFull * full * 0.92;
-            if (i) x.lineTo(px, py); else x.moveTo(px, py);
-          });
-          x.stroke(); x.setLineDash([]);
-        }
-      } else {
-        var rows = n, rh = Math.min(64, (base - top) / (rows * 1.9)), gap = rh * 0.9, y0 = base - rows * rh - (rows - 1) * gap;
-        for (var r = 0; r < rows; r++) {
-          var y = y0 + r * (rh + gap), bwid = Math.max(10, d.vals[r] / d.full * (w - 2 * m));
-          x.fillStyle = depth(r === d.key ? 1 : 0.58); x.fillRect(m, y, bwid, rh);
-        }
-      }
-      x.fillStyle = depth(0.4); x.fillRect(m - 10, base + 8, w - 2 * m + 20, 3);
+    function topoMeasureQuiet() {
+      TOPO.quiet = topoMeasureRect(document.getElementById('ledgerStage'));
+      TOPO.quiet2 = topoMeasureRect(document.querySelector('.hero-bio-text'));
     }
 
-    // where the impressions sit, measured from the live layout
-    function blindLayout() {
-      var B = BLIND;
-      if (!B.ok || !B.fonts) return;
-      var gl = B.gl, W = document.documentElement.clientWidth;
-      if (B.hero) gl.deleteTexture(B.hero.tex);
-      B.proj.forEach(function(p) { gl.deleteTexture(p.tex); });
-      B.hero = null; B.heroBox = null; B.proj = []; B.stageBox = null;
-      var stage = document.getElementById('saStickyStage'), plate = document.getElementById('ledgerStage');
-      var bio = document.querySelector('.hero-bio-text'), label = document.querySelector('.hero-zone-label');
-      if (!stage || !plate || !bio) return;
-      var sr = stage.getBoundingClientRect(), pr = plate.getBoundingClientRect(), br = bio.getBoundingClientRect();
-      var side = pr.width && pr.left > W * 0.4;
-      // 1. intro: the name, pressed where the hero leaves room
-      var hb = null;
-      if (side && label) {
-        var lr = label.getBoundingClientRect(), top = lr.bottom + 22, bot = br.top - 26;
-        if (bot - top > 110) hb = { el: bio, dx: 0, dy: top - br.top, w: br.width, h: bot - top };
+    function topoSectionWeights() {
+      var sy = window.scrollY || 0;
+      var vh = window.innerHeight || 800;
+      var mid = sy + vh * 0.48;
+      var sWork = document.getElementById('selected-work');
+      var sAbout = document.getElementById('about');
+      var sCont = document.getElementById('contact');
+      var w = [0, 0, 0, 0, 0, 0, 0];
+
+      function topOf(el) { return el ? el.getBoundingClientRect().top + sy : 0; }
+
+      var yWork0 = topOf(sWork);
+      var yAbout0 = topOf(sAbout);
+      var yCont0 = topOf(sCont);
+
+      var mCur = (typeof MORPH !== 'undefined' && typeof MORPH.cur === 'number') ? MORPH.cur : 0;
+      TOPO.morphSmooth += (mCur - TOPO.morphSmooth) * 0.16;
+      var mf = Math.max(0, Math.min(3, TOPO.morphSmooth));
+
+      var tWork = Math.max(0, Math.min(1, (mid - (yWork0 - vh * 0.25)) / (vh * 0.55)));
+      var tAbout = Math.max(0, Math.min(1, (mid - (yAbout0 - vh * 0.25)) / (vh * 0.55)));
+      var tCont = Math.max(0, Math.min(1, (mid - (yCont0 - vh * 0.35)) / (vh * 0.55)));
+      if (sy + vh >= document.documentElement.scrollHeight - 40) tCont = 1;
+
+      var workEnv = tWork * (1 - tAbout);
+      w[0] = 1 - tWork;
+      for (var p = 0; p < 4; p++) {
+        w[1 + p] = workEnv * Math.max(0, 1 - Math.abs(mf - p));
+      }
+      w[5] = tAbout * (1 - tCont);
+      w[6] = tCont;
+
+      var sum = w[0] + w[1] + w[2] + w[3] + w[4] + w[5] + w[6];
+      if (sum > 0.0001) {
+        for (var k = 0; k < 7; k++) w[k] /= sum;
       } else {
-        var nameR = 0, nameT = 1e9, nameB = 0, anchor = document.getElementById('hero-title');
-        document.querySelectorAll('#hero-title .hero-name-line').forEach(function(el) {
-          var rg = document.createRange(); rg.selectNodeContents(el);
-          var rr = rg.getBoundingClientRect();
-          if (rr.width) { nameR = Math.max(nameR, rr.right); nameT = Math.min(nameT, rr.top); nameB = Math.max(nameB, rr.bottom); }
-        });
-        var room = W - 24 - (nameR + 36);
-        if (anchor && nameR && room > 170) {
-          var ar = anchor.getBoundingClientRect();
-          hb = { el: anchor, dx: nameR + 36 - ar.left, dy: nameT - ar.top, w: room, h: nameB - nameT };
-        }
+        w[0] = 1;
       }
-      if (hb) {
-        B.heroBox = hb;
-        B.hero = blindPlate(hb.w, hb.h, function(x, w, h) {
-          var fs = Math.min(h / 1.86, 400);
-          x.font = '900 ' + fs + 'px "Big Shoulders Display", "Arial Narrow", sans-serif';
-          var widest = Math.max(x.measureText('RESHAD').width, x.measureText('HRIDDO').width);
-          if (widest > w - 8) { fs *= (w - 8) / widest; x.font = '900 ' + fs + 'px "Big Shoulders Display", "Arial Narrow", sans-serif'; }
-          x.fillStyle = 'rgb(200,200,200)';
-          x.textBaseline = 'alphabetic';
-          var lh = fs * 0.9, y1 = h / 2 - lh * 0.12;
-          x.fillText('RESHAD', 4, y1); x.fillText('HRIDDO', 4, y1 + lh);
-        });
+      return { w: w, workEnv: workEnv };
+    }
+
+    function topoResize() {
+      var T = TOPO;
+      if (!T.ok || !T.canvas) return;
+      T.W = window.innerWidth || 1280;
+      T.H = window.innerHeight || 800;
+      T.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      T.canvas.width = Math.max(2, Math.round(T.W * T.dpr));
+      T.canvas.height = Math.max(2, Math.round(T.H * T.dpr));
+      T.gl.viewport(0, 0, T.canvas.width, T.canvas.height);
+      topoMeasureQuiet();
+      T.dirty = true;
+      topoKick();
+    }
+
+    function topoKick() {
+      var T = TOPO;
+      if (!T.ok || T.raf || document.hidden) return;
+      T.raf = requestAnimationFrame(topoFrame);
+    }
+
+    function topoFrame(now) {
+      var T = TOPO;
+      T.raf = 0;
+      if (!T.ok || document.hidden) return;
+      var d = document.documentElement;
+      if (d.classList.contains('press-intro') || document.body.classList.contains('work-overlay-open')) return;
+
+      var reduced = typeof prefersReducedMotion === 'function' ? prefersReducedMotion() : d.classList.contains('motion-off');
+      if (!T.t0) T.t0 = now;
+      var elapsed = reduced ? 2.4 : (now - T.t0) * 0.001;
+
+      if (reduced) {
+        T.mx = 0; T.my = 0;
+      } else {
+        T.mx += (T.tmx - T.mx) * 0.06;
+        T.my += (T.tmy - T.my) * 0.06;
       }
-      // 2. Selected Work: each project's chart, pressed into the stage beside the plate
-      var box;
-      if (side) box = { dx: 0, dy: 70, w: Math.max(200, pr.left - sr.left - 24), h: Math.max(200, sr.height - 70 - 18) };
-      else box = { dx: 0, dy: 56, w: sr.width, h: Math.max(140, pr.top - sr.top - 56 - 12) };
-      B.stageBox = box;
-      B.proj = BLIND_DATA.map(function(d) { return blindPlate(box.w, box.h, function(x, w, h) { blindChart(x, w, h, d); }); });
-      requestBlind();
-    }
-    function scheduleBlindLayout() {
-      clearTimeout(BLIND.layoutTimer);
-      BLIND.layoutTimer = setTimeout(blindLayout, 200);
-    }
-    function blindResize() {
-      var B = BLIND;
-      if (!B.ok) return;
-      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
-      B.dpr = Math.min(window.devicePixelRatio || 1, 1.5); B.s = B.dpr;
-      B.W = Math.max(1, Math.round(cw * B.dpr)); B.H = Math.max(1, Math.round(ch * B.dpr));
-      B.canvas.width = B.W; B.canvas.height = B.H;
-      scheduleBlindLayout();
-      requestBlind();
-    }
-    function requestBlind() {
-      if (BLIND.ok && !BLIND.raf) BLIND.raf = requestAnimationFrame(blindRender);
-    }
-    function blindRender() {
-      var B = BLIND, gl = B.gl;
-      B.raf = 0;
-      if (!B.ok || OPEN_PROJECT) return;
-      gl.viewport(0, 0, B.W, B.H);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      if (!B.proj.length) return;
-      var still = prefersReducedMotion(), d = B.dpr, vh = window.innerHeight;
-      gl.useProgram(B.prog);
-      // the light: low (24 degrees) from the upper left at the top of the page, turning
-      // clockwise with the scroll; held still when motion is off
-      var phi = 2.35 - (still ? 0.6 : Math.min(2.2, window.scrollY / vh * 0.42)), el = 0.42;
-      gl.uniform3f(B.u.uL, Math.cos(el) * Math.cos(phi), Math.cos(el) * Math.sin(phi), Math.sin(el));
-      gl.uniform1f(B.u.uSteep, 7.5 * B.s);
-      gl.uniform1f(B.u.uGain, 0.42);
-      function glBox(r) { return [r.left * d, B.H - (r.top + r.h) * d, r.w * d, r.h * d]; }
-      var heroOn = 0;
-      if (B.hero && B.heroBox) {
-        var a = B.heroBox.el.getBoundingClientRect();
-        var hbx = glBox({ left: a.left + B.heroBox.dx, top: a.top + B.heroBox.dy, w: B.heroBox.w, h: B.heroBox.h });
-        gl.uniform4f(B.u.uHeroBox, hbx[0], hbx[1], hbx[2], hbx[3]);
-        gl.uniform2f(B.u.uHeroTex, B.hero.w, B.hero.h);
-        heroOn = (a.bottom + B.heroBox.dy > -40 && a.top + B.heroBox.dy < vh + 40) ? 1 : 0;
-        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, B.hero.tex);
+
+      topoMeasureQuiet();
+      var st = topoSectionWeights();
+      var w = st.w;
+
+      var ac = [0, 0, 0];
+      for (var i = 0; i < 7; i++) {
+        ac[0] += TOPO_ACCENTS[i][0] * w[i];
+        ac[1] += TOPO_ACCENTS[i][1] * w[i];
+        ac[2] += TOPO_ACCENTS[i][2] * w[i];
       }
-      gl.uniform1f(B.u.uHeroOn, heroOn);
-      // which project is pressed: the cylinder's place on the runway, held for most of
-      // each stretch and re-pressed in the middle
-      var track = document.getElementById('saScrollTrack'), stage = document.getElementById('saStickyStage');
-      var sr = stage.getBoundingClientRect(), wa = 0, wb = 0, ia = 0, ib = 0;
-      if (sr.bottom > 0 && sr.top < vh) {
-        var R = Math.max(1, track.offsetHeight - stage.offsetHeight);
-        var fpos = Math.max(0, Math.min(3, (-track.getBoundingClientRect().top + headerHeightPx()) / R * 3));
-        ia = Math.min(3, Math.floor(fpos)); ib = Math.min(3, ia + 1);
-        var t = fpos - ia;
-        t = still ? Math.round(t) : Math.max(0, Math.min(1, (t - 0.3) / 0.4));
-        t = t * t * (3 - 2 * t);
-        wa = 1 - t; wb = ia === ib ? 0 : t;
-        var sb = glBox({ left: sr.left + B.stageBox.dx, top: sr.top + B.stageBox.dy, w: B.stageBox.w, h: B.stageBox.h });
-        gl.uniform4f(B.u.uStageBox, sb[0], sb[1], sb[2], sb[3]);
-        gl.uniform2f(B.u.uStageTex, B.proj[0].w, B.proj[0].h);
-        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, B.proj[ia].tex);
-        gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, B.proj[ib].tex);
+
+      var gl = T.gl;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.useProgram(T.prog);
+      gl.bindVertexArray(T.vao);
+
+      gl.uniform2f(T.u.res, T.W, T.H);
+      gl.uniform1f(T.u.time, elapsed);
+      gl.uniform2f(T.u.mouse, T.mx, T.my);
+      gl.uniform4f(T.u.w0, w[0], w[1], w[2], w[3]);
+      gl.uniform3f(T.u.w1, w[4], w[5], w[6]);
+      gl.uniform1f(T.u.compact, T.W <= 720 ? 1.0 : 0.0);
+      gl.uniform3f(T.u.accent, ac[0], ac[1], ac[2]);
+      gl.uniform4f(T.u.quiet, T.quiet[0], T.quiet[1], T.quiet[2], T.quiet[3]);
+      gl.uniform1f(T.u.quietOn, T.quiet[4] * st.workEnv);
+      gl.uniform4f(T.u.quiet2, T.quiet2[0], T.quiet2[1], T.quiet2[2], T.quiet2[3]);
+      gl.uniform1f(T.u.quiet2On, T.W > 720 ? T.quiet2[4] * w[0] : 0.0);
+      gl.uniform1f(T.u.contact, w[6]);
+      gl.uniform1f(T.u.hero, w[0]);
+
+      for (var r = T.rows - 1; r >= 0; r--) {
+        gl.drawArrays(gl.TRIANGLE_STRIP, r * T.vertsPerRow, T.vertsPerRow);
       }
-      gl.uniform1f(B.u.uWA, wa); gl.uniform1f(B.u.uWB, wb);
-      if (!heroOn && wa + wb < 0.001) return;
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      T.dirty = false;
+      if (!reduced) {
+        T.raf = requestAnimationFrame(topoFrame);
+      }
     }
-    function initBlindPress() {
-      var B = BLIND, canvas = document.getElementById('blindPress');
+
+    function initTopoStage() {
+      var T = TOPO, canvas = document.getElementById('topoStage');
       if (!canvas) return;
-      var gl = null;
-      try { gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
+      var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: false, premultipliedAlpha: true, powerPreference: 'low-power' });
       if (!gl) { canvas.classList.add('is-off'); return; }
-      function sh(type, src) {
-        var o = gl.createShader(type); gl.shaderSource(o, src.join('\n')); gl.compileShader(o);
-        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
-        return o;
+
+      function compile(type, src) {
+        var sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          console.error('TOPO shader error:', gl.getShaderInfoLog(sh));
+          return null;
+        }
+        return sh;
       }
-      try {
-        var pr = gl.createProgram();
-        gl.attachShader(pr, sh(gl.VERTEX_SHADER, BLIND_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, BLIND_FS));
-        gl.bindAttribLocation(pr, 0, 'aP'); gl.linkProgram(pr);
-        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-        B.prog = pr;
-      } catch (err) { canvas.classList.add('is-off'); return; }
-      ['uHero', 'uA', 'uB', 'uHeroBox', 'uStageBox', 'uHeroTex', 'uStageTex', 'uHeroOn', 'uWA', 'uWB', 'uL', 'uSteep', 'uGain'].forEach(function(nm) { B.u[nm] = gl.getUniformLocation(pr, nm); });
-      gl.useProgram(pr);
-      gl.uniform1i(B.u.uHero, 0); gl.uniform1i(B.u.uA, 1); gl.uniform1i(B.u.uB, 2);
-      var vb = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      B.gl = gl; B.canvas = canvas; B.ok = true;
-      blindResize();
-      var fontsIn = (document.fonts && document.fonts.load) ? document.fonts.load('900 100px "Big Shoulders Display"') : Promise.resolve();
-      fontsIn.catch(function() {}).then(function() { B.fonts = true; blindLayout(); });
-      window.addEventListener('scroll', requestBlind, { passive: true });
-      window.addEventListener('resize', blindResize);
-      if (window.ResizeObserver) {
-        var lastH = 0;
-        new ResizeObserver(function() {
-          var hgt = document.documentElement.scrollHeight;
-          if (Math.abs(hgt - lastH) > 2) { lastH = hgt; scheduleBlindLayout(); }
-        }).observe(document.getElementById('main-content'));
+      var vs = compile(gl.VERTEX_SHADER, TOPO_VS);
+      var fs = compile(gl.FRAGMENT_SHADER, TOPO_FS);
+      if (!vs || !fs) { canvas.classList.add('is-off'); return; }
+
+      var prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        console.error('TOPO link error:', gl.getProgramInfoLog(prog));
+        canvas.classList.add('is-off');
+        return;
       }
-      // the press run tilts the page while it plays: measure again once it ends
-      var wasIntro = document.documentElement.classList.contains('press-intro');
+
+      var R = T.rows, S = T.segs;
+      var vertsPerRow = (S + 1) * 2;
+      var data = new Float32Array(R * vertsPerRow * 3);
+      var ptr = 0;
+      for (var r = 0; r < R; r++) {
+        var rowNorm = r / (R - 1);
+        for (var j = 0; j <= S; j++) {
+          var u = j / S;
+          data[ptr++] = u; data[ptr++] = rowNorm; data[ptr++] = 1.0;
+          data[ptr++] = u; data[ptr++] = rowNorm; data[ptr++] = 0.0;
+        }
+      }
+
+      var vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+      var vbo = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      T.gl = gl;
+      T.canvas = canvas;
+      T.prog = prog;
+      T.vao = vao;
+      T.vertsPerRow = vertsPerRow;
+      T.u = {
+        res: gl.getUniformLocation(prog, 'uRes'),
+        time: gl.getUniformLocation(prog, 'uTime'),
+        mouse: gl.getUniformLocation(prog, 'uMouse'),
+        w0: gl.getUniformLocation(prog, 'uW0'),
+        w1: gl.getUniformLocation(prog, 'uW1'),
+        compact: gl.getUniformLocation(prog, 'uCompact'),
+        accent: gl.getUniformLocation(prog, 'uAccent'),
+        quiet: gl.getUniformLocation(prog, 'uQuiet'),
+        quietOn: gl.getUniformLocation(prog, 'uQuietOn'),
+        quiet2: gl.getUniformLocation(prog, 'uQuiet2'),
+        quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
+        contact: gl.getUniformLocation(prog, 'uContact'),
+        hero: gl.getUniformLocation(prog, 'uHero')
+      };
+      T.ok = true;
+
+      topoResize();
+      window.addEventListener('resize', topoResize);
+      window.addEventListener('scroll', topoKick, { passive: true });
+      window.addEventListener('pointermove', function(e) {
+        if (e.pointerType === 'touch') return;
+        T.tmx = (e.clientX / Math.max(1, T.W)) * 2 - 1;
+        T.tmy = (e.clientY / Math.max(1, T.H)) * 2 - 1;
+      }, { passive: true });
+      document.addEventListener('visibilitychange', function() {
+        if (!document.hidden) topoKick();
+      });
+
       new MutationObserver(function() {
-        var intro = document.documentElement.classList.contains('press-intro');
-        if (wasIntro && !intro) { scheduleBlindLayout(); setTimeout(blindLayout, 1000); }
-        wasIntro = intro;
-        requestBlind();
+        topoKick();
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); B.ok = false; canvas.classList.add('is-off'); });
+      new MutationObserver(function() {
+        topoKick();
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      canvas.addEventListener('webglcontextlost', function(e) {
+        e.preventDefault();
+        T.ok = false;
+        canvas.classList.add('is-off');
+      });
     }
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -11477,7 +11652,7 @@
       initScrollRevealChoreography();
       initScrollyObserver();
       updateScrollProgress();
-      initBlindPress();
+      initTopoStage();
     });
   </script>
 </body>
