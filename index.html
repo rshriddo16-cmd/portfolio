@@ -5139,6 +5139,31 @@
     }
 
     /* =================================================================
+       v81 INK FIELD: WebGL particles that gather into each project's
+       chart, feeding a living halftone screen. Drawn with "lighten" so it
+       only shows on bare paper and sits visually behind the type.
+       ================================================================= */
+    .ink-field {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      mix-blend-mode: lighten;
+      opacity: 1;
+      transition: opacity 1s ease;
+    }
+    html.press-intro .ink-field {
+      opacity: 0;
+      transition: none;
+    }
+    .ink-field.is-off {
+      display: none;
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6003,7 +6028,9 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
-  <!-- v80: data trace down the page + press sheet marks (drawn by initPageTrace) -->
+  <!-- v81: ink field behind the page: particles that gather into each chart + a living halftone screen (initInkField) -->
+  <canvas id="inkField" class="ink-field" aria-hidden="true"></canvas>
+  <!-- v80: press sheet marks (drawn by initPageTrace; its data line is off since v81) -->
   <svg id="pageTrace" class="page-trace" aria-hidden="true" focusable="false">
     <defs><clipPath id="ptClip" clipPathUnits="userSpaceOnUse"><rect id="ptClipRect" x="-10" y="0" width="100000" height="0"/></clipPath></defs>
     <g id="ptDoc">
@@ -8511,7 +8538,7 @@
     // dataset sideways from it, placed so a project's data is under the
     // pen while that project is centred on the cylinder.
     // =================================================================
-    var PAGE_TRACE = { built: false, pts: [], startY: 0, endY: 0, stretches: [], marks: [], raf: 0, layoutTimer: 0, W: 0, base: 0 };
+    var PAGE_TRACE = { lineOn: false, built: false, pts: [], startY: 0, endY: 0, stretches: [], marks: [], raf: 0, layoutTimer: 0, W: 0, base: 0 };
     var PT_INK = { cream: '#F9E8AC', transit: '#CC4B3B', climalert: '#A39A45', tourmate: '#F9E8AC', airline: '#7E9BB0' };
     var PT_DATA = {
       transit: { label: 'PLATE 01 · SURVEY SCORES / 5', vals: [3.60, 3.55, 3.50, 2.90, 1.57], max: 5 },
@@ -8631,6 +8658,8 @@
       }
       var ghost = svg.querySelector('.pt-ghost'), ink = svg.querySelector('.pt-ink'), marks = svg.querySelector('.pt-marks');
       ghost.innerHTML = ''; ink.innerHTML = ''; marks.innerHTML = '';
+      // v81: the line itself is off (replaced by the ink field); the margin marks below stay
+      if (PAGE_TRACE.lineOn) {
       var gp = document.createElementNS(NS, 'path');
       gp.setAttribute('d', pathFor(PAGE_TRACE.startY, PAGE_TRACE.endY));
       ghost.appendChild(gp);
@@ -8650,6 +8679,7 @@
         }
         ink.appendChild(g);
       });
+      }
 
       // press sheet marks at each section join: trim lines in both margins, a registration crosshair on the right
       var joins = [T, aboutTop, contactTop];
@@ -8684,7 +8714,7 @@
       if (clip) clip.setAttribute('height', Math.max(0, head + 1).toFixed(1));
       var svg = document.getElementById('pageTrace');
       var nib = svg && svg.querySelector('.pt-nib'), armEl = svg && svg.querySelector('.pt-arm');
-      var on = !still && ptHeadY() >= PAGE_TRACE.startY;
+      var on = PAGE_TRACE.lineOn && !still && ptHeadY() >= PAGE_TRACE.startY;
       if (nib && armEl) {
         var x = ptXAt(head), c = ptInkAt(head);
         nib.style.display = on ? '' : 'none';
@@ -8729,6 +8759,357 @@
       }
       // Motion switch and the end of the press run both change how the trace is drawn
       new MutationObserver(requestPageTrace).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    // =================================================================
+    // v81 INK FIELD
+    // About 14,000 ink particles drift behind the page. Each section has a
+    // shape built from its own data (scattered dust in the intro, each
+    // project's chart, the tool x project grid, one closing rule), and the
+    // particles move between them as you scroll, scattering mid-way.
+    // The particles are also splatted into a small density buffer that
+    // drives a halftone dot screen over the whole background, so wherever
+    // they gather the chart prints in halftone; elsewhere the dots swell
+    // and fade with a slow flowing ink field pushed by scroll speed.
+    // =================================================================
+    var INK_FIELD = { ok: false, gl: null, canvas: null, raf: 0, n: 0, drawN: 0, dpr: 1, W: 0, H: 0,
+                      time: 0, last: 0, vel: 0, lastScroll: 0, frames: 0, slowSum: 0, degraded: false,
+                      prog: {}, buf: null, quad: null, fbo: null, tex: null, fw: 0, fh: 0 };
+    // cream is muted in the field (#A89D78) so it never brightens type it passes behind
+    var INK_STATE_INK = [[168, 157, 120], [204, 75, 59], [163, 154, 69], [168, 157, 120], [126, 155, 176], [168, 157, 120], [204, 75, 59]];
+
+    function inkRand(seed) {
+      var a = seed >>> 0;
+      return function() {
+        a = (a + 0x6D2B79F5) >>> 0;
+        var t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // a sampler that fills a set of boxes [x, y, w, h] (chart space, y up) evenly by area
+    function inkBoxes(rnd, boxes) {
+      var cum = [], total = 0;
+      boxes.forEach(function(b) { total += b[2] * b[3]; cum.push(total); });
+      return function() {
+        var r = rnd() * total, k = 0;
+        while (k < cum.length - 1 && cum[k] < r) k++;
+        var b = boxes[k];
+        return [b[0] + rnd() * b[2], b[1] + rnd() * b[3]];
+      };
+    }
+    function inkTargets(n) {
+      var rnd = inkRand(1977);
+      var states = [];
+      for (var k = 0; k < 7; k++) states.push(new Float32Array(n * 2));
+      var transit = inkBoxes(rnd, [3.60, 3.55, 3.50, 2.90, 1.57].map(function(v, i) { return [0.06 + i * 0.19, 0, 0.12, v / 5 * 0.9]; }));
+      var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
+      var rain = [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2];
+      var clim = inkBoxes(rnd, cases.map(function(v, i) { return [0.04 + i * 0.08, 0, 0.05, Math.max(0.006, v / 2890 * 0.9)]; }));
+      var tour = inkBoxes(rnd, [[0.04, 0.70, 0.92, 0.12], [0.04, 0.43, 0.46, 0.12], [0.04, 0.16, 0.014, 0.12]]);
+      var air = inkBoxes(rnd, [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28].map(function(v, i) { return [0.05 + i * 0.13, 0, 0.08, v / 0.55 * 0.9]; }));
+      var used = [[0, 1, 0, 1], [1, 0, 0, 0], [0, 0, 1, 0], [1, 1, 0, 0], [1, 1, 1, 0]], cells = [];
+      used.forEach(function(row, r) { row.forEach(function(on, c) { if (on) cells.push([0.2 + c * 0.155, 0.78 - r * 0.165, 0.12, 0.11]); }); });
+      var tools = inkBoxes(rnd, cells);
+      for (var i = 0; i < n; i++) {
+        var o = i * 2, pt;
+        states[0][o] = rnd(); states[0][o + 1] = rnd();
+        pt = transit(); states[1][o] = pt[0]; states[1][o + 1] = pt[1];
+        if (rnd() < 0.18) {
+          var x = rnd(), m = Math.max(0, Math.min(11, (x - 0.065) / 0.08)), m0 = Math.floor(m), m1 = Math.min(11, m0 + 1), f = m - m0;
+          var rv = rain[m0] + (rain[m1] - rain[m0]) * f;
+          states[2][o] = x; states[2][o + 1] = rv / 58 * 0.72 + (rnd() - 0.5) * 0.012;
+        } else { pt = clim(); states[2][o] = pt[0]; states[2][o + 1] = pt[1]; }
+        pt = tour(); states[3][o] = pt[0]; states[3][o + 1] = pt[1];
+        pt = air(); states[4][o] = pt[0]; states[4][o + 1] = pt[1];
+        pt = tools(); states[5][o] = pt[0]; states[5][o + 1] = pt[1];
+        states[6][o] = rnd(); states[6][o + 1] = 0.5 + (rnd() < 0.85 ? (rnd() - 0.5) * 0.012 : (rnd() - 0.5) * 0.09);
+      }
+      return states;
+    }
+
+    var INK_VS_PARTS = [
+      'attribute vec4 aSeed;',
+      'attribute vec2 aT0; attribute vec2 aT1; attribute vec2 aT2; attribute vec2 aT3; attribute vec2 aT4; attribute vec2 aT5; attribute vec2 aT6;',
+      'uniform float uW[7]; uniform vec4 uBox; uniform vec2 uRes; uniform float uTime; uniform float uScatter; uniform float uVel; uniform float uSize;',
+      'varying float vA;',
+      'void main() {',
+      '  vec2 p = aT0 * uW[0] + aT1 * uW[1] + aT2 * uW[2] + aT3 * uW[3] + aT4 * uW[4] + aT5 * uW[5] + aT6 * uW[6];',
+      '  float ph = aSeed.x * 6.2831853;',
+      '  vec2 drift = vec2(sin(uTime * (0.35 + aSeed.y * 0.5) + ph), cos(uTime * (0.3 + aSeed.z * 0.5) + ph * 1.3)) * 0.0045;',
+      '  vec2 sc = (aSeed.zw - 0.5) * vec2(0.6, 0.8) * uScatter + vec2(sin(ph + uTime * 0.8), cos(ph * 1.7 + uTime * 0.7)) * 0.06 * uScatter;',
+      '  p += drift * (1.0 + uVel * 4.0) + sc;',
+      '  vec2 px = uBox.xy + vec2(p.x, 1.0 - p.y) * uBox.zw;',
+      '  vec2 clip = px / uRes * 2.0 - 1.0;',
+      '  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);',
+      '  gl_PointSize = uSize * (0.7 + aSeed.w * 0.6);',
+      '  vA = 0.55 + 0.45 * aSeed.y;',
+      '}'
+    ];
+    var INK_FS_DOT = [
+      'precision mediump float;',
+      'uniform vec3 uInk; uniform float uAlpha; uniform vec4 uQuiet; uniform float uQuietPad; varying float vA;',
+      'void main() {',
+      '  float r = length(gl_PointCoord - 0.5);',
+      '  vec2 qd = max(uQuiet.xy - gl_FragCoord.xy, gl_FragCoord.xy - uQuiet.zw);',
+      '  float quiet = 1.0 - 0.88 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
+      '  float a = smoothstep(0.5, 0.18, r) * vA * uAlpha * quiet;',
+      '  gl_FragColor = vec4(uInk * a, a);',
+      '}'
+    ];
+    var INK_FS_DEN = [
+      'precision mediump float;',
+      'uniform float uAlpha; varying float vA;',
+      'void main() {',
+      '  vec2 d = gl_PointCoord - 0.5;',
+      '  gl_FragColor = vec4(exp(-dot(d, d) * 14.0) * uAlpha, 0.0, 0.0, 1.0);',
+      '}'
+    ];
+    var INK_VS_QUAD = ['attribute vec2 aPos;', 'void main() { gl_Position = vec4(aPos, 0.0, 1.0); }'];
+    var INK_FS_HALF = [
+      'precision mediump float;',
+      'uniform sampler2D uDen; uniform vec2 uRes; uniform float uCell; uniform float uTime; uniform float uScrollN;',
+      'uniform float uVel; uniform float uBase; uniform float uGain; uniform float uDenGain; uniform vec3 uInk; uniform vec4 uQuiet; uniform float uQuietPad;',
+      'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+      'float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+      '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
+      'float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * noise(p); p = p * 2.03 + vec2(17.0, 9.0); a *= 0.5; } return v; }',
+      'void main() {',
+      '  vec2 p = gl_FragCoord.xy;',
+      '  vec2 q = vec2(p.x + p.y, p.y - p.x) * 0.70710678 / uCell;',
+      '  vec2 c = floor(q) + 0.5; vec2 f = q - c;',
+      '  vec2 cp = vec2(c.x - c.y, c.x + c.y) * 0.70710678 * uCell;',
+      '  float den = texture2D(uDen, cp / uRes).r;',
+      '  vec2 np = cp / uCell * 0.09 + vec2(uTime * 0.045, -uScrollN - uTime * 0.03);',
+      '  vec2 w = vec2(fbm(np + vec2(3.1, 7.7)), fbm(np + vec2(8.3, 2.8)));',
+      '  float n = fbm(np + (w - 0.5) * 1.7);',
+      '  float flow = smoothstep(0.5, 0.84, n) * uBase * (1.0 + uVel * 0.9);',
+      '  float d = clamp(flow + smoothstep(0.09, 0.32, den) * uDenGain, 0.0, 0.85);',
+      '  float r = sqrt(d) * 0.6;',
+      '  vec2 qd = max(uQuiet.xy - p, p - uQuiet.zw);',
+      '  float quiet = 1.0 - 0.88 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
+      '  float a = smoothstep(r + 0.07, r - 0.07, length(f)) * step(0.02, d) * uGain * quiet;',
+      '  gl_FragColor = vec4(uInk * a, a);',
+      '}'
+    ];
+
+    function inkCompile(gl, vs, fs, attribs) {
+      function sh(type, src) {
+        var o = gl.createShader(type);
+        gl.shaderSource(o, src.join('\n'));
+        gl.compileShader(o);
+        if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
+        return o;
+      }
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
+      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+      attribs.forEach(function(name, i) { gl.bindAttribLocation(pr, i, name); });
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+      var u = {};
+      var nu = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+      for (var k = 0; k < nu; k++) {
+        var info = gl.getActiveUniform(pr, k), nm = info.name.replace(/\[0\]$/, '');
+        u[nm] = gl.getUniformLocation(pr, nm);
+      }
+      return { p: pr, u: u };
+    }
+
+    function inkResize() {
+      var F = INK_FIELD, gl = F.gl;
+      if (!F.ok) return;
+      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
+      F.dpr = Math.min(window.devicePixelRatio || 1, F.degraded ? 1 : 1.25);
+      F.W = Math.max(1, Math.round(cw * F.dpr)); F.H = Math.max(1, Math.round(ch * F.dpr));
+      F.canvas.width = F.W; F.canvas.height = F.H;
+      F.fw = Math.max(1, Math.ceil(F.W / 4)); F.fh = Math.max(1, Math.ceil(F.H / 4));
+      gl.bindTexture(gl.TEXTURE_2D, F.tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, F.fw, F.fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      requestInkFrame();
+    }
+
+    function inkStateNow() {
+      var vh = window.innerHeight;
+      function top(id) { var el = document.getElementById(id); return el ? el.getBoundingClientRect().top : 1e9; }
+      function c01(v) { return Math.max(0, Math.min(1, v)); }
+      var e1 = c01((vh - top('saScrollTrack')) / (vh * 0.85));
+      var cur = (typeof MORPH !== 'undefined' && MORPH.built) ? MORPH.cur : 0;
+      var e2 = c01((vh - top('about')) / (vh * 0.7));
+      var e3 = c01((vh - top('contact')) / (vh * 0.7));
+      return Math.max(0, Math.min(6, e1 + cur + e2 + e3));
+    }
+
+    function inkDraw() {
+      var F = INK_FIELD, gl = F.gl, P = F.prog;
+      var st = inkStateNow(), i0 = Math.floor(st), i1 = Math.min(6, i0 + 1), t = st - i0;
+      var tt = Math.max(0, Math.min(1, (t - 0.22) / 0.56)); tt = tt * tt * (3 - 2 * tt);
+      if (i0 === i1) tt = 0;
+      var w = [0, 0, 0, 0, 0, 0, 0]; w[i0] += 1 - tt; w[i1] += tt;
+      var scatter = Math.sin(Math.PI * tt);
+      var ca = INK_STATE_INK[i0], cb = INK_STATE_INK[i1];
+      var ink = [0, 1, 2].map(function(k) { return (ca[k] + (cb[k] - ca[k]) * tt) / 255; });
+      var phone = F.W / F.dpr <= 720;
+      var box = phone ? [0.06, 0.17, 0.88, 0.62] : [0.05, 0.15, 0.9, 0.7];
+      var bx = [box[0] * F.W, box[1] * F.H, box[2] * F.W, box[3] * F.H];
+      var plateEl = document.getElementById('ledgerStage');
+      var pr = plateEl ? plateEl.getBoundingClientRect() : null;
+      var cssW = F.W / F.dpr;
+      if (pr && pr.width && pr.left > cssW * 0.4) {
+        // side by side: in Selected Work the echo moves to the cylinder's half of the screen
+        var m = Math.max(0, Math.min(1, st)) * Math.max(0, Math.min(1, 5 - st));
+        m = m * m * (3 - 2 * m);
+        var leftW = Math.max(F.W * 0.3, (pr.left - 40) * F.dpr - F.W * 0.03);
+        bx[0] += (F.W * 0.03 - bx[0]) * m;
+        bx[2] += (leftW - bx[2]) * m;
+      }
+      // the field fades out over the plate (tag, caption, chart) so the two never compete
+      var chartEl = document.getElementById('ledgerStage') || document.getElementById('morphChart');
+      var cr = chartEl ? chartEl.getBoundingClientRect() : null;
+      var quiet = [-1, -1, -1, -1];
+      if (cr && cr.width && cr.bottom > 0 && cr.top < window.innerHeight) {
+        quiet = [(cr.left - 12) * F.dpr, F.H - (cr.bottom + 12) * F.dpr, (cr.right + 12) * F.dpr, F.H - (cr.top - 12) * F.dpr];
+      }
+
+      // 1) particles into the small density buffer
+      gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo);
+      gl.viewport(0, 0, F.fw, F.fh);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
+      var stride = 18 * 4;
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
+      for (var a = 1; a <= 7; a++) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, stride, (4 + (a - 1) * 2) * 4); }
+      function particleUniforms(pr, size) {
+        gl.uniform1fv(pr.u.uW, w);
+        gl.uniform4f(pr.u.uBox, bx[0], bx[1], bx[2], bx[3]);
+        gl.uniform2f(pr.u.uRes, F.W, F.H);
+        gl.uniform1f(pr.u.uTime, F.time);
+        gl.uniform1f(pr.u.uScatter, scatter);
+        gl.uniform1f(pr.u.uVel, F.vel);
+        gl.uniform1f(pr.u.uSize, size);
+      }
+      gl.useProgram(P.den.p);
+      particleUniforms(P.den, 6);
+      gl.uniform1f(P.den.u.uAlpha, phone ? 0.075 : 0.05);
+      gl.drawArrays(gl.POINTS, 0, F.drawN);
+
+      // 2) the halftone screen over the whole background
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, F.W, F.H);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      for (var b = 1; b <= 7; b++) gl.disableVertexAttribArray(b);
+      gl.useProgram(P.half.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.tex);
+      gl.uniform1i(P.half.u.uDen, 0);
+      gl.uniform2f(P.half.u.uRes, F.W, F.H);
+      var cell = (phone ? 7 : 9) * F.dpr;
+      gl.uniform1f(P.half.u.uCell, cell);
+      gl.uniform1f(P.half.u.uTime, F.time);
+      gl.uniform1f(P.half.u.uScrollN, window.scrollY * F.dpr * 0.4 * 0.09 / cell);
+      gl.uniform1f(P.half.u.uVel, F.vel);
+      gl.uniform1f(P.half.u.uBase, 0.34);
+      gl.uniform1f(P.half.u.uGain, 0.17);
+      gl.uniform1f(P.half.u.uDenGain, 0.52);
+      gl.uniform3f(P.half.u.uInk, ink[0], ink[1], ink[2]);
+      gl.uniform4f(P.half.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
+      gl.uniform1f(P.half.u.uQuietPad, 28 * F.dpr);
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      // 3) the particles themselves, fine and sharp
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
+      for (var c = 1; c <= 7; c++) { gl.enableVertexAttribArray(c); gl.vertexAttribPointer(c, 2, gl.FLOAT, false, stride, (4 + (c - 1) * 2) * 4); }
+      gl.useProgram(P.dot.p);
+      particleUniforms(P.dot, 1.8 * F.dpr);
+      gl.uniform3f(P.dot.u.uInk, ink[0], ink[1], ink[2]);
+      gl.uniform4f(P.dot.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
+      gl.uniform1f(P.dot.u.uQuietPad, 28 * F.dpr);
+      gl.uniform1f(P.dot.u.uAlpha, 0.32);
+      gl.drawArrays(gl.POINTS, 0, F.drawN);
+    }
+
+    function inkFrame(now) {
+      var F = INK_FIELD;
+      F.raf = 0;
+      if (!F.ok) return;
+      var still = prefersReducedMotion();
+      var dt = F.last ? Math.min(0.05, (now - F.last) / 1000) : 0.016;
+      F.last = now;
+      if (!still) F.time += dt;
+      var sy = window.scrollY, dv = Math.abs(sy - F.lastScroll);
+      F.lastScroll = sy;
+      F.vel += ((still ? 0 : Math.min(1, dv / 50)) - F.vel) * 0.1;
+      var hidden = OPEN_PROJECT || document.documentElement.classList.contains('press-intro');
+      if (!hidden) {
+        inkDraw();
+        // a slow device gets a lighter field once: fewer particles, 1x pixels
+        if (!still && !F.degraded && F.frames < 120) {
+          F.frames++;
+          if (F.frames > 20) F.slowSum += dt;
+          if (F.frames === 120 && F.slowSum / 100 > 0.036) { F.degraded = true; F.drawN = Math.round(F.n / 2); inkResize(); }
+        }
+      }
+      if (!still) F.raf = requestAnimationFrame(inkFrame);
+    }
+    function requestInkFrame() {
+      if (INK_FIELD.ok && !INK_FIELD.raf) INK_FIELD.raf = requestAnimationFrame(inkFrame);
+    }
+
+    function initInkField() {
+      var F = INK_FIELD;
+      var canvas = document.getElementById('inkField');
+      if (!canvas) return;
+      var gl = null;
+      try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
+      if (!gl) { canvas.classList.add('is-off'); return; }
+      F.gl = gl; F.canvas = canvas;
+      try {
+        var PA = ['aSeed', 'aT0', 'aT1', 'aT2', 'aT3', 'aT4', 'aT5', 'aT6'];
+        F.prog.dot = inkCompile(gl, INK_VS_PARTS, INK_FS_DOT, PA);
+        F.prog.den = inkCompile(gl, INK_VS_PARTS, INK_FS_DEN, PA);
+        F.prog.half = inkCompile(gl, INK_VS_QUAD, INK_FS_HALF, ['aPos']);
+      } catch (err) { canvas.classList.add('is-off'); return; }
+      var phone = document.documentElement.clientWidth <= 720;
+      F.n = phone ? 6000 : 14000;
+      F.drawN = F.n;
+      var targets = inkTargets(F.n), rnd = inkRand(4242);
+      var data = new Float32Array(F.n * 18);
+      for (var i = 0; i < F.n; i++) {
+        var o = i * 18;
+        data[o] = rnd(); data[o + 1] = rnd(); data[o + 2] = rnd(); data[o + 3] = rnd();
+        for (var k = 0; k < 7; k++) { data[o + 4 + k * 2] = targets[k][i * 2]; data[o + 5 + k * 2] = targets[k][i * 2 + 1]; }
+      }
+      F.buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      F.quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+      F.tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, F.tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      F.fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, F.tex, 0);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      F.ok = true;
+      F.lastScroll = window.scrollY;
+      inkResize();
+      window.addEventListener('resize', inkResize);
+      window.addEventListener('scroll', requestInkFrame, { passive: true });
+      new MutationObserver(function() { F.last = 0; requestInkFrame(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); F.ok = false; canvas.classList.add('is-off'); });
+      requestInkFrame();
     }
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -11495,6 +11876,7 @@
       initScrollyObserver();
       updateScrollProgress();
       initPageTrace();
+      initInkField();
     });
   </script>
 </body>
