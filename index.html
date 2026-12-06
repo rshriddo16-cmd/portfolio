@@ -5037,113 +5037,11 @@
     }
 
     /* =================================================================
-       v80 DATA TRACE DOWN THE PAGE + PRESS SHEET MARKS
-       One faint line drawn from the four datasets prints itself down
-       the page as you scroll; crop marks, registration crosshairs and a
-       margin rule sit in the margins. Drawn with "lighten", so the line
-       only shows on bare paper and disappears under type.
+       v83 MARBLED ENDPAPER: ink floated on the sheet and combed by the
+       scroll, like a bookbinder's marbled paper. Drawn with "lighten" in
+       dark, muted inks, so it reads as the paper behind the type.
        ================================================================= */
-    .page-trace {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 3;
-      pointer-events: none;
-      overflow: visible;
-      mix-blend-mode: lighten;
-      opacity: 1;
-      transition: opacity 0.8s ease;
-    }
-    html.press-intro .page-trace,
-    html.press-intro .press-rule {
-      opacity: 0;
-      transition: none;
-    }
-    .page-trace .pt-ghost path {
-      fill: none;
-      stroke: #F9E8AC;
-      stroke-opacity: 0.07;
-      stroke-width: 1;
-      stroke-dasharray: 2 5;
-    }
-    .page-trace .pt-ink path {
-      fill: none;
-      stroke: var(--pt-c, #F9E8AC);
-      stroke-opacity: 0.5;
-      stroke-width: 1.25;
-      stroke-linejoin: round;
-    }
-    .page-trace .pt-ink text {
-      fill: var(--pt-c, #F9E8AC);
-      fill-opacity: 0.6;
-      font-family: var(--font-mono);
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-    }
-    .page-trace .pt-arm {
-      stroke: var(--pt-c, #F9E8AC);
-      stroke-opacity: 0.22;
-      stroke-width: 1;
-    }
-    .page-trace .pt-nib {
-      fill: var(--pt-c, #F9E8AC);
-      fill-opacity: 0.9;
-    }
-    .page-trace .pt-crop {
-      stroke: #F9E8AC;
-      stroke-opacity: 0.32;
-      stroke-width: 1;
-    }
-    .page-trace .pt-reg circle,
-    .page-trace .pt-reg path {
-      fill: none;
-      stroke-width: 1;
-    }
-    .page-trace .pt-reg .pt-reg-a circle,
-    .page-trace .pt-reg .pt-reg-a path {
-      stroke: #F9E8AC;
-      stroke-opacity: 0.4;
-    }
-    .page-trace .pt-reg .pt-reg-b path {
-      stroke: #CC4B3B;
-      stroke-opacity: 0.75;
-    }
-    .press-rule {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: var(--pb-h);
-      width: 10px;
-      z-index: 3;
-      pointer-events: none;
-      background:
-        repeating-linear-gradient(to bottom, rgba(249, 232, 172, 0.3) 0 1px, transparent 1px 120px) right 0 top var(--rule-y, 0px) / 10px 120px repeat-y,
-        repeating-linear-gradient(to bottom, rgba(249, 232, 172, 0.16) 0 1px, transparent 1px 24px) right 0 top var(--rule-y, 0px) / 5px 24px repeat-y;
-      transition: opacity 0.8s ease;
-    }
-    html.motion-off .page-trace .pt-nib,
-    html.motion-off .page-trace .pt-arm {
-      display: none;
-    }
-    .page-trace.is-margin .pt-ink text {
-      display: none;
-    }
-    @media (max-width: 720px) {
-      .press-rule {
-        width: 6px;
-        background-size: 6px 120px, 3px 24px;
-      }
-    }
-
-    /* =================================================================
-       v81 INK FIELD: WebGL particles that gather into each project's
-       chart, feeding a living halftone screen. Drawn with "lighten" so it
-       only shows on bare paper and sits visually behind the type.
-       ================================================================= */
-    .ink-field {
+    .marble-sheet {
       position: fixed;
       top: 0;
       left: 0;
@@ -5153,13 +5051,13 @@
       pointer-events: none;
       mix-blend-mode: lighten;
       opacity: 1;
-      transition: opacity 1s ease;
+      transition: opacity 1.4s ease;
     }
-    html.press-intro .ink-field {
+    html.press-intro .marble-sheet {
       opacity: 0;
       transition: none;
     }
-    .ink-field.is-off {
+    .marble-sheet.is-off {
       display: none;
     }
 
@@ -6028,20 +5926,8 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
-  <!-- v81: ink field behind the page: particles that gather into each chart + a living halftone screen (initInkField) -->
-  <canvas id="inkField" class="ink-field" aria-hidden="true"></canvas>
-  <!-- v80: press sheet marks (drawn by initPageTrace; its data line is off since v81) -->
-  <svg id="pageTrace" class="page-trace" aria-hidden="true" focusable="false">
-    <defs><clipPath id="ptClip" clipPathUnits="userSpaceOnUse"><rect id="ptClipRect" x="-10" y="0" width="100000" height="0"/></clipPath></defs>
-    <g id="ptDoc">
-      <g class="pt-ghost"></g>
-      <g class="pt-ink" clip-path="url(#ptClip)"></g>
-      <g class="pt-marks"></g>
-      <line class="pt-arm" x1="0" y1="0" x2="0" y2="0"/>
-      <circle class="pt-nib" cx="0" cy="0" r="3"/>
-    </g>
-  </svg>
-  <div class="press-rule" aria-hidden="true"></div>
+  <!-- v83: marbled endpaper behind the page (initMarble) -->
+  <canvas id="marbleSheet" class="marble-sheet" aria-hidden="true"></canvas>
 
   <main id="main-content" class="page-shell">
 
@@ -8533,252 +8419,69 @@
     })();
 
     // =================================================================
-    // v80 DATA TRACE + PRESS SHEET MARKS
-    // The line's axis runs down the left margin; each stretch plots one
-    // dataset sideways from it, placed so a project's data is under the
-    // pen while that project is centred on the cylinder.
+    // v83 MARBLED ENDPAPER
+    // Mathematical marbling (ink drops, tine combs, swirls) computed per
+    // pixel by walking the operations backwards. Every operation has a
+    // stretch of the page where it happens, so the sheet is made by the
+    // scroll: drops land and open as a section arrives, combs drag the
+    // ink as you move between projects, and scrolling back up un-combs
+    // it. Positions are seeded once per visit, so every sheet differs.
     // =================================================================
-    var PAGE_TRACE = { lineOn: false, built: false, pts: [], startY: 0, endY: 0, stretches: [], marks: [], raf: 0, layoutTimer: 0, W: 0, base: 0 };
-    var PT_INK = { cream: '#F9E8AC', transit: '#CC4B3B', climalert: '#A39A45', tourmate: '#F9E8AC', airline: '#7E9BB0' };
-    var PT_DATA = {
-      transit: { label: 'PLATE 01 · SURVEY SCORES / 5', vals: [3.60, 3.55, 3.50, 2.90, 1.57], max: 5 },
-      climalert: { label: 'PLATE 02 · DENGUE CASES BY MONTH', vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133], max: 2890 },
-      tourmate: { label: 'PLATE 03 · MARKET SIZE, BDT M', vals: [150, 75, 2.25], max: 150 },
-      airline: { label: 'PLATE 04 · SERVICE LINK TO SATISFACTION (r)', vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28], max: 0.5 },
-      tools: { label: 'TOOLKIT · PROJECTS PER TOOL / 4', vals: [2, 1, 1, 2, 3], max: 4 }
-    };
+    var MARBLE = { ok: false, gl: null, canvas: null, prog: null, u: {}, W: 0, H: 0, dpr: 1, AR: 1,
+                   ops: [], seed: 0, raf: 0, layoutTimer: 0, A: new Float32Array(48 * 4), B: new Float32Array(48 * 4) };
+    // fill and vein (the fine rim line) per ink: muted cream, red, olive, blue, and a near-paper dark for the rings between
+    var MARBLE_INKS = [
+      [[60, 55, 43], [96, 88, 68]],
+      [[84, 33, 28], [124, 50, 40]],
+      [[66, 62, 28], [100, 94, 44]],
+      [[33, 48, 58], [58, 80, 96]],
+      [[27, 26, 23], [48, 45, 38]]
+    ];
+    var MARBLE_FS = [
+      '#version 300 es',
+      'precision highp float;',
+      'uniform vec2 uRes; uniform int uN; uniform vec4 uA[48]; uniform vec4 uB[48];',
+      'uniform vec3 uFill[5]; uniform vec3 uVein[5]; uniform vec4 uQuiet; uniform float uQuietPad; uniform float uStrength;',
+      'out vec4 o;',
+      'void main() {',
+      '  vec2 frag = gl_FragCoord.xy;',
+      '  vec2 p = vec2(frag.x, uRes.y - frag.y) / uRes.y;',
+      '  int hit = -1; float s = 0.0;',
+      '  for (int i = 47; i >= 0; i--) {',
+      '    if (i >= uN) continue;',
+      '    vec4 a = uA[i]; vec4 b = uB[i];',
+      '    int t = int(a.x + 0.5);',
+      '    if (t == 0) {',
+      '      vec2 d = p - a.yz; float d2 = dot(d, d); float r2 = a.w * a.w;',
+      '      if (r2 <= 0.0) continue;',
+      '      if (d2 < r2) { hit = int(b.x + 0.5); s = sqrt(d2) / a.w; break; }',
+      '      p = a.yz + d * sqrt(1.0 - r2 / d2);',
+      '    } else if (t == 1) {',
+      '      vec2 M = vec2(cos(a.w), sin(a.w)); vec2 N = vec2(-M.y, M.x);',
+      '      float dd = dot(p - a.yz, N);',
+      '      float k = floor(dd / b.z + 0.5);',
+      '      float dn = abs(dd - k * b.z);',
+      '      float z = b.x * b.y / (dn + b.y);',
+      '      float sg = (b.w > 0.5 && mod(k, 2.0) > 0.5) ? -1.0 : 1.0;',
+      '      p -= sg * z * M;',
+      '    } else {',
+      '      vec2 d = p - a.yz; float r = length(d);',
+      '      float th = -(b.x * b.y / (r + b.y));',
+      '      float c = cos(th), sn = sin(th);',
+      '      p = a.yz + vec2(c * d.x - sn * d.y, sn * d.x + c * d.y);',
+      '    }',
+      '  }',
+      '  if (hit < 0) { o = vec4(0.0); return; }',
+      '  vec3 col = mix(uFill[hit], uVein[hit], smoothstep(0.86, 0.985, s));',
+      '  vec2 qd = max(uQuiet.xy - frag, frag - uQuiet.zw);',
+      '  float quiet = 1.0 - 0.9 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
+      '  col = mix(vec3(21.0, 20.0, 19.0) / 255.0, col, uStrength * quiet);',
+      '  o = vec4(col, 1.0);',
+      '}'
+    ];
+    var MARBLE_VS = ['#version 300 es', 'in vec2 aPos;', 'void main() { gl_Position = vec4(aPos, 0.0, 1.0); }'];
 
-    function ptDocTop(el) { return el ? el.getBoundingClientRect().top + window.scrollY : 0; }
-    function ptHeadY() { return window.scrollY + window.innerHeight * 0.62; }
-
-    // x as a smooth function of y through the control points (cubic Hermite, Catmull-Rom tangents)
-    function ptXAt(y) {
-      var P = PAGE_TRACE.pts, n = P.length;
-      if (!n) return 0;
-      if (y <= P[0].y) return P[0].x;
-      if (y >= P[n - 1].y) return P[n - 1].x;
-      var lo = 0, hi = n - 1;
-      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (P[mid].y <= y) lo = mid; else hi = mid; }
-      var a = P[lo], b = P[hi], h = b.y - a.y;
-      if (h <= 0) return b.x;
-      function tan(k) {
-        if (k <= 0 || k >= n - 1) return 0;
-        return (P[k + 1].x - P[k - 1].x) / (P[k + 1].y - P[k - 1].y);
-      }
-      var t = (y - a.y) / h, t2 = t * t, t3 = t2 * t;
-      return (2 * t3 - 3 * t2 + 1) * a.x + (t3 - 2 * t2 + t) * h * tan(lo) + (-2 * t3 + 3 * t2) * b.x + (t3 - t2) * h * tan(hi);
-    }
-    function ptInkAt(y) {
-      var S = PAGE_TRACE.stretches;
-      for (var i = S.length - 1; i >= 0; i--) if (y >= S[i].y0) return S[i].ink;
-      return PT_INK.cream;
-    }
-
-    function layoutPageTrace() {
-      var svg = document.getElementById('pageTrace');
-      var hero = document.getElementById('hero');
-      var track = document.getElementById('saScrollTrack');
-      var stage = document.getElementById('saStickyStage');
-      var about = document.getElementById('about');
-      var contact = document.getElementById('contact');
-      if (!svg || !hero || !track || !stage || !about || !contact) return;
-      var NS = 'http://www.w3.org/2000/svg';
-      var W = document.documentElement.clientWidth, vh = window.innerHeight;
-      var phone = W <= 720;
-      var base = phone ? 9 : Math.max(14, Math.min(22, W * 0.013));
-      var span = W * (phone ? 0.78 : 0.86);
-      // side by side (desktop): keep the trace in the cylinder's column so it never crosses the plate chart
-      var plateEl = document.getElementById('ledgerStage');
-      var plateLeft = plateEl ? plateEl.getBoundingClientRect().left : W;
-      var sideBySide = plateLeft > W * 0.4;
-      if (sideBySide) span = Math.min(span, plateLeft - base - 56);
-      else {
-        // stacked (tablet, phone): the trace stays in the left margin, clear of the type and charts
-        base = 4;
-        span = Math.max(8, Math.min(26, plateLeft - base - 8));
-      }
-      svg.classList.toggle('is-margin', !sideBySide);
-      PAGE_TRACE.W = W; PAGE_TRACE.base = base;
-
-      var heroTop = ptDocTop(hero), heroH = hero.offsetHeight;
-      var T = ptDocTop(track), H = track.offsetHeight;
-      var hh = headerHeightPx();
-      var R = Math.max(1, H - stage.offsetHeight);
-      var aboutTop = ptDocTop(about), contactTop = ptDocTop(contact);
-      var maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
-      var endY = Math.min(contactTop + contact.offsetHeight - 24, maxScroll + vh * 0.62);
-
-      // where the pen is while each project is centred
-      var heads = [0, 1, 2, 3].map(function(k) { return T - hh + R * k / 3 + vh * 0.62; });
-      var bounds = [T, (heads[0] + heads[1]) / 2, (heads[1] + heads[2]) / 2, (heads[2] + heads[3]) / 2, T + H];
-
-      var stretches = [];
-      stretches.push({ key: 'intro', y0: heroTop + heroH * 0.55, y1: T, ink: PT_INK.cream, label: 'PRESS RUN · FOUR DATASETS' });
-      LEDGER_ORDER.forEach(function(key, k) {
-        // the dataset is printed on the way in and finishes as the project reaches the centre
-        var c = heads[k];
-        stretches.push({ key: key, y0: bounds[k], y1: bounds[k + 1], ink: PT_INK[key], label: PT_DATA[key].label,
-                         d0: Math.max(bounds[k] + 22, c - (c - bounds[k]) * 0.82), d1: Math.min(bounds[k + 1] - 12, c - 6), data: PT_DATA[key] });
-      });
-      var tools = { key: 'tools', y0: aboutTop, y1: contactTop, ink: PT_INK.cream, label: PT_DATA.tools.label, data: PT_DATA.tools };
-      tools.d0 = aboutTop + (contactTop - aboutTop) * 0.2; tools.d1 = aboutTop + (contactTop - aboutTop) * 0.8;
-      // the stretch from the end of Selected Work to Toolkit is a plain lead
-      stretches.push({ key: 'lead', y0: T + H, y1: aboutTop, ink: PT_INK.cream });
-      stretches.push(tools);
-      stretches.push({ key: 'contact', y0: contactTop, y1: Math.max(contactTop + 1, endY), ink: PT_INK.cream, label: 'END OF SHEET' });
-
-      var pts = [];
-      stretches.forEach(function(st) {
-        if (st.y1 <= st.y0) return;
-        pts.push({ x: base, y: st.y0 });
-        if (st.data) {
-          var n = st.data.vals.length, d0 = st.d0, d1 = st.d1;
-          if (d1 - d0 < n * 6) { d0 = st.y0 + 8; d1 = st.y1 - 8; }
-          st.data.vals.forEach(function(v, i) {
-            var y = n === 1 ? (d0 + d1) / 2 : d0 + (d1 - d0) * i / (n - 1);
-            pts.push({ x: base + Math.max(0, Math.min(1, v / st.data.max)) * span, y: y });
-          });
-        }
-      });
-      var last = stretches[stretches.length - 1];
-      pts.push({ x: base, y: last.y1 });
-      pts.sort(function(a, b) { return a.y - b.y; });
-      var clean = [];
-      pts.forEach(function(q) { if (!clean.length || q.y - clean[clean.length - 1].y > 0.5) clean.push(q); });
-      PAGE_TRACE.pts = clean;
-      PAGE_TRACE.startY = clean.length ? clean[0].y : 0;
-      PAGE_TRACE.endY = clean.length ? clean[clean.length - 1].y : 0;
-      PAGE_TRACE.stretches = stretches;
-
-      function pathFor(y0, y1) {
-        var d = '', step = 4;
-        for (var y = y0; y < y1; y += step) d += (d ? 'L' : 'M') + ptXAt(y).toFixed(1) + ',' + y.toFixed(1);
-        d += 'L' + ptXAt(y1).toFixed(1) + ',' + y1.toFixed(1);
-        return d;
-      }
-      var ghost = svg.querySelector('.pt-ghost'), ink = svg.querySelector('.pt-ink'), marks = svg.querySelector('.pt-marks');
-      ghost.innerHTML = ''; ink.innerHTML = ''; marks.innerHTML = '';
-      // v81: the line itself is off (replaced by the ink field); the margin marks below stay
-      if (PAGE_TRACE.lineOn) {
-      var gp = document.createElementNS(NS, 'path');
-      gp.setAttribute('d', pathFor(PAGE_TRACE.startY, PAGE_TRACE.endY));
-      ghost.appendChild(gp);
-      stretches.forEach(function(st) {
-        if (st.y1 <= st.y0) return;
-        var g = document.createElementNS(NS, 'g');
-        g.style.setProperty('--pt-c', st.ink);
-        var pth = document.createElementNS(NS, 'path');
-        pth.setAttribute('d', pathFor(st.y0, st.y1));
-        g.appendChild(pth);
-        if (st.label) {
-          var t = document.createElementNS(NS, 'text');
-          t.setAttribute('x', (base + 9).toFixed(1));
-          t.setAttribute('y', (st.y0 + 16).toFixed(1));
-          t.textContent = st.label;
-          g.appendChild(t);
-        }
-        ink.appendChild(g);
-      });
-      }
-
-      // press sheet marks at each section join: trim lines in both margins, a registration crosshair on the right
-      var joins = [T, aboutTop, contactTop];
-      PAGE_TRACE.marks = [];
-      joins.forEach(function(y) {
-        var crop = document.createElementNS(NS, 'path');
-        crop.setAttribute('class', 'pt-crop');
-        crop.setAttribute('d', 'M0,' + y.toFixed(1) + ' H' + (phone ? 6 : 12) + ' M' + (W - (phone ? 6 : 12)) + ',' + y.toFixed(1) + ' H' + W);
-        marks.appendChild(crop);
-        var reg = document.createElementNS(NS, 'g');
-        reg.setAttribute('class', 'pt-reg');
-        var cx = W - (phone ? 13 : 24), r = phone ? 3.5 : 5, arm = phone ? 6 : 9;
-        reg.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + y.toFixed(1) + ')');
-        var cross = 'M' + (-arm) + ',0 H' + arm + ' M0,' + (-arm) + ' V' + arm;
-        reg.innerHTML = '<g class="pt-reg-a"><circle r="' + r + '"/><path d="' + cross + '"/></g><g class="pt-reg-b"><path d="' + cross + '"/></g>';
-        marks.appendChild(reg);
-        PAGE_TRACE.marks.push({ y: y, b: reg.querySelector('.pt-reg-b') });
-      });
-      PAGE_TRACE.built = true;
-      updatePageTrace();
-    }
-
-    function updatePageTrace() {
-      PAGE_TRACE.raf = 0;
-      if (!PAGE_TRACE.built) return;
-      var sy = window.scrollY, vh = window.innerHeight;
-      var still = prefersReducedMotion();
-      var doc = document.getElementById('ptDoc');
-      if (doc) doc.setAttribute('transform', 'translate(0 ' + (-sy).toFixed(1) + ')');
-      var head = still ? PAGE_TRACE.endY : Math.max(PAGE_TRACE.startY, Math.min(PAGE_TRACE.endY, ptHeadY()));
-      var clip = document.getElementById('ptClipRect');
-      if (clip) clip.setAttribute('height', Math.max(0, head + 1).toFixed(1));
-      var svg = document.getElementById('pageTrace');
-      var nib = svg && svg.querySelector('.pt-nib'), armEl = svg && svg.querySelector('.pt-arm');
-      var on = PAGE_TRACE.lineOn && !still && ptHeadY() >= PAGE_TRACE.startY;
-      if (nib && armEl) {
-        var x = ptXAt(head), c = ptInkAt(head);
-        nib.style.display = on ? '' : 'none';
-        armEl.style.display = on ? '' : 'none';
-        nib.setAttribute('cx', x.toFixed(1)); nib.setAttribute('cy', head.toFixed(1));
-        armEl.setAttribute('x1', PAGE_TRACE.base.toFixed(1)); armEl.setAttribute('x2', x.toFixed(1));
-        armEl.setAttribute('y1', head.toFixed(1)); armEl.setAttribute('y2', head.toFixed(1));
-        nib.style.setProperty('--pt-c', c);
-        armEl.style.setProperty('--pt-c', c);
-      }
-      // crosshairs: the red plate drifts off register away from the middle of the screen and locks in at it
-      PAGE_TRACE.marks.forEach(function(m) {
-        var d = still ? 0 : (m.y - sy - vh / 2) / vh;
-        d = Math.max(-1, Math.min(1, d));
-        var lock = Math.abs(d) < 0.08 ? 0 : d;
-        m.b.setAttribute('transform', 'translate(' + (lock * 7).toFixed(2) + ' ' + (-lock * 4).toFixed(2) + ')');
-      });
-      // margin rule scrolls a little slower than the page
-      var rule = document.querySelector('.press-rule');
-      if (rule) rule.style.setProperty('--rule-y', (still ? 0 : -(sy * 0.82) % 120).toFixed(1) + 'px');
-    }
-    function requestPageTrace() {
-      if (!PAGE_TRACE.raf) PAGE_TRACE.raf = requestAnimationFrame(updatePageTrace);
-    }
-    function scheduleTraceLayout() {
-      clearTimeout(PAGE_TRACE.layoutTimer);
-      PAGE_TRACE.layoutTimer = setTimeout(layoutPageTrace, 160);
-    }
-    function initPageTrace() {
-      if (!document.getElementById('pageTrace')) return;
-      layoutPageTrace();
-      window.addEventListener('scroll', requestPageTrace, { passive: true });
-      window.addEventListener('resize', scheduleTraceLayout);
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleTraceLayout);
-      if (window.ResizeObserver) {
-        var main = document.getElementById('main-content');
-        var lastH = 0;
-        new ResizeObserver(function() {
-          var h = document.documentElement.scrollHeight;
-          if (Math.abs(h - lastH) > 2) { lastH = h; scheduleTraceLayout(); }
-        }).observe(main);
-      }
-      // Motion switch and the end of the press run both change how the trace is drawn
-      new MutationObserver(requestPageTrace).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    }
-
-    // =================================================================
-    // v81 INK FIELD
-    // About 14,000 ink particles drift behind the page. Each section has a
-    // shape built from its own data (scattered dust in the intro, each
-    // project's chart, the tool x project grid, one closing rule), and the
-    // particles move between them as you scroll, scattering mid-way.
-    // The particles are also splatted into a small density buffer that
-    // drives a halftone dot screen over the whole background, so wherever
-    // they gather the chart prints in halftone; elsewhere the dots swell
-    // and fade with a slow flowing ink field pushed by scroll speed.
-    // =================================================================
-    var INK_FIELD = { ok: false, gl: null, canvas: null, raf: 0, n: 0, drawN: 0, dpr: 1, W: 0, H: 0,
-                      time: 0, last: 0, vel: 0, lastScroll: 0, frames: 0, slowSum: 0, degraded: false,
-                      prog: {}, buf: null, quad: null, fbo: null, tex: null, fw: 0, fh: 0 };
-    // cream is muted in the field (#A89D78) so it never brightens type it passes behind
-    var INK_STATE_INK = [[168, 157, 120], [204, 75, 59], [163, 154, 69], [168, 157, 120], [126, 155, 176], [168, 157, 120], [204, 75, 59]];
-
-    function inkRand(seed) {
+    function marbleRand(seed) {
       var a = seed >>> 0;
       return function() {
         a = (a + 0x6D2B79F5) >>> 0;
@@ -8788,113 +8491,145 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-    // a sampler that fills a set of boxes [x, y, w, h] (chart space, y up) evenly by area
-    function inkBoxes(rnd, boxes) {
-      var cum = [], total = 0;
-      boxes.forEach(function(b) { total += b[2] * b[3]; cum.push(total); });
-      return function() {
-        var r = rnd() * total, k = 0;
-        while (k < cum.length - 1 && cum[k] < r) k++;
-        var b = boxes[k];
-        return [b[0] + rnd() * b[2], b[1] + rnd() * b[3]];
-      };
-    }
-    function inkTargets(n) {
-      var rnd = inkRand(1977);
-      var states = [];
-      for (var k = 0; k < 7; k++) states.push(new Float32Array(n * 2));
-      var transit = inkBoxes(rnd, [3.60, 3.55, 3.50, 2.90, 1.57].map(function(v, i) { return [0.06 + i * 0.19, 0, 0.12, v / 5 * 0.9]; }));
-      var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
-      var rain = [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2];
-      var clim = inkBoxes(rnd, cases.map(function(v, i) { return [0.04 + i * 0.08, 0, 0.05, Math.max(0.006, v / 2890 * 0.9)]; }));
-      var tour = inkBoxes(rnd, [[0.04, 0.70, 0.92, 0.12], [0.04, 0.43, 0.46, 0.12], [0.04, 0.16, 0.014, 0.12]]);
-      var air = inkBoxes(rnd, [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28].map(function(v, i) { return [0.05 + i * 0.13, 0, 0.08, v / 0.55 * 0.9]; }));
-      var used = [[0, 1, 0, 1], [1, 0, 0, 0], [0, 0, 1, 0], [1, 1, 0, 0], [1, 1, 1, 0]], cells = [];
-      used.forEach(function(row, r) { row.forEach(function(on, c) { if (on) cells.push([0.2 + c * 0.155, 0.78 - r * 0.165, 0.12, 0.11]); }); });
-      var tools = inkBoxes(rnd, cells);
-      for (var i = 0; i < n; i++) {
-        var o = i * 2, pt;
-        states[0][o] = rnd(); states[0][o + 1] = rnd();
-        pt = transit(); states[1][o] = pt[0]; states[1][o + 1] = pt[1];
-        if (rnd() < 0.18) {
-          var x = rnd(), m = Math.max(0, Math.min(11, (x - 0.065) / 0.08)), m0 = Math.floor(m), m1 = Math.min(11, m0 + 1), f = m - m0;
-          var rv = rain[m0] + (rain[m1] - rain[m0]) * f;
-          states[2][o] = x; states[2][o + 1] = rv / 58 * 0.72 + (rnd() - 0.5) * 0.012;
-        } else { pt = clim(); states[2][o] = pt[0]; states[2][o + 1] = pt[1]; }
-        pt = tour(); states[3][o] = pt[0]; states[3][o + 1] = pt[1];
-        pt = air(); states[4][o] = pt[0]; states[4][o + 1] = pt[1];
-        pt = tools(); states[5][o] = pt[0]; states[5][o + 1] = pt[1];
-        states[6][o] = rnd(); states[6][o + 1] = 0.5 + (rnd() < 0.85 ? (rnd() - 0.5) * 0.012 : (rnd() - 0.5) * 0.09);
+    function marbleDocTop(el) { return el ? el.getBoundingClientRect().top + window.scrollY : 0; }
+
+    // the sheet's history, laid out along the page (scroll positions in px)
+    function marbleTimeline() {
+      var track = document.getElementById('saScrollTrack'), stage = document.getElementById('saStickyStage');
+      var about = document.getElementById('about'), contact = document.getElementById('contact');
+      if (!track || !stage || !about || !contact) return [];
+      var vh = window.innerHeight, W = document.documentElement.clientWidth, AR = W / vh;
+      var hh = headerHeightPx();
+      var T = marbleDocTop(track), R = Math.max(1, track.offsetHeight - stage.offsetHeight);
+      var sk = [0, 1, 2, 3].map(function(k) { return Math.max(60, T - hh + R * k / 3); });
+      var maxS = Math.max(1, document.documentElement.scrollHeight - vh);
+      var aS = Math.max(sk[3] + 60, Math.min(maxS, marbleDocTop(about) - vh * 0.5));
+      var cS = Math.max(aS + 60, Math.min(maxS, marbleDocTop(contact) - vh * 0.5));
+      var endS = Math.max(cS + 60, maxS);
+      MARBLE.aS = aS;
+      var plate = document.getElementById('ledgerStage');
+      var pr = plate ? plate.getBoundingClientRect() : null;
+      var side = !!(pr && pr.width && pr.left > W * 0.4);
+      var rnd = marbleRand(MARBLE.seed);
+      function J(v, a) { return v + (rnd() - 0.5) * 2 * a; }
+      function X(f) { return f * AR; }
+      function flip() { return rnd() < 0.5 ? -1 : 1; }
+      var ops = [];
+      function drop(x, y, r, ink, s0, s1) { ops.push({ t: 0, x: x, y: y, r: r, ink: ink, s0: s0, s1: s1 }); }
+      function bull(x, y, rr, inks, s0, s1) {
+        var n = inks.length;
+        inks.forEach(function(ink, i) { drop(x, y, rr, ink, s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n); });
       }
-      return states;
+      function comb(x, y, ang, alpha, lam, sp, alt, s0, s1) { ops.push({ t: 1, x: x, y: y, ang: ang, alpha: alpha, lam: lam, sp: sp, alt: alt, s0: s0, s1: s1 }); }
+      function swirl(x, y, alpha, lam, s0, s1) { ops.push({ t: 2, x: x, y: y, alpha: alpha, lam: lam, s0: s0, s1: s1 }); }
+      var CR = 0, RED = 1, OL = 2, BL = 3, DK = 4;
+      // where each project's ink lands: beside the cylinder on desktop, above the plate when stacked
+      var lx = side ? 0.27 : 0.5, ly = side ? 0.52 : 0.3, sc = side ? 1 : 0.82;
+
+      // already on the sheet when the page opens: a quiet "stone" pattern of floating drops,
+      // lighter on the left where the name sits; the scroll combs it into feathers
+      var stone = [DK, CR, DK, OL, CR, DK, CR, DK, OL, CR, DK, CR, DK, RED, CR, DK, OL, CR, DK, CR, DK, OL, CR, DK, CR, DK];
+      stone.forEach(function(ink, i) {
+        var x = 0.02 + 0.98 * Math.pow(rnd(), 0.75);
+        var y = -0.02 + 1.04 * rnd();
+        var r = (ink === RED ? 0.05 : 0.08 + 0.08 * rnd()) * sc;
+        drop(X(x), y, r, ink, -3 + i * 0.01, -2.995 + i * 0.01);
+      });
+      // leaving the intro: a slow comb drags the cream rings into feathers, then Transit's red lands
+      var a = sk[0];
+      comb(X(0.5), 0.5, Math.PI + J(0, 0.15), 0.3, 0.04, 0.17, true, a * 0.05, a * 0.5);
+      bull(X(J(lx, 0.04)), J(ly, 0.05), 0.068 * sc, [RED, DK, RED], a * 0.5, a * 0.98);
+      // Transit to ClimAlert: a horizontal comb, then olive
+      var b, m;
+      a = sk[0]; b = sk[1]; m = (a + b) / 2;
+      comb(X(0.5), J(0.5, 0.1), J(0, 0.2), 0.26, 0.03, 0.12, true, a, m);
+      bull(X(J(lx - 0.04, 0.04)), J(ly - 0.12 * sc, 0.05), 0.064 * sc, [OL, DK, OL], m, b);
+      // ClimAlert to Tourmate: a vertical comb, then cream
+      a = sk[1]; b = sk[2]; m = (a + b) / 2;
+      comb(X(J(0.4, 0.1)), 0.5, Math.PI / 2 + J(0, 0.2), 0.2, 0.025, 0.1, true, a, m);
+      bull(X(J(lx + 0.05, 0.04)), J(ly + 0.16 * sc, 0.04), 0.062 * sc, [CR, DK, CR], m, b);
+      // Tourmate to Airline: a swirl, then blue
+      a = sk[2]; b = sk[3]; m = (a + b) / 2;
+      swirl(X(J(lx, 0.04)), J(ly, 0.05), J(2.4, 0.4) * flip(), 0.14, a, m);
+      bull(X(J(lx - 0.02, 0.04)), J(ly - 0.04, 0.04), 0.062 * sc, [BL, DK, BL], m, b);
+      // out of Selected Work: one long, gentle comb stroke
+      comb(X(0.5), 0.5, J(0.45, 0.2), 0.14, 0.05, 0.22, true, sk[3] + (aS - sk[3]) * 0.1, aS);
+      // Toolkit to Contact: one broad, slow swirl
+      swirl(X(J(0.55, 0.08)), J(0.5, 0.06), J(1.7, 0.3) * flip(), 0.3, aS, cS);
+      // the last drop, a red seal, comes to rest at the foot of the page
+      drop(X(J(0.72, 0.05)), J(0.6, 0.06), 0.045 * sc, RED, cS, endS);
+      return ops.slice(0, 48);
     }
 
-    var INK_VS_PARTS = [
-      'attribute vec4 aSeed;',
-      'attribute vec2 aT0; attribute vec2 aT1; attribute vec2 aT2; attribute vec2 aT3; attribute vec2 aT4; attribute vec2 aT5; attribute vec2 aT6;',
-      'uniform float uW[7]; uniform vec4 uBox; uniform vec2 uRes; uniform float uTime; uniform float uScatter; uniform float uVel; uniform float uSize;',
-      'varying float vA;',
-      'void main() {',
-      '  vec2 p = aT0 * uW[0] + aT1 * uW[1] + aT2 * uW[2] + aT3 * uW[3] + aT4 * uW[4] + aT5 * uW[5] + aT6 * uW[6];',
-      '  float ph = aSeed.x * 6.2831853;',
-      '  vec2 drift = vec2(sin(uTime * (0.35 + aSeed.y * 0.5) + ph), cos(uTime * (0.3 + aSeed.z * 0.5) + ph * 1.3)) * 0.0015;',
-      '  vec2 sc = (aSeed.zw - 0.5) * vec2(0.6, 0.8) * uScatter + vec2(sin(ph + uTime * 0.8), cos(ph * 1.7 + uTime * 0.7)) * 0.06 * uScatter;',
-      '  p += drift * (1.0 + uVel * 1.5) + sc;',
-      '  vec2 px = uBox.xy + vec2(p.x, 1.0 - p.y) * uBox.zw;',
-      '  vec2 clip = px / uRes * 2.0 - 1.0;',
-      '  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);',
-      '  gl_PointSize = uSize * (0.7 + aSeed.w * 0.6);',
-      '  vA = 0.55 + 0.45 * aSeed.y;',
-      '}'
-    ];
-    var INK_FS_DOT = [
-      'precision mediump float;',
-      'uniform vec3 uInk; uniform float uAlpha; uniform vec4 uQuiet; uniform float uQuietPad; varying float vA;',
-      'void main() {',
-      '  float r = length(gl_PointCoord - 0.5);',
-      '  vec2 qd = max(uQuiet.xy - gl_FragCoord.xy, gl_FragCoord.xy - uQuiet.zw);',
-      '  float quiet = 1.0 - 0.88 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
-      '  float a = smoothstep(0.5, 0.18, r) * vA * uAlpha * quiet;',
-      '  gl_FragColor = vec4(uInk * a, a);',
-      '}'
-    ];
-    var INK_FS_DEN = [
-      'precision mediump float;',
-      'uniform float uAlpha; varying float vA;',
-      'void main() {',
-      '  vec2 d = gl_PointCoord - 0.5;',
-      '  gl_FragColor = vec4(exp(-dot(d, d) * 14.0) * uAlpha, 0.0, 0.0, 1.0);',
-      '}'
-    ];
-    var INK_VS_QUAD = ['attribute vec2 aPos;', 'void main() { gl_Position = vec4(aPos, 0.0, 1.0); }'];
-    var INK_FS_HALF = [
-      'precision mediump float;',
-      'uniform sampler2D uDen; uniform vec2 uRes; uniform float uCell; uniform float uTime; uniform float uScrollN;',
-      'uniform float uVel; uniform float uBase; uniform float uGain; uniform float uDenGain; uniform vec3 uInk; uniform vec4 uQuiet; uniform float uQuietPad;',
-      'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
-      'float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
-      '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
-      'float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int k = 0; k < 4; k++) { v += a * noise(p); p = p * 2.03 + vec2(17.0, 9.0); a *= 0.5; } return v; }',
-      'void main() {',
-      '  vec2 p = gl_FragCoord.xy;',
-      '  vec2 q = vec2(p.x + p.y, p.y - p.x) * 0.70710678 / uCell;',
-      '  vec2 c = floor(q) + 0.5; vec2 f = q - c;',
-      '  vec2 cp = vec2(c.x - c.y, c.x + c.y) * 0.70710678 * uCell;',
-      '  float den = texture2D(uDen, cp / uRes).r;',
-      '  vec2 np = cp / uCell * 0.09 + vec2(uTime * 0.045, -uScrollN - uTime * 0.03);',
-      '  vec2 w = vec2(fbm(np + vec2(3.1, 7.7)), fbm(np + vec2(8.3, 2.8)));',
-      '  float n = fbm(np + (w - 0.5) * 1.7);',
-      '  float flow = smoothstep(0.5, 0.84, n) * uBase * (1.0 + uVel * 0.9);',
-      '  float d = clamp(flow + smoothstep(0.09, 0.32, den) * uDenGain, 0.0, 0.85);',
-      '  float r = sqrt(d) * 0.6;',
-      '  vec2 qd = max(uQuiet.xy - p, p - uQuiet.zw);',
-      '  float quiet = 1.0 - 0.88 * (1.0 - smoothstep(-uQuietPad, 0.0, max(qd.x, qd.y)));',
-      '  float a = smoothstep(r + 0.07, r - 0.07, length(f)) * step(0.02, d) * uGain * quiet;',
-      '  gl_FragColor = vec4(uInk * a, a);',
-      '}'
-    ];
+    function marbleLayout() {
+      if (!MARBLE.ok) return;
+      MARBLE.ops = marbleTimeline();
+      requestMarble();
+    }
+    function scheduleMarbleLayout() {
+      clearTimeout(MARBLE.layoutTimer);
+      MARBLE.layoutTimer = setTimeout(marbleLayout, 160);
+    }
 
-    function inkCompile(gl, vs, fs, attribs) {
+    function marbleResize() {
+      var M = MARBLE;
+      if (!M.ok) return;
+      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
+      M.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      M.W = Math.max(1, Math.round(cw * M.dpr)); M.H = Math.max(1, Math.round(ch * M.dpr));
+      M.canvas.width = M.W; M.canvas.height = M.H;
+      scheduleMarbleLayout();
+      requestMarble();
+    }
+
+    function marbleRender() {
+      var M = MARBLE, gl = M.gl;
+      M.raf = 0;
+      if (!M.ok || OPEN_PROJECT) return;
+      // with motion off the sheet is shown finished and still
+      var sy = prefersReducedMotion() ? 1e9 : window.scrollY;
+      var n = 0;
+      M.ops.forEach(function(op) {
+        if (n >= 48) return;
+        var k = op.s1 <= op.s0 ? 1 : Math.max(0, Math.min(1, (sy - op.s0) / (op.s1 - op.s0)));
+        if (k <= 0) return;
+        k = k * k * (3 - 2 * k);
+        var o = n * 4;
+        if (op.t === 0) { M.A.set([0, op.x, op.y, op.r * Math.sqrt(k)], o); M.B.set([op.ink, 0, 0, 0], o); }
+        else if (op.t === 1) { M.A.set([1, op.x, op.y, op.ang], o); M.B.set([op.alpha * k, op.lam, op.sp, op.alt ? 1 : 0], o); }
+        else { M.A.set([2, op.x, op.y, 0], o); M.B.set([op.alpha * k, op.lam, 0, 0], o); }
+        n++;
+      });
+      var plate = document.getElementById('ledgerStage');
+      var r = plate ? plate.getBoundingClientRect() : null;
+      var quiet = [-1, -1, -1, -1];
+      if (r && r.width && r.bottom > 0 && r.top < window.innerHeight) {
+        quiet = [(r.left - 16) * M.dpr, M.H - (r.bottom + 16) * M.dpr, (r.right + 16) * M.dpr, M.H - (r.top - 16) * M.dpr];
+      }
+      gl.viewport(0, 0, M.W, M.H);
+      gl.useProgram(M.prog);
+      gl.uniform2f(M.u.uRes, M.W, M.H);
+      gl.uniform1i(M.u.uN, n);
+      gl.uniform4fv(M.u.uA, M.A);
+      gl.uniform4fv(M.u.uB, M.B);
+      gl.uniform4f(M.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
+      gl.uniform1f(M.u.uQuietPad, 40 * M.dpr);
+      // strongest around the projects, softer behind the reading in Toolkit and Contact
+      var fade = Math.max(0, Math.min(1, (window.scrollY - ((M.aS || 1e9) - window.innerHeight * 0.3)) / (window.innerHeight * 0.6)));
+      gl.uniform1f(M.u.uStrength, prefersReducedMotion() ? 0.45 : 0.55 - 0.14 * fade);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function requestMarble() {
+      if (MARBLE.ok && !MARBLE.raf) MARBLE.raf = requestAnimationFrame(marbleRender);
+    }
+
+    function initMarble() {
+      var M = MARBLE;
+      var canvas = document.getElementById('marbleSheet');
+      if (!canvas) return;
+      var gl = null;
+      try { gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
+      if (!gl) { canvas.classList.add('is-off'); return; }
       function sh(type, src) {
         var o = gl.createShader(type);
         gl.shaderSource(o, src.join('\n'));
@@ -8902,228 +8637,46 @@
         if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o));
         return o;
       }
-      var pr = gl.createProgram();
-      gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
-      gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
-      attribs.forEach(function(name, i) { gl.bindAttribLocation(pr, i, name); });
-      gl.linkProgram(pr);
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
-      var u = {};
-      var nu = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
-      for (var k = 0; k < nu; k++) {
-        var info = gl.getActiveUniform(pr, k), nm = info.name.replace(/\[0\]$/, '');
-        u[nm] = gl.getUniformLocation(pr, nm);
-      }
-      return { p: pr, u: u };
-    }
-
-    function inkResize() {
-      var F = INK_FIELD, gl = F.gl;
-      if (!F.ok) return;
-      var cw = document.documentElement.clientWidth, ch = window.innerHeight;
-      F.dpr = Math.min(window.devicePixelRatio || 1, F.degraded ? 1 : 1.25);
-      F.W = Math.max(1, Math.round(cw * F.dpr)); F.H = Math.max(1, Math.round(ch * F.dpr));
-      F.canvas.width = F.W; F.canvas.height = F.H;
-      F.fw = Math.max(1, Math.ceil(F.W / 4)); F.fh = Math.max(1, Math.ceil(F.H / 4));
-      gl.bindTexture(gl.TEXTURE_2D, F.tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, F.fw, F.fh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      requestInkFrame();
-    }
-
-    function inkStateNow() {
-      var vh = window.innerHeight;
-      function top(id) { var el = document.getElementById(id); return el ? el.getBoundingClientRect().top : 1e9; }
-      function c01(v) { return Math.max(0, Math.min(1, v)); }
-      var e1 = c01((vh - top('saScrollTrack')) / (vh * 0.85));
-      var cur = (typeof MORPH !== 'undefined' && MORPH.built) ? MORPH.cur : 0;
-      var e2 = c01((vh - top('about')) / (vh * 0.7));
-      var e3 = c01((vh - top('contact')) / (vh * 0.7));
-      return Math.max(0, Math.min(6, e1 + cur + e2 + e3));
-    }
-
-    function inkDraw() {
-      var F = INK_FIELD, gl = F.gl, P = F.prog;
-      var st = inkStateNow(), i0 = Math.floor(st), i1 = Math.min(6, i0 + 1), t = st - i0;
-      var tt = Math.max(0, Math.min(1, (t - 0.22) / 0.56)); tt = tt * tt * (3 - 2 * tt);
-      if (i0 === i1) tt = 0;
-      var w = [0, 0, 0, 0, 0, 0, 0]; w[i0] += 1 - tt; w[i1] += tt;
-      var scatter = Math.sin(Math.PI * tt);
-      F.scatter = scatter;
-      // v82: only Selected Work has the field; it arrives with the first chart and dissolves on the way out
-      var vis = w[1] + w[2] + w[3] + w[4];
-      var ca = INK_STATE_INK[i0], cb = INK_STATE_INK[i1];
-      var ink = [0, 1, 2].map(function(k) { return (ca[k] + (cb[k] - ca[k]) * tt) / 255; });
-      var phone = F.W / F.dpr <= 720;
-      var box = phone ? [0.06, 0.17, 0.88, 0.62] : [0.05, 0.15, 0.9, 0.7];
-      var bx = [box[0] * F.W, box[1] * F.H, box[2] * F.W, box[3] * F.H];
-      var plateEl = document.getElementById('ledgerStage');
-      var pr = plateEl ? plateEl.getBoundingClientRect() : null;
-      var cssW = F.W / F.dpr;
-      var m = Math.max(0, Math.min(1, st)) * Math.max(0, Math.min(1, 5 - st));
-      m = m * m * (3 - 2 * m);
-      // v82: stacked layouts (tablet, phone) keep Selected Work clean; the plate fills the screen there
-      if (!(pr && pr.width && pr.left > cssW * 0.4)) vis *= 1 - m;
-      if (pr && pr.width && pr.left > cssW * 0.4) {
-        // side by side: in Selected Work the echo moves to the cylinder's half of the screen
-        var leftW = Math.max(F.W * 0.3, (pr.left - 40) * F.dpr - F.W * 0.03);
-        bx[0] += (F.W * 0.03 - bx[0]) * m;
-        bx[2] += (leftW - bx[2]) * m;
-      }
-      if (vis < 0.002) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        gl.viewport(0, 0, F.W, F.H);
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        return;
-      }
-      // the field fades out over the plate (tag, caption, chart) so the two never compete
-      var chartEl = document.getElementById('ledgerStage') || document.getElementById('morphChart');
-      var cr = chartEl ? chartEl.getBoundingClientRect() : null;
-      var quiet = [-1, -1, -1, -1];
-      if (cr && cr.width && cr.bottom > 0 && cr.top < window.innerHeight) {
-        quiet = [(cr.left - 12) * F.dpr, F.H - (cr.bottom + 12) * F.dpr, (cr.right + 12) * F.dpr, F.H - (cr.top - 12) * F.dpr];
-      }
-
-      // 1) particles into the small density buffer
-      gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo);
-      gl.viewport(0, 0, F.fw, F.fh);
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
-      var stride = 18 * 4;
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
-      for (var a = 1; a <= 7; a++) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, stride, (4 + (a - 1) * 2) * 4); }
-      function particleUniforms(pr, size) {
-        gl.uniform1fv(pr.u.uW, w);
-        gl.uniform4f(pr.u.uBox, bx[0], bx[1], bx[2], bx[3]);
-        gl.uniform2f(pr.u.uRes, F.W, F.H);
-        gl.uniform1f(pr.u.uTime, F.time);
-        gl.uniform1f(pr.u.uScatter, scatter);
-        gl.uniform1f(pr.u.uVel, F.vel);
-        gl.uniform1f(pr.u.uSize, size);
-      }
-      gl.useProgram(P.den.p);
-      particleUniforms(P.den, 6);
-      gl.uniform1f(P.den.u.uAlpha, (phone ? 0.075 : 0.05) * vis);
-      gl.drawArrays(gl.POINTS, 0, F.drawN);
-
-      // 2) the halftone screen over the whole background
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.viewport(0, 0, F.W, F.H);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      for (var b = 1; b <= 7; b++) gl.disableVertexAttribArray(b);
-      gl.useProgram(P.half.p);
-      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.tex);
-      gl.uniform1i(P.half.u.uDen, 0);
-      gl.uniform2f(P.half.u.uRes, F.W, F.H);
-      var cell = (phone ? 6 : 7) * F.dpr;
-      gl.uniform1f(P.half.u.uCell, cell);
-      gl.uniform1f(P.half.u.uTime, F.time);
-      gl.uniform1f(P.half.u.uScrollN, window.scrollY * F.dpr * 0.4 * 0.09 / cell);
-      gl.uniform1f(P.half.u.uVel, F.vel);
-      gl.uniform1f(P.half.u.uBase, 0.0);
-      gl.uniform1f(P.half.u.uGain, 0.12);
-      gl.uniform1f(P.half.u.uDenGain, 0.42);
-      gl.uniform3f(P.half.u.uInk, ink[0], ink[1], ink[2]);
-      gl.uniform4f(P.half.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
-      gl.uniform1f(P.half.u.uQuietPad, 28 * F.dpr);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-      // 3) the particles themselves, fine and sharp
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
-      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
-      for (var c = 1; c <= 7; c++) { gl.enableVertexAttribArray(c); gl.vertexAttribPointer(c, 2, gl.FLOAT, false, stride, (4 + (c - 1) * 2) * 4); }
-      gl.useProgram(P.dot.p);
-      particleUniforms(P.dot, 1.4 * F.dpr);
-      gl.uniform3f(P.dot.u.uInk, ink[0], ink[1], ink[2]);
-      gl.uniform4f(P.dot.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
-      gl.uniform1f(P.dot.u.uQuietPad, 28 * F.dpr);
-      gl.uniform1f(P.dot.u.uAlpha, (0.06 + 0.3 * scatter) * vis);
-      gl.drawArrays(gl.POINTS, 0, F.drawN);
-    }
-
-    function inkFrame(now) {
-      var F = INK_FIELD;
-      F.raf = 0;
-      if (!F.ok) return;
-      var still = prefersReducedMotion();
-      var dt = F.last ? Math.min(0.05, (now - F.last) / 1000) : 0.016;
-      F.last = now;
-      if (!still) F.time += dt;
-      var sy = window.scrollY, dv = Math.abs(sy - F.lastScroll);
-      F.lastScroll = sy;
-      if (dv > 0.5) F.lastMove = now;
-      F.vel += ((still ? 0 : Math.min(1, dv / 50)) - F.vel) * 0.1;
-      var hidden = OPEN_PROJECT || document.documentElement.classList.contains('press-intro');
-      if (!hidden) {
-        inkDraw();
-        // a slow device gets a lighter field once: fewer particles, 1x pixels
-        if (!still && !F.degraded && F.frames < 120) {
-          F.frames++;
-          if (F.frames > 20) F.slowSum += dt;
-          if (F.frames === 120 && F.slowSum / 100 > 0.036) { F.degraded = true; F.drawN = Math.round(F.n / 2); inkResize(); }
-        }
-      }
-      var settling = (now - (F.lastMove || 0)) < 1600 || F.vel > 0.02 || (F.scatter || 0) > 0.01;
-      if (!still && settling) F.raf = requestAnimationFrame(inkFrame);
-    }
-    function requestInkFrame() {
-      if (INK_FIELD.ok && !INK_FIELD.raf) INK_FIELD.raf = requestAnimationFrame(inkFrame);
-    }
-
-    function initInkField() {
-      var F = INK_FIELD;
-      var canvas = document.getElementById('inkField');
-      if (!canvas) return;
-      var gl = null;
-      try { gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); } catch (e) {}
-      if (!gl) { canvas.classList.add('is-off'); return; }
-      F.gl = gl; F.canvas = canvas;
       try {
-        var PA = ['aSeed', 'aT0', 'aT1', 'aT2', 'aT3', 'aT4', 'aT5', 'aT6'];
-        F.prog.dot = inkCompile(gl, INK_VS_PARTS, INK_FS_DOT, PA);
-        F.prog.den = inkCompile(gl, INK_VS_PARTS, INK_FS_DEN, PA);
-        F.prog.half = inkCompile(gl, INK_VS_QUAD, INK_FS_HALF, ['aPos']);
+        var pr = gl.createProgram();
+        gl.attachShader(pr, sh(gl.VERTEX_SHADER, MARBLE_VS));
+        gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, MARBLE_FS));
+        gl.bindAttribLocation(pr, 0, 'aPos');
+        gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+        M.prog = pr;
       } catch (err) { canvas.classList.add('is-off'); return; }
-      var phone = document.documentElement.clientWidth <= 720;
-      F.n = phone ? 6000 : 14000;
-      F.drawN = F.n;
-      var targets = inkTargets(F.n), rnd = inkRand(4242);
-      var data = new Float32Array(F.n * 18);
-      for (var i = 0; i < F.n; i++) {
-        var o = i * 18;
-        data[o] = rnd(); data[o + 1] = rnd(); data[o + 2] = rnd(); data[o + 3] = rnd();
-        for (var k = 0; k < 7; k++) { data[o + 4 + k * 2] = targets[k][i * 2]; data[o + 5 + k * 2] = targets[k][i * 2 + 1]; }
+      ['uRes', 'uN', 'uA', 'uB', 'uFill', 'uVein', 'uQuiet', 'uQuietPad', 'uStrength'].forEach(function(nm) { M.u[nm] = gl.getUniformLocation(M.prog, nm); });
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(M.prog);
+      var fill = [], vein = [];
+      MARBLE_INKS.forEach(function(ink) {
+        fill.push(ink[0][0] / 255, ink[0][1] / 255, ink[0][2] / 255);
+        vein.push(ink[1][0] / 255, ink[1][1] / 255, ink[1][2] / 255);
+      });
+      gl.uniform3fv(M.u.uFill, new Float32Array(fill));
+      gl.uniform3fv(M.u.uVein, new Float32Array(vein));
+      M.gl = gl; M.canvas = canvas; M.ok = true;
+      M.seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      marbleResize();
+      M.ops = marbleTimeline();
+      window.addEventListener('scroll', requestMarble, { passive: true });
+      window.addEventListener('resize', marbleResize);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMarbleLayout);
+      if (window.ResizeObserver) {
+        var lastH = 0;
+        new ResizeObserver(function() {
+          var h = document.documentElement.scrollHeight;
+          if (Math.abs(h - lastH) > 2) { lastH = h; scheduleMarbleLayout(); }
+        }).observe(document.getElementById('main-content'));
       }
-      F.buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, F.buf);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      F.quad = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, F.quad);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
-      F.tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, F.tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      F.fbo = gl.createFramebuffer();
-      gl.bindFramebuffer(gl.FRAMEBUFFER, F.fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, F.tex, 0);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      F.ok = true;
-      F.lastScroll = window.scrollY;
-      F.lastMove = performance.now();
-      inkResize();
-      window.addEventListener('resize', inkResize);
-      window.addEventListener('scroll', requestInkFrame, { passive: true });
-      new MutationObserver(function() { F.last = 0; F.lastMove = performance.now(); requestInkFrame(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); F.ok = false; canvas.classList.add('is-off'); });
-      requestInkFrame();
+      new MutationObserver(requestMarble).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); M.ok = false; canvas.classList.add('is-off'); });
+      requestMarble();
     }
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
@@ -11889,8 +11442,7 @@
       initScrollRevealChoreography();
       initScrollyObserver();
       updateScrollProgress();
-      initPageTrace();
-      initInkField();
+      initMarble();
     });
   </script>
 </body>
