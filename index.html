@@ -8433,9 +8433,16 @@
     // spot to the next and folds it on the way: flat at Transit, in half
     // at ClimAlert, in four at Tourmate, in eight at Airline, a small
     // folded card by Contact. Drawn only when the scroll moves.
+    // v85: the sheet is printed with the real project data and acts out
+    // the bio, collect -> clean -> find -> present. Front: raw rows
+    // (01 COLLECT), red proofreader's marks run down the page and the rows
+    // reset as a clean table (02 CLEAN), the Transit rows are marked in
+    // red (03 FIND). Back: each fold leaves on top a panel printed with
+    // that project's answer and its chart (04 PRESENT), and at Contact the
+    // card turns over to the owner's calling card.
     // =================================================================
     var PAPER = { ok: false, gl: null, canvas: null, prog: null, u: {}, W: 0, H: 0, dpr: 1, nIdx: 0,
-                  keys: [], side: true, P0: 0, P1: 0, raf: 0, layoutTimer: 0 };
+                  keys: [], side: true, P0: 0, P1: 0, raf: 0, layoutTimer: 0, tex: null };
     var PAPER_VS = [
       '#version 300 es',
       'in vec2 aUV;',
@@ -8483,6 +8490,8 @@
       'in vec3 vN; in vec3 vPos; in vec2 vUV; in float vCrease;',
       'uniform vec3 uCam; uniform vec3 uLight; uniform float uLightD0; uniform float uExposure; uniform vec4 uQuiet; uniform float uQuietPad;',
       'uniform float uAspect; uniform float uEdge;',
+      'uniform sampler2D uMessy; uniform sampler2D uMarks; uniform sampler2D uClean; uniform sampler2D uFind; uniform sampler2D uBack;',
+      'uniform float uProc;',
       'out vec4 o;',
       'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
       'float vnoise(vec2 p) {',
@@ -8508,7 +8517,23 @@
       '  vec3 paper = front ? vec3(1.0, 0.925, 0.765) : vec3(0.93, 0.86, 0.73);',
       '  float fib = vnoise(vUV * vec2(24.0 * uAspect, 24.0)) * 0.6 + vnoise(vUV * vec2(70.0 * uAspect, 70.0)) * 0.4;',
       '  float grain = (hash(floor(vUV * vec2(1400.0, 990.0))) - 0.5) * 0.035 + (fib - 0.5) * 0.07;',
-      '  vec3 col = paper * (0.08 + att * (diff + trans)) * (1.0 + grain) + vec3(1.0, 0.96, 0.86) * sheen * att;',
+      // what is printed on the sheet; ink multiplies the paper
+      '  vec3 refl = vec3(1.0);',
+      '  if (front) {',
+      // collect -> clean -> find, each running down the page from the top
+      '    float yt = 1.0 - vUV.y;',
+      '    float pm = clamp(uProc / 0.45, 0.0, 1.0), pc = clamp((uProc - 0.4) / 0.45, 0.0, 1.0), pf = clamp((uProc - 0.85) / 0.15, 0.0, 1.0);',
+      '    float cl = smoothstep(0.0, 0.05, pc * 1.1 - yt);',
+      '    float mk = texture(uMarks, vUV).r * smoothstep(0.0, 0.05, pm * 1.1 - yt) * (1.0 - cl);',
+      '    float dk = mix(texture(uMessy, vUV).r, texture(uClean, vUV).r, cl);',
+      '    float rd = max(mk, texture(uFind, vUV).r * pf);',
+      '    refl = mix(refl, vec3(0.12, 0.11, 0.1), dk);',
+      '    refl = mix(refl, vec3(0.8, 0.29, 0.23), rd);',
+      '  } else {',
+      '    vec4 t = texture(uBack, vec2(1.0 - vUV.x, vUV.y));',
+      '    refl = refl * (1.0 - t.a) + t.rgb;',
+      '  }',
+      '  vec3 col = paper * refl * (0.08 + att * (diff + trans)) * (1.0 + grain) + vec3(1.0, 0.96, 0.86) * sheen * att;',
       // a fold shades itself where the two layers close on each other
       '  col *= 1.0 - 0.36 * vCrease;',
       // the cut edges catch a hairline of light
@@ -8599,40 +8624,41 @@
         if (rr.width) { nameR = Math.max(nameR, rr.right); nameT = Math.min(nameT, rr.top + sy); nameB = Math.max(nameB, rr.bottom + sy); }
       });
       var nameRoom = W - 24 - (nameR + 32);
-      if (side && gap > 110) keys.push(K(0, 'page', [(hb.l + hb.r) / 2 / W, (hb.b + gap * 0.5) / vh, Math.min(0.5 * hb.w, gap * 1.7) / W, -58, 8, -10, 0.35, 0, 0, 0]));
-      else if (!side && nameR && nameRoom > 170) keys.push(K(0, 'page', [(nameR + 32 + nameRoom / 2) / W, (nameT + nameB) / 2 / vh, Math.min(nameRoom * 0.8, 300) / W, -58, 8, -10, 0.35, 0, 0, 0]));
-      else keys.push(K(0, 'page', [side ? 0.72 : 0.7, 1.35, side ? 0.2 : 0.42, -58, 8, -10, 0.35, 0, 0, 0]));
+      if (side && gap > 110) keys.push(K(0, 'page', [(hb.l + hb.r) / 2 / W, (hb.b + gap * 0.5) / vh, Math.min(0.52 * hb.w, gap * 1.55) / W, -44, 6, -7, 0.3, 0, 0, 0, 0]));
+      else if (!side && nameR && nameRoom > 170) keys.push(K(0, 'page', [(nameR + 32 + nameRoom / 2) / W, (nameT + nameB) / 2 / vh, Math.min(nameRoom * 0.85, 340) / W, -44, 6, -7, 0.3, 0, 0, 0, 0]));
+      else keys.push(K(0, 'page', [side ? 0.72 : 0.7, 1.35, side ? 0.2 : 0.42, -44, 6, -7, 0.3, 0, 0, 0, 0]));
       // 2-5. Selected Work: the four projects fold the sheet in half, in four, in eight
       var sx, sY, sz;
       if (side) {
         sx = (pr.l - 0.135 * W) / W;
         sY = (stTop + stH * 0.775) / vh;
-        sz = [0.19, 0.25, 0.31, 0.38];
+        sz = [0.21, 0.25, 0.31, 0.38];
       } else {
         // stacked: in the band above the plate, at the right of the title reel
         sx = 0.8;
         sY = (stTop + Math.max(60, plRelT * 0.5)) / vh;
-        sz = W < 560 ? [0.3, 0.36, 0.44, 0.52] : [0.22, 0.27, 0.33, 0.4];
+        sz = W < 560 ? [0.34, 0.42, 0.52, 0.64] : [0.24, 0.29, 0.35, 0.44];
       }
-      keys.push(K(sk[0], 'stage', [sx, sY, sz[0], -56, -6, 7, 0.15, 0, 0, 0]));
-      keys.push(K(sk[1], 'stage', [sx, sY, sz[1], -50, 10, -5, 0, 1, 0, 0]));
-      keys.push(K(sk[2], 'stage', [sx, sY, sz[2], -52, -8, 8, 0, 1, 1, 0]));
-      keys.push(K(sk[3], 'stage', [sx, sY, sz[3], -54, 6, -6, 0, 1, 1, 1]));
+      keys.push(K(sk[0], 'stage', [sx, sY, sz[0], -44, -6, 6, 0.12, 0, 0, 0, 1]));
+      keys.push(K(sk[1], 'stage', [sx, sY, sz[1], -38, 8, -4, 0, 1, 0, 0, 1]));
+      keys.push(K(sk[2], 'stage', [sx, sY, sz[2], -38, -6, 5, 0, 1, 1, 0, 1]));
+      keys.push(K(sk[3], 'stage', [sx, sY, sz[3], -38, 6, -5, 0, 1, 1, 1, 1]));
       // 6. Toolkit: under the About me paragraph
       var ac = rect(aboutCol), ap = rect(aboutP);
       var aS = Math.min(maxS - 60, Math.max(sk[3] + 240, rect(document.getElementById('about')).t - hh));
       var aboutGap = ac.b - ap.b;
-      if (aS > sk[3] + 200 && aboutGap > 140) keys.push(K(aS, 'page', [(ac.l + ac.r) / 2 / W, (ap.b + aboutGap * 0.5 - aS) / vh, Math.min(sz[3] * W, ac.w * 1.4) / W, -58, -10, 14, 0, 1, 1, 1]));
+      if (aS > sk[3] + 200 && aboutGap > 140) keys.push(K(aS, 'page', [(ac.l + ac.r) / 2 / W, (ap.b + aboutGap * 0.5 - aS) / vh, Math.min(sz[3] * W, ac.w * 1.4) / W, -38, -10, 9, 0, 1, 1, 1, 1]));
       // 7. Contact: a small folded card above the contact rows
       var cr = rect(cRight), cw = rect(cRow), cGap = cw.t - cr.t;
-      var cx = (cr.l + cr.r) / 2, cy = cr.t + cGap * 0.58, cS = maxS;
+      var cx = (cr.l + cr.r) / 2, cy = cr.t + cGap * 0.55, cS = maxS, cSize = Math.min(sz[3], 2.4 * cGap / W);
       if (cGap < 120 || cr.w < 200) {
         // stacked: at the right of the Contact label, settling as Contact reaches the top
         var ct = rect(document.getElementById('contact')).t;
-        cx = W * 0.82; cy = ct + (W < 560 ? 52 : 70); cS = Math.min(maxS, ct - hh - 12);
+        cx = W * 0.82; cy = ct + (W < 560 ? 52 : 70); cS = Math.min(maxS, ct - hh - 12); cSize = sz[3] * 0.85;
       }
       cS = Math.max(cS, keys[keys.length - 1].s + 80);
-      keys.push(K(cS, 'page', [cx / W, (cy - cS) / vh, sz[3] * (side ? 1 : 0.85), -60, 4, -12, 0, 1, 1, 1]));
+      // turned over: the bottom panel of the folded sheet is the calling card
+      keys.push(K(cS, 'page', [cx / W, (cy - cS) / vh, cSize, -36, 184, -7, 0, 1, 1, 1, 1]));
       return keys;
     }
     // how far a pose's anchor has scrolled away since its own stop
@@ -8656,7 +8682,8 @@
           var tx = Math.max(0, Math.min(1, ((sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s) - 0.06) / 0.5));
           tx = tx * tx * (3 - 2 * tx);
           var A = at(K[i]), B = at(K[i + 1]);
-          return A.map(function(a, j) { return a + (B[j] - a) * (j === 0 ? tx : t); });
+          var tr = Math.max(0, Math.min(1, (sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s)));
+          return A.map(function(a, j) { return a + (B[j] - a) * (j === 0 ? tx : j === 10 ? tr : t); });
         }
       }
       return at(K[K.length - 1]);
@@ -8665,7 +8692,7 @@
     function paperRender() {
       var P = PAPER, gl = P.gl;
       P.raf = 0;
-      if (!P.ok || OPEN_PROJECT || prefersReducedMotion()) return;
+      if (!P.ok || !P.tex || OPEN_PROJECT || prefersReducedMotion()) return;
       var v = paperPose(window.scrollY);
       if (!v) return;
       var aspect = P.W / P.H, fov = 28 * Math.PI / 180, camZ = 1 / Math.tan(fov / 2);
@@ -8697,7 +8724,8 @@
       // keep the folded shape centred on its spot
       var shift = [w / 4 * s1 + w / 8 * s3, -h / 4 * s2];
       var cx = (2 * v[0] - 1) * aspect, cy = 1 - 2 * v[1];
-      var model = paperMul(paperTrans(cx, cy, 0), paperMul(paperRot('y', v[4]), paperMul(paperRot('x', v[3]), paperRot('z', v[5]))));
+      // spin in its plane, turn about its own upright (180 = turned over), then tilt back
+      var model = paperMul(paperTrans(cx, cy, 0), paperMul(paperRot('x', v[3]), paperMul(paperRot('y', v[4]), paperRot('z', v[5]))));
       var f = 1 / Math.tan(fov / 2), near = 0.1, far = 20;
       var proj = new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
       var viewProj = paperMul(proj, paperTrans(0, 0, -camZ));
@@ -8731,7 +8759,255 @@
       gl.uniform1f(P.u.uQuietPad, 40 * P.dpr);
       gl.uniform1f(P.u.uAspect, Math.SQRT2);
       gl.uniform1f(P.u.uEdge, 1.6 / Math.max(20, h * P.H / 2));
+      gl.uniform1f(P.u.uProc, v[10]);
+      var T = P.tex;
+      [T.messy, T.marks, T.clean, T.find, T.back].forEach(function(tx, i) {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, tx);
+      });
       gl.drawElements(gl.TRIANGLES, P.nIdx, gl.UNSIGNED_SHORT, 0);
+    }
+
+    // v85: print the sheet once, with the page's own fonts. Front: three ink masks (raw rows,
+    // the cleaned table, red proof marks) plus the red Transit find; back: one colour sheet with
+    // a panel per fold (ClimAlert, Tourmate turned upside down because it is folded over a
+    // horizontal crease, Airline) and the calling card. All figures are the projects' own.
+    var PAPER_DATA = {
+      transit: [['Ease', 3.60], ['Time', 3.55], ['Disputes', 3.50], ['Drivers', 2.90], ['Overall', 1.57]],
+      cases: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
+      rain: [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2],
+      air: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28]
+    };
+    function paperPrint() {
+      var P = PAPER, gl = P.gl, TW = 2048, TH = 1448;
+      var c = document.createElement('canvas'); c.width = TW; c.height = TH;
+      var x = c.getContext('2d');
+      var BS = '"Big Shoulders Display", "Arial Narrow", sans-serif';
+      var MONO = '"JetBrains Mono", ui-monospace, monospace';
+      var SERIF = '"Cormorant Garamond", Georgia, serif';
+      var INK = { dark: '#151413', red: '#CC4B3B', olive: '#A39A45', blue: '#7E9BB0' };
+      function font(spec, fam) { x.font = spec + ' ' + fam; }
+      var aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+      function upload(isMask) {
+        var t = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isMask);
+        if (isMask) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c);
+        else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        return t;
+      }
+      // a mask: white ink on black, read as one channel
+      function mask(draw) {
+        x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.setLineDash([]);
+        x.fillStyle = '#000'; x.fillRect(0, 0, TW, TH);
+        x.fillStyle = '#fff'; x.strokeStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+        draw();
+        return upload(true);
+      }
+      var L = 120, RM = TW - 120, VR = 1440;
+      function head(step, sub) {
+        font('900 150px', BS); x.fillText(step, L, 250);
+        font('500 34px', MONO); x.textAlign = 'right'; x.fillText(sub, RM, 236); x.textAlign = 'left';
+        x.fillRect(L, 282, RM - L, 5);
+        x.fillStyle = '#8c8c8c'; font('500 28px', MONO);
+        x.fillText('SOURCE', L, 346); x.fillText('FIELD', 560, 346);
+        x.textAlign = 'right'; x.fillText('VALUE', VR, 346); x.textAlign = 'left';
+        x.fillStyle = '#fff';
+      }
+
+      // 01 COLLECT: the raw rows, as they arrive from four sources
+      // [source, field, value, flag (1 duplicate, 2 blank), shift, tilt]
+      var RAW = [
+        ['transit', 'Ease', '3.6 /5', 0, 0, 0],
+        ['CLIMALERT', 'aug cases', '2890', 0, 30, 0.006],
+        ['Airline', 'boarding', '.50 r', 0, -14, -0.004],
+        ['transit', 'Ease', '3.6 /5', 1, 8, 0],
+        ['tourmate', 'TAM', '150M bdt', 0, 46, 0.008],
+        ['climalert', 'Jun', '490 cases', 0, -18, -0.006],
+        ['AIRLINE', 'wifi', '', 2, 12, 0],
+        ['Transit', 'overall', '1.57', 0, 0, 0.003],
+        ['TOURMATE', 'target', '2.25 M BDT', 0, 36, -0.008],
+        ['climalert', 'jul cases', '1650', 0, -6, 0],
+        ['airline', 'seat', '0.35', 0, 22, 0.005],
+        ['TRANSIT', 'drivers', '2,90', 0, 54, -0.004],
+        ['tourmate', 'SAM', '75M', 0, -10, 0.007],
+        ['Airline', 'boarding', '.50 r', 1, 26, 0],
+        ['climalert', 'sep', 'n/a', 2, 6, -0.005]
+      ];
+      var NOTE = { 1: '2,890', 2: '0.50', 3: 'dup', 6: 'blank', 11: '2.90', 13: 'dup', 14: 'blank' };
+      var CIRCLE = { 1: 1, 2: 1, 11: 1 };
+      function rawY(i) { return 410 + i * 64; }
+      var geo = [];
+      var messy = mask(function() {
+        head('01 COLLECT', 'RAW · 4 SOURCES · 15 ROWS');
+        font('500 42px', MONO);
+        RAW.forEach(function(r, i) {
+          var fx = 440 + ((i * 37) % 50) - 25, vx = 880 + ((i * 53) % 70) - 35;
+          x.save(); x.translate(L + r[4], rawY(i)); x.rotate(r[5]);
+          x.fillText(r[0], 0, 0); x.fillText(r[1], fx, 0);
+          var val = r[2] || (i % 2 ? '' : '—');
+          if (val) x.fillText(val, vx, 0);
+          x.restore();
+          geo.push({ srcW: x.measureText(r[0]).width, valX: vx, valW: val ? x.measureText(val).width : 0,
+                     end: (val ? vx + x.measureText(val).width : fx + x.measureText(r[1]).width) });
+        });
+      });
+
+      // the proofreader's pass, in red: strike, delete, capitals, align, correct
+      var marks = mask(function() {
+        x.lineCap = 'round'; x.lineJoin = 'round';
+        RAW.forEach(function(r, i) {
+          var g = geo[i], y = rawY(i);
+          x.save(); x.translate(L + r[4], y); x.rotate(r[5]);
+          if (r[3]) { x.lineWidth = 6; x.beginPath(); x.moveTo(-16, -13); x.lineTo(g.end + 20, -17); x.stroke(); }
+          else if (/^[a-z]/.test(r[0])) {
+            x.lineWidth = 3;
+            for (var k = 0; k < 3; k++) { x.beginPath(); x.moveTo(0, 12 + k * 7); x.lineTo(g.srcW, 12 + k * 7); x.stroke(); }
+          }
+          if (CIRCLE[i]) { x.lineWidth = 5; x.beginPath(); x.ellipse(g.valX + g.valW / 2, -14, g.valW / 2 + 24, 36, -0.04, 0, Math.PI * 2); x.stroke(); }
+          x.restore();
+          x.lineWidth = 5;
+          if (r[3]) {
+            // the delete mark: a stroke with a loop
+            x.beginPath(); x.moveTo(1622, y - 42);
+            x.bezierCurveTo(1606, y - 8, 1616, y + 10, 1636, y + 2);
+            x.bezierCurveTo(1660, y - 8, 1648, y - 34, 1630, y - 24);
+            x.bezierCurveTo(1612, y - 14, 1638, y + 22, 1664, y + 8);
+            x.stroke();
+          }
+          if (Math.abs(r[4]) > 25) { x.beginPath(); x.moveTo(1566, y - 38); x.lineTo(1566, y + 8); x.moveTo(1582, y - 38); x.lineTo(1582, y + 8); x.stroke(); }
+          if (NOTE[i]) { font('600 36px', MONO); x.fillText(NOTE[i], 1700, y); }
+        });
+      });
+
+      // 02 CLEAN: the same figures, sorted, one format, struck rows gone
+      var CLEAN = [
+        ['AIRLINE', 'Online boarding', 'r = 0.50'],
+        ['AIRLINE', 'Seat comfort', 'r = 0.35'],
+        ['CLIMALERT', 'June cases', '490'],
+        ['CLIMALERT', 'July cases', '1,650'],
+        ['CLIMALERT', 'August cases', '2,890'],
+        ['TOURMATE', 'Market (TAM)', 'BDT 150M'],
+        ['TOURMATE', 'Reachable (SAM)', 'BDT 75M'],
+        ['TOURMATE', 'Year-one target', 'BDT 2.25M'],
+        ['TRANSIT', 'Drivers', '2.90 / 5'],
+        ['TRANSIT', 'Ease', '3.60 / 5'],
+        ['TRANSIT', 'Overall', '1.57 / 5']
+      ];
+      function cleanY(i) { return 412 + i * 82; }
+      var clean = mask(function() {
+        head('02 CLEAN', '11 ROWS · 4 STRUCK · ONE FORMAT');
+        font('500 42px', MONO);
+        CLEAN.forEach(function(r, i) {
+          var y = cleanY(i);
+          x.fillText(r[0], L, y); x.fillText(r[1], 560, y);
+          x.textAlign = 'right'; x.fillText(r[2], VR, y); x.textAlign = 'left';
+          if (i < CLEAN.length - 1 && CLEAN[i + 1][0] !== r[0]) { x.fillStyle = '#6a6a6a'; x.fillRect(L, y + 30, VR - L, 2); x.fillStyle = '#fff'; }
+        });
+      });
+
+      // 03 FIND: the Transit rows, marked in red, and the gap they show
+      var find = mask(function() {
+        var y8 = cleanY(8), y10 = cleanY(10);
+        x.fillRect(L - 46, y8 - 48, 10, y10 - y8 + 72);
+        for (var k = 8; k <= 10; k++) x.fillRect(L, cleanY(k) + 14, VR - L, 4);
+        font('500 42px', MONO);
+        var vw = x.measureText('1.57 / 5').width;
+        x.lineWidth = 6; x.beginPath(); x.ellipse(VR - vw / 2, y10 - 14, vw / 2 + 32, 46, -0.03, 0, Math.PI * 2); x.stroke();
+        font('700 34px', MONO); x.fillText('03 FIND', 1560, y8 - 16);
+        font('900 132px', BS); x.fillText('−2.03', 1556, y8 + 110);
+        font('500 26px', MONO); x.fillText('EASE TO OVERALL', 1560, y8 + 156);
+      });
+
+      // 04 PRESENT: the back, one panel per fold, and the calling card
+      x.setTransform(1, 0, 0, 1, 0, 0); x.setLineDash([]); x.clearRect(0, 0, TW, TH);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.lineCap = 'butt';
+      // ClimAlert (left half's back, seen after fold 1): x 1024..2048, full height
+      x.save(); x.translate(1024, 0);
+      var pad = 96;
+      x.fillStyle = INK.olive; font('700 34px', MONO); x.fillText('04 PRESENT · PLATE 02', pad, 150);
+      x.fillStyle = INK.dark; font('800 78px', BS); x.fillText('CLIMALERT', pad, 250);
+      x.fillStyle = INK.olive; font('900 400px', BS); x.fillText('6–8', pad - 10, 640);
+      font('900 124px', BS); x.fillText('WEEKS', pad, 772);
+      x.fillStyle = INK.dark; font('italic 500 56px', SERIF);
+      x.fillText('Dengue peaks 6–8 weeks', pad, 874); x.fillText('after the monsoon rain.', pad, 936);
+      var bw = 54, bg = 16, base = 1290, bh = 270;
+      PAPER_DATA.cases.forEach(function(v, i) {
+        var hg = Math.max(5, v / 2890 * bh);
+        x.fillStyle = i === 7 ? INK.olive : 'rgba(21, 20, 19, 0.5)';
+        x.fillRect(pad + i * (bw + bg), base - hg, bw, hg);
+      });
+      x.fillStyle = INK.dark; x.fillRect(pad, base + 6, 12 * (bw + bg) - bg, 4);
+      font('500 28px', MONO); x.textAlign = 'center';
+      'JFMAMJJASOND'.split('').forEach(function(m, i) { x.fillText(m, pad + i * (bw + bg) + bw / 2, base + 50); });
+      x.textAlign = 'left';
+      x.strokeStyle = INK.dark; x.lineWidth = 4; x.setLineDash([12, 10]); x.beginPath();
+      PAPER_DATA.rain.forEach(function(r, i) {
+        var px = pad + i * (bw + bg) + bw / 2, py = base - r / 58 * bh * 0.92;
+        if (i) x.lineTo(px, py); else x.moveTo(px, py);
+      });
+      x.stroke(); x.setLineDash([]);
+      x.restore();
+
+      // Tourmate (top-right quarter's back, folded over a horizontal crease): x 0..1024, y 0..724, upside down
+      x.save(); x.translate(1024, 724); x.rotate(Math.PI);
+      x.fillStyle = INK.dark;
+      font('700 30px', MONO); x.fillText('04 PRESENT · PLATE 03', 80, 100);
+      font('800 64px', BS); x.fillText('TOURMATE AI', 80, 172);
+      font('900 200px', BS); x.fillText('BDT 2.25M', 74, 372);
+      font('italic 500 46px', SERIF); x.fillText('A year-one target cut from a BDT 150M market.', 80, 440);
+      [['TAM', 150, 'BDT 150M'], ['SAM', 75, 'BDT 75M'], ['TARGET', 2.25, 'BDT 2.25M']].forEach(function(r, i) {
+        var y = 498 + i * 64, w = Math.max(10, r[1] / 150 * 520);
+        font('500 26px', MONO); x.fillStyle = INK.dark; x.fillText(r[0], 80, y + 24);
+        x.fillStyle = i === 2 ? INK.dark : 'rgba(21, 20, 19, 0.4)'; x.fillRect(230, y, w, 30);
+        x.fillStyle = INK.dark; x.fillText(r[2], 230 + w + 16, y + 25);
+      });
+      x.restore();
+
+      // Airline (the quarter turned by fold 3): x 512..1024, y 724..1448
+      x.save(); x.translate(512, 724);
+      x.fillStyle = INK.blue; font('700 24px', MONO); x.fillText('04 PRESENT · PLATE 04', 52, 82);
+      x.fillStyle = INK.dark; font('800 54px', BS); x.fillText('AIRLINE', 52, 142);
+      x.fillStyle = INK.blue; font('600 40px', MONO); x.fillText('r =', 54, 214);
+      font('900 220px', BS); x.fillText('0.50', 44, 400);
+      x.fillStyle = INK.dark; font('italic 500 38px', SERIF);
+      x.fillText('Online boarding drives', 52, 458); x.fillText('satisfaction most.', 52, 500);
+      PAPER_DATA.air.forEach(function(v, i) {
+        var hg = v / 0.5 * 112;
+        x.fillStyle = i === 0 ? INK.blue : 'rgba(21, 20, 19, 0.5)';
+        x.fillRect(52 + i * 60, 664 - hg, 44, hg);
+      });
+      x.fillStyle = INK.dark; x.fillRect(52, 668, 404, 4);
+      x.restore();
+
+      // the calling card (bottom of the folded stack, seen when it turns over): x 0..512, y 724..1448
+      x.save(); x.translate(0, 724);
+      var mail = document.querySelector('a[href^="mailto:"]');
+      x.fillStyle = INK.dark; font('900 132px', BS); x.fillText('RESHAD', 50, 196);
+      x.fillStyle = INK.red; x.fillText('HRIDDO', 50, 316);
+      x.fillStyle = INK.dark; x.fillRect(52, 350, 408, 4);
+      font('700 24px', MONO); x.fillText('BUSINESS ANALYTICS', 52, 400);
+      font('italic 500 54px', SERIF); x.fillText('Complex data.', 52, 482);
+      x.fillStyle = INK.red; x.fillText('Clear stories.', 52, 542);
+      x.fillStyle = INK.dark; font('500 22px', MONO); x.fillText('DHAKA, BANGLADESH', 52, 626);
+      if (mail) x.fillText(mail.getAttribute('href').replace('mailto:', '').split('?')[0], 52, 664);
+      x.strokeStyle = INK.red; x.lineWidth = 4; x.beginPath();
+      x.arc(440, 78, 18, 0, Math.PI * 2); x.moveTo(410, 78); x.lineTo(470, 78); x.moveTo(440, 48); x.lineTo(440, 108);
+      x.stroke();
+      x.restore();
+      var back = upload(false);
+
+      P.tex = { messy: messy, marks: marks, clean: clean, find: find, back: back };
+      c.width = c.height = 1;
     }
     function requestPaper() {
       if (PAPER.ok && !PAPER.raf) PAPER.raf = requestAnimationFrame(paperRender);
@@ -8779,7 +9055,7 @@
         if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
         P.prog = pr;
       } catch (err) { canvas.classList.add('is-off'); return; }
-      ['uSize', 'uFA', 'uFB', 'uShift', 'uBow', 'uWave', 'uModel', 'uViewProj', 'uCam', 'uLight', 'uLightD0', 'uExposure', 'uQuiet', 'uQuietPad', 'uAspect', 'uEdge'].forEach(function(nm) { P.u[nm] = gl.getUniformLocation(P.prog, nm); });
+      ['uSize', 'uFA', 'uFB', 'uShift', 'uBow', 'uWave', 'uModel', 'uViewProj', 'uCam', 'uLight', 'uLightD0', 'uExposure', 'uQuiet', 'uQuietPad', 'uAspect', 'uEdge', 'uProc', 'uMessy', 'uMarks', 'uClean', 'uFind', 'uBack'].forEach(function(nm) { P.u[nm] = gl.getUniformLocation(P.prog, nm); });
       // the sheet: a fine grid so the folds bend smoothly
       var NX = 112, NY = 80, uv = new Float32Array((NX + 1) * (NY + 1) * 2), idx = new Uint16Array(NX * NY * 6), q = 0, k = 0;
       for (var j = 0; j <= NY; j++) for (var i = 0; i <= NX; i++) { uv[q++] = i / NX; uv[q++] = j / NY; }
@@ -8797,6 +9073,16 @@
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
       P.gl = gl; P.canvas = canvas; P.ok = true;
+      gl.useProgram(P.prog);
+      ['uMessy', 'uMarks', 'uClean', 'uFind', 'uBack'].forEach(function(nm, i) { gl.uniform1i(P.u[nm], i); });
+      // print the sheet once the page's fonts are in (nothing is drawn until then)
+      var faces = ['900 100px "Big Shoulders Display"', '800 100px "Big Shoulders Display"', '500 40px "JetBrains Mono"',
+                   '600 40px "JetBrains Mono"', '700 40px "JetBrains Mono"', 'italic 500 40px "Cormorant Garamond"'];
+      var fontsIn = (document.fonts && document.fonts.load) ? Promise.all(faces.map(function(f) { return document.fonts.load(f); })) : Promise.resolve();
+      fontsIn.catch(function() {}).then(function() {
+        try { paperPrint(); } catch (err) { P.ok = false; canvas.classList.add('is-off'); return; }
+        requestPaper();
+      });
       paperResize();
       P.keys = paperKeys();
       window.addEventListener('scroll', requestPaper, { passive: true });
