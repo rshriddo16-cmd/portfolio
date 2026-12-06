@@ -8837,9 +8837,9 @@
       'void main() {',
       '  vec2 p = aT0 * uW[0] + aT1 * uW[1] + aT2 * uW[2] + aT3 * uW[3] + aT4 * uW[4] + aT5 * uW[5] + aT6 * uW[6];',
       '  float ph = aSeed.x * 6.2831853;',
-      '  vec2 drift = vec2(sin(uTime * (0.35 + aSeed.y * 0.5) + ph), cos(uTime * (0.3 + aSeed.z * 0.5) + ph * 1.3)) * 0.0045;',
+      '  vec2 drift = vec2(sin(uTime * (0.35 + aSeed.y * 0.5) + ph), cos(uTime * (0.3 + aSeed.z * 0.5) + ph * 1.3)) * 0.0015;',
       '  vec2 sc = (aSeed.zw - 0.5) * vec2(0.6, 0.8) * uScatter + vec2(sin(ph + uTime * 0.8), cos(ph * 1.7 + uTime * 0.7)) * 0.06 * uScatter;',
-      '  p += drift * (1.0 + uVel * 4.0) + sc;',
+      '  p += drift * (1.0 + uVel * 1.5) + sc;',
       '  vec2 px = uBox.xy + vec2(p.x, 1.0 - p.y) * uBox.zw;',
       '  vec2 clip = px / uRes * 2.0 - 1.0;',
       '  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);',
@@ -8948,6 +8948,9 @@
       if (i0 === i1) tt = 0;
       var w = [0, 0, 0, 0, 0, 0, 0]; w[i0] += 1 - tt; w[i1] += tt;
       var scatter = Math.sin(Math.PI * tt);
+      F.scatter = scatter;
+      // v82: only Selected Work has the field; it arrives with the first chart and dissolves on the way out
+      var vis = w[1] + w[2] + w[3] + w[4];
       var ca = INK_STATE_INK[i0], cb = INK_STATE_INK[i1];
       var ink = [0, 1, 2].map(function(k) { return (ca[k] + (cb[k] - ca[k]) * tt) / 255; });
       var phone = F.W / F.dpr <= 720;
@@ -8956,13 +8959,21 @@
       var plateEl = document.getElementById('ledgerStage');
       var pr = plateEl ? plateEl.getBoundingClientRect() : null;
       var cssW = F.W / F.dpr;
+      var m = Math.max(0, Math.min(1, st)) * Math.max(0, Math.min(1, 5 - st));
+      m = m * m * (3 - 2 * m);
+      // v82: stacked layouts (tablet, phone) keep Selected Work clean; the plate fills the screen there
+      if (!(pr && pr.width && pr.left > cssW * 0.4)) vis *= 1 - m;
       if (pr && pr.width && pr.left > cssW * 0.4) {
         // side by side: in Selected Work the echo moves to the cylinder's half of the screen
-        var m = Math.max(0, Math.min(1, st)) * Math.max(0, Math.min(1, 5 - st));
-        m = m * m * (3 - 2 * m);
         var leftW = Math.max(F.W * 0.3, (pr.left - 40) * F.dpr - F.W * 0.03);
         bx[0] += (F.W * 0.03 - bx[0]) * m;
         bx[2] += (leftW - bx[2]) * m;
+      }
+      if (vis < 0.002) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, F.W, F.H);
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        return;
       }
       // the field fades out over the plate (tag, caption, chart) so the two never compete
       var chartEl = document.getElementById('ledgerStage') || document.getElementById('morphChart');
@@ -8992,7 +9003,7 @@
       }
       gl.useProgram(P.den.p);
       particleUniforms(P.den, 6);
-      gl.uniform1f(P.den.u.uAlpha, phone ? 0.075 : 0.05);
+      gl.uniform1f(P.den.u.uAlpha, (phone ? 0.075 : 0.05) * vis);
       gl.drawArrays(gl.POINTS, 0, F.drawN);
 
       // 2) the halftone screen over the whole background
@@ -9007,14 +9018,14 @@
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, F.tex);
       gl.uniform1i(P.half.u.uDen, 0);
       gl.uniform2f(P.half.u.uRes, F.W, F.H);
-      var cell = (phone ? 7 : 9) * F.dpr;
+      var cell = (phone ? 6 : 7) * F.dpr;
       gl.uniform1f(P.half.u.uCell, cell);
       gl.uniform1f(P.half.u.uTime, F.time);
       gl.uniform1f(P.half.u.uScrollN, window.scrollY * F.dpr * 0.4 * 0.09 / cell);
       gl.uniform1f(P.half.u.uVel, F.vel);
-      gl.uniform1f(P.half.u.uBase, 0.34);
-      gl.uniform1f(P.half.u.uGain, 0.17);
-      gl.uniform1f(P.half.u.uDenGain, 0.52);
+      gl.uniform1f(P.half.u.uBase, 0.0);
+      gl.uniform1f(P.half.u.uGain, 0.12);
+      gl.uniform1f(P.half.u.uDenGain, 0.42);
       gl.uniform3f(P.half.u.uInk, ink[0], ink[1], ink[2]);
       gl.uniform4f(P.half.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
       gl.uniform1f(P.half.u.uQuietPad, 28 * F.dpr);
@@ -9026,11 +9037,11 @@
       gl.vertexAttribPointer(0, 4, gl.FLOAT, false, stride, 0);
       for (var c = 1; c <= 7; c++) { gl.enableVertexAttribArray(c); gl.vertexAttribPointer(c, 2, gl.FLOAT, false, stride, (4 + (c - 1) * 2) * 4); }
       gl.useProgram(P.dot.p);
-      particleUniforms(P.dot, 1.8 * F.dpr);
+      particleUniforms(P.dot, 1.4 * F.dpr);
       gl.uniform3f(P.dot.u.uInk, ink[0], ink[1], ink[2]);
       gl.uniform4f(P.dot.u.uQuiet, quiet[0], quiet[1], quiet[2], quiet[3]);
       gl.uniform1f(P.dot.u.uQuietPad, 28 * F.dpr);
-      gl.uniform1f(P.dot.u.uAlpha, 0.32);
+      gl.uniform1f(P.dot.u.uAlpha, (0.06 + 0.3 * scatter) * vis);
       gl.drawArrays(gl.POINTS, 0, F.drawN);
     }
 
@@ -9044,6 +9055,7 @@
       if (!still) F.time += dt;
       var sy = window.scrollY, dv = Math.abs(sy - F.lastScroll);
       F.lastScroll = sy;
+      if (dv > 0.5) F.lastMove = now;
       F.vel += ((still ? 0 : Math.min(1, dv / 50)) - F.vel) * 0.1;
       var hidden = OPEN_PROJECT || document.documentElement.classList.contains('press-intro');
       if (!hidden) {
@@ -9055,7 +9067,8 @@
           if (F.frames === 120 && F.slowSum / 100 > 0.036) { F.degraded = true; F.drawN = Math.round(F.n / 2); inkResize(); }
         }
       }
-      if (!still) F.raf = requestAnimationFrame(inkFrame);
+      var settling = (now - (F.lastMove || 0)) < 1600 || F.vel > 0.02 || (F.scatter || 0) > 0.01;
+      if (!still && settling) F.raf = requestAnimationFrame(inkFrame);
     }
     function requestInkFrame() {
       if (INK_FIELD.ok && !INK_FIELD.raf) INK_FIELD.raf = requestAnimationFrame(inkFrame);
@@ -9104,10 +9117,11 @@
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       F.ok = true;
       F.lastScroll = window.scrollY;
+      F.lastMove = performance.now();
       inkResize();
       window.addEventListener('resize', inkResize);
       window.addEventListener('scroll', requestInkFrame, { passive: true });
-      new MutationObserver(function() { F.last = 0; requestInkFrame(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(function() { F.last = 0; F.lastMove = performance.now(); requestInkFrame(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       canvas.addEventListener('webglcontextlost', function(e) { e.preventDefault(); F.ok = false; canvas.classList.add('is-off'); });
       requestInkFrame();
     }
