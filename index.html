@@ -8610,7 +8610,14 @@
       var maxS = Math.max(1, document.documentElement.scrollHeight - vh);
       var side = !!(pr.w && pr.l > W * 0.4);
       PAPER.side = side;
-      function K(sv, mode, v) { return { s: sv, mode: mode, v: v }; }
+      function K(sv, mode, v, win, proc) { return { s: sv, mode: mode, v: v, win: win || null, proc: !!proc }; }
+      // v86: when each part of a move happens, as a share of the scroll between two stops:
+      // travel (x leads y), then settle (size, tilt, turn, spin), and the folds in their own window;
+      // 'flip' gives the turn about the sheet's own upright a later window of its own
+      function WIN(move, turn, fold, flip) {
+        var mx = [move[0], move[0] + (move[1] - move[0]) * 0.6];
+        return [mx, move, turn, turn, flip || turn, turn, fold, fold, fold, fold, null];
+      }
       // where the stage's parts sit once it is pinned under the header
       var stTop = hh, stH = stage.offsetHeight, plRelT = pr.t - st.t, plRelB = pr.b - st.t;
       var keys = [];
@@ -8639,15 +8646,18 @@
         sY = (stTop + Math.max(60, plRelT * 0.5)) / vh;
         sz = W < 560 ? [0.34, 0.42, 0.52, 0.64] : [0.24, 0.29, 0.35, 0.44];
       }
-      keys.push(K(sk[0], 'stage', [sx, sY, sz[0], -44, -6, 6, 0.12, 0, 0, 0, 1]));
-      keys.push(K(sk[1], 'stage', [sx, sY, sz[1], -38, 8, -4, 0, 1, 0, 0, 1]));
-      keys.push(K(sk[2], 'stage', [sx, sY, sz[2], -38, -6, 5, 0, 1, 1, 0, 1]));
-      keys.push(K(sk[3], 'stage', [sx, sY, sz[3], -38, 6, -5, 0, 1, 1, 1, 1]));
+      // leaving the intro: cleaned where it lies first, then it travels to the gutter
+      keys.push(K(sk[0], 'stage', [sx, sY, sz[0], -44, -6, 6, 0.12, 0, 0, 0, 1], WIN([0.42, 0.95], [0.42, 0.95], [0.42, 0.95]), true));
+      // between projects: the fold first, then it settles (a little larger, a new angle)
+      var PW = WIN([0, 1], [0.56, 0.9], [0.12, 0.66]);
+      keys.push(K(sk[1], 'stage', [sx, sY, sz[1], -38, 8, -4, 0, 1, 0, 0, 1], PW));
+      keys.push(K(sk[2], 'stage', [sx, sY, sz[2], -38, -6, 5, 0, 1, 1, 0, 1], PW));
+      keys.push(K(sk[3], 'stage', [sx, sY, sz[3], -38, 6, -5, 0, 1, 1, 1, 1], PW));
       // 6. Toolkit: under the About me paragraph
       var ac = rect(aboutCol), ap = rect(aboutP);
       var aS = Math.min(maxS - 60, Math.max(sk[3] + 240, rect(document.getElementById('about')).t - hh));
       var aboutGap = ac.b - ap.b;
-      if (aS > sk[3] + 200 && aboutGap > 140) keys.push(K(aS, 'page', [(ac.l + ac.r) / 2 / W, (ap.b + aboutGap * 0.5 - aS) / vh, Math.min(sz[3] * W, ac.w * 1.4) / W, -38, -10, 9, 0, 1, 1, 1, 1]));
+      if (aS > sk[3] + 200 && aboutGap > 140) keys.push(K(aS, 'page', [(ac.l + ac.r) / 2 / W, (ap.b + aboutGap * 0.5 - aS) / vh, Math.min(sz[3] * W, ac.w * 1.4) / W, -38, -10, 9, 0, 1, 1, 1, 1], WIN([0.12, 0.88], [0.12, 0.88], [0.12, 0.88])));
       // 7. Contact: a small folded card above the contact rows
       var cr = rect(cRight), cw = rect(cRow), cGap = cw.t - cr.t;
       var cx = (cr.l + cr.r) / 2, cy = cr.t + cGap * 0.55, cS = maxS, cSize = Math.min(sz[3], 2.4 * cGap / W);
@@ -8658,7 +8668,8 @@
       }
       cS = Math.max(cS, keys[keys.length - 1].s + 80);
       // turned over: the bottom panel of the folded sheet is the calling card
-      keys.push(K(cS, 'page', [cx / W, (cy - cS) / vh, cSize, -36, 184, -7, 0, 1, 1, 1, 1]));
+      // it arrives face up, then turns over where it lies
+      keys.push(K(cS, 'page', [cx / W, (cy - cS) / vh, cSize, -36, 184, -7, 0, 1, 1, 1, 1], WIN([0.06, 0.58], [0.06, 0.58], [0.06, 0.58], [0.6, 0.94])));
       return keys;
     }
     // how far a pose's anchor has scrolled away since its own stop
@@ -8669,6 +8680,7 @@
       }
       return sy - k.s;
     }
+    function paperEase(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
     function paperPose(sy) {
       var K = PAPER.keys, vh = window.innerHeight;
       if (!K.length) return null;
@@ -8676,14 +8688,17 @@
       if (sy <= K[0].s) return at(K[0]);
       for (var i = 0; i < K.length - 1; i++) {
         if (sy <= K[i + 1].s) {
-          var t = (sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s);
-          t = Math.max(0, Math.min(1, (t - 0.12) / 0.76));
-          t = t * t * (3 - 2 * t);
-          var tx = Math.max(0, Math.min(1, ((sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s) - 0.06) / 0.5));
-          tx = tx * tx * (3 - 2 * tx);
+          var r = Math.max(0, Math.min(1, (sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s)));
+          var win = K[i + 1].win || [[0.06, 0.56], [0.12, 0.88]];
           var A = at(K[i]), B = at(K[i + 1]);
-          var tr = Math.max(0, Math.min(1, (sy - K[i].s) / Math.max(1, K[i + 1].s - K[i].s)));
-          return A.map(function(a, j) { return a + (B[j] - a) * (j === 0 ? tx : j === 10 ? tr : t); });
+          return A.map(function(a, j) {
+            var w = win[j] || win[1], f;
+            if (j === 10) {
+              // collect -> clean while it rests in the intro; the find lands as it arrives
+              f = K[i + 1].proc ? 0.85 * paperEase(r / 0.5) + 0.15 * paperEase((r - 0.88) / 0.12) : r;
+            } else f = paperEase((r - w[0]) / Math.max(0.0001, w[1] - w[0]));
+            return a + (B[j] - a) * f;
+          });
         }
       }
       return at(K[K.length - 1]);
@@ -8715,11 +8730,14 @@
         0, 0, 1, 0,
         w / 4, 0, 0, 1
       ]);
+      // v86: a fold in progress rolls the paper over a wide curve, and only tightens into a
+      // crease as it lands (the roll peaks halfway), so a flap never swings over like a board
+      var roll1 = Math.sin(Math.PI * s1) * 0.2 * (w / 2), roll2 = Math.sin(Math.PI * s2) * 0.2 * (h / 2), roll3 = Math.sin(Math.PI * s3) * 0.2 * (w / 4);
       var FB = new Float32Array([
         bc[0], bc[1], curl * 0.9, 0.09 * w,
-        -1, 0, th1, r,
-        0, 1, th2, 3 * r + lift1 * 1.05,
-        -1, 0, th3, 7 * r + lift2 * 1.05
+        -1, 0, th1, r + roll1,
+        0, 1, th2, 3 * r + lift1 * 1.05 + roll2,
+        -1, 0, th3, 7 * r + lift2 * 1.05 + roll3
       ]);
       // keep the folded shape centred on its spot
       var shift = [w / 4 * s1 + w / 8 * s3, -h / 4 * s2];
