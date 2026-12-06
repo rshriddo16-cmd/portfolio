@@ -5006,6 +5006,37 @@
     }
 
     /* =================================================================
+       v79 HALFTONE PRINTING + REVERSED HEADLINE
+       ================================================================= */
+    /* dashboard bars printed through a halftone screen: ink dots, a lighter tint between them */
+    .ibar-fill,
+    .m-bar-cases,
+    .m-bar-rain {
+      background-image: radial-gradient(circle, rgba(21, 20, 19, 0) 0 0.85px, rgba(21, 20, 19, 0.36) 1.35px) !important;
+      background-size: 3px 3px !important;
+    }
+    /* the big contact headline in halftone cream, with one line reversed out of a cream band */
+    .contact-headline {
+      background: radial-gradient(circle, #F9E8AC 0 1.1px, rgba(249, 232, 172, 0.6) 1.6px) 0 0 / 3.4px 3.4px;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+    .contact-headline span {
+      display: inline-block;
+      margin-top: 0.06em;
+      padding: 0.05em 0.14em 0.01em;
+      background: #F9E8AC;
+      color: #151413;
+      -webkit-text-fill-color: #151413;
+    }
+    .contact-headline span::selection {
+      background: #912925;
+      -webkit-text-fill-color: #F9E8AC;
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -7149,7 +7180,7 @@
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        showToast('DOWNLOADING CV (PDF • 239 KB)...');
+        showToast('DOWNLOADING CV (PDF • 245 KB)...');
       } catch (err) {
         window.open(LINKS.cvDriveView, '_blank');
       }
@@ -8695,7 +8726,12 @@
       var defs = document.createElementNS(NS, 'defs');
       defs.innerHTML = '<pattern id="mcHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
         '<rect width="5" height="5" fill="rgba(249,232,172,0.04)"/>' +
-        '<line x1="0.8" y1="0" x2="0.8" y2="5" stroke="rgba(249,232,172,0.2)" stroke-width="1.3"/></pattern>';
+        '<line x1="0.8" y1="0" x2="0.8" y2="5" stroke="rgba(249,232,172,0.2)" stroke-width="1.3"/></pattern>' +
+        // v79: halftone screen, solid ink dots on a lighter tint, set at 45° like a print screen
+        '<pattern id="mcDots" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+        '<rect width="2.6" height="2.6" fill="#ababab"/><circle cx="1.3" cy="1.3" r="0.95" fill="#ffffff"/></pattern>' +
+        '<mask id="mcScreen" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="180">' +
+        '<rect x="0" y="0" width="300" height="180" fill="url(#mcDots)"/></mask>';
       svg.appendChild(defs);
       var tracksG = document.createElementNS(NS, 'g');
       tracksG.setAttribute('class', 'mc-tracks');
@@ -8708,6 +8744,8 @@
       }
       svg.appendChild(tracksG);
       var barsG = document.createElementNS(NS, 'g');
+      barsG.setAttribute('class', 'mc-bars');
+      barsG.setAttribute('mask', 'url(#mcScreen)');
       for (var i = 0; i < 12; i++) {
         var r = document.createElementNS(NS, 'rect');
         r.setAttribute('class', 'mc-bar');
