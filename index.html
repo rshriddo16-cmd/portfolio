@@ -5037,6 +5037,108 @@
     }
 
     /* =================================================================
+       v80 DATA TRACE DOWN THE PAGE + PRESS SHEET MARKS
+       One faint line drawn from the four datasets prints itself down
+       the page as you scroll; crop marks, registration crosshairs and a
+       margin rule sit in the margins. Drawn with "lighten", so the line
+       only shows on bare paper and disappears under type.
+       ================================================================= */
+    .page-trace {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+      overflow: visible;
+      mix-blend-mode: lighten;
+      opacity: 1;
+      transition: opacity 0.8s ease;
+    }
+    html.press-intro .page-trace,
+    html.press-intro .press-rule {
+      opacity: 0;
+      transition: none;
+    }
+    .page-trace .pt-ghost path {
+      fill: none;
+      stroke: #F9E8AC;
+      stroke-opacity: 0.07;
+      stroke-width: 1;
+      stroke-dasharray: 2 5;
+    }
+    .page-trace .pt-ink path {
+      fill: none;
+      stroke: var(--pt-c, #F9E8AC);
+      stroke-opacity: 0.5;
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+    }
+    .page-trace .pt-ink text {
+      fill: var(--pt-c, #F9E8AC);
+      fill-opacity: 0.6;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .page-trace .pt-arm {
+      stroke: var(--pt-c, #F9E8AC);
+      stroke-opacity: 0.22;
+      stroke-width: 1;
+    }
+    .page-trace .pt-nib {
+      fill: var(--pt-c, #F9E8AC);
+      fill-opacity: 0.9;
+    }
+    .page-trace .pt-crop {
+      stroke: #F9E8AC;
+      stroke-opacity: 0.32;
+      stroke-width: 1;
+    }
+    .page-trace .pt-reg circle,
+    .page-trace .pt-reg path {
+      fill: none;
+      stroke-width: 1;
+    }
+    .page-trace .pt-reg .pt-reg-a circle,
+    .page-trace .pt-reg .pt-reg-a path {
+      stroke: #F9E8AC;
+      stroke-opacity: 0.4;
+    }
+    .page-trace .pt-reg .pt-reg-b path {
+      stroke: #CC4B3B;
+      stroke-opacity: 0.75;
+    }
+    .press-rule {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: var(--pb-h);
+      width: 10px;
+      z-index: 3;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(to bottom, rgba(249, 232, 172, 0.3) 0 1px, transparent 1px 120px) right 0 top var(--rule-y, 0px) / 10px 120px repeat-y,
+        repeating-linear-gradient(to bottom, rgba(249, 232, 172, 0.16) 0 1px, transparent 1px 24px) right 0 top var(--rule-y, 0px) / 5px 24px repeat-y;
+      transition: opacity 0.8s ease;
+    }
+    html.motion-off .page-trace .pt-nib,
+    html.motion-off .page-trace .pt-arm {
+      display: none;
+    }
+    .page-trace.is-margin .pt-ink text {
+      display: none;
+    }
+    @media (max-width: 720px) {
+      .press-rule {
+        width: 6px;
+        background-size: 6px 120px, 3px 24px;
+      }
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -5901,6 +6003,19 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
+  <!-- v80: data trace down the page + press sheet marks (drawn by initPageTrace) -->
+  <svg id="pageTrace" class="page-trace" aria-hidden="true" focusable="false">
+    <defs><clipPath id="ptClip" clipPathUnits="userSpaceOnUse"><rect id="ptClipRect" x="-10" y="0" width="100000" height="0"/></clipPath></defs>
+    <g id="ptDoc">
+      <g class="pt-ghost"></g>
+      <g class="pt-ink" clip-path="url(#ptClip)"></g>
+      <g class="pt-marks"></g>
+      <line class="pt-arm" x1="0" y1="0" x2="0" y2="0"/>
+      <circle class="pt-nib" cx="0" cy="0" r="3"/>
+    </g>
+  </svg>
+  <div class="press-rule" aria-hidden="true"></div>
+
   <main id="main-content" class="page-shell">
 
     <!-- =================================================================
@@ -8389,6 +8504,232 @@
       frame(performance.now());
       requestAnimationFrame(frame);
     })();
+
+    // =================================================================
+    // v80 DATA TRACE + PRESS SHEET MARKS
+    // The line's axis runs down the left margin; each stretch plots one
+    // dataset sideways from it, placed so a project's data is under the
+    // pen while that project is centred on the cylinder.
+    // =================================================================
+    var PAGE_TRACE = { built: false, pts: [], startY: 0, endY: 0, stretches: [], marks: [], raf: 0, layoutTimer: 0, W: 0, base: 0 };
+    var PT_INK = { cream: '#F9E8AC', transit: '#CC4B3B', climalert: '#A39A45', tourmate: '#F9E8AC', airline: '#7E9BB0' };
+    var PT_DATA = {
+      transit: { label: 'PLATE 01 · SURVEY SCORES / 5', vals: [3.60, 3.55, 3.50, 2.90, 1.57], max: 5 },
+      climalert: { label: 'PLATE 02 · DENGUE CASES BY MONTH', vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133], max: 2890 },
+      tourmate: { label: 'PLATE 03 · MARKET SIZE, BDT M', vals: [150, 75, 2.25], max: 150 },
+      airline: { label: 'PLATE 04 · SERVICE LINK TO SATISFACTION (r)', vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28], max: 0.5 },
+      tools: { label: 'TOOLKIT · PROJECTS PER TOOL / 4', vals: [2, 1, 1, 2, 3], max: 4 }
+    };
+
+    function ptDocTop(el) { return el ? el.getBoundingClientRect().top + window.scrollY : 0; }
+    function ptHeadY() { return window.scrollY + window.innerHeight * 0.62; }
+
+    // x as a smooth function of y through the control points (cubic Hermite, Catmull-Rom tangents)
+    function ptXAt(y) {
+      var P = PAGE_TRACE.pts, n = P.length;
+      if (!n) return 0;
+      if (y <= P[0].y) return P[0].x;
+      if (y >= P[n - 1].y) return P[n - 1].x;
+      var lo = 0, hi = n - 1;
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (P[mid].y <= y) lo = mid; else hi = mid; }
+      var a = P[lo], b = P[hi], h = b.y - a.y;
+      if (h <= 0) return b.x;
+      function tan(k) {
+        if (k <= 0 || k >= n - 1) return 0;
+        return (P[k + 1].x - P[k - 1].x) / (P[k + 1].y - P[k - 1].y);
+      }
+      var t = (y - a.y) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * a.x + (t3 - 2 * t2 + t) * h * tan(lo) + (-2 * t3 + 3 * t2) * b.x + (t3 - t2) * h * tan(hi);
+    }
+    function ptInkAt(y) {
+      var S = PAGE_TRACE.stretches;
+      for (var i = S.length - 1; i >= 0; i--) if (y >= S[i].y0) return S[i].ink;
+      return PT_INK.cream;
+    }
+
+    function layoutPageTrace() {
+      var svg = document.getElementById('pageTrace');
+      var hero = document.getElementById('hero');
+      var track = document.getElementById('saScrollTrack');
+      var stage = document.getElementById('saStickyStage');
+      var about = document.getElementById('about');
+      var contact = document.getElementById('contact');
+      if (!svg || !hero || !track || !stage || !about || !contact) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var W = document.documentElement.clientWidth, vh = window.innerHeight;
+      var phone = W <= 720;
+      var base = phone ? 9 : Math.max(14, Math.min(22, W * 0.013));
+      var span = W * (phone ? 0.78 : 0.86);
+      // side by side (desktop): keep the trace in the cylinder's column so it never crosses the plate chart
+      var plateEl = document.getElementById('ledgerStage');
+      var plateLeft = plateEl ? plateEl.getBoundingClientRect().left : W;
+      var sideBySide = plateLeft > W * 0.4;
+      if (sideBySide) span = Math.min(span, plateLeft - base - 56);
+      else {
+        // stacked (tablet, phone): the trace stays in the left margin, clear of the type and charts
+        base = 4;
+        span = Math.max(8, Math.min(26, plateLeft - base - 8));
+      }
+      svg.classList.toggle('is-margin', !sideBySide);
+      PAGE_TRACE.W = W; PAGE_TRACE.base = base;
+
+      var heroTop = ptDocTop(hero), heroH = hero.offsetHeight;
+      var T = ptDocTop(track), H = track.offsetHeight;
+      var hh = headerHeightPx();
+      var R = Math.max(1, H - stage.offsetHeight);
+      var aboutTop = ptDocTop(about), contactTop = ptDocTop(contact);
+      var maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      var endY = Math.min(contactTop + contact.offsetHeight - 24, maxScroll + vh * 0.62);
+
+      // where the pen is while each project is centred
+      var heads = [0, 1, 2, 3].map(function(k) { return T - hh + R * k / 3 + vh * 0.62; });
+      var bounds = [T, (heads[0] + heads[1]) / 2, (heads[1] + heads[2]) / 2, (heads[2] + heads[3]) / 2, T + H];
+
+      var stretches = [];
+      stretches.push({ key: 'intro', y0: heroTop + heroH * 0.55, y1: T, ink: PT_INK.cream, label: 'PRESS RUN · FOUR DATASETS' });
+      LEDGER_ORDER.forEach(function(key, k) {
+        // the dataset is printed on the way in and finishes as the project reaches the centre
+        var c = heads[k];
+        stretches.push({ key: key, y0: bounds[k], y1: bounds[k + 1], ink: PT_INK[key], label: PT_DATA[key].label,
+                         d0: Math.max(bounds[k] + 22, c - (c - bounds[k]) * 0.82), d1: Math.min(bounds[k + 1] - 12, c - 6), data: PT_DATA[key] });
+      });
+      var tools = { key: 'tools', y0: aboutTop, y1: contactTop, ink: PT_INK.cream, label: PT_DATA.tools.label, data: PT_DATA.tools };
+      tools.d0 = aboutTop + (contactTop - aboutTop) * 0.2; tools.d1 = aboutTop + (contactTop - aboutTop) * 0.8;
+      // the stretch from the end of Selected Work to Toolkit is a plain lead
+      stretches.push({ key: 'lead', y0: T + H, y1: aboutTop, ink: PT_INK.cream });
+      stretches.push(tools);
+      stretches.push({ key: 'contact', y0: contactTop, y1: Math.max(contactTop + 1, endY), ink: PT_INK.cream, label: 'END OF SHEET' });
+
+      var pts = [];
+      stretches.forEach(function(st) {
+        if (st.y1 <= st.y0) return;
+        pts.push({ x: base, y: st.y0 });
+        if (st.data) {
+          var n = st.data.vals.length, d0 = st.d0, d1 = st.d1;
+          if (d1 - d0 < n * 6) { d0 = st.y0 + 8; d1 = st.y1 - 8; }
+          st.data.vals.forEach(function(v, i) {
+            var y = n === 1 ? (d0 + d1) / 2 : d0 + (d1 - d0) * i / (n - 1);
+            pts.push({ x: base + Math.max(0, Math.min(1, v / st.data.max)) * span, y: y });
+          });
+        }
+      });
+      var last = stretches[stretches.length - 1];
+      pts.push({ x: base, y: last.y1 });
+      pts.sort(function(a, b) { return a.y - b.y; });
+      var clean = [];
+      pts.forEach(function(q) { if (!clean.length || q.y - clean[clean.length - 1].y > 0.5) clean.push(q); });
+      PAGE_TRACE.pts = clean;
+      PAGE_TRACE.startY = clean.length ? clean[0].y : 0;
+      PAGE_TRACE.endY = clean.length ? clean[clean.length - 1].y : 0;
+      PAGE_TRACE.stretches = stretches;
+
+      function pathFor(y0, y1) {
+        var d = '', step = 4;
+        for (var y = y0; y < y1; y += step) d += (d ? 'L' : 'M') + ptXAt(y).toFixed(1) + ',' + y.toFixed(1);
+        d += 'L' + ptXAt(y1).toFixed(1) + ',' + y1.toFixed(1);
+        return d;
+      }
+      var ghost = svg.querySelector('.pt-ghost'), ink = svg.querySelector('.pt-ink'), marks = svg.querySelector('.pt-marks');
+      ghost.innerHTML = ''; ink.innerHTML = ''; marks.innerHTML = '';
+      var gp = document.createElementNS(NS, 'path');
+      gp.setAttribute('d', pathFor(PAGE_TRACE.startY, PAGE_TRACE.endY));
+      ghost.appendChild(gp);
+      stretches.forEach(function(st) {
+        if (st.y1 <= st.y0) return;
+        var g = document.createElementNS(NS, 'g');
+        g.style.setProperty('--pt-c', st.ink);
+        var pth = document.createElementNS(NS, 'path');
+        pth.setAttribute('d', pathFor(st.y0, st.y1));
+        g.appendChild(pth);
+        if (st.label) {
+          var t = document.createElementNS(NS, 'text');
+          t.setAttribute('x', (base + 9).toFixed(1));
+          t.setAttribute('y', (st.y0 + 16).toFixed(1));
+          t.textContent = st.label;
+          g.appendChild(t);
+        }
+        ink.appendChild(g);
+      });
+
+      // press sheet marks at each section join: trim lines in both margins, a registration crosshair on the right
+      var joins = [T, aboutTop, contactTop];
+      PAGE_TRACE.marks = [];
+      joins.forEach(function(y) {
+        var crop = document.createElementNS(NS, 'path');
+        crop.setAttribute('class', 'pt-crop');
+        crop.setAttribute('d', 'M0,' + y.toFixed(1) + ' H' + (phone ? 6 : 12) + ' M' + (W - (phone ? 6 : 12)) + ',' + y.toFixed(1) + ' H' + W);
+        marks.appendChild(crop);
+        var reg = document.createElementNS(NS, 'g');
+        reg.setAttribute('class', 'pt-reg');
+        var cx = W - (phone ? 13 : 24), r = phone ? 3.5 : 5, arm = phone ? 6 : 9;
+        reg.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + y.toFixed(1) + ')');
+        var cross = 'M' + (-arm) + ',0 H' + arm + ' M0,' + (-arm) + ' V' + arm;
+        reg.innerHTML = '<g class="pt-reg-a"><circle r="' + r + '"/><path d="' + cross + '"/></g><g class="pt-reg-b"><path d="' + cross + '"/></g>';
+        marks.appendChild(reg);
+        PAGE_TRACE.marks.push({ y: y, b: reg.querySelector('.pt-reg-b') });
+      });
+      PAGE_TRACE.built = true;
+      updatePageTrace();
+    }
+
+    function updatePageTrace() {
+      PAGE_TRACE.raf = 0;
+      if (!PAGE_TRACE.built) return;
+      var sy = window.scrollY, vh = window.innerHeight;
+      var still = prefersReducedMotion();
+      var doc = document.getElementById('ptDoc');
+      if (doc) doc.setAttribute('transform', 'translate(0 ' + (-sy).toFixed(1) + ')');
+      var head = still ? PAGE_TRACE.endY : Math.max(PAGE_TRACE.startY, Math.min(PAGE_TRACE.endY, ptHeadY()));
+      var clip = document.getElementById('ptClipRect');
+      if (clip) clip.setAttribute('height', Math.max(0, head + 1).toFixed(1));
+      var svg = document.getElementById('pageTrace');
+      var nib = svg && svg.querySelector('.pt-nib'), armEl = svg && svg.querySelector('.pt-arm');
+      var on = !still && ptHeadY() >= PAGE_TRACE.startY;
+      if (nib && armEl) {
+        var x = ptXAt(head), c = ptInkAt(head);
+        nib.style.display = on ? '' : 'none';
+        armEl.style.display = on ? '' : 'none';
+        nib.setAttribute('cx', x.toFixed(1)); nib.setAttribute('cy', head.toFixed(1));
+        armEl.setAttribute('x1', PAGE_TRACE.base.toFixed(1)); armEl.setAttribute('x2', x.toFixed(1));
+        armEl.setAttribute('y1', head.toFixed(1)); armEl.setAttribute('y2', head.toFixed(1));
+        nib.style.setProperty('--pt-c', c);
+        armEl.style.setProperty('--pt-c', c);
+      }
+      // crosshairs: the red plate drifts off register away from the middle of the screen and locks in at it
+      PAGE_TRACE.marks.forEach(function(m) {
+        var d = still ? 0 : (m.y - sy - vh / 2) / vh;
+        d = Math.max(-1, Math.min(1, d));
+        var lock = Math.abs(d) < 0.08 ? 0 : d;
+        m.b.setAttribute('transform', 'translate(' + (lock * 7).toFixed(2) + ' ' + (-lock * 4).toFixed(2) + ')');
+      });
+      // margin rule scrolls a little slower than the page
+      var rule = document.querySelector('.press-rule');
+      if (rule) rule.style.setProperty('--rule-y', (still ? 0 : -(sy * 0.82) % 120).toFixed(1) + 'px');
+    }
+    function requestPageTrace() {
+      if (!PAGE_TRACE.raf) PAGE_TRACE.raf = requestAnimationFrame(updatePageTrace);
+    }
+    function scheduleTraceLayout() {
+      clearTimeout(PAGE_TRACE.layoutTimer);
+      PAGE_TRACE.layoutTimer = setTimeout(layoutPageTrace, 160);
+    }
+    function initPageTrace() {
+      if (!document.getElementById('pageTrace')) return;
+      layoutPageTrace();
+      window.addEventListener('scroll', requestPageTrace, { passive: true });
+      window.addEventListener('resize', scheduleTraceLayout);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleTraceLayout);
+      if (window.ResizeObserver) {
+        var main = document.getElementById('main-content');
+        var lastH = 0;
+        new ResizeObserver(function() {
+          var h = document.documentElement.scrollHeight;
+          if (Math.abs(h - lastH) > 2) { lastH = h; scheduleTraceLayout(); }
+        }).observe(main);
+      }
+      // Motion switch and the end of the press run both change how the trace is drawn
+      new MutationObserver(requestPageTrace).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    }
 
     // v52: brick sightline from the centred title across the gutter to the highlighted bar
     function updateSightline() {
@@ -11153,6 +11494,7 @@
       initScrollRevealChoreography();
       initScrollyObserver();
       updateScrollProgress();
+      initPageTrace();
     });
   </script>
 </body>
