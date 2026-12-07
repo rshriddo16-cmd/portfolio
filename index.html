@@ -12829,6 +12829,48 @@
       ]
     };
     var PROOF_LB = { open: false, proj: 'transit', idx: 0, duotone: true };
+    var PROOF_BASE = (function() {
+      var p = (window.location && window.location.pathname) ? window.location.pathname : '';
+      if (p.indexOf('/github-publish/') < 0 && (window.location.protocol === 'file:' || /Reshad_Hriddo_Portfolio_v\d+\.html$/i.test(p))) {
+        return 'github-publish/';
+      }
+      return '';
+    })();
+
+    function resolvePlateSrc(rel) {
+      if (!rel || /^https?:\/\//i.test(rel) || rel.indexOf('github-publish/') === 0) return rel;
+      return PROOF_BASE + rel;
+    }
+
+    function attachPlateFallback(img, rel) {
+      if (!img) return;
+      img.setAttribute('data-plate-rel', rel);
+      img.onerror = function() {
+        var step = Number(img.getAttribute('data-fb-step') || '0');
+        var baseRel = img.getAttribute('data-plate-rel') || rel;
+        var tries = [
+          'github-publish/' + baseRel,
+          baseRel,
+          'https://rshriddo16-cmd.github.io/portfolio/' + baseRel
+        ];
+        if (step >= tries.length) { img.onerror = null; return; }
+        img.setAttribute('data-fb-step', String(step + 1));
+        if (img.getAttribute('src') === tries[step]) {
+          img.onerror();
+          return;
+        }
+        img.src = tries[step];
+      };
+    }
+
+    (function initProofPlateImages() {
+      document.querySelectorAll('img.proof-img[src^="assets/plates/"]').forEach(function(img) {
+        var rel = img.getAttribute('src');
+        attachPlateFallback(img, rel);
+        var resolved = resolvePlateSrc(rel);
+        if (resolved !== rel) img.src = resolved;
+      });
+    })();
 
     function updateLedgerSpecimen(proj) {
       var list = PROOF_PLATES[proj];
@@ -12837,9 +12879,12 @@
       var btn = document.getElementById('ledgerSpecimen');
       if (!list || !list[0] || !img) return;
       var f = list[0];
-      if (img.getAttribute('src') !== f.src) {
+      var targetSrc = resolvePlateSrc(f.src);
+      if (img.getAttribute('src') !== targetSrc) {
+        img.setAttribute('data-fb-step', '0');
+        attachPlateFallback(img, f.src);
         img.style.opacity = '0.35';
-        img.src = f.src;
+        img.src = targetSrc;
         img.alt = f.title;
         requestAnimationFrame(function() { img.style.opacity = '1'; });
       }
@@ -12865,7 +12910,9 @@
       if (heading) heading.textContent = f.title;
       if (counter) counter.textContent = '0' + (PROOF_LB.idx + 1) + ' / 0' + list.length;
       if (img) {
-        img.src = f.src;
+        img.setAttribute('data-fb-step', '0');
+        attachPlateFallback(img, f.src);
+        img.src = resolvePlateSrc(f.src);
         img.alt = f.title;
         var useDuo = !f.isUi && PROOF_LB.duotone;
         img.className = 'proof-img ' + (f.isUi ? 'is-ui-proof' : (useDuo ? 'is-duotone' : ''));
