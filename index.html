@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=67" />
   <meta name="twitter:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories." />
   <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
-  <meta name="theme-color" content="#151413" />
+  <meta name="theme-color" content="#0C1118" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231F1B16'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%238B2E1F'/%3E%3Ctext x='34' y='52' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='30' fill='%23F7F3ED'%3ER%3C/text%3E%3C/svg%3E" />
   <script>
@@ -42,16 +42,16 @@
   </script>
   <style>
     :root {
-      --bg-ivory: #151413;
-      --bg-stone: #1E1C19;
-      --bg-stone-deep: #28251F;
+      --bg-ivory: #0C1118;
+      --bg-stone: #121A24;
+      --bg-stone-deep: #182330;
       --ink: #F9E8AC;
       --ink-soft: #E2D39C;
       --ink-muted: #A89D78;
-      --panel-bg: #1C1A17;
-      --panel-sub: #25221E;
-      --panel-sub-hover: #2E2A25;
-      --panel-border: #3D3830;
+      --panel-bg: #101720;
+      --panel-sub: #16202C;
+      --panel-sub-hover: #1D2A3A;
+      --panel-border: #2B3B4E;
       --coral: #CC4B3B;
       --coral-dark: #B23A2D;
       --yellow: #A39A45;
@@ -128,14 +128,9 @@
       min-height: 100vh;
     }
 
-    /* Restrained Paper Grain Overlay */
+    /* Restrained Paper Grain Overlay (superseded by v99 woven cotton-rag) */
     .paper-grain {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9990;
-      opacity: 0.035;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+      display: none;
     }
 
     /* Visible Keyboard Focus States */
@@ -3481,24 +3476,12 @@
       align-items: center;
       min-width: 0;
       overflow: hidden;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 13%, #000 87%, transparent 100%);
     }
     .sa-drum::before,
     .sa-drum::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 54px;
-      pointer-events: none;
-      z-index: 6;
-    }
-    .sa-drum::before {
-      top: 0;
-      background: linear-gradient(to bottom, var(--bg-ivory) 10%, rgba(21, 20, 19, 0));
-    }
-    .sa-drum::after {
-      bottom: 0;
-      background: linear-gradient(to top, var(--bg-ivory) 10%, rgba(21, 20, 19, 0));
+      display: none;
     }
     .sa-sight {
       position: absolute;
@@ -3791,7 +3774,7 @@
     .mc-lbl-hi { fill: #CC4B3B; font-weight: 700; }
     .mc-key { fill: #A89D78; font-family: var(--font-mono); font-size: 7px; font-weight: 600; letter-spacing: 0.06em; }
     .mc-note { fill: #9A8F6C; font-family: var(--font-mono); font-size: 7.4px; font-weight: 600; }
-    .mc-dot { fill: #151413; stroke: #A39A45; stroke-width: 1.4; }
+    .mc-dot { fill: #0C1118; stroke: #A39A45; stroke-width: 1.4; }
     @media (max-width: 720px) {
       #selected-work .sa-plate,
       #selected-work .sa-plate:hover {
@@ -3867,12 +3850,12 @@
       transition: fill 0.32s ease, stroke 0.32s ease;
     }
     .sa-sightline .sl-end {
-      fill: #151413;
+      fill: #0C1118;
       stroke: var(--plate-ink, #CC4B3B);
       stroke-width: 1.2;
     }
     .sa-sightline .sl-tag-bg {
-      fill: #151413;
+      fill: #0C1118;
       stroke: var(--plate-ink, #CC4B3B);
       stroke-opacity: 0.42;
       stroke-width: 0.75;
@@ -3951,7 +3934,7 @@
       opacity: 0.55;
     }
     .mc-tag-bg {
-      fill: #151413;
+      fill: #0C1118;
       stroke: #F9E8AC;
       stroke-width: 0.5;
     }
@@ -4124,22 +4107,113 @@
       #ledgerDrum .sa-title.sa-ink { display: none; }
     }
     /* =================================================================
-       v67 PRINT PALETTE: near-black stock #151413, cream ink #F9E8AC,
-       red #912925 (lifted to #CC4B3B for text and thin lines), olive #6A621C,
-       and a fine paper grain over everything
+       v67 + v99 CHIAROSCURO MIDNIGHT-INDIGO & WOVEN COTTON-RAG SURFACE:
+       deep Prussian-slate ground (#0C1118 -> #141E2B) with asymmetric
+       gallery lighting, laid cotton-rag fibers, and burnished vignette
        ================================================================= */
     :root {
       color-scheme: dark;
     }
+    body {
+      background-color: #0C1118;
+      background-image:
+        radial-gradient(ellipse 74% 58% at 24% 18%, rgba(40, 62, 92, 0.34) 0%, transparent 66%),
+        radial-gradient(ellipse 56% 52% at 84% 76%, rgba(249, 232, 172, 0.032) 0%, transparent 68%),
+        linear-gradient(165deg, #0E151F 0%, #0B1017 52%, #090D13 100%);
+      background-attachment: fixed;
+    }
+    /* Make major section shells transparent/luminous so chiaroscuro light & woven rag breathe through */
+    .hero-section,
+    .hero-clean-shell,
+    .hero-main-grid,
+    .hero-context-col,
+    .hero-kicker-bar,
+    .about-section,
+    .contact-section {
+      background-color: transparent !important;
+    }
+    .hero-main-grid {
+      background:
+        radial-gradient(ellipse 68% 64% at 22% 34%, rgba(44, 70, 104, 0.28) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 48% at 78% 28%, rgba(204, 75, 59, 0.055) 0%, transparent 65%) !important;
+    }
+    .ledger-grid.sa-sticky-stage {
+      background:
+        radial-gradient(ellipse 64% 62% at 34% 52%, rgba(36, 56, 84, 0.28) 0%, transparent 68%),
+        radial-gradient(ellipse 50% 54% at 82% 46%, rgba(18, 28, 42, 0.45) 0%, transparent 72%),
+        linear-gradient(180deg, #0D131C 0%, #0A0F16 100%);
+      transition: background 0.6s ease;
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="transit"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 28% 54%, rgba(145, 41, 37, 0.14) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(36, 56, 84, 0.28) 0%, transparent 70%),
+        linear-gradient(180deg, #0D131C 0%, #0A0F16 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="climalert"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 30% 54%, rgba(106, 98, 28, 0.14) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(36, 56, 84, 0.28) 0%, transparent 70%),
+        linear-gradient(180deg, #0D131C 0%, #0A0F16 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="tourmate"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 30% 54%, rgba(249, 232, 172, 0.06) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(36, 56, 84, 0.28) 0%, transparent 70%),
+        linear-gradient(180deg, #0D131C 0%, #0A0F16 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="airline"] {
+      background:
+        radial-gradient(ellipse 60% 60% at 32% 52%, rgba(62, 90, 110, 0.22) 0%, transparent 66%),
+        radial-gradient(ellipse 64% 62% at 72% 36%, rgba(36, 56, 84, 0.26) 0%, transparent 70%),
+        linear-gradient(180deg, #0D131C 0%, #0A0F16 100%);
+    }
+    .about-section {
+      background:
+        radial-gradient(ellipse 62% 70% at 18% 55%, rgba(42, 66, 96, 0.26) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 60% at 84% 25%, rgba(249, 232, 172, 0.028) 0%, transparent 66%) !important;
+    }
+    .contact-section {
+      background:
+        radial-gradient(ellipse 64% 68% at 22% 42%, rgba(44, 68, 98, 0.24) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 52% at 80% 70%, rgba(204, 75, 59, 0.05) 0%, transparent 64%) !important;
+    }
+    .contact-right {
+      background: rgba(16, 23, 33, 0.72);
+    }
+    .work-sheet {
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 12%, rgba(38, 60, 88, 0.24) 0%, transparent 68%),
+        #0C1118;
+    }
+    /* Layer 1: Woven Cotton-Rag Paper Fibers (laid horizontal warp + subtle vertical weft) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2147482999;
+      opacity: 0.068;
+      mix-blend-mode: soft-light;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(249, 232, 172, 0.14) 0 1px,
+          transparent 1px 16px
+        ),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='rag'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.42' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.96 0 0 0 0 0.90 0 0 0 0 0.72 0 0 0 0.95 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23rag)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='weft'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.44 0.04' numOctaves='2' seed='19' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.70 0 0 0 0 0.80 0 0 0 0 0.92 0 0 0 0.75 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23weft)'/%3E%3C/svg%3E");
+      background-size: 100% 16px, 240px 240px, 220px 220px;
+    }
+    /* Layer 2: Burnished Archival Edge Vignette + Fine Rag Tooth */
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 2147483000;
-      opacity: 0.07;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.98 0 0 0 0 0.91 0 0 0 0 0.67 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size: 180px 180px;
+      background:
+        radial-gradient(ellipse 84% 78% at 50% 44%, transparent 54%, rgba(4, 7, 11, 0.54) 100%);
     }
     .header-cta {
       background: #6A621C;
@@ -4380,7 +4454,7 @@
       z-index: 950;
       display: flex;
       align-items: stretch;
-      background: #151413;
+      background: #0B1017;
       border-top: 1px solid rgba(249, 232, 172, 0.2);
       font-family: var(--font-mono);
       font-size: 0.62rem;
@@ -4532,7 +4606,7 @@
     }
     html.press-intro,
     html.press-intro body {
-      background: #080807;
+      background: #06090E;
     }
     html.press-intro #main-content {
       box-shadow: 0 0 0 1px rgba(249, 232, 172, 0.1), 0 -30px 80px rgba(0, 0, 0, 0.8);
@@ -5880,23 +5954,8 @@
         height: 92px;
         perspective: 900px;
         perspective-origin: 50% 50%;
-      }
-      .sa-drum::before,
-      .sa-drum::after {
-        top: 0;
-        bottom: 0;
-        width: 34px;
-        height: auto;
-      }
-      .sa-drum::before {
-        left: 0;
-        right: auto;
-        background: linear-gradient(to right, var(--bg-ivory) 18%, rgba(21, 20, 19, 0));
-      }
-      .sa-drum::after {
-        right: 0;
-        left: auto;
-        background: linear-gradient(to left, var(--bg-ivory) 18%, rgba(21, 20, 19, 0));
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
       }
       .sa-sight {
         display: none;
@@ -12670,9 +12729,9 @@
 
       // Subtle atmospheric darkroom halo behind monolith (no hard boundary)
       var halo = ctx.createRadialGradient(cx - scale * 0.22, cy - scale * 0.18, scale * 0.08, cx, cy, scale * 1.85);
-      halo.addColorStop(0, 'rgba(204, 75, 59, 0.12)');
-      halo.addColorStop(0.48, 'rgba(249, 232, 172, 0.045)');
-      halo.addColorStop(1, 'rgba(21, 20, 19, 0)');
+      halo.addColorStop(0, 'rgba(126, 155, 176, 0.14)');
+      halo.addColorStop(0.48, 'rgba(204, 75, 59, 0.055)');
+      halo.addColorStop(1, 'rgba(12, 17, 24, 0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, W, H);
 
@@ -12780,8 +12839,8 @@
         ctx.lineTo(df.p2[0], df.p2[1]);
         ctx.closePath();
 
-        // 1. Opaque archival stock base
-        ctx.fillStyle = '#151413';
+        // 1. Opaque archival midnight-indigo core
+        ctx.fillStyle = '#0D131D';
         ctx.fill();
 
         // 2. Mezzotint halftone stipple shading
@@ -12893,16 +12952,16 @@
         return { x: cx + x * m, y: cy - y * m, z: z };
       }
 
-      // 1. Sphere dark-paper core + soft upper-left key rim glow
+      // 1. Sphere dark-indigo core + soft upper-left key rim glow
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fillStyle = '#151413';
+      ctx.fillStyle = '#0D141E';
       ctx.fill();
       var gRim = ctx.createRadialGradient(cx - R * 0.36, cy - R * 0.36, R * 0.15, cx, cy, R);
-      gRim.addColorStop(0, 'rgba(249, 232, 172, 0.07)');
-      gRim.addColorStop(0.65, 'rgba(21, 20, 19, 0)');
-      gRim.addColorStop(1, 'rgba(249, 232, 172, 0.14)');
+      gRim.addColorStop(0, 'rgba(126, 155, 176, 0.14)');
+      gRim.addColorStop(0.65, 'rgba(12, 17, 24, 0)');
+      gRim.addColorStop(1, 'rgba(249, 232, 172, 0.16)');
       ctx.fillStyle = gRim;
       ctx.fill();
       ctx.clip();
