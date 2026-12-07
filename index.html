@@ -5419,6 +5419,211 @@
     }
 
     /* =================================================================
+       v98 CREATIVE LINKEDIN LETTERPRESS INK-PLATE ROW & FOOTER COLOPHON
+       ================================================================= */
+    .contact-li-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 24px 32px;
+      border-bottom: var(--grid-line);
+      text-decoration: none;
+      color: var(--ink);
+      overflow: hidden;
+      isolation: isolate;
+      transition: border-color 0.25s ease;
+    }
+    .contact-li-row::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-color: #3E5A6E;
+      background-image: radial-gradient(rgba(21, 20, 19, 0.34) 0.75px, transparent 0.75px);
+      background-size: 3px 3px;
+      border-right: 2px solid #F9E8AC;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .contact-li-row:hover::before,
+    .contact-li-row:focus-visible::before {
+      transform: scaleX(1);
+    }
+    .contact-li-row:focus-visible {
+      outline: 2px solid #7E9BB0;
+      outline-offset: -2px;
+    }
+    .li-reg-mark {
+      position: absolute;
+      top: 3px;
+      left: var(--li-x, 50%);
+      transform: translateX(-50%);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      line-height: 1;
+      color: #F9E8AC;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .contact-li-row:hover .li-reg-mark {
+      opacity: 0.85;
+    }
+    .li-head {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .li-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border: 1px solid #7E9BB0;
+      background: rgba(126, 155, 176, 0.14);
+      font-family: var(--font-display);
+      font-size: 0.86rem;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: #7E9BB0;
+      transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+    }
+    .contact-li-row:hover .li-stamp,
+    .contact-li-row:focus-visible .li-stamp {
+      background: #F9E8AC;
+      border-color: #F9E8AC;
+      color: #151413;
+    }
+    .contact-li-row:hover .contact-lbl,
+    .contact-li-row:focus-visible .contact-lbl {
+      color: rgba(249, 232, 172, 0.82);
+    }
+    .li-handle {
+      font-family: var(--font-mono);
+      font-size: 1.04rem;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #F9E8AC;
+      word-break: break-all;
+    }
+    .li-domain {
+      color: #7E9BB0;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+    .contact-li-row:hover .li-domain,
+    .contact-li-row:focus-visible .li-domain {
+      color: rgba(249, 232, 172, 0.78);
+    }
+    .li-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .li-copy-btn {
+      border: 1px solid rgba(249, 232, 172, 0.28);
+      background: rgba(21, 20, 19, 0.35);
+      color: #F9E8AC;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .li-copy-btn:hover,
+    .li-copy-btn:focus-visible {
+      background: #F9E8AC;
+      border-color: #F9E8AC;
+      color: #151413;
+      outline: none;
+    }
+    .li-open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #7E9BB0;
+      padding: 6px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #F9E8AC;
+      background: rgba(62, 90, 110, 0.28);
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
+    }
+    .contact-li-row:hover .li-open-pill,
+    .contact-li-row:focus-visible .li-open-pill {
+      background: #F9E8AC;
+      border-color: #F9E8AC;
+      color: #151413;
+    }
+    .li-arrow-box {
+      position: relative;
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      overflow: hidden;
+      line-height: 11px;
+    }
+    .li-arrow-box i {
+      position: absolute;
+      inset: 0;
+      font-style: normal;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .li-arrow-box i:last-child {
+      transform: translate(-110%, 110%);
+    }
+    .contact-li-row:hover .li-arrow-box i:first-child,
+    .contact-li-row:focus-visible .li-arrow-box i:first-child {
+      transform: translate(110%, -110%);
+    }
+    .contact-li-row:hover .li-arrow-box i:last-child,
+    .contact-li-row:focus-visible .li-arrow-box i:last-child {
+      transform: translate(0, 0);
+    }
+    .footer-li-link {
+      color: #151413;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      border-bottom: 1.5px solid rgba(21, 20, 19, 0.3);
+      padding-bottom: 1px;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .footer-li-link:hover,
+    .footer-li-link:focus-visible {
+      color: #912925;
+      border-bottom-color: #912925;
+      outline: none;
+    }
+    @media (max-width: 640px) {
+      .contact-li-row {
+        padding: 20px 20px;
+      }
+      .li-handle {
+        font-size: 0.94rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .contact-li-row::before,
+      .li-arrow-box i {
+        transition: none !important;
+      }
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -7482,7 +7687,7 @@
           </div>
 
           <p style="font-size:1.05rem;color:var(--ink-soft);max-width:52ch;line-height:1.6;">
-            Looking for a Business Analytics intern who can run a study, clean the data and build a dashboard that tells a clear story? Email or call me.
+            Looking for a Business Analytics intern who can run a study, clean the data and build a dashboard that tells a clear story? Email, call, or connect on LinkedIn.
           </p>
 
           <div class="hero-actions">
@@ -7514,6 +7719,24 @@
             <button type="button" class="btn-sm-brut" onclick="copyContactValue('phone')">COPY PHONE</button>
           </div>
 
+          <a id="contactLinkedInRow" class="contact-li-row" href="https://www.linkedin.com/in/reshadhriddo" target="_blank" rel="noopener noreferrer" aria-label="Connect with Reshad Hriddo on LinkedIn">
+            <span class="li-reg-mark" aria-hidden="true">+</span>
+            <div class="contact-cell-meta">
+              <span class="li-head">
+                <span class="li-stamp" aria-hidden="true">IN</span>
+                <span class="contact-lbl">LINKEDIN · DIRECT PROFILE</span>
+              </span>
+              <span class="li-handle"><span class="li-domain">linkedin.com</span>/in/reshadhriddo</span>
+            </div>
+            <div class="li-actions">
+              <button type="button" class="li-copy-btn" onclick="event.preventDefault(); event.stopPropagation(); copyContactValue('linkedin')">COPY</button>
+              <span class="li-open-pill">
+                <span>CONNECT</span>
+                <span class="li-arrow-box" aria-hidden="true"><i>↗</i><i>↗</i></span>
+              </span>
+            </div>
+          </a>
+
           <div class="contact-row-cell">
             <div class="contact-cell-meta">
               <span class="contact-lbl">LOCATION</span>
@@ -7528,6 +7751,7 @@
     <!-- FOOTER -->
     <footer class="site-footer" role="contentinfo">
       <div>© 2026 RESHAD HRIDDO</div>
+      <a class="footer-li-link" href="https://www.linkedin.com/in/reshadhriddo" target="_blank" rel="noopener noreferrer">LINKEDIN / IN / RESHADHRIDDO ↗</a>
       <div>DHAKA, BANGLADESH</div>
     </footer>
   </main>
@@ -7560,6 +7784,7 @@
       email: ['rs.hriddo16', 'gmail.com'].join('\x40'),
       phone: '+8801701024913',
       phoneDisplay: '+8801701024913',
+      linkedin: 'https://www.linkedin.com/in/reshadhriddo',
       transitReport: ['https:', '', 'rshriddo16-cmd.github.io', 'dhaka-transit-report', '#/story'].join('/'),
       transitSlides: ['https:', '', 'docs.google.com', 'presentation', 'd', '17CfGwmLlTE5Q6lEs2Uk3pU4OLsvaM6FHvViyo5wGVF4', 'edit'].join('/'),
       transitSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1nB9MaUMA5K0zI8kYiK6JT07VXWoCcf_n5Ap0GsdOUtg', 'edit'].join('/'),
@@ -7611,7 +7836,7 @@
     }
 
     function copyContactValue(type) {
-      var val = type === 'email' ? LINKS.email : LINKS.phone;
+      var val = type === 'email' ? LINKS.email : (type === 'linkedin' ? LINKS.linkedin : LINKS.phone);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(val).then(function() {
           showToast('COPIED ' + val.toUpperCase() + ' TO CLIPBOARD');
@@ -7620,6 +7845,17 @@
         showToast(val);
       }
     }
+
+    // v98: track horizontal crosshair on the LinkedIn press-plate row
+    (function initLinkedInPressTrack() {
+      var row = document.getElementById('contactLinkedInRow');
+      if (!row) return;
+      row.addEventListener('pointermove', function(e) {
+        var r = row.getBoundingClientRect();
+        var x = Math.max(12, Math.min(r.width - 12, e.clientX - r.left));
+        row.style.setProperty('--li-x', x.toFixed(1) + 'px');
+      }, { passive: true });
+    })();
 
     function showToast(msg) {
       var t = document.getElementById('toastMsg');
