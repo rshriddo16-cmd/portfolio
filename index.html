@@ -9280,6 +9280,7 @@
       quiet: [0, 0, 0, 0, 0],
       quiet2: [0, 0, 0, 0, 0],
       quiet3: [0, 0, 0, 0, 0],
+      horizonY: 0, horizonOn: 0,
       dirty: true
     };
 
@@ -9323,6 +9324,8 @@
       'uniform float uWavePhase;',
       'uniform float uFocusU;',
       'uniform float uFocusStr;',
+      'uniform float uHorizonY;',
+      'uniform float uHorizonOn;',
       'out float vV;',
       'out float vRow;',
       'out float vU;',
@@ -9407,7 +9410,7 @@
       '  float pTool = exp(-dTool1 * dTool1 * 12.0) * 0.65;',
       '',
       '  // 6. CONTACT: single clear serene horizon line',
-      '  float hCont = 0.018 * sin(u * 6.28318 - t * 0.24) * smoothstep(0.05, 0.35, u) * smoothstep(0.95, 0.65, u);',
+      '  float hCont = 0.006 * sin(u * 6.28318 - t * 0.24) * smoothstep(0.05, 0.35, u) * smoothstep(0.95, 0.65, u);',
       '  float pCont = gauss(u, 0.64, 0.26) * 0.92;',
       '',
       '  float h = wHero * hHero + wTrans * hTrans + wClim * hClim + wTour * hTour',
@@ -9455,6 +9458,18 @@
       '  float sx = (rx * fov) / (rz2 * max(0.72, aspect * 0.64));',
       '  float yShift = mix(0.05, -0.26, uCompact) + wHero * 0.12 + wTool * 0.22 + wCont * 0.25;',
       '  float sy2 = (ry * fov) / rz2 + yShift;',
+      '',
+      '  // v100: at Contact the converged horizon row (0.55, centre) is projected with the same',
+      '  //       camera and moved onto the top rule of the email row (uHorizonY, NDC), so the',
+      '  //       crimson line sits on that hairline at every screen size instead of a fixed height',
+      '  float hzRow = 0.55;',
+      '  float hzWz = mix(mix(-0.46, 3.25, pow(hzRow, 1.10)), mix(-0.10, 1.20, hzRow), wTool);',
+      '  float hzWy = mix(mix(-0.96, 0.72, hzRow), mix(-1.35, 1.65, hzRow), wTool);',
+      '  float hzRz = (hzWz - 1.0) * cy + 1.0 - wTool * 0.55;',
+      '  float hzRy = hzWy * cp - hzRz * sp;',
+      '  float hzRz2 = hzWy * sp + hzRz * cp + camZ;',
+      '  float hzY = (hzRy * fov) / hzRz2 + yShift;',
+      '  sy2 += (uHorizonY - hzY) * wCont * uHorizonOn;',
       '',
       '  gl_Position = vec4(sx, sy2, 0.0, 1.0);',
       '  vV = v;',
@@ -9578,6 +9593,18 @@
       return [r.left / TOPO.W, r.top / TOPO.H, r.right / TOPO.W, r.bottom / TOPO.H, 1];
     }
 
+    // v100: the Contact horizon sits on the top rule of the email row (first .contact-row-cell).
+    //       Clamped inside the screen; the shader's top/bottom vignette fades it at the edges.
+    function topoMeasureHorizon() {
+      var T = TOPO;
+      var el = document.querySelector('.contact-right .contact-row-cell');
+      if (!el || !T.H) { T.horizonOn = 0; return; }
+      var top = el.getBoundingClientRect().top;
+      var f = Math.max(0.04, Math.min(0.96, top / T.H));
+      T.horizonY = 1 - 2 * f;
+      T.horizonOn = 1;
+    }
+
     function topoMeasureQuiet() {
       TOPO.quiet = topoMeasureRect(document.getElementById('ledgerStage'));
       TOPO.quiet2 = topoMeasureRect(document.querySelector('.hero-bio-text'));
@@ -9677,6 +9704,7 @@
       }
 
       topoMeasureQuiet();
+      topoMeasureHorizon();
       var st = topoSectionWeights();
       var w = st.w;
 
@@ -9703,6 +9731,8 @@
       gl.uniform1f(T.u.wavePhase, T.wavePhase);
       gl.uniform1f(T.u.focusU, T.focusU);
       gl.uniform1f(T.u.focusStr, T.focusStr);
+      gl.uniform1f(T.u.horizonY, T.horizonY);
+      gl.uniform1f(T.u.horizonOn, T.horizonOn);
       gl.uniform3f(T.u.accent, ac[0], ac[1], ac[2]);
       gl.uniform4f(T.u.quiet, T.quiet[0], T.quiet[1], T.quiet[2], T.quiet[3]);
       gl.uniform1f(T.u.quietOn, T.quiet[4] * st.workEnv);
@@ -9795,6 +9825,8 @@
         wavePhase: gl.getUniformLocation(prog, 'uWavePhase'),
         focusU: gl.getUniformLocation(prog, 'uFocusU'),
         focusStr: gl.getUniformLocation(prog, 'uFocusStr'),
+        horizonY: gl.getUniformLocation(prog, 'uHorizonY'),
+        horizonOn: gl.getUniformLocation(prog, 'uHorizonOn'),
         accent: gl.getUniformLocation(prog, 'uAccent'),
         quiet: gl.getUniformLocation(prog, 'uQuiet'),
         quietOn: gl.getUniformLocation(prog, 'uQuietOn'),
