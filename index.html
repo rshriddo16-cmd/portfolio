@@ -5037,14 +5037,11 @@
     }
 
     /* =================================================================
-       v88 SIGNAL TO HORIZON: 3D WebGL2 statistical topography.
-       36 hidden-line contour ribbons sculpted from the owner's real
-       datasets (Intro raw signal -> Transit canyon -> ClimAlert lag ->
-       Tourmate terraces -> Airline harmonics -> Toolkit grid ->
-       Contact single clear horizon). Drawn back-to-front with opaque
-       black skirts inside WebGL and composited over the dark paper in
-       "lighten" mode so occlusion stays crisp while bright type stays
-       untouched.
+       v89 SIGNAL TO HORIZON (A + B + C):
+       Cinematic camera journey (wide diagonal -> eye-level 3D peaks ->
+       overhead cartographic contour map in Toolkit -> single horizon in
+       Contact), mezzotint halftone slope engraving + copperplate
+       meridians, elastic scroll momentum, and live chart/caption sync.
        ================================================================= */
     .topo-stage {
       position: fixed;
@@ -7873,15 +7870,21 @@
         var links = cap.querySelectorAll('.cap-link');
         for (var c = 0; c < links.length; c++) links[c].classList.toggle('is-active', !!mark && links[c].getAttribute('data-mark') === mark);
       }
-      if (!mark) { svg.classList.remove('is-focusing'); return; }
+      if (!mark) {
+        svg.classList.remove('is-focusing');
+        if (typeof topoSetFocus === 'function') topoSetFocus(null);
+        return;
+      }
       var idx = Math.max(0, Math.min(MORPH_LAYERS.length - 1, Math.round(MORPH.cur)));
       svg.classList.add('is-focusing');
       var els = MORPH.layers[idx].querySelectorAll('[data-mark]');
       for (var e = 0; e < els.length; e++) {
         if ((' ' + els[e].getAttribute('data-mark') + ' ').indexOf(' ' + mark + ' ') >= 0) els[e].classList.add('is-marked');
       }
-      (MORPH_MARK_SLOTS[idx][mark] || []).forEach(function(slotIdx) { MORPH.bars[slotIdx].classList.add('is-marked'); });
+      var mSlots = MORPH_MARK_SLOTS[idx][mark] || [];
+      mSlots.forEach(function(slotIdx) { MORPH.bars[slotIdx].classList.add('is-marked'); });
       if (mark === 'rain') MORPH.line.classList.add('is-marked');
+      if (typeof topoSetFocus === 'function') topoSetFocus(idx, mark === 'rain' ? 'rain' : (mSlots.length ? mSlots[0] : null));
     }
 
     (function initCaptionLinks() {
@@ -8424,27 +8427,54 @@
     })();
 
     // =================================================================
-    // v88 SIGNAL TO HORIZON — 3D WebGL2 Statistical Topography
-    // Sculptural 3D hidden-line contour ribbons embodying "Complex data. Clear stories."
-    // Morphs continuously with scroll across 7 real-data states:
-    //   0 Hero (sweeping signal topography bathed in studio light) ->
-    //   1 Transit (3.60..2.90 plateaus shearing into 1.57 crimson canyon) ->
-    //   2 ClimAlert (golden-olive monsoon swell + 6-8 wk August 2,890 spire) ->
-    //   3 Tourmate (150M -> 75M -> 2.25M terraced amphitheater) ->
-    //   4 Airline (7 calibrated driver ridges peaking at r=0.50 boarding) ->
-    //   5 Toolkit (crystallized Swiss architectural perspective grid) ->
-    //   6 Contact (all 40 ridges converging into ONE radiant clear horizon line).
+    // v89 SIGNAL TO HORIZON (A + B + C) — 3D WebGL2 Engraved Topography
+    // A. Cinematic camera journey: wide diagonal Intro -> low eye-level
+    //    Selected Work peaks -> smooth overhead 72deg cartographic contour
+    //    blueprint in Toolkit -> eye-level single clear horizon at Contact.
+    // B. Mezzotint 45deg halftone stipple slopes + receding copperplate
+    //    meridians + warm raking gallery spotlight (matches v79 print look).
+    // C. Elastic scroll-momentum wave, live chart bar & caption ridge
+    //    sync (topoSetFocus), and flowing signal pulse along active crests.
     // =================================================================
     var TOPO = {
       ok: false, gl: null, canvas: null, prog: null, u: {},
-      vao: null, rows: 40, segs: 168, vertsPerRow: 0,
-      W: 0, H: 0, dpr: 1, raf: 0, t0: 0,
+      vao: null, rows: 44, segs: 176, vertsPerRow: 0,
+      W: 0, H: 0, dpr: 1, raf: 0, t0: 0, lastFrame: 0,
       mx: 0, my: 0, tmx: 0, tmy: 0,
       morphSmooth: 0,
+      lastScrollY: 0, scrollVel: 0, wavePhase: 0,
+      focusU: 0.47, tFocusU: 0.47, focusStr: 0, tFocusStr: 0,
       quiet: [0, 0, 0, 0, 0],
       quiet2: [0, 0, 0, 0, 0],
+      quiet3: [0, 0, 0, 0, 0],
       dirty: true
     };
+
+    var TOPO_SLOT_U = [
+      [0.14, 0.23, 0.32, 0.43, 0.53],                                       // 0 Transit (Ease..Overall)
+      [0.12, 0.16, 0.20, 0.24, 0.29, 0.34, 0.40, 0.47, 0.53, 0.57, 0.61, 0.65], // 1 ClimAlert (Jan..Dec; Aug=0.47)
+      [0.19, 0.41, 0.54],                                                   // 2 Tourmate (TAM, SAM, Target)
+      [0.36, 0.43, 0.50, 0.28, 0.21, 0.55, 0.59]                            // 3 Airline (Boarding..Wi-Fi)
+    ];
+
+    function topoSetFocus(projIdx, slotOrMark) {
+      if (projIdx === null || projIdx === undefined || slotOrMark === null || slotOrMark === undefined) {
+        TOPO.tFocusStr = 0;
+        topoKick();
+        return;
+      }
+      var u = null;
+      if (slotOrMark === 'rain') {
+        u = 0.28;
+      } else if (TOPO_SLOT_U[projIdx] && typeof TOPO_SLOT_U[projIdx][slotOrMark] === 'number') {
+        u = TOPO_SLOT_U[projIdx][slotOrMark];
+      }
+      if (u !== null) {
+        TOPO.tFocusU = u;
+        TOPO.tFocusStr = 1.0;
+        topoKick();
+      }
+    }
 
     var TOPO_VS = [
       '#version 300 es',
@@ -8456,11 +8486,17 @@
       'uniform vec4 uW0;',
       'uniform vec3 uW1;',
       'uniform float uCompact;',
+      'uniform float uScrollVel;',
+      'uniform float uWavePhase;',
+      'uniform float uFocusU;',
+      'uniform float uFocusStr;',
       'out float vV;',
       'out float vRow;',
       'out float vU;',
       'out float vElev;',
       'out float vPeak;',
+      'out float vFocus;',
+      'out float vPulse;',
       'out vec2 vScreen;',
       '',
       'float gauss(float x, float mu, float sig) {',
@@ -8479,100 +8515,122 @@
       '  float wAir = uW1.x;',
       '  float wTool = uW1.y;',
       '  float wCont = uW1.z;',
+      '  float workEnv = wTrans + wClim + wTour + wAir;',
       '',
-      '  // Contact smoothly collapses all 40 ridges into ONE clear horizon line',
-      '  float row = mix(rawRow, 0.56, pow(wCont, 0.85) * 0.96);',
+      '  // Contact smoothly collapses all 44 ridges into ONE clear horizon line',
+      '  float row = mix(rawRow, 0.55, pow(wCont, 0.85) * 0.965);',
       '  float t = uTime;',
       '',
-      '  // 0. HERO: sweeping sculptural signal landscape rising in the open upper-right',
-      '  float hHero = 0.24 * sin(u * 7.8 + row * 4.6 - t * 0.34)',
-      '              + 0.14 * sin(u * 15.2 - row * 5.8 + t * 0.22)',
-      '              + 0.12 * cos(u * 4.2 + row * 7.2 + t * 0.15);',
-      '  float heroCrest = 0.58 * gauss(u, 0.72, 0.20) * gauss(row, 0.62, 0.28);',
-      '  float heroSwirl = 0.30 * gauss(u, 0.36, 0.22) * gauss(row, 0.28, 0.24);',
-      '  hHero = (hHero * 0.52 + 0.20) * (0.45 + 0.55 * sin(row * 3.14159)) + heroCrest + heroSwirl;',
-      '  float scanU = fract(t * 0.055) * 1.24 - 0.12;',
-      '  float pHero = gauss(u, scanU, 0.075) * smoothstep(0.10, 0.82, row) * 0.88;',
+      '  // 0. HERO: sweeping sculptural signal rising in the open right studio space',
+      '  float hHero = 0.24 * sin(u * 7.6 + row * 4.5 - t * 0.34)',
+      '              + 0.14 * sin(u * 15.0 - row * 5.6 + t * 0.22)',
+      '              + 0.11 * cos(u * 4.4 + row * 7.0 + t * 0.16);',
+      '  float heroCrest = 0.62 * gauss(u, 0.74, 0.19) * gauss(row, 0.62, 0.27);',
+      '  float heroSwirl = 0.28 * gauss(u, 0.34, 0.22) * gauss(row, 0.26, 0.24);',
+      '  hHero = (hHero * 0.50 + 0.18) * (0.45 + 0.55 * sin(row * 3.14159)) + heroCrest + heroSwirl;',
+      '  float pHero = gauss(u, 0.74, 0.14) * gauss(row, 0.62, 0.26) * 0.55;',
       '',
-      '  // 1. TRANSIT: high satisfaction plateaus (3.60..2.90) shearing into 1.57 crimson canyon',
-      '  float tPlat = 0.64 * smoothstep(0.05, 0.15, u) * (1.0 - smoothstep(0.38, 0.46, u));',
-      '  float tMid  = 0.44 * smoothstep(0.36, 0.43, u) * (1.0 - smoothstep(0.49, 0.54, u));',
-      '  float tDrop = -0.58 * gauss(u, 0.53, 0.055) * gauss(row, 0.48, 0.30);',
-      '  float tRim  = 0.24 * gauss(u, 0.46, 0.04) * gauss(row, 0.48, 0.28);',
-      '  float tWave = 0.05 * sin(u * 22.0 + row * 5.2 - t * 0.32);',
+      '  // 1. TRANSIT: 4 high plateaus (3.60..2.90) shearing into 1.57 crimson canyon',
+      '  float tPlat = 0.66 * smoothstep(0.05, 0.14, u) * (1.0 - smoothstep(0.38, 0.45, u));',
+      '  float tMid  = 0.46 * smoothstep(0.36, 0.42, u) * (1.0 - smoothstep(0.49, 0.53, u));',
+      '  float tDrop = -0.62 * gauss(u, 0.53, 0.052) * gauss(row, 0.48, 0.30);',
+      '  float tRim  = 0.26 * gauss(u, 0.46, 0.038) * gauss(row, 0.48, 0.26);',
+      '  float tWave = 0.045 * sin(u * 22.0 + row * 5.2 - t * 0.32);',
       '  float hTrans = (tPlat + tMid + tWave + 0.12) * (0.35 + 0.65 * sin(row * 3.14159)) + tDrop + tRim;',
-      '  float pTrans = (gauss(u, 0.53, 0.068) + 0.65 * gauss(u, 0.46, 0.045)) * gauss(row, 0.48, 0.34);',
+      '  float pTrans = (gauss(u, 0.53, 0.068) + 0.70 * gauss(u, 0.46, 0.045)) * gauss(row, 0.48, 0.34);',
       '',
-      '  // 2. CLIMALERT: golden-olive monsoon swell + 6-8 wk lagging August surge (2,890)',
-      '  float cRain  = 0.46 * gauss(u, 0.28, 0.15) * (0.45 + 0.55 * sin(row * 3.14159 + 0.35));',
-      '  float cSurge = 1.08 * gauss(u, 0.47, 0.048) * gauss(row, 0.52, 0.25);',
-      '  float cTail  = 0.36 * gauss(u, 0.56, 0.065) * gauss(row, 0.54, 0.28);',
-      '  float cFlow  = 0.04 * sin(u * 14.0 - t * 0.40 + row * 4.4);',
+      '  // 2. CLIMALERT: monsoon swell + 6-8 wk lagging August surge spire (2,890)',
+      '  float cRain  = 0.48 * gauss(u, 0.28, 0.14) * (0.45 + 0.55 * sin(row * 3.14159 + 0.35));',
+      '  float cSurge = 1.18 * gauss(u, 0.47, 0.046) * gauss(row, 0.50, 0.25);',
+      '  float cTail  = 0.38 * gauss(u, 0.56, 0.065) * gauss(row, 0.53, 0.28);',
+      '  float cFlow  = 0.038 * sin(u * 14.0 - t * 0.40 + row * 4.4);',
       '  float hClim  = cRain + cSurge + cTail + cFlow;',
-      '  float pClim  = gauss(u, 0.47, 0.060) * gauss(row, 0.52, 0.30);',
+      '  float pClim  = gauss(u, 0.47, 0.058) * gauss(row, 0.50, 0.30);',
       '',
       '  // 3. TOURMATE: 150M -> 75M -> 2.25M terraced amphitheater',
-      '  float tr1 = 0.72 * smoothstep(0.06, 0.13, u) * (1.0 - smoothstep(0.28, 0.33, u));',
-      '  float tr2 = 0.42 * smoothstep(0.30, 0.35, u) * (1.0 - smoothstep(0.47, 0.52, u));',
-      '  float tr3 = 0.66 * gauss(u, 0.54, 0.038) * gauss(row, 0.50, 0.24);',
+      '  float tr1 = 0.76 * smoothstep(0.06, 0.13, u) * (1.0 - smoothstep(0.28, 0.33, u));',
+      '  float tr2 = 0.44 * smoothstep(0.30, 0.35, u) * (1.0 - smoothstep(0.47, 0.52, u));',
+      '  float tr3 = 0.72 * gauss(u, 0.54, 0.038) * gauss(row, 0.50, 0.24);',
       '  float trW = 0.03 * sin(u * 13.0 + row * 3.8 + t * 0.24);',
       '  float hTour = (tr1 + tr2 + trW) * (0.38 + 0.62 * sin(row * 3.14159)) + tr3;',
       '  float pTour = gauss(u, 0.54, 0.052) * gauss(row, 0.50, 0.28);',
       '',
       '  // 4. AIRLINE: 7 service drivers peaking sharply at r=0.50 boarding',
-      '  float a1 = 0.92 * gauss(u, 0.36, 0.044);',
-      '  float a2 = 0.56 * gauss(u, 0.43, 0.040);',
-      '  float a3 = 0.48 * gauss(u, 0.50, 0.040);',
-      '  float a4 = 0.40 * gauss(u, 0.28, 0.042);',
-      '  float a5 = 0.32 * gauss(u, 0.21, 0.042);',
+      '  float a1 = 0.98 * gauss(u, 0.36, 0.044);',
+      '  float a2 = 0.58 * gauss(u, 0.43, 0.040);',
+      '  float a3 = 0.50 * gauss(u, 0.50, 0.040);',
+      '  float a4 = 0.42 * gauss(u, 0.28, 0.042);',
+      '  float a5 = 0.34 * gauss(u, 0.21, 0.042);',
       '  float a6 = 0.14 * gauss(u, 0.58, 0.040);',
       '  float aW = 0.03 * cos(u * 18.0 - t * 0.28 + row * 4.2);',
       '  float hAir = (a1 + a2 + a3 + a4 + a5 + a6 + aW) * (0.35 + 0.65 * sin(row * 3.14159));',
       '  float pAir = gauss(u, 0.36, 0.056) * gauss(row, 0.50, 0.34);',
       '',
-      '  // 5. TOOLKIT: calm crystallized Swiss perspective plane with subtle architectural waves',
-      '  float hTool = 0.09 * sin(u * 12.56637) * sin(row * 9.42478) * 0.5 + 0.05;',
-      '  float pTool = gauss(u, 0.5 + 0.28 * sin(t * 0.20), 0.09) * 0.45;',
+      '  // 5. TOOLKIT: concentric cartographic contour rings viewed overhead (peak in open lower-left)',
+      '  float dTool1 = length((vec2(u, row) - vec2(0.20, 0.44)) * vec2(1.45, 1.0));',
+      '  float dTool2 = length((vec2(u, row) - vec2(0.76, 0.30)) * vec2(1.45, 1.0));',
+      '  float hTool = 0.40 * exp(-dTool1 * dTool1 * 7.5) + 0.16 * exp(-dTool2 * dTool2 * 9.0)',
+      '              + 0.035 * sin(dTool1 * 22.0 - t * 0.45) * exp(-dTool1 * 2.2);',
+      '  float pTool = exp(-dTool1 * dTool1 * 12.0) * 0.65;',
       '',
       '  // 6. CONTACT: single clear serene horizon line',
-      '  float hCont = 0.022 * sin(u * 6.28318 - t * 0.24) * smoothstep(0.05, 0.35, u) * smoothstep(0.95, 0.65, u);',
-      '  float pCont = gauss(u, 0.62, 0.26) * 0.90;',
+      '  float hCont = 0.018 * sin(u * 6.28318 - t * 0.24) * smoothstep(0.05, 0.35, u) * smoothstep(0.95, 0.65, u);',
+      '  float pCont = gauss(u, 0.64, 0.26) * 0.92;',
       '',
       '  float h = wHero * hHero + wTrans * hTrans + wClim * hClim + wTour * hTour',
       '          + wAir * hAir + wTool * hTool + wCont * hCont;',
       '  float pk = wHero * pHero + wTrans * pTrans + wClim * pClim + wTour * pTour',
       '           + wAir * pAir + wTool * pTool + wCont * pCont;',
       '',
-      '  float edgeTaper = smoothstep(0.0, 0.07, u) * smoothstep(1.0, 0.93, u);',
-      '  h *= edgeTaper * mix(1.0, 0.68, uCompact);',
+      '  // C1. Elastic scroll-momentum ripple traveling from foreground toward horizon',
+      '  float scrollWave = sin(row * 11.0 - uWavePhase) * uScrollVel * 0.22 * (1.0 - wCont * 0.85) * sin(row * 3.14159);',
+      '  h += scrollWave;',
       '',
-      '  // Cathedral-scale 3D perspective: wide foreground, finely converging far horizon',
-      '  float wx = (u - 0.5) * mix(3.75, 2.75, uCompact);',
-      '  float wz = mix(-0.42, 3.10, pow(row, 1.12));',
-      '  float baseY = mix(-0.92, 0.68, row);',
-      '  float wy = (v > 0.5) ? (baseY + h * 0.58) : -2.40;',
+      '  // C2. Live chart bar / caption hover physically lifts & illuminates that exact ridge',
+      '  float foc = gauss(u, uFocusU, 0.052) * gauss(row, 0.48, 0.30) * uFocusStr * workEnv;',
+      '  h += foc * 0.30;',
       '',
-      '  float yaw = uMouse.x * 0.065;',
-      '  float pitch = 0.52 + uMouse.y * 0.036 - wCont * 0.14;',
+      '  // C3. Flowing crimson/gold signal pulse traveling from cylinder title to focal peak',
+      '  float pulseX = mix(0.06, 0.64, fract(t * 0.16));',
+      '  float pulse = gauss(u, pulseX, 0.055) * gauss(row, 0.48, 0.24) * (1.0 - wTool * 0.6);',
+      '',
+      '  float edgeTaper = smoothstep(0.0, 0.065, u) * smoothstep(1.0, 0.935, u);',
+      '  h *= edgeTaper * mix(1.0, 0.66, uCompact);',
+      '',
+      '  // A. CINEMATIC CAMERA JOURNEY across sections:',
+      '  //    Hero (wide diagonal) -> Selected Work (low monumental eye-level) ->',
+      '  //    Toolkit (aerial 55deg cartographic blueprint!) -> Contact (horizon level)',
+      '  float pitch = wHero * 0.48 + workEnv * 0.36 + wTool * 0.84 + wCont * 0.18;',
+      '  pitch += uMouse.y * 0.038 * (1.0 - wTool * 0.4);',
+      '  float yaw = wHero * -0.10 + workEnv * 0.04 + uMouse.x * 0.068;',
+      '  float camZ = mix(2.38, 2.08, workEnv) + wTool * 0.35 + wCont * 0.15;',
+      '',
+      '  float wx = (u - 0.5) * mix(3.85, 2.75, uCompact) * (1.0 + wTool * 0.25);',
+      '  float wz = mix(mix(-0.46, 3.25, pow(row, 1.10)), mix(-0.10, 1.20, row), wTool);',
+      '  float baseY = mix(mix(-0.96, 0.72, row), mix(-1.35, 1.65, row), wTool);',
+      '  float wy = (v > 0.5) ? (baseY + h * mix(0.62, 0.82, wTool)) : -2.50;',
+      '',
       '  float cy = cos(yaw), sy = sin(yaw);',
       '  float rx = wx * cy - (wz - 1.0) * sy;',
-      '  float rz = wx * sy + (wz - 1.0) * cy + 1.0;',
+      '  float rz = wx * sy + (wz - 1.0) * cy + 1.0 - wTool * 0.55;',
       '  float cp = cos(pitch), sp = sin(pitch);',
       '  float ry = wy * cp - rz * sp;',
-      '  float rz2 = wy * sp + rz * cp + 2.35;',
+      '  float rz2 = wy * sp + rz * cp + camZ;',
       '',
       '  float aspect = uRes.x / max(1.0, uRes.y);',
-      '  float fov = mix(1.88, 1.48, uCompact);',
+      '  float fov = mix(1.92, 1.50, uCompact) + workEnv * 0.12 - wTool * 0.08;',
       '  float sx = (rx * fov) / (rz2 * max(0.72, aspect * 0.64));',
-      '  float yShift = mix(0.06, -0.26, uCompact) + wHero * 0.10 + wCont * 0.34;',
+      '  float yShift = mix(0.05, -0.26, uCompact) + wHero * 0.12 + wTool * 0.22 + wCont * 0.25;',
       '  float sy2 = (ry * fov) / rz2 + yShift;',
       '',
       '  gl_Position = vec4(sx, sy2, 0.0, 1.0);',
       '  vV = v;',
       '  vRow = rawRow;',
       '  vU = u;',
-      '  vElev = clamp(h * 0.95, 0.0, 1.0);',
+      '  vElev = clamp(h * 0.92, 0.0, 1.0);',
       '  vPeak = clamp(pk, 0.0, 1.0);',
+      '  vFocus = clamp(foc, 0.0, 1.0);',
+      '  vPulse = clamp(pulse, 0.0, 1.0);',
       '  vScreen = vec2(sx * 0.5 + 0.5, 0.5 - sy2 * 0.5);',
       '}'
     ].join('\n');
@@ -8585,6 +8643,8 @@
       'in float vU;',
       'in float vElev;',
       'in float vPeak;',
+      'in float vFocus;',
+      'in float vPulse;',
       'in vec2 vScreen;',
       'uniform vec3 uAccent;',
       'uniform vec2 uMouse;',
@@ -8592,9 +8652,12 @@
       'uniform float uQuietOn;',
       'uniform vec4 uQuiet2;',
       'uniform float uQuiet2On;',
+      'uniform vec4 uQuiet3;',
+      'uniform float uQuiet3On;',
+      'uniform float uToolkit;',
       'uniform float uContact;',
-      'uniform float uHero;',
       'uniform float uCompact;',
+      'uniform float uDpr;',
       'out vec4 fragColor;',
       '',
       'float boxMask(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
@@ -8605,54 +8668,74 @@
       '}',
       '',
       'void main() {',
-      '  // Anti-aliased razor-sharp architectural crest line + opaque occluding black skirt',
-      '  float fw = max(fwidth(vV), 0.0018);',
+      '  // 1. Razor-sharp screen-space anti-aliased crest line + opaque occluding black skirt',
+      '  float fw = max(fwidth(vV), 0.0016);',
       '  float outerAA = smoothstep(1.0, 1.0 - fw * 0.95, vV);',
-      '  float strokeW = mix(1.60, 0.88, vRow) * fw;',
-      '  float crest = smoothstep(1.0 - strokeW * 2.15, 1.0 - strokeW * 0.35, vV) * outerAA;',
+      '  float strokeW = mix(1.58, 0.86, vRow) * fw;',
+      '  float crest = smoothstep(1.0 - strokeW * 2.1, 1.0 - strokeW * 0.35, vV) * outerAA;',
       '',
-      '  // Subtle drafting-lamp glow beneath elevated crests & focal data peaks',
+      '  // 2. B — MEZZOTINT 45deg HALFTONE SLOPE ENGRAVING (matches v79 print bars)',
+      '  float cell = 3.4 * max(1.0, uDpr);',
+      '  vec2 rotP = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy;',
+      '  vec2 gv = fract(rotP / cell) - 0.5;',
+      '  float dotDist = length(gv);',
       '  float distBelow = max(0.0, 1.0 - vV);',
-      '  float underGlow = exp(-distBelow * mix(18.0, 32.0, vRow)) * (0.06 + 0.24 * vElev + 0.28 * vPeak) * outerAA;',
+      '  float slopeBand = exp(-distBelow * mix(13.0, 24.0, vRow)) * (0.14 + 0.52 * vElev + 0.44 * vPeak + 0.42 * vFocus);',
+      '  float dotRad = clamp(slopeBand * 0.52, 0.0, 0.42);',
+      '  float halftone = smoothstep(dotRad + 0.08, dotRad - 0.06, dotDist) * step(0.05, dotRad) * outerAA;',
+      '  float softGlow = exp(-distBelow * mix(22.0, 36.0, vRow)) * (0.04 + 0.14 * vElev + 0.18 * vPeak + 0.22 * vFocus) * outerAA;',
       '',
-      '  // Smooth atmospheric depth fade (every ribbon breathes into the dark studio)',
-      '  float depthFade = smoothstep(0.0, 0.14, vRow) * (1.0 - smoothstep(0.74, 1.0, vRow));',
-      '  depthFade = mix(depthFade, exp(-abs(vRow - 0.56) * 18.0), pow(uContact, 0.85) * 0.92);',
+      '  // 3. B — COPPERPLATE LONGITUDINAL MERIDIANS (faint in 3D, sharp blueprint grid in Toolkit)',
+      '  float mFreq = mix(24.0, 32.0, uToolkit);',
+      '  float mFrac = abs(fract(vU * mFreq + 0.5) - 0.5);',
+      '  float mFw = max(fwidth(vU * mFreq), 0.015);',
+      '  float merid = (1.0 - smoothstep(mFw * 0.4, mFw * 1.4, mFrac)) * exp(-distBelow * mix(18.0, 6.0, uToolkit)) * outerAA;',
+      '  float meridAmt = mix(0.11, 0.36, uToolkit) * (1.0 - uContact * 0.85);',
       '',
-      '  // Overhead directional studio lamp',
-      '  vec2 lampPos = vec2(0.62 + uMouse.x * 0.10, 0.34 - uMouse.y * 0.08);',
-      '  float lamp = 0.44 + 0.56 * exp(-dot((vScreen - lampPos) * vec2(1.0, 1.25), (vScreen - lampPos) * vec2(1.0, 1.25)) * 1.35);',
+      '  // 4. Depth atmosphere & Contact convergence',
+      '  float depthFade = smoothstep(0.0, 0.12, vRow) * (1.0 - smoothstep(0.76, 1.0, vRow));',
+      '  depthFade = mix(depthFade, 0.85, uToolkit * 0.55);',
+      '  depthFade = mix(depthFade, exp(-abs(vRow - 0.55) * 18.0), pow(uContact, 0.85) * 0.92);',
       '',
-      '  // Quiet zones: keep specimen plate chart & hero bio text 100% razor-sharp',
+      '  // 5. Warm raking gallery spotlight following subtle pointer tilt',
+      '  vec2 lampPos = vec2(0.58 + uMouse.x * 0.11, 0.36 - uMouse.y * 0.08);',
+      '  float dLamp = dot((vScreen - lampPos) * vec2(0.95, 1.25), (vScreen - lampPos) * vec2(0.95, 1.25));',
+      '  float lamp = 0.42 + 0.58 * exp(-dLamp * 1.30);',
+      '',
+      '  // 6. Quiet zones: protect specimen plate chart, desktop hero bio, and Toolkit table text',
       '  float q1 = boxMask(vScreen, uQuiet, vec2(0.035, 0.045), 0.12, uQuietOn);',
       '  float q2 = boxMask(vScreen, uQuiet2, vec2(0.04, 0.05), 0.18, uQuiet2On);',
-      '',
-      '  // Subtle top/bottom vignette so edges melt smoothly into header & status bar',
+      '  float q3 = boxMask(vScreen, uQuiet3, vec2(0.03, 0.04), 0.24, uQuiet3On);',
       '  float vVig = smoothstep(0.03, 0.14, vScreen.y) * smoothstep(0.97, 0.86, vScreen.y);',
       '',
-      '  // Archival cream ink + vibrant per-project plate accent on statistical peaks',
-      '  vec3 creamInk = vec3(0.64, 0.57, 0.39);',
-      '  vec3 peakAccent = uAccent * 1.12;',
-      '  vec3 lineCol = mix(creamInk, peakAccent, clamp(vPeak * 0.95 + uContact * 0.35, 0.0, 0.96));',
-      '  vec3 glowCol = mix(vec3(0.38, 0.32, 0.19), peakAccent * 0.88, clamp(vPeak * 0.95, 0.0, 1.0));',
+      '  // 7. Color grading locked to Dark Print Palette (#F9E8AC cream + plate ink accents)',
+      '  vec3 creamInk = vec3(0.65, 0.58, 0.40);',
+      '  vec3 accentBright = uAccent * 1.15;',
+      '  float hiMix = clamp(vPeak * 0.92 + vFocus * 0.95 + vPulse * 0.55 + uContact * 0.35, 0.0, 0.96);',
+      '  vec3 lineCol = mix(creamInk, accentBright, hiMix);',
+      '  vec3 dotCol = mix(vec3(0.48, 0.42, 0.26), accentBright * 0.92, hiMix);',
       '',
-      '  float vis = depthFade * lamp * q1 * q2 * vVig * mix(1.0, 0.58, uCompact);',
-      '  vec3 col = (lineCol * crest * (0.52 + 0.56 * vElev + 0.48 * vPeak) + glowCol * underGlow) * vis;',
+      '  float crestBoost = 0.50 + 0.54 * vElev + 0.48 * vPeak + 0.65 * vFocus + 0.34 * vPulse;',
+      '  float vis = depthFade * lamp * q1 * q2 * q3 * vVig * mix(1.0, 0.54, uToolkit) * mix(1.0, 0.56, uCompact);',
+      '  vec3 col = (lineCol * crest * crestBoost',
+      '            + dotCol * halftone * 0.62',
+      '            + dotCol * softGlow',
+      '            + creamInk * merid * meridAmt) * vis;',
       '',
-      '  // Cap below #F9E8AC so lighten blend never washes out bright headlines',
+      '  // Strict tonal ceiling below #F9E8AC so lighten blend never washes bright type',
       '  col = min(col, vec3(0.60, 0.54, 0.38) + uAccent * 0.30);',
       '  fragColor = vec4(col, outerAA);',
       '}'
     ].join('\n');
 
     var TOPO_ACCENTS = [
-      [0.82, 0.30, 0.23],
-      [0.82, 0.30, 0.23],
-      [0.80, 0.30, 0.23], // ClimAlert August dengue surge glows crimson over olive-cream rain swell
-      [0.82, 0.74, 0.52],
-      [0.38, 0.56, 0.70],
-      [0.66, 0.60, 0.38],
-      [0.82, 0.30, 0.23]
+      [0.82, 0.30, 0.23], // 0 Hero: crimson
+      [0.82, 0.30, 0.23], // 1 Transit: red plate
+      [0.82, 0.30, 0.23], // 2 ClimAlert: crimson August surge over olive-cream swell
+      [0.84, 0.76, 0.54], // 3 Tourmate: cream plate
+      [0.38, 0.58, 0.72], // 4 Airline: slate-blue plate
+      [0.64, 0.60, 0.32], // 5 Toolkit: olive-brass blueprint
+      [0.82, 0.30, 0.23]  // 6 Contact: crimson clear horizon
     ];
 
     function topoMeasureRect(el) {
@@ -8665,6 +8748,7 @@
     function topoMeasureQuiet() {
       TOPO.quiet = topoMeasureRect(document.getElementById('ledgerStage'));
       TOPO.quiet2 = topoMeasureRect(document.querySelector('.hero-bio-text'));
+      TOPO.quiet3 = topoMeasureRect(document.querySelector('.tool-sheet'));
     }
 
     function topoSectionWeights() {
@@ -8687,9 +8771,9 @@
       var mf = Math.max(0, Math.min(3, TOPO.morphSmooth));
 
       var tWork = Math.max(0, Math.min(1, (mid - (yWork0 - vh * 0.25)) / (vh * 0.55)));
-      var tAbout = Math.max(0, Math.min(1, (mid - (yAbout0 - vh * 0.25)) / (vh * 0.55)));
-      var tCont = Math.max(0, Math.min(1, (mid - (yCont0 - vh * 0.35)) / (vh * 0.55)));
-      if (sy + vh >= document.documentElement.scrollHeight - 40) tCont = 1;
+      var tAbout = Math.max(0, Math.min(1, (mid - (yAbout0 - vh * 0.25)) / (vh * 0.45)));
+      var tCont = Math.max(0, Math.min(1, (mid - (yCont0 - vh * 0.05)) / (vh * 0.38)));
+      if (sy + vh >= document.documentElement.scrollHeight - 8) tCont = 1;
 
       var workEnv = tWork * (1 - tAbout);
       w[0] = 1 - tWork;
@@ -8737,13 +8821,26 @@
 
       var reduced = typeof prefersReducedMotion === 'function' ? prefersReducedMotion() : d.classList.contains('motion-off');
       if (!T.t0) T.t0 = now;
+      var dt = T.lastFrame ? Math.min(0.05, (now - T.lastFrame) * 0.001) : 0.016;
+      T.lastFrame = now;
       var elapsed = reduced ? 2.4 : (now - T.t0) * 0.001;
 
+      // Elastic scroll momentum impulse
+      var sy = window.scrollY || 0;
+      var dy = sy - T.lastScrollY;
+      T.lastScrollY = sy;
       if (reduced) {
-        T.mx = 0; T.my = 0;
+        T.mx = 0; T.my = 0; T.scrollVel = 0;
+        T.focusU = T.tFocusU; T.focusStr = T.tFocusStr;
       } else {
         T.mx += (T.tmx - T.mx) * 0.06;
         T.my += (T.tmy - T.my) * 0.06;
+        var rawVel = Math.max(-1.0, Math.min(1.0, dy / 42));
+        T.scrollVel = T.scrollVel * 0.88 + rawVel * 0.28;
+        if (Math.abs(T.scrollVel) < 0.001) T.scrollVel = 0;
+        T.wavePhase += dt * (2.6 + Math.abs(T.scrollVel) * 9.0);
+        T.focusU += (T.tFocusU - T.focusU) * 0.14;
+        T.focusStr += (T.tFocusStr - T.focusStr) * 0.12;
       }
 
       topoMeasureQuiet();
@@ -8769,13 +8866,20 @@
       gl.uniform4f(T.u.w0, w[0], w[1], w[2], w[3]);
       gl.uniform3f(T.u.w1, w[4], w[5], w[6]);
       gl.uniform1f(T.u.compact, T.W <= 720 ? 1.0 : 0.0);
+      gl.uniform1f(T.u.scrollVel, T.scrollVel);
+      gl.uniform1f(T.u.wavePhase, T.wavePhase);
+      gl.uniform1f(T.u.focusU, T.focusU);
+      gl.uniform1f(T.u.focusStr, T.focusStr);
       gl.uniform3f(T.u.accent, ac[0], ac[1], ac[2]);
       gl.uniform4f(T.u.quiet, T.quiet[0], T.quiet[1], T.quiet[2], T.quiet[3]);
       gl.uniform1f(T.u.quietOn, T.quiet[4] * st.workEnv);
       gl.uniform4f(T.u.quiet2, T.quiet2[0], T.quiet2[1], T.quiet2[2], T.quiet2[3]);
       gl.uniform1f(T.u.quiet2On, T.W > 720 ? T.quiet2[4] * w[0] : 0.0);
+      gl.uniform4f(T.u.quiet3, T.quiet3[0], T.quiet3[1], T.quiet3[2], T.quiet3[3]);
+      gl.uniform1f(T.u.quiet3On, T.quiet3[4] * w[5]);
+      gl.uniform1f(T.u.toolkit, w[5]);
       gl.uniform1f(T.u.contact, w[6]);
-      gl.uniform1f(T.u.hero, w[0]);
+      gl.uniform1f(T.u.dpr, T.dpr);
 
       for (var r = T.rows - 1; r >= 0; r--) {
         gl.drawArrays(gl.TRIANGLE_STRIP, r * T.vertsPerRow, T.vertsPerRow);
@@ -8846,6 +8950,7 @@
       T.prog = prog;
       T.vao = vao;
       T.vertsPerRow = vertsPerRow;
+      T.lastScrollY = window.scrollY || 0;
       T.u = {
         res: gl.getUniformLocation(prog, 'uRes'),
         time: gl.getUniformLocation(prog, 'uTime'),
@@ -8853,13 +8958,20 @@
         w0: gl.getUniformLocation(prog, 'uW0'),
         w1: gl.getUniformLocation(prog, 'uW1'),
         compact: gl.getUniformLocation(prog, 'uCompact'),
+        scrollVel: gl.getUniformLocation(prog, 'uScrollVel'),
+        wavePhase: gl.getUniformLocation(prog, 'uWavePhase'),
+        focusU: gl.getUniformLocation(prog, 'uFocusU'),
+        focusStr: gl.getUniformLocation(prog, 'uFocusStr'),
         accent: gl.getUniformLocation(prog, 'uAccent'),
         quiet: gl.getUniformLocation(prog, 'uQuiet'),
         quietOn: gl.getUniformLocation(prog, 'uQuietOn'),
         quiet2: gl.getUniformLocation(prog, 'uQuiet2'),
         quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
+        quiet3: gl.getUniformLocation(prog, 'uQuiet3'),
+        quiet3On: gl.getUniformLocation(prog, 'uQuiet3On'),
+        toolkit: gl.getUniformLocation(prog, 'uToolkit'),
         contact: gl.getUniformLocation(prog, 'uContact'),
-        hero: gl.getUniformLocation(prog, 'uHero')
+        dpr: gl.getUniformLocation(prog, 'uDpr')
       };
       T.ok = true;
 
@@ -9020,6 +9132,7 @@
       if (!PROBE.drag) {
         PROBE.svg.classList.remove('is-probing');
         markProbed([]);
+        if (typeof topoSetFocus === 'function' && !(MARK_STATE && MARK_STATE.pinned)) topoSetFocus(null);
       }
     }
     function hideMeasure() {
@@ -9031,6 +9144,7 @@
       var g = barGeo(idx, slot), rd = MORPH_READ[idx];
       if (MARK_STATE.mark && !MARK_STATE.pinned) applyChartMark(null);
       PROBE.svg.classList.add('is-probing');
+      if (typeof topoSetFocus === 'function') topoSetFocus(idx, slot);
       var key = keySlot(idx);
       var auto = !PROBE.drag && key >= 0 && slot !== key && Date.now() > PROBE.holdUntil;
       markProbed(PROBE.drag && PROBE.drag.moved ? [PROBE.drag.a, slot] : (auto ? [slot, key] : [slot]));
