@@ -3856,18 +3856,35 @@
     }
     .sa-sightline .sl-path {
       fill: none;
-      stroke: #CC4B3B;
+      stroke: var(--plate-ink, #CC4B3B);
       stroke-width: 1;
       stroke-linejoin: miter;
+      transition: stroke 0.32s ease;
     }
     .sa-sightline .sl-start,
     .sa-sightline .sl-end {
-      fill: #CC4B3B;
+      fill: var(--plate-ink, #CC4B3B);
+      transition: fill 0.32s ease, stroke 0.32s ease;
     }
     .sa-sightline .sl-end {
       fill: #151413;
-      stroke: #CC4B3B;
+      stroke: var(--plate-ink, #CC4B3B);
       stroke-width: 1.2;
+    }
+    .sa-sightline .sl-tag-bg {
+      fill: #151413;
+      stroke: var(--plate-ink, #CC4B3B);
+      stroke-opacity: 0.42;
+      stroke-width: 0.75;
+      transition: stroke 0.32s ease;
+    }
+    .sa-sightline .sl-tag-txt {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      fill: var(--plate-ink, #CC4B3B);
+      transition: fill 0.32s ease;
     }
     #selected-work.has-open-file .sa-sightline {
       visibility: hidden;
@@ -5064,6 +5081,193 @@
     }
 
     /* =================================================================
+       v90 SELECTED WORK: FOLIO VERNIER RAIL, LIVE PLATE SWITCH, SIGHTLINE
+       ================================================================= */
+    .sa-folio-rail {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 240px;
+      z-index: 5;
+      pointer-events: auto;
+    }
+    .sa-folio-rail::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(249, 232, 172, 0.16);
+    }
+    .sa-folio-ticks {
+      position: absolute;
+      left: 5px;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(249, 232, 172, 0.24) 0 1px,
+        transparent 1px 10px
+      );
+      pointer-events: none;
+    }
+    .sa-folio-needle {
+      position: absolute;
+      left: 0;
+      top: calc(var(--folio-p, 0) * 100%);
+      width: 16px;
+      height: 2px;
+      transform: translateY(-50%);
+      background: var(--plate-ink, #CC4B3B);
+      pointer-events: none;
+      z-index: 3;
+      transition: background-color 0.32s ease;
+    }
+    .sa-folio-needle::before {
+      content: "";
+      position: absolute;
+      left: -2px;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      background: var(--plate-ink, #CC4B3B);
+      transform: translateY(-50%) rotate(45deg);
+      transition: background-color 0.32s ease;
+    }
+    .sa-folio-stop {
+      position: absolute;
+      left: 0;
+      top: calc(var(--stop-p, 0) * 100%);
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      padding: 6px 0;
+      width: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: rgba(249, 232, 172, 0.34);
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      z-index: 2;
+      transition: color 0.22s ease;
+    }
+    .sa-folio-stop::before {
+      content: "";
+      display: block;
+      width: 10px;
+      height: 1px;
+      background: rgba(249, 232, 172, 0.34);
+      transition: width 0.22s ease, background-color 0.22s ease;
+      flex-shrink: 0;
+    }
+    .sa-folio-stop span {
+      opacity: 0;
+      transform: translateX(-2px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .sa-folio-stop:hover,
+    .sa-folio-stop:focus-visible {
+      color: #F9E8AC;
+      outline: none;
+    }
+    .sa-folio-stop:hover::before,
+    .sa-folio-stop:focus-visible::before {
+      width: 13px;
+      background: #F9E8AC;
+    }
+    .sa-folio-stop:hover span,
+    .sa-folio-stop:focus-visible span,
+    .sa-folio-stop.is-active span {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .sa-folio-stop.is-active {
+      color: var(--plate-ink, #CC4B3B);
+    }
+    .sa-folio-stop.is-active::before {
+      width: 13px;
+      background: var(--plate-ink, #CC4B3B);
+    }
+    #selected-work.has-open-file .sa-folio-rail {
+      visibility: hidden;
+    }
+    #saStickyStage[data-plate] .sa-sight {
+      left: -14px;
+      background: linear-gradient(
+        to right,
+        var(--plate-ink, var(--coral)) 0,
+        var(--plate-ink, var(--coral)) 10px,
+        rgba(249, 232, 172, 0.14) 10px,
+        rgba(249, 232, 172, 0) 100%
+      );
+    }
+    .sa-view-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 2px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 2;
+    }
+    .sa-view-sep {
+      color: rgba(249, 232, 172, 0.22);
+      user-select: none;
+    }
+    .sa-view-btn {
+      border: 0;
+      background: transparent;
+      padding: 2px 0 3px;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      color: rgba(249, 232, 172, 0.46);
+      border-bottom: 1.5px solid transparent;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .sa-view-btn:hover,
+    .sa-view-btn:focus-visible {
+      color: #F9E8AC;
+      outline: none;
+    }
+    .sa-view-btn.is-active {
+      color: #F9E8AC;
+      border-bottom-color: var(--plate-ink, #CC4B3B);
+    }
+    @media (max-width: 1020px) {
+      .sa-folio-rail {
+        display: none;
+      }
+      #saStickyStage[data-plate] .sa-sight {
+        left: -32px;
+      }
+    }
+    @media (max-width: 720px) {
+      .sa-view-switch {
+        font-size: 0.54rem;
+        gap: 6px;
+        margin: 0 0 2px;
+      }
+      .sa-view-btn {
+        padding: 1px 0 2px;
+      }
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6017,8 +6221,8 @@
 
       <!-- Kinetic Letterpress Cylinder + Tipped-in Specimen Plate -->
       <div class="sa-scroll-track" id="saScrollTrack">
-        <div class="ledger-grid sa-sticky-stage" id="saStickyStage">
-          <svg class="sa-sightline" id="saSightline" aria-hidden="true" focusable="false"><path class="sl-path" d=""/><circle class="sl-start" r="2.2" cx="0" cy="0"/><circle class="sl-end" r="2.6" cx="0" cy="0"/></svg>
+        <div class="ledger-grid sa-sticky-stage" id="saStickyStage" data-plate="transit">
+          <svg class="sa-sightline" id="saSightline" aria-hidden="true" focusable="false"><path class="sl-path" d=""/><circle class="sl-start" r="2.2" cx="0" cy="0"/><circle class="sl-end" r="2.6" cx="0" cy="0"/><g class="sl-tag" id="saSightTag"><rect class="sl-tag-bg" rx="1"/><text class="sl-tag-txt" text-anchor="middle"></text></g></svg>
           <div class="sa-top-bar">
             <div class="sa-kicker">
               <h2 id="work-heading" class="sa-kicker-title">/ Selected Work</h2>
@@ -6036,6 +6240,15 @@
             <button type="button" class="sa-step-btn" aria-label="Next project on cylinder" onclick="stepLedgerDrum(1)">↓</button>
           </div>
         </div>
+
+        <nav class="sa-folio-rail" id="saFolioRail" aria-label="Selected work folio index">
+          <span class="sa-folio-ticks" aria-hidden="true"></span>
+          <span class="sa-folio-needle" aria-hidden="true"></span>
+          <button type="button" class="sa-folio-stop is-active" style="--stop-p:0" data-idx="0" onclick="scrollToLedgerIndex(0)" aria-label="Jump to 01 Cashless Transit"><span>01</span></button>
+          <button type="button" class="sa-folio-stop" style="--stop-p:0.3333" data-idx="1" onclick="scrollToLedgerIndex(1)" aria-label="Jump to 02 ClimAlert"><span>02</span></button>
+          <button type="button" class="sa-folio-stop" style="--stop-p:0.6667" data-idx="2" onclick="scrollToLedgerIndex(2)" aria-label="Jump to 03 Tourmate AI"><span>03</span></button>
+          <button type="button" class="sa-folio-stop" style="--stop-p:1" data-idx="3" onclick="scrollToLedgerIndex(3)" aria-label="Jump to 04 Airline Study"><span>04</span></button>
+        </nav>
 
         <div class="sa-drum" id="ledgerDrum" role="group" aria-label="Selected projects. Scroll, use arrow keys, or click to rotate.">
           <span class="sa-sight" aria-hidden="true"></span>
@@ -6085,6 +6298,12 @@
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
             <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
+          </div>
+
+          <div class="sa-view-switch" id="ledgerViewSwitch" role="tablist" aria-label="Plate chart view" onclick="event.stopPropagation()">
+            <button type="button" class="sa-view-btn is-active" role="tab" aria-selected="true" data-view="0" onclick="event.stopPropagation(); setPlateView(0)">Survey 1–5</button>
+            <span class="sa-view-sep" aria-hidden="true">/</span>
+            <button type="button" class="sa-view-btn" role="tab" aria-selected="false" data-view="1" onclick="event.stopPropagation(); setPlateView(1)">4-Tier Readiness</button>
           </div>
 
           <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
@@ -7725,15 +7944,21 @@
           btnEl.classList.add('is-nudging');
         }
       }
+      if (typeof updatePlateViewTabs === 'function') updatePlateViewTabs(ACTIVE_LEDGER_PROJ);
     }
 
     var LEDGER_ORDER = ['transit', 'climalert', 'tourmate', 'airline'];
 
     // =================================================================
-    // v51 MORPHING PLATE CHART: one chart drawn on the page that
-    // reshapes from project to project as the cylinder turns
+    // v51 MORPHING PLATE CHART + v90 1-CLICK ALTERNATE PLATE VIEWS
     // =================================================================
-    var MORPH = { cur: 0, target: 0, raf: 0, built: false, bars: [], line: null, layers: [] };
+    var MORPH = { cur: 0, target: 0, altCur: 0, altTarget: 0, raf: 0, built: false, bars: [], line: null, layers: [], altLayers: [] };
+    var PLATE_VIEWS = {
+      transit: ['Survey 1–5', '4-Tier Readiness'],
+      climalert: ['Dengue (Monsoon)', 'Pneumonia (Winter)'],
+      tourmate: ['Market Funnel', 'Traveler Share'],
+      airline: ['Service Drivers', 'Cabin Satisfaction']
+    };
     var MORPH_COLORS = { bar: [82, 76, 60], gold: [122, 113, 38], hi: [176, 52, 42] };
     var MORPH_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
@@ -7777,6 +8002,140 @@
         });
       });
     })();
+
+    // v90: Authentic alternate chart view per project (View 1)
+    var MORPH_ALT_SPECS = (function() {
+      function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
+      function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
+      function vbar(x, w, h, k) { return { x: x, y: 140 - h, w: w, h: h, k: k }; }
+      var flat = [], xs = [];
+      for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
+
+      // 01 Transit: 4-Tier Digital Readiness (Metro 92%, Bus 78%, CNG 68%, Rickshaw 85% on 100% scale = 94px)
+      var trv = [92, 78, 68, 85], trk = ['hi', 'bar', 'bar', 'gold'];
+      var transitAlt = fill(trv.map(function(v, i) { return vbar(24 + i * 68, 48, v / 100 * 94, trk[i]); }));
+
+      // 02 ClimAlert: Pneumonia winter curve (Jan–Dec, peak 76,000 in Dec; inverse to monsoon Dengue)
+      var pneu = [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000];
+      var climAlt = pneu.map(function(v, i) {
+        return vbar(8 + i * 24, 15, v / 76000 * 104, i === 11 ? 'hi' : ((i === 0 || i === 10) ? 'gold' : 'bar'));
+      });
+
+      // 03 Tourmate: Market Share Breakdown (Domestic 97.7%, Group 70%, Digital Youth 50%, Yr-1 Capture 3%)
+      var tourAlt = fill([
+        { x: 10, y: 28, w: 280 * 0.977, h: 15, k: 'hi' },
+        { x: 10, y: 66, w: 280 * 0.700, h: 15, k: 'gold' },
+        { x: 10, y: 104, w: 280 * 0.500, h: 15, k: 'bar' },
+        { x: 10, y: 142, w: 280 * 0.030, h: 15, k: 'bar' }
+      ]);
+
+      // 04 Airline: Cabin Satisfaction (Business 69.4%, All 43.4%, Eco Plus 24.6%, Economy 18.8% on 100% = 102px)
+      var cabv = [69.4, 43.4, 24.6, 18.8], cabk = ['hi', 'bar', 'bar', 'gold'];
+      var airAlt = fill(cabv.map(function(v, i) { return vbar(18 + i * 68, 46, v / 100 * 102, cabk[i]); }));
+
+      var specs = [
+        { bars: transitAlt, line: flat, lineOn: 0 },
+        { bars: climAlt, line: flat, lineOn: 0 },
+        { bars: tourAlt, line: flat, lineOn: 0 },
+        { bars: airAlt, line: flat, lineOn: 0 }
+      ].map(function(sp) { sp.xs = xs; return sp; });
+
+      var TOP = [46, 36, null, 38], N = [4, 12, 4, 4];
+      specs.forEach(function(sp, p) {
+        sp.tracks = sp.bars.map(function(b, k) {
+          if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
+          if (TOP[p] === null) return { x: b.x, y: b.y, w: 280, h: b.h };
+          return { x: b.x, y: TOP[p], w: b.w, h: 140 - TOP[p] };
+        });
+      });
+      return specs;
+    })();
+
+    var MORPH_ALT_LAYERS = [
+      // 01 Transit View 1: 4-Tier Digital Readiness
+      '<text class="mc-key" x="10" y="9">4-TIER DIGITAL READINESS · %</text>' +
+      '<text class="mc-note" x="290" y="9" text-anchor="end">FULL TRACK = 100%</text>' +
+      '<text class="mc-big" x="48" y="42" text-anchor="middle">92%</text>' +
+      '<text class="mc-in" x="116" y="133" text-anchor="middle">78%</text>' +
+      '<text class="mc-in" x="184" y="133" text-anchor="middle">68%</text>' +
+      '<text class="mc-in" x="252" y="133" text-anchor="middle">85%</text>' +
+      '<text class="mc-lbl mc-lbl-hi" x="48" y="156" text-anchor="middle">Metro</text>' +
+      '<text class="mc-lbl" x="116" y="156" text-anchor="middle">Bus</text>' +
+      '<text class="mc-lbl" x="184" y="156" text-anchor="middle">CNG</text>' +
+      '<text class="mc-lbl" x="252" y="156" text-anchor="middle">Rickshaw</text>' +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+
+      // 02 ClimAlert View 1: Pneumonia Winter Surge
+      '<rect class="mc-key-sw" x="11" y="6" width="10" height="6"/><text class="mc-key" x="26" y="12">PNEUMONIA · WINTER PEAK</text>' +
+      '<text class="mc-note" x="11" y="24">INVERSE TO TEMPERATURE · r = −0.72</text>' +
+      '<text class="mc-big" x="290" y="29" text-anchor="end">76,000</text>' +
+      '<text class="mc-note" x="135.5" y="96" text-anchor="middle">25k summer trough</text>' +
+      ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
+        return '<text class="mc-lbl' + (i === 11 ? ' mc-lbl-hi' : '') + '" x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
+      }).join('') +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+
+      // 03 Tourmate View 1: Traveler Share Breakdown
+      '<text class="mc-key" x="10" y="9">TRAVELER SHARE BREAKDOWN · %</text>' +
+      '<text class="mc-lbl mc-lbl-hi" x="10" y="23">Domestic travelers</text><text class="mc-val" x="290" y="23" text-anchor="end">97.7%</text>' +
+      '<text class="mc-lbl" x="10" y="61">Group trips</text><text class="mc-val" x="290" y="61" text-anchor="end">70.0%</text>' +
+      '<text class="mc-lbl" x="10" y="99">Digital youth (SAM)</text><text class="mc-val" x="290" y="99" text-anchor="end">50.0%</text>' +
+      '<text class="mc-lbl" x="10" y="137">Year-one capture (SOM)</text><text class="mc-val" x="290" y="137" text-anchor="end">3.0%</text>' +
+      '<text class="mc-note" x="10" y="172">97.7% domestic base · 450 target trips</text>',
+
+      // 04 Airline View 1: Cabin Class Satisfaction
+      '<text class="mc-key" x="10" y="10">SATISFACTION BY CABIN · % (N = 129,880)</text>' +
+      '<text class="mc-note" x="290" y="21" text-anchor="end">FULL TRACK = 100%</text>' +
+      '<text class="mc-big" x="41" y="61" text-anchor="middle">69.4%</text>' +
+      '<text class="mc-in" x="109" y="133" text-anchor="middle">43.4%</text>' +
+      '<text class="mc-in" x="177" y="133" text-anchor="middle">24.6%</text>' +
+      '<text class="mc-in" x="245" y="135" text-anchor="middle">18.8%</text>' +
+      '<path class="mc-ref" d="M64,69.2 L281,69.2"/>' +
+      '<path class="mc-brk" d="M274,69.2 L282,69.2 M278,69.2 L278,120.8 M274,120.8 L282,120.8"/>' +
+      '<text class="mc-brk-lbl" transform="translate(290 95.0) rotate(90)" text-anchor="middle">+50.6</text>' +
+      '<text class="mc-lbl mc-lbl-hi" x="41" y="156" text-anchor="middle">Business</text>' +
+      '<text class="mc-lbl" x="109" y="156" text-anchor="middle">All</text>' +
+      '<text class="mc-lbl" x="177" y="156" text-anchor="middle">Eco Plus</text>' +
+      '<text class="mc-lbl" x="245" y="156" text-anchor="middle">Economy</text>' +
+      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>'
+    ];
+
+    function activeMorphSpec(idx) {
+      return MORPH.altTarget > 0.5 ? MORPH_ALT_SPECS[idx] : MORPH_SPECS[idx];
+    }
+
+    function updatePlateViewTabs(proj) {
+      var sw = document.getElementById('ledgerViewSwitch');
+      var labels = PLATE_VIEWS[proj];
+      if (!sw || !labels) return;
+      var btns = sw.querySelectorAll('.sa-view-btn');
+      var active = MORPH.altTarget > 0.5 ? 1 : 0;
+      btns.forEach(function(b, i) {
+        if (labels[i]) b.textContent = labels[i];
+        var on = i === active;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+    }
+
+    function setPlateView(v, instant) {
+      var next = v ? 1 : 0;
+      var changed = MORPH.altTarget !== next;
+      MORPH.altTarget = next;
+      if (typeof applyChartMark === 'function' && next === 1) applyChartMark(null);
+      if (typeof hideProbe === 'function') hideProbe();
+      if (typeof hideMeasure === 'function') hideMeasure();
+      updatePlateViewTabs(ACTIVE_LEDGER_PROJ);
+      if (!MORPH.built) return;
+      if (instant || prefersReducedMotion()) {
+        MORPH.altCur = next;
+        renderMorph(MORPH.cur);
+        if (changed && typeof updateSightline === 'function') updateSightline(true);
+        return;
+      }
+      if (!MORPH.raf) MORPH.raf = requestAnimationFrame(morphTick);
+      if (changed && typeof updateSightline === 'function') updateSightline(true);
+    }
 
     var MORPH_LAYERS = [
       // 01 Transit: survey scores, gap from Ease to Overall
@@ -7875,6 +8234,7 @@
         if (typeof topoSetFocus === 'function') topoSetFocus(null);
         return;
       }
+      if (MORPH.altTarget > 0.5 && typeof setPlateView === 'function') setPlateView(0);
       var idx = Math.max(0, Math.min(MORPH_LAYERS.length - 1, Math.round(MORPH.cur)));
       svg.classList.add('is-focusing');
       var els = MORPH.layers[idx].querySelectorAll('[data-mark]');
@@ -8149,6 +8509,8 @@
       if (typeof PLATE_INKS === 'undefined' || !PLATE_INKS[proj]) return;
       var stage = document.getElementById('ledgerStage');
       if (stage) stage.setAttribute('data-plate', proj);
+      var sticky = document.getElementById('saStickyStage');
+      if (sticky) sticky.setAttribute('data-plate', proj);
       document.querySelectorAll('.ink-tab').forEach(function(t) {
         var on = t.getAttribute('data-plate') === proj;
         t.classList.toggle('is-active', on);
@@ -9001,8 +9363,16 @@
       });
     }
 
-    // v52: brick sightline from the centred title across the gutter to the highlighted bar
-    function updateSightline() {
+    // v52 + v90: plate-tinted drafting sightline with live datum callout + draw-in
+    var SIGHT_TAGS = [
+      ['−2.03 PTS', '92% METRO'],
+      ['r = +0.82', 'r = −0.72'],
+      ['BDT 2.25M', '97.7% DOMESTIC'],
+      ['r = 0.50', '+50.6 PTS']
+    ];
+    var SIGHT_STATE = { key: '', tagText: '', tagW: 0, tagH: 0, dashTimer: 0 };
+
+    function updateSightline(forceDraw) {
       var svg = document.getElementById('saSightline');
       var stage = document.getElementById('saStickyStage');
       var section = document.getElementById('selected-work');
@@ -9015,8 +9385,11 @@
       var title = row && row.querySelector('.sa-title');
       if (!title) return hide();
       var idx = Math.max(0, Math.min(MORPH_SPECS.length - 1, Math.round(MORPH.cur)));
+      var altView = MORPH.altTarget > 0.5 ? 1 : 0;
+      var spec = activeMorphSpec(idx);
+      var rd = typeof activeMorphRead === 'function' ? activeMorphRead(idx) : null;
       var hiSlot = -1;
-      MORPH_SPECS[idx].bars.forEach(function(b, k) { if (hiSlot < 0 && b.k === 'hi' && b.h > 0) hiSlot = k; });
+      spec.bars.forEach(function(b, k) { if (hiSlot < 0 && b.k === 'hi' && b.h > 0) hiSlot = k; });
       if (hiSlot < 0) return hide();
       var range = document.createRange();
       range.selectNodeContents(title);
@@ -9028,15 +9401,75 @@
       var x1 = tr.right - sr.left + 16;
       var y1 = tr.top + tr.height / 2 - sr.top;
       var gx = pr.left - sr.left - 22;
-      var vertical = !(typeof MORPH_READ !== 'undefined' && MORPH_READ[idx] && MORPH_READ[idx].horiz);
+      var vertical = !(rd && rd.horiz);
       var ex = vertical ? br.left + br.width / 2 - sr.left : br.left - sr.left - 3;
       var ey = vertical ? br.bottom - sr.top : br.top + br.height / 2 - sr.top;
       path.setAttribute('d', 'M' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' H' + gx.toFixed(1) + ' V' + ey.toFixed(1) + ' H' + ex.toFixed(1));
       var a = svg.querySelector('.sl-start'), b = svg.querySelector('.sl-end');
       a.setAttribute('cx', x1.toFixed(1)); a.setAttribute('cy', y1.toFixed(1));
       b.setAttribute('cx', ex.toFixed(1)); b.setAttribute('cy', ey.toFixed(1));
-      var op = parseFloat(MORPH.layers[idx].style.opacity);
-      svg.style.opacity = (isNaN(op) ? 1 : op).toFixed(3);
+      var op0 = MORPH.layers[idx] ? parseFloat(MORPH.layers[idx].style.opacity) : 1;
+      var op1 = MORPH.altLayers && MORPH.altLayers[idx] ? parseFloat(MORPH.altLayers[idx].style.opacity) : 0;
+      var op = Math.max(isNaN(op0) ? 1 : op0, isNaN(op1) ? 0 : op1);
+      svg.style.opacity = op.toFixed(3);
+
+      // v90: live datum callout anchored cleanly near the plate elbow (quiet paper zone)
+      var tagG = document.getElementById('saSightTag');
+      if (tagG) {
+        var spanW = gx - x1;
+        var label = SIGHT_TAGS[idx] ? SIGHT_TAGS[idx][altView] : '';
+        if (spanW >= 72 && label) {
+          tagG.style.display = '';
+          var txt = tagG.querySelector('.sl-tag-txt');
+          var bg = tagG.querySelector('.sl-tag-bg');
+          if (SIGHT_STATE.tagText !== label) {
+            txt.textContent = label;
+            SIGHT_STATE.tagText = label;
+            var bb = txt.getBBox();
+            SIGHT_STATE.tagW = bb.width || label.length * 5.8;
+            SIGHT_STATE.tagH = bb.height || 10;
+          }
+          var bw = SIGHT_STATE.tagW + 10;
+          var bh = SIGHT_STATE.tagH + 4;
+          var tagX = idx === 1
+            ? Math.min(gx - bw / 2 - 8, x1 + bw / 2 + 12)
+            : Math.max(x1 + bw / 2 + 10, gx - bw / 2 - 8);
+          if (spanW < bw + 20) tagX = (x1 + gx) / 2;
+          var ty = y1 - 8;
+          txt.setAttribute('x', tagX.toFixed(1));
+          txt.setAttribute('y', ty.toFixed(1));
+          bg.setAttribute('x', (tagX - bw / 2).toFixed(1));
+          bg.setAttribute('y', (ty - SIGHT_STATE.tagH + 0.5).toFixed(1));
+          bg.setAttribute('width', bw.toFixed(1));
+          bg.setAttribute('height', bh.toFixed(1));
+        } else {
+          tagG.style.display = 'none';
+        }
+      }
+
+      // v90: crisp drafting draw-in whenever project or view switches
+      var key = idx + ':' + altView;
+      if ((key !== SIGHT_STATE.key || forceDraw) && !prefersReducedMotion()) {
+        SIGHT_STATE.key = key;
+        var len = path.getTotalLength ? path.getTotalLength() : 0;
+        if (len > 12) {
+          clearTimeout(SIGHT_STATE.dashTimer);
+          path.style.transition = 'none';
+          path.style.strokeDasharray = len.toFixed(1);
+          path.style.strokeDashoffset = len.toFixed(1);
+          path.getBoundingClientRect();
+          path.style.transition = 'stroke-dashoffset 0.42s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.32s ease';
+          path.style.strokeDashoffset = '0';
+          SIGHT_STATE.dashTimer = setTimeout(function() {
+            path.style.strokeDasharray = '';
+            path.style.strokeDashoffset = '';
+          }, 460);
+        }
+      } else if (prefersReducedMotion()) {
+        SIGHT_STATE.key = key;
+        path.style.strokeDasharray = '';
+        path.style.strokeDashoffset = '';
+      }
     }
     window.addEventListener('resize', function() { updateSightline(); });
 
@@ -9056,22 +9489,37 @@
         vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28],
         fmt: function(v) { return 'r = ' + v.toFixed(2); } }
     ];
+    var MORPH_ALT_READ = [
+      { kind: 'ratio-pts', names: ['Metro Rail', 'City Bus', 'CNG Auto', 'Rickshaw'], vals: [92, 78, 68, 85],
+        fmt: function(v) { return v + '% ready'; } },
+      { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        vals: [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000],
+        fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
+      { kind: 'ratio-pts', horiz: true, names: ['Domestic', 'Group trips', 'Digital youth', 'Yr-1 capture'], vals: [97.7, 70.0, 50.0, 3.0],
+        fmt: function(v) { return v.toFixed(1) + '%'; } },
+      { kind: 'ratio-pts', names: ['Business', 'All cabins', 'Eco Plus', 'Economy'], vals: [69.4, 43.4, 24.6, 18.8],
+        fmt: function(v) { return v.toFixed(1) + '% satisfied'; } }
+    ];
+    function activeMorphRead(idx) {
+      return MORPH.altTarget > 0.5 ? MORPH_ALT_READ[idx] : MORPH_READ[idx];
+    }
     var PROBE = { built: false, svg: null, g: null, vline: null, hline: null, tagBg: null, tag: null,
                   m: null, mLine: null, mA: null, mB: null, mBg: null, mTag: null,
                   drag: null, fadeTimer: 0, suppressClickUntil: 0, holdUntil: 0 };
 
     function probeIdx() {
       var r = Math.round(MORPH.cur);
+      if (Math.abs(MORPH.altCur - MORPH.altTarget) >= 0.2) return -1;
       return Math.abs(MORPH.cur - r) < 0.2 ? r : -1;
     }
     function barGeo(idx, slot) {
-      var b = MORPH_SPECS[idx].bars[slot];
-      var vertical = !MORPH_READ[idx].horiz;
+      var b = activeMorphSpec(idx).bars[slot];
+      var vertical = !activeMorphRead(idx).horiz;
       return { b: b, vertical: vertical, cx: b.x + b.w / 2, cy: b.y + b.h / 2, right: b.x + b.w,
                ax: vertical ? b.x + b.w / 2 : b.x + b.w, ay: vertical ? b.y : b.y + b.h / 2 };
     }
     function nearestSlot(idx, pt) {
-      var n = MORPH_READ[idx].vals.length, best = 0, bd = 1e9;
+      var n = activeMorphRead(idx).vals.length, best = 0, bd = 1e9;
       for (var k = 0; k < n; k++) {
         var g = barGeo(idx, k);
         var d = g.vertical ? Math.abs(pt.x - g.cx) : Math.abs(pt.y - g.cy);
@@ -9118,7 +9566,7 @@
       bg.setAttribute('height', (bb.height + 5).toFixed(1));
     }
     function keySlot(idx) {
-      var bars = MORPH_SPECS[idx].bars;
+      var bars = activeMorphSpec(idx).bars;
       for (var k = 0; k < bars.length; k++) if (bars[k].k === 'hi' && bars[k].h > 0) return k;
       return -1;
     }
@@ -9141,7 +9589,7 @@
       PROBE.m.classList.remove('is-on', 'is-auto');
     }
     function showProbe(idx, slot) {
-      var g = barGeo(idx, slot), rd = MORPH_READ[idx];
+      var g = barGeo(idx, slot), rd = activeMorphRead(idx);
       if (MARK_STATE.mark && !MARK_STATE.pinned) applyChartMark(null);
       PROBE.svg.classList.add('is-probing');
       if (typeof topoSetFocus === 'function') topoSetFocus(idx, slot);
@@ -9181,7 +9629,7 @@
       PROBE.m.classList.add('is-on', 'is-auto');
     }
     function measureText(idx, a, b) {
-      var rd = MORPH_READ[idx], va = rd.vals[a], vb = rd.vals[b], na = rd.names[a], nb = rd.names[b];
+      var rd = activeMorphRead(idx), va = rd.vals[a], vb = rd.vals[b], na = rd.names[a], nb = rd.names[b];
       function sgn(v) { return v < 0 ? '−' : '+'; }
       if (rd.kind === 'rdiff') {
         var dr = vb - va;
@@ -9377,6 +9825,15 @@
         svg.appendChild(g);
         MORPH.layers.push(g);
       });
+      MORPH_ALT_LAYERS.forEach(function(markup) {
+        var g = document.createElementNS(NS, 'g');
+        g.setAttribute('class', 'mc-layer mc-alt-layer');
+        g.style.opacity = '0';
+        g.style.visibility = 'hidden';
+        g.innerHTML = markup;
+        svg.appendChild(g);
+        MORPH.altLayers.push(g);
+      });
       MORPH.built = true;
     }
 
@@ -9389,39 +9846,59 @@
       // so a paused scroll still shows one complete chart.
       var t = Math.max(0, Math.min(1, (f - i0 - 0.28) / 0.44));
       t = t * t * (3 - 2 * t);
-      var A = MORPH_SPECS[i0], B = MORPH_SPECS[i1];
+      var altE = Math.max(0, Math.min(1, MORPH.altCur));
+      altE = altE * altE * (3 - 2 * altE);
+      var A0 = MORPH_SPECS[i0], A1 = MORPH_ALT_SPECS[i0];
+      var B0 = MORPH_SPECS[i1], B1 = MORPH_ALT_SPECS[i1];
       function lerp(a, b) { return a + (b - a) * t; }
+      function blendV(v0, v1) { return v0 + (v1 - v0) * altE; }
       for (var s = 0; s < 12; s++) {
-        var a = A.bars[s], b = B.bars[s], el = MORPH.bars[s];
-        el.setAttribute('x', lerp(a.x, b.x).toFixed(2));
-        el.setAttribute('y', lerp(a.y, b.y).toFixed(2));
-        el.setAttribute('width', Math.max(0, lerp(a.w, b.w)).toFixed(2));
-        el.setAttribute('height', Math.max(0, lerp(a.h, b.h)).toFixed(2));
-        var ca = MORPH_COLORS[a.k], cb = MORPH_COLORS[b.k];
-        el.setAttribute('fill', 'rgb(' + Math.round(lerp(ca[0], cb[0])) + ',' + Math.round(lerp(ca[1], cb[1])) + ',' + Math.round(lerp(ca[2], cb[2])) + ')');
+        var a0 = A0.bars[s], a1 = A1.bars[s], b0 = B0.bars[s], b1 = B1.bars[s], el = MORPH.bars[s];
+        var ax = blendV(a0.x, a1.x), ay = blendV(a0.y, a1.y), aw = blendV(a0.w, a1.w), ah = blendV(a0.h, a1.h);
+        var bx = blendV(b0.x, b1.x), by = blendV(b0.y, b1.y), bw = blendV(b0.w, b1.w), bh = blendV(b0.h, b1.h);
+        el.setAttribute('x', lerp(ax, bx).toFixed(2));
+        el.setAttribute('y', lerp(ay, by).toFixed(2));
+        el.setAttribute('width', Math.max(0, lerp(aw, bw)).toFixed(2));
+        el.setAttribute('height', Math.max(0, lerp(ah, bh)).toFixed(2));
+        var ca0 = MORPH_COLORS[a0.k], ca1 = MORPH_COLORS[a1.k];
+        var cb0 = MORPH_COLORS[b0.k], cb1 = MORPH_COLORS[b1.k];
+        var r = Math.round(lerp(blendV(ca0[0], ca1[0]), blendV(cb0[0], cb1[0])));
+        var g = Math.round(lerp(blendV(ca0[1], ca1[1]), blendV(cb0[1], cb1[1])));
+        var b = Math.round(lerp(blendV(ca0[2], ca1[2]), blendV(cb0[2], cb1[2])));
+        el.setAttribute('fill', 'rgb(' + r + ',' + g + ',' + b + ')');
       }
-      if (MORPH.tracks && A.tracks && B.tracks) {
+      if (MORPH.tracks && A0.tracks && B0.tracks) {
         for (var q = 0; q < 12; q++) {
-          var ta = A.tracks[q], tb = B.tracks[q], te = MORPH.tracks[q];
-          te.setAttribute('x', lerp(ta.x, tb.x).toFixed(2));
-          te.setAttribute('y', lerp(ta.y, tb.y).toFixed(2));
-          te.setAttribute('width', Math.max(0, lerp(ta.w, tb.w)).toFixed(2));
-          te.setAttribute('height', Math.max(0, lerp(ta.h, tb.h)).toFixed(2));
+          var ta0 = A0.tracks[q], ta1 = A1.tracks[q], tb0 = B0.tracks[q], tb1 = B1.tracks[q], te = MORPH.tracks[q];
+          te.setAttribute('x', lerp(blendV(ta0.x, ta1.x), blendV(tb0.x, tb1.x)).toFixed(2));
+          te.setAttribute('y', lerp(blendV(ta0.y, ta1.y), blendV(tb0.y, tb1.y)).toFixed(2));
+          te.setAttribute('width', Math.max(0, lerp(blendV(ta0.w, ta1.w), blendV(tb0.w, tb1.w))).toFixed(2));
+          te.setAttribute('height', Math.max(0, lerp(blendV(ta0.h, ta1.h), blendV(tb0.h, tb1.h))).toFixed(2));
         }
       }
       var pts = [];
-      for (var k = 0; k < 12; k++) pts.push(A.xs[k] + ',' + lerp(A.line[k], B.line[k]).toFixed(2));
+      for (var k = 0; k < 12; k++) {
+        pts.push(A0.xs[k] + ',' + lerp(blendV(A0.line[k], A1.line[k]), blendV(B0.line[k], B1.line[k])).toFixed(2));
+      }
       MORPH.line.setAttribute('points', pts.join(' '));
-      MORPH.line.style.opacity = lerp(A.lineOn, B.lineOn).toFixed(3);
+      MORPH.line.style.opacity = lerp(blendV(A0.lineOn, A1.lineOn), blendV(B0.lineOn, B1.lineOn)).toFixed(3);
+      var baseFade = Math.max(0, Math.min(1, (1 - altE - 0.32) / 0.68));
+      var altFade = Math.max(0, Math.min(1, (altE - 0.32) / 0.68));
       MORPH.layers.forEach(function(g, idx) {
         var w = idx === i0 ? 1 - t : (idx === i1 ? t : 0);
         if (i0 === i1 && idx === i0) w = 1;
-        var op = Math.max(0, (w - 0.55) / 0.45);
-        g.style.opacity = op.toFixed(3);
-        g.style.visibility = op > 0.001 ? 'visible' : 'hidden';
+        var opProj = Math.max(0, (w - 0.55) / 0.45);
+        var op0 = opProj * baseFade;
+        g.style.opacity = op0.toFixed(3);
+        g.style.visibility = op0 > 0.001 ? 'visible' : 'hidden';
+        if (MORPH.altLayers[idx]) {
+          var op1 = opProj * altFade;
+          MORPH.altLayers[idx].style.opacity = op1.toFixed(3);
+          MORPH.altLayers[idx].style.visibility = op1 > 0.001 ? 'visible' : 'hidden';
+        }
       });
       if (MARK_STATE.mark && Math.round(f) !== Math.round(MORPH.target)) applyChartMark(null);
-      if (PROBE.built && Math.abs(f - Math.round(f)) >= 0.2) { hideProbe(); hideMeasure(); }
+      if (PROBE.built && (Math.abs(f - Math.round(f)) >= 0.2 || Math.abs(MORPH.altCur - MORPH.altTarget) >= 0.2)) { hideProbe(); hideMeasure(); }
       if (PEEK.idx >= 0 && (Math.abs(f - Math.round(f)) >= 0.2 || PEEK.idx === Math.round(f))) hidePeek();
       updateSightline();
     }
@@ -9431,8 +9908,11 @@
       var d = MORPH.target - MORPH.cur;
       if (Math.abs(d) < 0.002) MORPH.cur = MORPH.target;
       else MORPH.cur += d * 0.16;
+      var da = MORPH.altTarget - MORPH.altCur;
+      if (Math.abs(da) < 0.002) MORPH.altCur = MORPH.altTarget;
+      else MORPH.altCur += da * 0.18;
       renderMorph(MORPH.cur);
-      if (MORPH.cur !== MORPH.target) MORPH.raf = requestAnimationFrame(morphTick);
+      if (MORPH.cur !== MORPH.target || MORPH.altCur !== MORPH.altTarget) MORPH.raf = requestAnimationFrame(morphTick);
     }
 
     function setMorphTarget(f, instant) {
@@ -9520,15 +10000,17 @@
       if (!d) return;
       var changed = ACTIVE_LEDGER_PROJ !== proj;
       ACTIVE_LEDGER_PROJ = proj;
+      if (changed && typeof setPlateView === 'function') setPlateView(0, !!(instant || fromScroll));
       applyPlateInk(proj);
       document.querySelectorAll('.ledger-row').forEach(function(r) {
         r.classList.toggle('is-previewing', r.getAttribute('data-proj') === proj);
       });
+      var idx = LEDGER_ORDER.indexOf(proj);
       if (!fromScroll) {
         layoutLedgerDrum(proj);
-        setMorphTarget(LEDGER_ORDER.indexOf(proj));
+        setMorphTarget(idx);
+        if (typeof updateFolioRail === 'function' && idx >= 0) updateFolioRail(idx / (LEDGER_ORDER.length - 1), idx);
       } else {
-        var idx = LEDGER_ORDER.indexOf(proj);
         var counter = document.getElementById('ledgerDrumCounter');
         if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
       }
@@ -9548,6 +10030,53 @@
       }, 120);
     }
 
+    // v90: Precision folio vernier rail + gentle scroll detents
+    var SA_DETENT = { timer: 0, pointerDown: false, progUntil: 0 };
+    (function initFolioDetentGuards() {
+      window.addEventListener('pointerdown', function() { SA_DETENT.pointerDown = true; clearTimeout(SA_DETENT.timer); }, { passive: true });
+      window.addEventListener('pointerup', function() { SA_DETENT.pointerDown = false; }, { passive: true });
+      window.addEventListener('pointercancel', function() { SA_DETENT.pointerDown = false; }, { passive: true });
+      window.addEventListener('touchstart', function() { SA_DETENT.pointerDown = true; clearTimeout(SA_DETENT.timer); }, { passive: true });
+      window.addEventListener('touchend', function() { SA_DETENT.pointerDown = false; }, { passive: true });
+      window.addEventListener('keydown', function() { clearTimeout(SA_DETENT.timer); }, { passive: true });
+    })();
+
+    function updateFolioRail(progress, nearestIdx) {
+      var rail = document.getElementById('saFolioRail');
+      if (!rail) return;
+      rail.style.setProperty('--folio-p', Math.max(0, Math.min(1, progress)).toFixed(4));
+      var stops = rail.querySelectorAll('.sa-folio-stop');
+      stops.forEach(function(st, i) {
+        st.classList.toggle('is-active', i === nearestIdx);
+      });
+    }
+
+    function scheduleLedgerDetent(progress, floatIdx) {
+      clearTimeout(SA_DETENT.timer);
+      if (prefersReducedMotion() || SA_DETENT.pointerDown || Date.now() < SA_DETENT.progUntil) return;
+      var section = document.getElementById('selected-work');
+      if (!section || section.classList.contains('has-open-file')) return;
+      if (progress <= 0.02 || progress >= 0.98) return;
+      var nearestIdx = Math.round(floatIdx);
+      if (Math.abs(floatIdx - nearestIdx) <= 0.045) return;
+      SA_DETENT.timer = setTimeout(function() {
+        if (prefersReducedMotion() || SA_DETENT.pointerDown || Date.now() < SA_DETENT.progUntil) return;
+        var sec = document.getElementById('selected-work');
+        var track = document.getElementById('saScrollTrack');
+        var stage = document.getElementById('saStickyStage');
+        if (!sec || !track || !stage || sec.classList.contains('has-open-file')) return;
+        var headerEl = document.querySelector('.site-header');
+        var headerH = headerEl ? headerEl.offsetHeight : 58;
+        var runway = track.offsetHeight - stage.offsetHeight;
+        if (runway <= 0) return;
+        var p = Math.max(0, Math.min(1, (headerH - track.getBoundingClientRect().top) / runway));
+        if (p <= 0.02 || p >= 0.98) return;
+        var fi = p * (LEDGER_ORDER.length - 1);
+        var ni = Math.round(fi);
+        if (Math.abs(fi - ni) > 0.045) scrollToLedgerIndex(ni);
+      }, 280);
+    }
+
     function syncLedgerCylinderOnScroll() {
       var track = document.getElementById('saScrollTrack');
       var stage = document.getElementById('saStickyStage');
@@ -9564,6 +10093,8 @@
       setMorphTarget(floatIdx);
       updateSightline();
       var nearestIdx = Math.round(floatIdx);
+      updateFolioRail(progress, nearestIdx);
+      scheduleLedgerDetent(progress, floatIdx);
       var nearestProj = LEDGER_ORDER[nearestIdx];
       var counter = document.getElementById('ledgerDrumCounter');
       if (counter) counter.textContent = '0' + (nearestIdx + 1) + ' / 04';
@@ -9581,6 +10112,8 @@
         previewLedgerProject(LEDGER_ORDER[clamped], !!instant);
         return;
       }
+      clearTimeout(SA_DETENT.timer);
+      SA_DETENT.progUntil = Date.now() + 750;
       var headerEl = document.querySelector('.site-header');
       var headerH = headerEl ? headerEl.offsetHeight : 58;
       var runway = Math.max(0, track.offsetHeight - stage.offsetHeight);
