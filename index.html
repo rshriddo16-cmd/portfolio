@@ -4878,7 +4878,7 @@
       display: inline-block;
     }
     /* =================================================================
-       v78 + v91 CORE EXPERTISE PRINTED SHEET + ONE KEY RESULT PER WINDOW
+       v78 + v91 + v92 CORE EXPERTISE PRINTED SHEET WITH HATCHED LEVEL BARS
        ================================================================= */
     .tool-sheet {
       display: flex;
@@ -4888,7 +4888,7 @@
     .tool-sheet-head,
     .tool-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 116px 64px;
+      grid-template-columns: minmax(0, 1fr) 176px 46px;
       align-items: center;
       column-gap: 14px;
     }
@@ -4902,21 +4902,24 @@
       text-transform: uppercase;
       color: var(--ink-muted);
     }
-    .tool-sheet-head .ts-cols span {
-      color: var(--plate-ink);
-      text-align: center;
+    .tool-sheet-head .ts-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.56rem;
+      letter-spacing: 0.06em;
+      color: rgba(249, 232, 172, 0.44);
     }
-    .tool-sheet .ts-cols {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+    .tool-sheet-head .ts-scale b {
+      color: var(--ink-soft);
+      font-weight: 700;
     }
-    .tool-sheet .ts-level {
+    .tool-sheet .ts-pct {
       text-align: right;
     }
     .tool-row {
       width: 100%;
-      padding: 9px 0;
+      padding: 10px 0;
       background: none;
       border: 0;
       border-bottom: var(--grid-line);
@@ -4942,31 +4945,87 @@
       transition: color 0.16s ease;
     }
     .tool-row .ts-role {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
       font-family: var(--font-mono);
-      font-size: 0.58rem;
+      font-size: 0.57rem;
       font-weight: 500;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--ink-muted);
-      line-height: 1.1;
+      line-height: 1.15;
     }
-    .tool-row .ts-cols i {
-      display: block;
-      height: 16px;
-      background: repeating-linear-gradient(45deg, rgba(249, 232, 172, 0.16) 0 1.5px, rgba(249, 232, 172, 0.035) 1.5px 6px);
+    .tool-row .ts-tags {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 2px;
     }
-    .tool-row .ts-cols i.on {
-      background: var(--plate-fill);
-    }
-    .tool-row .ts-level {
-      font-family: var(--font-mono);
-      font-size: 0.64rem;
+    .tool-row .ts-tags i {
+      font-style: normal;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
+      color: var(--plate-ink);
+    }
+    .tool-row .ts-bar {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 16px;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(249, 232, 172, 0.16) 0 1.5px,
+        rgba(249, 232, 172, 0.03) 1.5px 6px
+      );
+      overflow: hidden;
+    }
+    .tool-row .ts-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to right,
+        transparent calc(25% - 0.5px), rgba(249, 232, 172, 0.16) calc(25% - 0.5px), rgba(249, 232, 172, 0.16) calc(25% + 0.5px), transparent calc(25% + 0.5px),
+        transparent calc(50% - 0.5px), rgba(249, 232, 172, 0.22) calc(50% - 0.5px), rgba(249, 232, 172, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px),
+        transparent calc(75% - 0.5px), rgba(249, 232, 172, 0.16) calc(75% - 0.5px), rgba(249, 232, 172, 0.16) calc(75% + 0.5px), transparent calc(75% + 0.5px)
+      );
+      pointer-events: none;
+    }
+    .tool-row .ts-bar-fill {
+      position: relative;
+      display: block;
+      height: 100%;
+      width: var(--lvl, 85%);
+      background-color: #7A7126;
+      background-image: radial-gradient(rgba(21, 20, 19, 0.28) 0.75px, transparent 0.75px);
+      background-size: 3px 3px;
+      border-right: 1.5px solid #F9E8AC;
+      transform-origin: left center;
+      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tool-row:hover .ts-bar-fill,
+    .tool-row:focus-visible .ts-bar-fill {
+      background-color: #A39A45;
+    }
+    .tool-row.is-active .ts-bar-fill {
+      background-color: #B0342A;
+      border-right-color: #F9E8AC;
+    }
+    .tool-row .ts-pct {
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      font-weight: 900;
       line-height: 1;
+      color: var(--ink);
       transition: color 0.16s ease;
+    }
+    .tool-row .ts-pct small {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-left: 1px;
     }
     .tool-row:hover .ts-name,
     .tool-row:focus-visible .ts-name {
@@ -4981,7 +5040,7 @@
       box-shadow: inset 3px 0 0 var(--coral);
     }
     .tool-row.is-active .ts-name,
-    .tool-row.is-active .ts-level {
+    .tool-row.is-active .ts-pct {
       color: var(--coral);
     }
     #about .toolkit-detail-box {
@@ -4989,18 +5048,17 @@
       border: 0;
       padding: 14px 0 0;
     }
-    @media (max-width: 420px) {
+    @media (max-width: 480px) {
       .tool-sheet-head,
       .tool-row {
-        grid-template-columns: minmax(0, 1fr) 92px 54px;
+        grid-template-columns: minmax(0, 1fr) 118px 42px;
         column-gap: 10px;
       }
       .tool-row .ts-name {
         font-size: 1.15rem;
       }
-      .tool-row .ts-level {
-        font-size: 0.58rem;
-        letter-spacing: 0.08em;
+      .tool-row .ts-pct {
+        font-size: 1.24rem;
       }
     }
 
@@ -7220,50 +7278,65 @@
           </p>
         </div>
 
-        <!-- Column 2: Core Expertise Printed Sheet (v91) -->
+        <!-- Column 2: Core Expertise Printed Sheet with Hatched Level Bars (v92) -->
         <div class="about-col">
           <h3 class="col-heading">
             <span>CORE EXPERTISE</span>
           </h3>
           <p style="font-size:0.9rem;color:var(--ink-soft);">
-            Tools I specialize in across dashboards, modeling, and analysis. Colored cells mark project proof (01–04) — click any row for details:
+            Tools I specialize in across dashboards, modeling, and analysis — click any row for project proof:
           </p>
 
-          <div class="tool-sheet" role="group" aria-label="Core expertise tools and project proof">
+          <div class="tool-sheet" role="group" aria-label="Core expertise tools and proficiency bars">
             <div class="tool-sheet-head" aria-hidden="true">
               <span class="ts-name">Expert Tool</span>
-              <span class="ts-cols"><span data-plate="transit">01</span><span data-plate="climalert">02</span><span data-plate="tourmate">03</span><span data-plate="airline">04</span></span>
-              <span class="ts-level">Level</span>
+              <span class="ts-scale"><span>0</span><span>EXPERTISE</span><b>100%</b></span>
+              <span class="ts-pct">Level</span>
             </div>
-            <button type="button" class="tool-row is-active" id="skillBtn-bi" onclick="selectSkillModule('bi')" aria-pressed="true" aria-label="Looker Studio — Expert in BI dashboards, proven in ClimAlert and Airline">
-              <span class="ts-tool"><span class="ts-name">Looker Studio</span><span class="ts-role">BI &amp; Dashboards</span></span>
-              <span class="ts-cols" aria-hidden="true"><i></i><i class="on" data-plate="climalert"></i><i></i><i class="on" data-plate="airline"></i></span>
-              <span class="ts-level" aria-hidden="true">Expert</span>
+            <button type="button" class="tool-row is-active" id="skillBtn-bi" onclick="selectSkillModule('bi')" aria-pressed="true" aria-label="Looker Studio — 95% expertise in BI dashboards, proven in projects 02 and 04">
+              <span class="ts-tool">
+                <span class="ts-name">Looker Studio</span>
+                <span class="ts-role">BI &amp; Dashboards <span class="ts-tags"><i data-plate="climalert">02</i><i data-plate="airline">04</i></span></span>
+              </span>
+              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:95%"></span></span>
+              <span class="ts-pct" aria-hidden="true">95<small>%</small></span>
             </button>
-            <button type="button" class="tool-row" id="skillBtn-odm" onclick="selectSkillModule('odm')" aria-pressed="false" aria-label="Orange — Expert in data mining, proven in Cashless Transit">
-              <span class="ts-tool"><span class="ts-name">Orange</span><span class="ts-role">Data Mining</span></span>
-              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i></i><i></i><i></i></span>
-              <span class="ts-level" aria-hidden="true">Expert</span>
+            <button type="button" class="tool-row" id="skillBtn-odm" onclick="selectSkillModule('odm')" aria-pressed="false" aria-label="Orange — 86% expertise in data mining, proven in project 01">
+              <span class="ts-tool">
+                <span class="ts-name">Orange</span>
+                <span class="ts-role">Data Mining <span class="ts-tags"><i data-plate="transit">01</i></span></span>
+              </span>
+              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:86%"></span></span>
+              <span class="ts-pct" aria-hidden="true">86<small>%</small></span>
             </button>
-            <button type="button" class="tool-row" id="skillBtn-ai" onclick="selectSkillModule('ai')" aria-pressed="false" aria-label="AI tools — Expert in prompt design and validation, proven in Tourmate AI">
-              <span class="ts-tool"><span class="ts-name">AI tools</span><span class="ts-role">Prompting &amp; QA</span></span>
-              <span class="ts-cols" aria-hidden="true"><i></i><i></i><i class="on" data-plate="tourmate"></i><i></i></span>
-              <span class="ts-level" aria-hidden="true">Expert</span>
+            <button type="button" class="tool-row" id="skillBtn-ai" onclick="selectSkillModule('ai')" aria-pressed="false" aria-label="AI tools — 90% expertise in prompt design and QA, proven in project 03">
+              <span class="ts-tool">
+                <span class="ts-name">AI tools</span>
+                <span class="ts-role">Prompting &amp; QA <span class="ts-tags"><i data-plate="tourmate">03</i></span></span>
+              </span>
+              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:90%"></span></span>
+              <span class="ts-pct" aria-hidden="true">90<small>%</small></span>
             </button>
-            <button type="button" class="tool-row" id="skillBtn-py" onclick="selectSkillModule('py')" aria-pressed="false" aria-label="Python — Expert in data prep and modeling, proven in Cashless Transit and ClimAlert">
-              <span class="ts-tool"><span class="ts-name">Python</span><span class="ts-role">Pandas &amp; Models</span></span>
-              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i class="on" data-plate="climalert"></i><i></i><i></i></span>
-              <span class="ts-level" aria-hidden="true">Expert</span>
+            <button type="button" class="tool-row" id="skillBtn-py" onclick="selectSkillModule('py')" aria-pressed="false" aria-label="Python — 84% expertise in pandas and modeling, proven in projects 01 and 02">
+              <span class="ts-tool">
+                <span class="ts-name">Python</span>
+                <span class="ts-role">Pandas &amp; Models <span class="ts-tags"><i data-plate="transit">01</i><i data-plate="climalert">02</i></span></span>
+              </span>
+              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:84%"></span></span>
+              <span class="ts-pct" aria-hidden="true">84<small>%</small></span>
             </button>
-            <button type="button" class="tool-row" id="skillBtn-xls" onclick="selectSkillModule('xls')" aria-pressed="false" aria-label="Excel and Sheets — Expert in models and codebooks, proven in Transit, ClimAlert, and Tourmate">
-              <span class="ts-tool"><span class="ts-name">Excel &amp; Sheets</span><span class="ts-role">Models &amp; Codebooks</span></span>
-              <span class="ts-cols" aria-hidden="true"><i class="on" data-plate="transit"></i><i class="on" data-plate="climalert"></i><i class="on" data-plate="tourmate"></i><i></i></span>
-              <span class="ts-level" aria-hidden="true">Expert</span>
+            <button type="button" class="tool-row" id="skillBtn-xls" onclick="selectSkillModule('xls')" aria-pressed="false" aria-label="Excel and Sheets — 92% expertise in models and codebooks, proven in projects 01, 02, and 03">
+              <span class="ts-tool">
+                <span class="ts-name">Excel &amp; Sheets</span>
+                <span class="ts-role">Models &amp; Codebooks <span class="ts-tags"><i data-plate="transit">01</i><i data-plate="climalert">02</i><i data-plate="tourmate">03</i></span></span>
+              </span>
+              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:92%"></span></span>
+              <span class="ts-pct" aria-hidden="true">92<small>%</small></span>
             </button>
           </div>
 
           <div class="toolkit-detail-box" id="skillDetailBox" aria-live="polite">
-            <div class="toolkit-detail-title" id="skillDetailTitle">EXPERT // GOOGLE LOOKER STUDIO (DATA STUDIO)</div>
+            <div class="toolkit-detail-title" id="skillDetailTitle">EXPERT · 95% // GOOGLE LOOKER STUDIO (DATA STUDIO)</div>
             <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.55;" id="skillDetailDesc">
               Multi-page dashboards with filters by region, disease, transport type and passenger group, including the ClimAlert and airline satisfaction reports in Looker Studio.
             </p>
@@ -11950,27 +12023,27 @@
     // =================================================================
     var SKILLS_DATA = {
       bi: {
-        title: 'EXPERT // GOOGLE LOOKER STUDIO (DATA STUDIO)',
+        title: 'EXPERT · 95% // GOOGLE LOOKER STUDIO (DATA STUDIO)',
         desc: 'Multi-page dashboards with filters by region, disease, transport type and passenger group, including the ClimAlert and airline satisfaction reports in Looker Studio.',
         projects: 'PROVEN IN: ClimAlert Surveillance Dashboard • Airline Passenger Satisfaction'
       },
       odm: {
-        title: 'EXPERT // ORANGE DATA MINING',
+        title: 'EXPERT · 86% // ORANGE DATA MINING',
         desc: 'Survey analysis without code: correlations (ease vs. time saved, r = +0.697), how spread out the answers are, and quick model testing on the 150-response transit survey.',
         projects: 'PROVEN IN: Multimodal Cashless Public Transit (The 1.57 Paradox Study)'
       },
       ai: {
-        title: 'EXPERT // AI TOOLS, PROMPT DESIGN & CHECKING AI OUTPUT',
+        title: 'EXPERT · 90% // AI TOOLS, PROMPT DESIGN & CHECKING AI OUTPUT',
         desc: 'Designing prompts that read trip requests in Bangla, Banglish and English, and checking AI-generated assumptions (currency, traveler type, market size) against local reality.',
         projects: 'PROVEN IN: Tourmate: AI-Powered Trip Planner & Travel Website'
       },
       py: {
-        title: 'EXPERT // PYTHON (PANDAS, NUMPY)',
+        title: 'EXPERT · 84% // PYTHON (PANDAS, NUMPY)',
         desc: 'Cleaning and reshaping data (the 720-record ClimAlert dataset and 5,760 division rows), plus logistic regression and choice-scenario analysis for the transit capstone.',
         projects: 'PROVEN IN: Multimodal Cashless Public Transit • ClimAlert Master Dataset'
       },
       xls: {
-        title: 'EXPERT // EXCEL & GOOGLE SHEETS',
+        title: 'EXPERT · 92% // EXCEL & GOOGLE SHEETS',
         desc: 'Survey codebooks, entering paper questionnaires, building the ClimAlert master table, and market-size models (TAM / SAM / SOM).',
         projects: 'PROVEN IN: Transit, ClimAlert & Tourmate Case Studies'
       }
