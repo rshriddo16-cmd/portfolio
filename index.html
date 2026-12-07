@@ -5343,212 +5343,79 @@
     }
 
     /* =================================================================
-       v96 DECORATIVE PRINT ARTWORKS (A + B):
-       SWISS GEOMETRIC SPECIMEN, ENGRAVED DHAKA MAP & COLOPHON SEAL
+       v97 FRAMELESS 3D ENGRAVED HALFTONE SCULPTURES (OPTION A):
+       HERO DATA MONOLITH & ABOUT ME 3D DHAKA MERIDIAN GLOBE
        ================================================================= */
-    .hero-swiss-art {
+    .hero-sculpt-stage {
       position: relative;
       width: 100%;
-      padding: 12px 0 10px;
-      border-top: 1px solid rgba(249, 232, 172, 0.14);
-      border-bottom: 1px solid rgba(249, 232, 172, 0.14);
-      overflow: hidden;
-    }
-    .hero-swiss-svg {
-      display: block;
-      width: 100%;
-      height: 148px;
-      overflow: visible;
-    }
-    .hero-swiss-svg .sw-ring {
-      transform-origin: 146px 82px;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .hero-swiss-svg .sw-arc {
-      transform-origin: 146px 82px;
-      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-    }
-    .hero-swiss-art:hover .sw-ring {
-      transform: rotate(18deg);
-    }
-    .hero-swiss-art:hover .sw-arc-1 {
-      transform: rotate(-10deg) scale(1.03);
-    }
-    .hero-swiss-art:hover .sw-arc-2 {
-      transform: rotate(12deg) scale(1.02);
-    }
-    .hero-swiss-svg text {
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-    }
-
-    /* Engraved Dhaka Cartographic Plate in About Me (Col 1) */
-    .dhaka-plate {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 2px solid var(--ink);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .dhaka-plate-head {
+      height: 186px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.6rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
+      justify-content: center;
+      opacity: 1;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .dhaka-plate-head span:last-child {
-      color: var(--coral);
-    }
-    .dhaka-map-frame {
-      position: relative;
-      border: 1px solid rgba(249, 232, 172, 0.18);
-      background: rgba(15, 14, 13, 0.52);
-      overflow: hidden;
-    }
-    .dhaka-map-svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-    .dhaka-map-svg text {
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-    }
-    .dhaka-map-svg .dm-mrt {
-      transition: stroke-opacity 0.35s ease;
-    }
-    .dhaka-map-svg .dm-ring {
-      transform-origin: 204px 136px;
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 0.35s ease;
-    }
-    .dhaka-map-frame:hover .dm-mrt {
-      stroke-opacity: 0.95;
-    }
-    .dhaka-map-frame:hover .dm-ring {
-      transform: scale(1.12);
-      stroke-opacity: 0.68;
-    }
-    .dhaka-map-svg .dm-pulse {
-      transform-origin: 204px 136px;
-      animation: dhakaPing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-    @keyframes dhakaPing {
-      0% { transform: scale(0.7); opacity: 0.85; }
-      70% { transform: scale(2.4); opacity: 0; }
-      100% { transform: scale(2.4); opacity: 0; }
-    }
-    .dhaka-plate-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 0.56rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--ink-muted);
-    }
-
-    /* Contact Colophon Seal + 4-Plate Swiss Proportion Frieze */
-    .contact-head-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .contact-seal-wrap {
-      flex: 0 0 124px;
-      width: 124px;
-      height: 124px;
-      position: relative;
-      margin-top: -6px;
-    }
-    .contact-seal-svg {
+    .hero-sculpt-canvas {
       display: block;
       width: 100%;
       height: 100%;
-      overflow: visible;
+      pointer-events: none;
     }
-    .contact-seal-ring {
-      transform-origin: 64px 64px;
-      transform: rotate(var(--seal-rot, 0deg));
-      will-change: transform;
-    }
-    .contact-seal-svg text {
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-    }
-    .contact-frieze {
-      display: grid;
-      grid-template-columns: 1.57fr 2.89fr 2.25fr 1.85fr;
-      gap: 5px;
-      padding: 14px 32px 12px;
-      border-bottom: var(--grid-line);
-      background: rgba(16, 15, 14, 0.36);
-    }
-    .contact-frieze-seg {
+    .dhaka-globe-stage {
+      position: relative;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 8px;
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 4px;
+      opacity: 1;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .contact-frieze-bar {
+    .dhaka-globe-canvas {
       display: block;
-      height: 8px;
-      background-color: var(--plate-fill);
-      background-image: radial-gradient(rgba(21, 20, 19, 0.34) 0.7px, transparent 0.7px);
-      background-size: 2.8px 2.8px;
-      border-right: 1px solid rgba(249, 232, 172, 0.5);
+      width: 100%;
+      height: 292px;
+      cursor: grab;
     }
-    .contact-frieze-lbl {
+    .dhaka-globe-canvas:active {
+      cursor: grabbing;
+    }
+    .dhaka-globe-caption {
       font-family: var(--font-mono);
-      font-size: 0.52rem;
+      font-size: 0.58rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--plate-ink);
+      color: rgba(249, 232, 172, 0.44);
+      text-align: center;
+      user-select: none;
+    }
+    .dhaka-globe-caption b {
+      color: var(--coral);
+      font-weight: 700;
+    }
+    html.press-intro .hero-sculpt-stage,
+    html.press-intro .dhaka-globe-stage {
+      opacity: 0;
     }
     @media (max-width: 1020px) {
-      .hero-swiss-svg {
-        height: 122px;
+      .hero-sculpt-stage {
+        height: 146px;
       }
-      .contact-seal-wrap {
-        flex: 0 0 96px;
-        width: 96px;
-        height: 96px;
+      .dhaka-globe-canvas {
+        height: 256px;
       }
     }
     @media (max-width: 640px) {
-      .hero-swiss-art {
-        padding: 8px 0;
+      .hero-sculpt-stage {
+        height: 130px;
       }
-      .hero-swiss-svg {
-        height: 106px;
+      .dhaka-globe-canvas {
+        height: 238px;
       }
-      .contact-seal-wrap {
-        flex: 0 0 82px;
-        width: 82px;
-        height: 82px;
-        margin-top: 0;
-      }
-      .contact-frieze {
-        padding: 12px 20px 10px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .dhaka-map-svg .dm-pulse { animation: none !important; opacity: 0.35; }
-      .contact-seal-ring { transform: none !important; }
-    }
-    html.motion-off .dhaka-map-svg .dm-pulse {
-      animation: none !important;
-      opacity: 0.35;
-    }
-    html.motion-off .contact-seal-ring {
-      transform: none !important;
     }
 
     /* =================================================================
@@ -6459,78 +6326,10 @@
                 <span>/ ABOUT ME</span>
                 <span>01 / INTRO</span>
               </div>
-
-              <!-- v96 Part B: Swiss Geometric Print Specimen (proportioned to 4 studies) -->
-              <div class="hero-swiss-art" aria-hidden="true">
-                <svg class="hero-swiss-svg" viewBox="0 0 540 164" preserveAspectRatio="xMidYMid meet">
-                  <defs>
-                    <pattern id="swDots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                      <circle cx="1.4" cy="1.4" r="0.85" fill="#F9E8AC" opacity="0.28"/>
-                    </pattern>
-                    <pattern id="swHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                      <line x1="0" y1="0" x2="0" y2="5" stroke="#A39A45" stroke-width="1.1" opacity="0.32"/>
-                    </pattern>
-                  </defs>
-                  <!-- Framing crop marks & grid hairlines -->
-                  <g stroke="#F9E8AC" stroke-opacity="0.14" stroke-width="0.75">
-                    <line x1="0" y1="82" x2="540" y2="82"/>
-                    <line x1="146" y1="6" x2="146" y2="158"/>
-                    <line x1="308" y1="6" x2="308" y2="158"/>
-                  </g>
-                  <!-- Subtle halftone square field (Josef Müller-Brockmann plate block) -->
-                  <rect x="24" y="18" width="122" height="128" fill="url(#swDots)"/>
-                  <rect x="146" y="18" width="136" height="64" fill="url(#swHatch)"/>
-                  <!-- Outer calibrated compass ring -->
-                  <g class="sw-ring">
-                    <circle cx="146" cy="82" r="68" fill="none" stroke="#F9E8AC" stroke-opacity="0.24" stroke-width="0.9" stroke-dasharray="2 5"/>
-                    <circle cx="146" cy="82" r="54" fill="none" stroke="#F9E8AC" stroke-opacity="0.16" stroke-width="0.75"/>
-                    <line x1="146" y1="10" x2="146" y2="18" stroke="#CC4B3B" stroke-width="1.2"/>
-                    <line x1="218" y1="82" x2="210" y2="82" stroke="#A39A45" stroke-width="1.2"/>
-                    <line x1="146" y1="154" x2="146" y2="146" stroke="#F9E8AC" stroke-width="1.1" stroke-opacity="0.6"/>
-                    <line x1="74" y1="82" x2="82" y2="82" stroke="#7E9BB0" stroke-width="1.2"/>
-                  </g>
-                  <!-- 4 plate-ink geometric arcs proportioned to the 4 studies -->
-                  <g class="sw-arc sw-arc-1">
-                    <!-- 01 Transit: crimson quarter disc -->
-                    <path d="M146,82 L146,28 A54,54 0 0,1 200,82 Z" fill="#912925" fill-opacity="0.78"/>
-                    <path d="M146,82 L146,28 A54,54 0 0,1 200,82" fill="none" stroke="#CC4B3B" stroke-width="1.2"/>
-                    <!-- 02 ClimAlert: olive arc -->
-                    <path d="M146,124 A42,42 0 0,1 104,82" fill="none" stroke="#A39A45" stroke-width="6.5" stroke-opacity="0.82"/>
-                  </g>
-                  <g class="sw-arc sw-arc-2">
-                    <!-- 04 Airline: slate-blue radial arc -->
-                    <path d="M146,49 A33,33 0 0,0 113,82" fill="none" stroke="#7E9BB0" stroke-width="4" stroke-opacity="0.88"/>
-                    <!-- 03 Tourmate: cream core ring -->
-                    <circle cx="146" cy="82" r="18" fill="none" stroke="#F9E8AC" stroke-width="1.4" stroke-opacity="0.85"/>
-                  </g>
-                  <!-- Drafting diagonal + focal crosshair -->
-                  <line x1="88" y1="140" x2="262" y2="22" stroke="#CC4B3B" stroke-opacity="0.55" stroke-width="0.9"/>
-                  <circle cx="146" cy="82" r="3" fill="#CC4B3B"/>
-                  <circle cx="262" cy="22" r="2.2" fill="#F9E8AC"/>
-                  <!-- Right Swiss editorial specimen column -->
-                  <text x="324" y="28" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="#CC4B3B">FIG. 00 · DATA PRESS SPECIMEN</text>
-                  <text x="324" y="47" font-size="8" letter-spacing="0.9" fill="#E2D39C" opacity="0.86">04 EMPIRICAL CASE STUDIES</text>
-                  <text x="324" y="63" font-size="8" letter-spacing="0.9" fill="#A89D78">129,880 SURVEY OBSERVATIONS</text>
-                  <!-- 4 proportional ink plate bars -->
-                  <g transform="translate(324, 96)">
-                    <rect x="0" y="0" width="44" height="10" fill="#912925"/><rect x="44" y="0" width="2" height="10" fill="#F9E8AC"/>
-                    <rect x="52" y="0" width="58" height="10" fill="#6A621C"/><rect x="110" y="0" width="2" height="10" fill="#F9E8AC"/>
-                    <rect x="118" y="0" width="34" height="10" fill="#F9E8AC"/>
-                    <rect x="158" y="0" width="46" height="10" fill="#3E5A6E"/><rect x="204" y="0" width="2" height="10" fill="#F9E8AC"/>
-                    <text x="0" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#CC4B3B">01</text>
-                    <text x="52" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#A39A45">02</text>
-                    <text x="118" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#F9E8AC">03</text>
-                    <text x="158" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#7E9BB0">04</text>
-                    <text x="206" y="44" font-size="7" letter-spacing="1.1" fill="#A89D78" text-anchor="end">DHAKA · 23.81°N 90.41°E</text>
-                  </g>
-                  <!-- Corner registration ticks -->
-                  <text x="4" y="14" font-size="9" fill="#A89D78" opacity="0.6">+</text>
-                  <text x="530" y="14" font-size="9" fill="#A89D78" opacity="0.6">+</text>
-                  <text x="4" y="158" font-size="9" fill="#A89D78" opacity="0.6">+</text>
-                  <text x="530" y="158" font-size="9" fill="#A89D78" opacity="0.6">+</text>
-                </svg>
+              <!-- v97: Frameless 3D Engraved Halftone Data Monolith -->
+              <div class="hero-sculpt-stage" id="heroSculptStage" aria-hidden="true">
+                <canvas class="hero-sculpt-canvas" id="heroSculptCanvas"></canvas>
               </div>
-
               <p class="hero-bio-text">
                 I’m a <strong>Business Analytics student (BBA)</strong> at <strong>American International University-Bangladesh</strong>. I collect and clean data, find what matters in it, and present it in dashboards people can actually use. My projects cover Dhaka public transport, weather-driven disease outbreaks, group travel planning and airline customer satisfaction.
               </p>
@@ -7557,86 +7356,11 @@
           <p style="font-size:0.98rem;line-height:1.65;color:var(--ink-soft);">
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
-
-          <!-- v96 Part A: Engraved Dhaka Cartographic Plate -->
-          <figure class="dhaka-plate" aria-label="Engraved cartographic contour map of Dhaka, Bangladesh">
-            <div class="dhaka-plate-head">
-              <span>FIG. 01 · FIELD BASE</span>
-              <span>23.8103° N · 90.4125° E</span>
-            </div>
-            <div class="dhaka-map-frame">
-              <svg class="dhaka-map-svg" viewBox="0 0 380 264" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                <defs>
-                  <pattern id="dmRiverHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
-                    <line x1="0" y1="0" x2="0" y2="5" stroke="#7E9BB0" stroke-width="0.9" opacity="0.4"/>
-                  </pattern>
-                  <pattern id="dmGrid" width="38" height="33" patternUnits="userSpaceOnUse">
-                    <path d="M38,0 L0,0 0,33" fill="none" stroke="#F9E8AC" stroke-opacity="0.08" stroke-width="0.7"/>
-                  </pattern>
-                </defs>
-                <!-- Graticule background -->
-                <rect width="380" height="264" fill="url(#dmGrid)"/>
-                <!-- Engraved urban elevation / density contours around central Dhaka -->
-                <g fill="none" stroke="#F9E8AC" stroke-width="0.75">
-                  <path d="M58,195 C80,140 130,96 202,94 C264,92 312,126 334,178" stroke-opacity="0.13"/>
-                  <path d="M88,208 C108,154 148,112 204,110 C252,108 292,138 308,186" stroke-opacity="0.18"/>
-                  <path d="M118,214 C132,166 164,126 204,124 C240,122 270,148 282,190" stroke-opacity="0.22"/>
-                  <path d="M34,92 C92,70 154,54 226,56 C288,58 332,82 362,114" stroke-opacity="0.1"/>
-                  <path d="M22,236 C94,218 178,208 264,216 C312,220 344,232 368,244" stroke-opacity="0.1"/>
-                </g>
-                <!-- Turag & Buriganga river sweep (west/south) + Balu river (east) -->
-                <path d="M14,22 C44,58 56,96 52,142 C48,182 78,216 142,234 C202,250 264,244 334,258 L334,264 L120,264 C66,240 32,202 36,144 C40,98 28,62 0,28 Z" fill="url(#dmRiverHatch)" stroke="#7E9BB0" stroke-opacity="0.45" stroke-width="0.9"/>
-                <path d="M320,8 C308,52 316,94 334,132 C348,162 342,202 326,246" fill="none" stroke="#7E9BB0" stroke-opacity="0.42" stroke-width="1.3"/>
-                <!-- Hatirjheel & Gulshan Lake water ribbon -->
-                <path d="M168,144 C180,132 198,130 218,138 C232,144 244,136 254,126" fill="none" stroke="#7E9BB0" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
-                <!-- Major Dhaka arterial avenues (Airport Rd / Progoti Sarani) -->
-                <g fill="none" stroke="#E2D39C" stroke-opacity="0.16" stroke-width="0.85">
-                  <path d="M188,12 L192,88 L178,154 L182,224"/>
-                  <path d="M226,18 L234,92 L222,162 L212,226"/>
-                  <path d="M74,122 L288,128"/>
-                  <path d="M84,168 L296,174"/>
-                </g>
-                <!-- MRT Line 6 spine (Uttara -> Farmgate -> Shahbagh -> Motijheel) -->
-                <path class="dm-mrt" d="M138,14 C144,56 150,94 156,132 C160,158 170,186 198,214" fill="none" stroke="#A39A45" stroke-opacity="0.78" stroke-width="1.8" stroke-dasharray="5 3"/>
-                <circle cx="144" cy="54" r="2.2" fill="#A39A45"/>
-                <circle cx="156" cy="132" r="2.2" fill="#A39A45"/>
-                <circle cx="198" cy="214" r="2.2" fill="#A39A45"/>
-                <!-- Survey rings & crimson beacon at Aftabnagar / AIUB -->
-                <circle class="dm-ring" cx="204" cy="136" r="24" fill="none" stroke="#CC4B3B" stroke-opacity="0.34" stroke-width="0.85" stroke-dasharray="2 3"/>
-                <circle class="dm-ring" cx="204" cy="136" r="44" fill="none" stroke="#CC4B3B" stroke-opacity="0.18" stroke-width="0.75"/>
-                <circle class="dm-pulse" cx="204" cy="136" r="7" fill="none" stroke="#CC4B3B" stroke-width="1.2"/>
-                <line x1="194" y1="136" x2="214" y2="136" stroke="#CC4B3B" stroke-width="0.9"/>
-                <line x1="204" y1="126" x2="204" y2="146" stroke="#CC4B3B" stroke-width="0.9"/>
-                <circle cx="204" cy="136" r="3.2" fill="#CC4B3B"/>
-                <!-- Drafting callout leader -->
-                <path d="M210,130 L236,104 L356,104" fill="none" stroke="#CC4B3B" stroke-width="0.85" stroke-opacity="0.85"/>
-                <text x="240" y="99" font-size="8" font-weight="700" letter-spacing="1" fill="#F9E8AC">DHAKA · AIUB</text>
-                <text x="240" y="114" font-size="6.8" letter-spacing="0.8" fill="#A89D78">AFTABNAGAR BASE</text>
-                <!-- Subtle map annotations -->
-                <text x="164" y="192" font-size="6.5" letter-spacing="0.9" fill="#A39A45" opacity="0.88">MRT-6</text>
-                <text x="64" y="232" font-size="6.5" letter-spacing="1" fill="#7E9BB0" opacity="0.82">BURIGANGA R.</text>
-                <!-- North compass rose -->
-                <g transform="translate(348, 32)">
-                  <circle cx="0" cy="0" r="14" fill="none" stroke="#F9E8AC" stroke-opacity="0.22" stroke-width="0.75"/>
-                  <path d="M0,-10 L3,2 L0,-1 L-3,2 Z" fill="#CC4B3B"/>
-                  <path d="M0,10 L2.2,1 L0,3 L-2.2,1 Z" fill="#F9E8AC" opacity="0.4"/>
-                  <text x="0" y="-17" font-size="7" font-weight="700" fill="#F9E8AC" text-anchor="middle">N</text>
-                </g>
-                <!-- Scale bar bottom-right -->
-                <g transform="translate(284, 244)">
-                  <line x1="0" y1="0" x2="76" y2="0" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
-                  <line x1="0" y1="-3" x2="0" y2="3" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
-                  <line x1="38" y1="-2" x2="38" y2="2" stroke="#F9E8AC" stroke-opacity="0.4" stroke-width="0.8"/>
-                  <line x1="76" y1="-3" x2="76" y2="3" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
-                  <text x="76" y="-6" font-size="6.5" letter-spacing="0.8" fill="#A89D78" text-anchor="end">SCALE 5 KM</text>
-                </g>
-              </svg>
-            </div>
-            <figcaption class="dhaka-plate-foot">
-              <span>DHAKA METROPOLITAN GRID</span>
-              <span>UTC +06:00</span>
-            </figcaption>
-          </figure>
+          <!-- v97: Frameless 3D Engraved Meridian Globe tilted to Dhaka -->
+          <div class="dhaka-globe-stage" id="dhakaGlobeStage">
+            <canvas class="dhaka-globe-canvas" id="dhakaGlobeCanvas" aria-label="3D engraved meridian globe centered on Dhaka, Bangladesh"></canvas>
+            <div class="dhaka-globe-caption" aria-hidden="true"><b>●</b> DHAKA &nbsp;·&nbsp; 23.8103° N &nbsp;·&nbsp; 90.4125° E</div>
+          </div>
         </div>
 
         <!-- Column 2: Core Expertise Printed Sheet with Hatched Level Bars (v92) -->
@@ -7748,42 +7472,13 @@
 
       <div class="contact-grid">
         <div class="contact-left">
-          <div class="contact-head-row">
-            <div>
-              <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--coral-dark);margin-bottom:12px;">
-                / CONTACT
-              </div>
-              <h2 id="contact-heading" class="contact-headline">
-                LET’S MAKE<br/>DATA <span>MAKE SENSE.</span>
-              </h2>
+          <div>
+            <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--coral-dark);margin-bottom:12px;">
+              / CONTACT
             </div>
-
-            <!-- v96 Part A: Rotating Archival Data Press Colophon Seal -->
-            <div class="contact-seal-wrap" aria-hidden="true">
-              <svg class="contact-seal-svg" id="contactSeal" viewBox="0 0 128 128">
-                <defs>
-                  <path id="sealTextPath" d="M64,64 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/>
-                </defs>
-                <!-- Outer hairline frame & inner guide -->
-                <circle cx="64" cy="64" r="60" fill="none" stroke="#F9E8AC" stroke-opacity="0.22" stroke-width="0.85"/>
-                <circle cx="64" cy="64" r="56" fill="none" stroke="#F9E8AC" stroke-opacity="0.14" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
-                <!-- Rotating circular colophon text -->
-                <g class="contact-seal-ring" id="contactSealRing">
-                  <text font-size="6.1" font-weight="700" letter-spacing="1.48" fill="#E2D39C" textLength="290" lengthAdjust="spacing">
-                    <textPath href="#sealTextPath" startOffset="0%">RESHAD HRIDDO · DHAKA · BUSINESS ANALYTICS · DATA PRESS · 2026 ·</textPath>
-                  </text>
-                </g>
-                <!-- Inner 4-plate ink arcs -->
-                <circle cx="64" cy="64" r="35" fill="none" stroke="#F9E8AC" stroke-opacity="0.18" stroke-width="0.75"/>
-                <path d="M64,33 A31,31 0 0,1 95,64" fill="none" stroke="#CC4B3B" stroke-width="2.2"/>
-                <path d="M95,64 A31,31 0 0,1 64,95" fill="none" stroke="#A39A45" stroke-width="2.2"/>
-                <path d="M64,95 A31,31 0 0,1 33,64" fill="none" stroke="#F9E8AC" stroke-width="2.2" stroke-opacity="0.85"/>
-                <path d="M33,64 A31,31 0 0,1 64,33" fill="none" stroke="#7E9BB0" stroke-width="2.2"/>
-                <!-- Center monogram & stamp -->
-                <text x="64" y="66" font-family="var(--font-display)" font-size="22" font-weight="900" letter-spacing="1" fill="#F9E8AC" text-anchor="middle">RH</text>
-                <text x="64" y="79" font-size="6.2" font-weight="700" letter-spacing="1.4" fill="#CC4B3B" text-anchor="middle">EST · 26</text>
-              </svg>
-            </div>
+            <h2 id="contact-heading" class="contact-headline">
+              LET’S MAKE<br/>DATA <span>MAKE SENSE.</span>
+            </h2>
           </div>
 
           <p style="font-size:1.05rem;color:var(--ink-soft);max-width:52ch;line-height:1.6;">
@@ -7803,14 +7498,6 @@
         </div>
 
         <div class="contact-right">
-          <!-- v96 Part B: 4-Plate Swiss Proportion Frieze -->
-          <div class="contact-frieze" aria-hidden="true">
-            <div class="contact-frieze-seg" data-plate="transit"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">01 Transit</span></div>
-            <div class="contact-frieze-seg" data-plate="climalert"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">02 ClimAlert</span></div>
-            <div class="contact-frieze-seg" data-plate="tourmate"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">03 Tourmate</span></div>
-            <div class="contact-frieze-seg" data-plate="airline"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">04 Airline</span></div>
-          </div>
-
           <div class="contact-row-cell">
             <div class="contact-cell-meta">
               <span class="contact-lbl">EMAIL ADDRESS</span>
@@ -9056,6 +8743,7 @@
         MORPH.cur = MORPH.target = Math.round(MORPH.target);
         renderMorph(MORPH.cur);
       }
+      if (typeof kickPrintSculptures === 'function') kickPrintSculptures();
     }
     function toggleMotion() {
       setMotion(document.documentElement.classList.contains('motion-off'), true);
@@ -12636,6 +12324,609 @@
     });
 
     // =================================================================
+    // v97 FRAMELESS 3D ENGRAVED HALFTONE SCULPTURES (OPTION A):
+    // 1. Hero Data Monolith (80-facet mezzotint geodesic crystal + ring)
+    // 2. About Me 3D Meridian Globe tilted to Dhaka (23.81°N, 90.41°E)
+    // =================================================================
+    var SCULPT = {
+      hero: { cv: null, ctx: null, w: 0, h: 0, vis: true, raf: 0, mx: 0, my: 0, tmx: 0, tmy: 0, angle: 0.45 },
+      globe: { cv: null, ctx: null, w: 0, h: 0, vis: false, raf: 0, mx: 0, my: 0, tmx: 0, tmy: 0, drag: false, dragX: 0, dragY: 0, userLon: 0, userLat: 0, phase: 0 }
+    };
+
+    function makeHalftonePat(ctx, color, dotR, step) {
+      var p = document.createElement('canvas');
+      p.width = step * 2;
+      p.height = step * 2;
+      var c = p.getContext('2d');
+      c.fillStyle = color;
+      // 45-degree staggered mezzotint dot matrix
+      c.beginPath(); c.arc(step * 0.5, step * 0.5, dotR, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.arc(step * 1.5, step * 1.5, dotR, 0, Math.PI * 2); c.fill();
+      return ctx.createPattern(p, 'repeat');
+    }
+
+    function kickPrintSculptures() {
+      if (typeof SCULPT === 'undefined' || !SCULPT) return;
+      if (SCULPT.hero.cv && typeof renderHeroSculpt === 'function') {
+        if (prefersReducedMotion()) {
+          if (SCULPT.hero.raf) { cancelAnimationFrame(SCULPT.hero.raf); SCULPT.hero.raf = 0; }
+          renderHeroSculpt(0, true);
+        } else if (SCULPT.hero.vis && !SCULPT.hero.raf) {
+          SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
+        }
+      }
+      if (SCULPT.globe.cv && typeof renderDhakaGlobe === 'function') {
+        if (prefersReducedMotion()) {
+          if (SCULPT.globe.raf) { cancelAnimationFrame(SCULPT.globe.raf); SCULPT.globe.raf = 0; }
+          renderDhakaGlobe(0, true);
+        } else if (SCULPT.globe.vis && !SCULPT.globe.raf) {
+          SCULPT.globe.raf = requestAnimationFrame(dhakaGlobeLoop);
+        }
+      }
+    }
+
+    // Build 1x subdivided icosahedron (80 facets) subtly sculpted by 4 data harmonics
+    var HERO_MESH = (function() {
+      var phi = (1 + Math.sqrt(5)) / 2;
+      var rawV = [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+      ];
+      var rawF = [
+        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
+        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
+        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
+      ];
+      function norm(v) {
+        var l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      }
+      var verts = rawV.map(norm);
+      var midCache = {};
+      function mid(a, b) {
+        var k = a < b ? a + '_' + b : b + '_' + a;
+        if (midCache[k] !== undefined) return midCache[k];
+        var va = verts[a], vb = verts[b];
+        var idx = verts.length;
+        verts.push(norm([(va[0] + vb[0]) * 0.5, (va[1] + vb[1]) * 0.5, (va[2] + vb[2]) * 0.5]));
+        midCache[k] = idx;
+        return idx;
+      }
+      var faces = [];
+      rawF.forEach(function(f) {
+        var a = mid(f[0], f[1]), b = mid(f[1], f[2]), c = mid(f[2], f[0]);
+        faces.push([f[0], a, c], [f[1], b, a], [f[2], c, b], [a, b, c]);
+      });
+      // Sculpt each vertex subtly with 4 harmonic lobes (monolith facet rhythm)
+      verts = verts.map(function(v) {
+        var r = 1.0
+          + 0.14 * Math.sin(v[0] * 3.1 + v[1] * 2.2)
+          + 0.09 * Math.cos(v[2] * 3.8 - v[0] * 1.9)
+          + 0.07 * Math.sin(v[1] * 4.5);
+        return [v[0] * r * 1.12, v[1] * r * 0.94, v[2] * r * 1.04];
+      });
+      return { verts: verts, faces: faces };
+    })();
+
+    var HERO_PATS = null;
+    function renderHeroSculpt(dt, isStatic) {
+      var st = SCULPT.hero, ctx = st.ctx;
+      if (!ctx || !st.w || !st.h) return;
+      if (!HERO_PATS) {
+        HERO_PATS = {
+          cream: makeHalftonePat(ctx, 'rgba(249, 232, 172, 0.85)', 0.92, 3.2),
+          olive: makeHalftonePat(ctx, 'rgba(163, 154, 69, 0.78)', 0.88, 3.4),
+          red: makeHalftonePat(ctx, 'rgba(204, 75, 59, 0.85)', 0.9, 3.4)
+        };
+      }
+      if (!isStatic) {
+        st.angle += dt * 0.24;
+        st.mx += (st.tmx - st.mx) * 0.07;
+        st.my += (st.tmy - st.my) * 0.07;
+      }
+      var W = st.w, H = st.h;
+      ctx.clearRect(0, 0, W, H);
+      var cx = W * 0.5, cy = H * 0.50;
+      var scale = Math.min(W * 0.24, H * 0.37);
+      var fov = 3.6;
+
+      // Subtle atmospheric darkroom halo behind monolith (no hard boundary)
+      var halo = ctx.createRadialGradient(cx - scale * 0.22, cy - scale * 0.18, scale * 0.08, cx, cy, scale * 1.85);
+      halo.addColorStop(0, 'rgba(204, 75, 59, 0.12)');
+      halo.addColorStop(0.48, 'rgba(249, 232, 172, 0.045)');
+      halo.addColorStop(1, 'rgba(21, 20, 19, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, W, H);
+
+      var ay = st.angle + st.mx * 0.55;
+      var ax = 0.34 + Math.sin(st.angle * 0.6) * 0.12 - st.my * 0.38;
+      var cyA = Math.cos(ay), syA = Math.sin(ay);
+      var cxA = Math.cos(ax), sxA = Math.sin(ax);
+
+      function rotP(p) {
+        var x1 = p[0] * cyA + p[2] * syA;
+        var z1 = -p[0] * syA + p[2] * cyA;
+        var y2 = p[1] * cxA - z1 * sxA;
+        var z2 = p[1] * sxA + z1 * cxA;
+        return [x1, y2, z2];
+      }
+      function proj(p) {
+        var k = fov / (fov - p[2]);
+        return [cx + p[0] * scale * k, cy + p[1] * scale * k, p[2], k];
+      }
+
+      // Orbiting tilted precision ring (split back & front halves for true depth)
+      var ringR = 1.36;
+      var ringPts = [];
+      var rYaw = -st.angle * 0.42 + st.mx * 0.3;
+      var rTilt = 1.18 + st.my * 0.2;
+      var cRY = Math.cos(rYaw), sRY = Math.sin(rYaw);
+      var cRT = Math.cos(rTilt), sRT = Math.sin(rTilt);
+      for (var i = 0; i <= 96; i++) {
+        var th = (i / 96) * Math.PI * 2;
+        var rx = Math.cos(th) * ringR, rz = Math.sin(th) * ringR, ry = 0;
+        var ry1 = ry * cRT - rz * sRT, rz1 = ry * sRT + rz * cRT;
+        var rx2 = rx * cRY + rz1 * sRY, rz2 = -rx * sRY + rz1 * cRY;
+        ringPts.push(proj([rx2, ry1, rz2]));
+      }
+      function drawRingHalf(front) {
+        ctx.save();
+        ctx.lineWidth = front ? 0.95 : 0.65;
+        ctx.strokeStyle = front ? 'rgba(249, 232, 172, 0.30)' : 'rgba(249, 232, 172, 0.11)';
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath();
+        var pen = false;
+        for (var j = 0; j < ringPts.length; j++) {
+          var q = ringPts[j];
+          var ok = front ? q[2] >= 0 : q[2] < 0;
+          if (ok) {
+            if (!pen) { ctx.moveTo(q[0], q[1]); pen = true; }
+            else ctx.lineTo(q[0], q[1]);
+          } else {
+            pen = false;
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Two calibrated index nodes on the ring
+        [14, 62].forEach(function(idx, n) {
+          var q = ringPts[idx];
+          if ((front && q[2] >= 0) || (!front && q[2] < 0)) {
+            ctx.fillStyle = n === 0 ? '#CC4B3B' : '#F9E8AC';
+            ctx.beginPath();
+            ctx.arc(q[0], q[1], n === 0 ? 2.6 : 1.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+      drawRingHalf(false);
+
+      // Transform monolith vertices
+      var rv = HERO_MESH.verts.map(rotP);
+      var pv = rv.map(proj);
+
+      // Key light upper-left + crimson back-rim lower-right
+      var L1 = [-0.55, -0.62, 0.56];
+      var L2 = [0.68, 0.44, -0.58];
+      var drawFaces = [];
+      for (var f = 0; f < HERO_MESH.faces.length; f++) {
+        var tri = HERO_MESH.faces[f];
+        var v0 = rv[tri[0]], v1 = rv[tri[1]], v2 = rv[tri[2]];
+        var e1x = v1[0] - v0[0], e1y = v1[1] - v0[1], e1z = v1[2] - v0[2];
+        var e2x = v2[0] - v0[0], e2y = v2[1] - v0[1], e2z = v2[2] - v0[2];
+        var nx = e1y * e2z - e1z * e2y;
+        var ny = e1z * e2x - e1x * e2z;
+        var nz = e1x * e2y - e1y * e2x;
+        var nl = Math.hypot(nx, ny, nz) || 1;
+        nx /= nl; ny /= nl; nz /= nl;
+        // Screen-space winding / front-face check
+        var p0 = pv[tri[0]], p1 = pv[tri[1]], p2 = pv[tri[2]];
+        var cross2d = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
+        if (cross2d <= 0) continue;
+        // Ensure normal points toward viewer (+z)
+        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+        var cz = (v0[2] + v1[2] + v2[2]) / 3;
+        var diff = Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]);
+        var rim = Math.pow(Math.max(0, 1 - nz), 2.1);
+        var backGlow = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
+        drawFaces.push({ p0: p0, p1: p1, p2: p2, cz: cz, diff: diff, rim: rim, backGlow: backGlow });
+      }
+      drawFaces.sort(function(a, b) { return a.cz - b.cz; });
+
+      for (var d = 0; d < drawFaces.length; d++) {
+        var df = drawFaces[d];
+        ctx.beginPath();
+        ctx.moveTo(df.p0[0], df.p0[1]);
+        ctx.lineTo(df.p1[0], df.p1[1]);
+        ctx.lineTo(df.p2[0], df.p2[1]);
+        ctx.closePath();
+
+        // 1. Opaque archival stock base
+        ctx.fillStyle = '#151413';
+        ctx.fill();
+
+        // 2. Mezzotint halftone stipple shading
+        if (df.diff > 0.10) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.86, df.diff * 0.88);
+          ctx.fillStyle = df.diff > 0.52 ? HERO_PATS.cream : HERO_PATS.olive;
+          ctx.fill();
+          ctx.restore();
+        }
+        if (df.rim > 0.20 || df.backGlow > 0.22) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.76, df.rim * 0.66 + df.backGlow * 0.34);
+          ctx.fillStyle = HERO_PATS.red;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Engraved hairline facet strokes (warm cream key / crimson rim)
+        if (df.rim > 0.38) {
+          ctx.strokeStyle = 'rgba(204, 75, 59, ' + (0.48 + df.rim * 0.50).toFixed(2) + ')';
+          ctx.lineWidth = 1.2;
+        } else {
+          ctx.strokeStyle = 'rgba(249, 232, 172, ' + (0.20 + df.diff * 0.58).toFixed(2) + ')';
+          ctx.lineWidth = 0.72;
+        }
+        ctx.stroke();
+      }
+
+      // Highlight glowing vertex pinpricks on closest bright peaks
+      for (var k = 0; k < pv.length; k++) {
+        if (pv[k][2] > 0.72) {
+          var al = Math.min(0.85, (pv[k][2] - 0.72) * 2.2);
+          ctx.fillStyle = 'rgba(249, 232, 172, ' + al.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(pv[k][0], pv[k][1], 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      drawRingHalf(true);
+    }
+
+    var heroLastT = 0;
+    function heroSculptLoop(ts) {
+      SCULPT.hero.raf = 0;
+      if (!SCULPT.hero.vis || prefersReducedMotion()) return;
+      var dt = heroLastT ? Math.min(0.05, (ts - heroLastT) / 1000) : 0.016;
+      heroLastT = ts;
+      renderHeroSculpt(dt, false);
+      SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
+    }
+
+    // Authentic simplified lat/lon coastal contours focused on South Asia, Asia, Africa & Indian Ocean
+    var GLOBE_COASTS = [
+      // Indian subcontinent + Bangladesh + Bay of Bengal + Myanmar + Indochina + China + Korea
+      [[24,67],[22,69],[20,73],[15,74],[10,76],[8,77.5],[10,79.8],[14,80.3],[17,82.5],[20,86.5],[22,89],[22.3,91.8],[20.8,92.3],[16,94.5],[16.8,96.5],[14,98.2],[8,98.4],[2,103.5],[7,103],[13,101],[10,105],[12,109],[17,107],[21,108],[22,114],[25,119],[31,121.5],[35,120],[39,118],[40,124],[35,129],[38,128],[43,131],[50,140],[56,138]],
+      // Sri Lanka
+      [[9.6,80.2],[8.2,81.7],[6.0,80.6],[7.5,79.8],[9.6,80.2]],
+      // Sumatra & Java
+      [[5.5,95.3],[1,99],[-3,102],[-6,105.5],[-8,111],[-8.5,115],[-6,108],[0,104],[5.5,95.3]],
+      // Borneo
+      [[6.5,117],[2,118],[-3,116],[-3,111],[1.5,109.5],[5,115],[6.5,117]],
+      // Japan
+      [[31,130.5],[34,135],[36,140.5],[40,141.5],[43,145],[44,141.5],[38,139],[35,134],[31,130.5]],
+      // Arabian Peninsula + Persian Gulf + Pakistan
+      [[24,67],[25,62],[27,56],[30,48],[26,50],[24,54],[22,59.5],[17,54],[13,45],[15,42],[22,39],[29,35],[32,35],[36,36],[37,27],[41,29],[41,41],[37,50],[42,52]],
+      // East Africa + Horn + Madagascar
+      [[31,32],[25,35],[15,40],[11.5,43.5],[11.5,51],[4,47],[-3,40.5],[-11,40.5],[-20,35],[-26,33],[-34,25],[-34,18.5],[-20,13],[-5,12],[4,9],[6,2],[14,-17],[26,-14],[35,-6],[37,10],[32,15],[31,32]],
+      [[-12,49.3],[-18,49.5],[-25,47],[-25,44],[-16,44.5],[-12,49.3]],
+      // Australia (NW & W)
+      [[-12,131],[-15,124],[-21,114],[-32,115.5],[-35,118],[-34,135],[-28,153],[-18,146],[-12,142],[-15,136],[-12,131]],
+      // Eurasia north / Europe
+      [[37,27],[40,20],[45,14],[43,5],[36,-5],[43,-9],[48,-4],[51,2],[55,8],[60,5],[68,15],[70,28],[68,44],[70,62],[72,85],[73,110],[68,135]]
+    ];
+
+    var GLOBE_PAT = null;
+    function renderDhakaGlobe(dt, isStatic) {
+      var st = SCULPT.globe, ctx = st.ctx;
+      if (!ctx || !st.w || !st.h) return;
+      if (!GLOBE_PAT) {
+        GLOBE_PAT = makeHalftonePat(ctx, 'rgba(249, 232, 172, 0.52)', 0.85, 3.6);
+      }
+      if (!isStatic) {
+        st.phase += dt;
+        st.mx += (st.tmx - st.mx) * 0.08;
+        st.my += (st.tmy - st.my) * 0.08;
+      }
+      var W = st.w, H = st.h;
+      ctx.clearRect(0, 0, W, H);
+      var cx = W * 0.5, cy = H * 0.5;
+      var R = Math.min(W * 0.41, H * 0.435);
+
+      // Center longitude serenely around Dhaka (90.41°E) with gentle breathing sway + mouse tilt
+      var centerLon = (90.4125 + Math.sin(st.phase * 0.34) * 24 + st.userLon + st.mx * 18) * Math.PI / 180;
+      var centerLat = (21.0 + Math.cos(st.phase * 0.26) * 4 + st.userLat - st.my * 12) * Math.PI / 180;
+      var cLon = Math.cos(centerLon), sLon = Math.sin(centerLon);
+      var cLat = Math.cos(centerLat), sLat = Math.sin(centerLat);
+
+      function spherePt(latDeg, lonDeg, rMul) {
+        var la = latDeg * Math.PI / 180;
+        var lo = lonDeg * Math.PI / 180;
+        var x = Math.cos(la) * Math.sin(lo - centerLon);
+        var y0 = Math.sin(la);
+        var z0 = Math.cos(la) * Math.cos(lo - centerLon);
+        var y = y0 * cLat - z0 * sLat;
+        var z = y0 * sLat + z0 * cLat;
+        var m = (rMul || 1) * R;
+        return { x: cx + x * m, y: cy - y * m, z: z };
+      }
+
+      // 1. Sphere dark-paper core + soft upper-left key rim glow
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = '#151413';
+      ctx.fill();
+      var gRim = ctx.createRadialGradient(cx - R * 0.36, cy - R * 0.36, R * 0.15, cx, cy, R);
+      gRim.addColorStop(0, 'rgba(249, 232, 172, 0.07)');
+      gRim.addColorStop(0.65, 'rgba(21, 20, 19, 0)');
+      gRim.addColorStop(1, 'rgba(249, 232, 172, 0.14)');
+      ctx.fillStyle = gRim;
+      ctx.fill();
+      ctx.clip();
+
+      // 2. Mezzotint halftone shadow crescent along lower-right limb
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx + R * 0.28, cy + R * 0.24, R * 0.96, 0, Math.PI * 2);
+      ctx.globalAlpha = 0.22;
+      ctx.fillStyle = GLOBE_PAT;
+      ctx.fill();
+      ctx.restore();
+
+      // 3. Draw graticule (back ghost pass then front crisp pass)
+      function drawCurve(pts, frontPass, style, lw, dash) {
+        ctx.save();
+        ctx.strokeStyle = style;
+        ctx.lineWidth = lw;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        var pen = false;
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          var ok = frontPass ? p.z >= 0 : p.z < 0;
+          if (ok) {
+            if (!pen) { ctx.moveTo(p.x, p.y); pen = true; }
+            else ctx.lineTo(p.x, p.y);
+          } else {
+            pen = false;
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      var meridians = [], parallels = [];
+      for (var lon = -180; lon < 180; lon += 30) {
+        var mPts = [];
+        for (var lat = -84; lat <= 84; lat += 6) mPts.push(spherePt(lat, lon));
+        meridians.push({ lon: lon, pts: mPts });
+      }
+      [-60, -30, 0, 23.5, 30, 60].forEach(function(lat) {
+        var pPts = [];
+        for (var lon2 = -180; lon2 <= 180; lon2 += 6) pPts.push(spherePt(lat, lon2));
+        parallels.push({ lat: lat, pts: pPts });
+      });
+
+      // Back graticule
+      meridians.forEach(function(m) { drawCurve(m.pts, false, 'rgba(249,232,172,0.055)', 0.55); });
+      parallels.forEach(function(p) { drawCurve(p.pts, false, 'rgba(249,232,172,0.055)', 0.55); });
+
+      // Front graticule (Tropic of Cancer 23.5°N highlighted in antique olive; 90°E highlighted!)
+      meridians.forEach(function(m) {
+        var is90 = m.lon === 90;
+        drawCurve(m.pts, true, is90 ? 'rgba(249,232,172,0.28)' : 'rgba(249,232,172,0.14)', is90 ? 0.85 : 0.6);
+      });
+      parallels.forEach(function(p) {
+        if (p.lat === 23.5) {
+          drawCurve(p.pts, true, 'rgba(163,154,69,0.58)', 0.95, [4, 3]);
+        } else {
+          drawCurve(p.pts, true, p.lat === 0 ? 'rgba(249,232,172,0.24)' : 'rgba(249,232,172,0.13)', p.lat === 0 ? 0.8 : 0.6);
+        }
+      });
+
+      // 4. Engraved continental coastlines + stippled coastal vertices
+      GLOBE_COASTS.forEach(function(poly) {
+        var pts = poly.map(function(ll) { return spherePt(ll[0], ll[1]); });
+        drawCurve(pts, true, 'rgba(249, 232, 172, 0.52)', 1.05);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          if (p.z > 0.08) {
+            ctx.fillStyle = 'rgba(249, 232, 172, ' + (0.28 + p.z * 0.52).toFixed(2) + ')';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      });
+
+      ctx.restore(); // end sphere clip
+
+      // 5. Outer engraved hairline sphere rim + polar axis cross-ticks
+      ctx.strokeStyle = 'rgba(249, 232, 172, 0.28)';
+      ctx.lineWidth = 0.95;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      var np = spherePt(90, 0, 1.0), npOut = spherePt(90, 0, 1.09);
+      var sp = spherePt(-90, 0, 1.0), spOut = spherePt(-90, 0, 1.09);
+      ctx.strokeStyle = 'rgba(249, 232, 172, 0.34)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(np.x, np.y); ctx.lineTo(npOut.x, npOut.y);
+      ctx.moveTo(sp.x, sp.y); ctx.lineTo(spOut.x, spOut.y);
+      ctx.stroke();
+
+      // 6. Dhaka Crimson Beacon (23.8103° N, 90.4125° E)
+      var dk = spherePt(23.8103, 90.4125, 1.0);
+      var dkTip = spherePt(23.8103, 90.4125, 1.14);
+      if (dk.z > 0.05) {
+        var vis = Math.min(1, dk.z * 1.4);
+        var pulse = isStatic ? 0.35 : ((st.phase * 0.45) % 1);
+        var pr = 5 + pulse * 18;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(204, 75, 59, ' + ((1 - pulse) * 0.72 * vis).toFixed(2) + ')';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(dk.x, dk.y, pr, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Radial elevation spire + glowing core
+        ctx.strokeStyle = 'rgba(204, 75, 59, ' + (0.9 * vis).toFixed(2) + ')';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(dk.x, dk.y);
+        ctx.lineTo(dkTip.x, dkTip.y);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(204, 75, 59, ' + vis.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(dk.x, dk.y, 3.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(249, 232, 172, ' + vis.toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.arc(dkTip.x, dkTip.y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Clean drafting micro-label beside spire
+        var lx = dkTip.x + 12, ly = dkTip.y - 6;
+        ctx.strokeStyle = 'rgba(204, 75, 59, ' + (0.68 * vis).toFixed(2) + ')';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(dkTip.x + 2, dkTip.y - 1);
+        ctx.lineTo(lx - 2, ly);
+        ctx.lineTo(lx + 42, ly);
+        ctx.stroke();
+
+        ctx.font = '700 8.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(249, 232, 172, ' + (0.92 * vis).toFixed(2) + ')';
+        ctx.fillText('DHAKA', lx + 1, ly - 4);
+        ctx.restore();
+      }
+    }
+
+    var globeLastT = 0;
+    function dhakaGlobeLoop(ts) {
+      SCULPT.globe.raf = 0;
+      if (!SCULPT.globe.vis || prefersReducedMotion()) return;
+      var dt = globeLastT ? Math.min(0.05, (ts - globeLastT) / 1000) : 0.016;
+      globeLastT = ts;
+      renderDhakaGlobe(dt, false);
+      SCULPT.globe.raf = requestAnimationFrame(dhakaGlobeLoop);
+    }
+
+    (function initPrintSculptures() {
+      var hCv = document.getElementById('heroSculptCanvas');
+      var gCv = document.getElementById('dhakaGlobeCanvas');
+      var heroSec = document.getElementById('hero');
+      function sizeCanvas(obj) {
+        if (!obj.cv) return;
+        // Use layout clientWidth/clientHeight (immune to #main-content 3D press-intro transform)
+        var w = obj.cv.clientWidth || (obj.cv.parentElement ? obj.cv.parentElement.clientWidth : 300);
+        var h = obj.cv.clientHeight || 240;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        obj.w = Math.max(10, w);
+        obj.h = Math.max(10, h);
+        obj.cv.width = Math.round(obj.w * dpr);
+        obj.cv.height = Math.round(obj.h * dpr);
+        obj.ctx = obj.cv.getContext('2d');
+        obj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      if (hCv) {
+        SCULPT.hero.cv = hCv;
+        sizeCanvas(SCULPT.hero);
+        renderHeroSculpt(0, true);
+        if (heroSec) {
+          heroSec.addEventListener('pointermove', function(e) {
+            var r = heroSec.getBoundingClientRect();
+            SCULPT.hero.tmx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            SCULPT.hero.tmy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          }, { passive: true });
+          heroSec.addEventListener('pointerleave', function() {
+            SCULPT.hero.tmx = 0; SCULPT.hero.tmy = 0;
+          }, { passive: true });
+        }
+      }
+      if (gCv) {
+        SCULPT.globe.cv = gCv;
+        sizeCanvas(SCULPT.globe);
+        renderDhakaGlobe(0, true);
+        gCv.addEventListener('pointermove', function(e) {
+          var r = gCv.getBoundingClientRect();
+          if (SCULPT.globe.drag) {
+            SCULPT.globe.userLon -= (e.clientX - SCULPT.globe.dragX) * 0.45;
+            SCULPT.globe.userLat = Math.max(-35, Math.min(45, SCULPT.globe.userLat + (e.clientY - SCULPT.globe.dragY) * 0.35));
+            SCULPT.globe.dragX = e.clientX;
+            SCULPT.globe.dragY = e.clientY;
+            if (prefersReducedMotion()) renderDhakaGlobe(0, true);
+          } else {
+            SCULPT.globe.tmx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            SCULPT.globe.tmy = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          }
+        }, { passive: true });
+        gCv.addEventListener('pointerdown', function(e) {
+          SCULPT.globe.drag = true;
+          SCULPT.globe.dragX = e.clientX;
+          SCULPT.globe.dragY = e.clientY;
+        }, { passive: true });
+        window.addEventListener('pointerup', function() { SCULPT.globe.drag = false; }, { passive: true });
+        gCv.addEventListener('pointerleave', function() {
+          SCULPT.globe.tmx = 0; SCULPT.globe.tmy = 0;
+        }, { passive: true });
+      }
+      window.addEventListener('resize', function() {
+        sizeCanvas(SCULPT.hero);
+        sizeCanvas(SCULPT.globe);
+        HERO_PATS = null;
+        GLOBE_PAT = null;
+        renderHeroSculpt(0, true);
+        renderDhakaGlobe(0, true);
+      });
+      if ('ResizeObserver' in window) {
+        var ro = new ResizeObserver(function() {
+          sizeCanvas(SCULPT.hero);
+          sizeCanvas(SCULPT.globe);
+          HERO_PATS = null;
+          GLOBE_PAT = null;
+          renderHeroSculpt(0, true);
+          renderDhakaGlobe(0, true);
+        });
+        if (hCv) ro.observe(hCv);
+        if (gCv) ro.observe(gCv);
+      }
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(en) {
+            if (en.target === hCv) {
+              SCULPT.hero.vis = en.isIntersecting;
+              if (en.isIntersecting && !prefersReducedMotion() && !SCULPT.hero.raf) {
+                heroLastT = 0;
+                SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
+              }
+            } else if (en.target === gCv) {
+              SCULPT.globe.vis = en.isIntersecting;
+              if (en.isIntersecting && !prefersReducedMotion() && !SCULPT.globe.raf) {
+                globeLastT = 0;
+                SCULPT.globe.raf = requestAnimationFrame(dhakaGlobeLoop);
+              }
+            }
+          });
+        }, { threshold: 0.05 });
+        if (hCv) io.observe(hCv);
+        if (gCv) io.observe(gCv);
+      }
+      kickPrintSculptures();
+    })();
+
+    // =================================================================
     // READING PROGRESS BAR & ACTIVE NAV HIGHLIGHT
     // =================================================================
     function updateScrollProgress() {
@@ -12644,12 +12935,6 @@
       var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
       var bar = document.getElementById('readingProgressBar');
       if (bar) bar.style.width = pct.toFixed(1) + '%';
-
-      // v96: gently rotate the archival colophon seal with scroll progress
-      var sealRing = document.getElementById('contactSealRing');
-      if (sealRing && !prefersReducedMotion()) {
-        sealRing.style.setProperty('--seal-rot', ((scrollTop * 0.065) % 360).toFixed(2) + 'deg');
-      }
 
       // Show fixed header only after scrolling past the hero section
       var siteHeader = document.querySelector('.site-header');
