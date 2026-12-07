@@ -5343,6 +5343,215 @@
     }
 
     /* =================================================================
+       v96 DECORATIVE PRINT ARTWORKS (A + B):
+       SWISS GEOMETRIC SPECIMEN, ENGRAVED DHAKA MAP & COLOPHON SEAL
+       ================================================================= */
+    .hero-swiss-art {
+      position: relative;
+      width: 100%;
+      padding: 12px 0 10px;
+      border-top: 1px solid rgba(249, 232, 172, 0.14);
+      border-bottom: 1px solid rgba(249, 232, 172, 0.14);
+      overflow: hidden;
+    }
+    .hero-swiss-svg {
+      display: block;
+      width: 100%;
+      height: 148px;
+      overflow: visible;
+    }
+    .hero-swiss-svg .sw-ring {
+      transform-origin: 146px 82px;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-swiss-svg .sw-arc {
+      transform-origin: 146px 82px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .hero-swiss-art:hover .sw-ring {
+      transform: rotate(18deg);
+    }
+    .hero-swiss-art:hover .sw-arc-1 {
+      transform: rotate(-10deg) scale(1.03);
+    }
+    .hero-swiss-art:hover .sw-arc-2 {
+      transform: rotate(12deg) scale(1.02);
+    }
+    .hero-swiss-svg text {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+
+    /* Engraved Dhaka Cartographic Plate in About Me (Col 1) */
+    .dhaka-plate {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 2px solid var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dhaka-plate-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .dhaka-plate-head span:last-child {
+      color: var(--coral);
+    }
+    .dhaka-map-frame {
+      position: relative;
+      border: 1px solid rgba(249, 232, 172, 0.18);
+      background: rgba(15, 14, 13, 0.52);
+      overflow: hidden;
+    }
+    .dhaka-map-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .dhaka-map-svg text {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .dhaka-map-svg .dm-mrt {
+      transition: stroke-opacity 0.35s ease;
+    }
+    .dhaka-map-svg .dm-ring {
+      transform-origin: 204px 136px;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke-opacity 0.35s ease;
+    }
+    .dhaka-map-frame:hover .dm-mrt {
+      stroke-opacity: 0.95;
+    }
+    .dhaka-map-frame:hover .dm-ring {
+      transform: scale(1.12);
+      stroke-opacity: 0.68;
+    }
+    .dhaka-map-svg .dm-pulse {
+      transform-origin: 204px 136px;
+      animation: dhakaPing 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    @keyframes dhakaPing {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .dhaka-plate-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* Contact Colophon Seal + 4-Plate Swiss Proportion Frieze */
+    .contact-head-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .contact-seal-wrap {
+      flex: 0 0 124px;
+      width: 124px;
+      height: 124px;
+      position: relative;
+      margin-top: -6px;
+    }
+    .contact-seal-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .contact-seal-ring {
+      transform-origin: 64px 64px;
+      transform: rotate(var(--seal-rot, 0deg));
+      will-change: transform;
+    }
+    .contact-seal-svg text {
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+    }
+    .contact-frieze {
+      display: grid;
+      grid-template-columns: 1.57fr 2.89fr 2.25fr 1.85fr;
+      gap: 5px;
+      padding: 14px 32px 12px;
+      border-bottom: var(--grid-line);
+      background: rgba(16, 15, 14, 0.36);
+    }
+    .contact-frieze-seg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .contact-frieze-bar {
+      display: block;
+      height: 8px;
+      background-color: var(--plate-fill);
+      background-image: radial-gradient(rgba(21, 20, 19, 0.34) 0.7px, transparent 0.7px);
+      background-size: 2.8px 2.8px;
+      border-right: 1px solid rgba(249, 232, 172, 0.5);
+    }
+    .contact-frieze-lbl {
+      font-family: var(--font-mono);
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--plate-ink);
+    }
+    @media (max-width: 1020px) {
+      .hero-swiss-svg {
+        height: 122px;
+      }
+      .contact-seal-wrap {
+        flex: 0 0 96px;
+        width: 96px;
+        height: 96px;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero-swiss-art {
+        padding: 8px 0;
+      }
+      .hero-swiss-svg {
+        height: 106px;
+      }
+      .contact-seal-wrap {
+        flex: 0 0 82px;
+        width: 82px;
+        height: 82px;
+        margin-top: 0;
+      }
+      .contact-frieze {
+        padding: 12px 20px 10px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dhaka-map-svg .dm-pulse { animation: none !important; opacity: 0.35; }
+      .contact-seal-ring { transform: none !important; }
+    }
+    html.motion-off .dhaka-map-svg .dm-pulse {
+      animation: none !important;
+      opacity: 0.35;
+    }
+    html.motion-off .contact-seal-ring {
+      transform: none !important;
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6250,6 +6459,78 @@
                 <span>/ ABOUT ME</span>
                 <span>01 / INTRO</span>
               </div>
+
+              <!-- v96 Part B: Swiss Geometric Print Specimen (proportioned to 4 studies) -->
+              <div class="hero-swiss-art" aria-hidden="true">
+                <svg class="hero-swiss-svg" viewBox="0 0 540 164" preserveAspectRatio="xMidYMid meet">
+                  <defs>
+                    <pattern id="swDots" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <circle cx="1.4" cy="1.4" r="0.85" fill="#F9E8AC" opacity="0.28"/>
+                    </pattern>
+                    <pattern id="swHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#A39A45" stroke-width="1.1" opacity="0.32"/>
+                    </pattern>
+                  </defs>
+                  <!-- Framing crop marks & grid hairlines -->
+                  <g stroke="#F9E8AC" stroke-opacity="0.14" stroke-width="0.75">
+                    <line x1="0" y1="82" x2="540" y2="82"/>
+                    <line x1="146" y1="6" x2="146" y2="158"/>
+                    <line x1="308" y1="6" x2="308" y2="158"/>
+                  </g>
+                  <!-- Subtle halftone square field (Josef Müller-Brockmann plate block) -->
+                  <rect x="24" y="18" width="122" height="128" fill="url(#swDots)"/>
+                  <rect x="146" y="18" width="136" height="64" fill="url(#swHatch)"/>
+                  <!-- Outer calibrated compass ring -->
+                  <g class="sw-ring">
+                    <circle cx="146" cy="82" r="68" fill="none" stroke="#F9E8AC" stroke-opacity="0.24" stroke-width="0.9" stroke-dasharray="2 5"/>
+                    <circle cx="146" cy="82" r="54" fill="none" stroke="#F9E8AC" stroke-opacity="0.16" stroke-width="0.75"/>
+                    <line x1="146" y1="10" x2="146" y2="18" stroke="#CC4B3B" stroke-width="1.2"/>
+                    <line x1="218" y1="82" x2="210" y2="82" stroke="#A39A45" stroke-width="1.2"/>
+                    <line x1="146" y1="154" x2="146" y2="146" stroke="#F9E8AC" stroke-width="1.1" stroke-opacity="0.6"/>
+                    <line x1="74" y1="82" x2="82" y2="82" stroke="#7E9BB0" stroke-width="1.2"/>
+                  </g>
+                  <!-- 4 plate-ink geometric arcs proportioned to the 4 studies -->
+                  <g class="sw-arc sw-arc-1">
+                    <!-- 01 Transit: crimson quarter disc -->
+                    <path d="M146,82 L146,28 A54,54 0 0,1 200,82 Z" fill="#912925" fill-opacity="0.78"/>
+                    <path d="M146,82 L146,28 A54,54 0 0,1 200,82" fill="none" stroke="#CC4B3B" stroke-width="1.2"/>
+                    <!-- 02 ClimAlert: olive arc -->
+                    <path d="M146,124 A42,42 0 0,1 104,82" fill="none" stroke="#A39A45" stroke-width="6.5" stroke-opacity="0.82"/>
+                  </g>
+                  <g class="sw-arc sw-arc-2">
+                    <!-- 04 Airline: slate-blue radial arc -->
+                    <path d="M146,49 A33,33 0 0,0 113,82" fill="none" stroke="#7E9BB0" stroke-width="4" stroke-opacity="0.88"/>
+                    <!-- 03 Tourmate: cream core ring -->
+                    <circle cx="146" cy="82" r="18" fill="none" stroke="#F9E8AC" stroke-width="1.4" stroke-opacity="0.85"/>
+                  </g>
+                  <!-- Drafting diagonal + focal crosshair -->
+                  <line x1="88" y1="140" x2="262" y2="22" stroke="#CC4B3B" stroke-opacity="0.55" stroke-width="0.9"/>
+                  <circle cx="146" cy="82" r="3" fill="#CC4B3B"/>
+                  <circle cx="262" cy="22" r="2.2" fill="#F9E8AC"/>
+                  <!-- Right Swiss editorial specimen column -->
+                  <text x="324" y="28" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="#CC4B3B">FIG. 00 · DATA PRESS SPECIMEN</text>
+                  <text x="324" y="47" font-size="8" letter-spacing="0.9" fill="#E2D39C" opacity="0.86">04 EMPIRICAL CASE STUDIES</text>
+                  <text x="324" y="63" font-size="8" letter-spacing="0.9" fill="#A89D78">129,880 SURVEY OBSERVATIONS</text>
+                  <!-- 4 proportional ink plate bars -->
+                  <g transform="translate(324, 96)">
+                    <rect x="0" y="0" width="44" height="10" fill="#912925"/><rect x="44" y="0" width="2" height="10" fill="#F9E8AC"/>
+                    <rect x="52" y="0" width="58" height="10" fill="#6A621C"/><rect x="110" y="0" width="2" height="10" fill="#F9E8AC"/>
+                    <rect x="118" y="0" width="34" height="10" fill="#F9E8AC"/>
+                    <rect x="158" y="0" width="46" height="10" fill="#3E5A6E"/><rect x="204" y="0" width="2" height="10" fill="#F9E8AC"/>
+                    <text x="0" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#CC4B3B">01</text>
+                    <text x="52" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#A39A45">02</text>
+                    <text x="118" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#F9E8AC">03</text>
+                    <text x="158" y="25" font-size="7.5" font-weight="700" letter-spacing="1" fill="#7E9BB0">04</text>
+                    <text x="206" y="44" font-size="7" letter-spacing="1.1" fill="#A89D78" text-anchor="end">DHAKA · 23.81°N 90.41°E</text>
+                  </g>
+                  <!-- Corner registration ticks -->
+                  <text x="4" y="14" font-size="9" fill="#A89D78" opacity="0.6">+</text>
+                  <text x="530" y="14" font-size="9" fill="#A89D78" opacity="0.6">+</text>
+                  <text x="4" y="158" font-size="9" fill="#A89D78" opacity="0.6">+</text>
+                  <text x="530" y="158" font-size="9" fill="#A89D78" opacity="0.6">+</text>
+                </svg>
+              </div>
+
               <p class="hero-bio-text">
                 I’m a <strong>Business Analytics student (BBA)</strong> at <strong>American International University-Bangladesh</strong>. I collect and clean data, find what matters in it, and present it in dashboards people can actually use. My projects cover Dhaka public transport, weather-driven disease outbreaks, group travel planning and airline customer satisfaction.
               </p>
@@ -7276,6 +7557,86 @@
           <p style="font-size:0.98rem;line-height:1.65;color:var(--ink-soft);">
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
+
+          <!-- v96 Part A: Engraved Dhaka Cartographic Plate -->
+          <figure class="dhaka-plate" aria-label="Engraved cartographic contour map of Dhaka, Bangladesh">
+            <div class="dhaka-plate-head">
+              <span>FIG. 01 · FIELD BASE</span>
+              <span>23.8103° N · 90.4125° E</span>
+            </div>
+            <div class="dhaka-map-frame">
+              <svg class="dhaka-map-svg" viewBox="0 0 380 264" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs>
+                  <pattern id="dmRiverHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+                    <line x1="0" y1="0" x2="0" y2="5" stroke="#7E9BB0" stroke-width="0.9" opacity="0.4"/>
+                  </pattern>
+                  <pattern id="dmGrid" width="38" height="33" patternUnits="userSpaceOnUse">
+                    <path d="M38,0 L0,0 0,33" fill="none" stroke="#F9E8AC" stroke-opacity="0.08" stroke-width="0.7"/>
+                  </pattern>
+                </defs>
+                <!-- Graticule background -->
+                <rect width="380" height="264" fill="url(#dmGrid)"/>
+                <!-- Engraved urban elevation / density contours around central Dhaka -->
+                <g fill="none" stroke="#F9E8AC" stroke-width="0.75">
+                  <path d="M58,195 C80,140 130,96 202,94 C264,92 312,126 334,178" stroke-opacity="0.13"/>
+                  <path d="M88,208 C108,154 148,112 204,110 C252,108 292,138 308,186" stroke-opacity="0.18"/>
+                  <path d="M118,214 C132,166 164,126 204,124 C240,122 270,148 282,190" stroke-opacity="0.22"/>
+                  <path d="M34,92 C92,70 154,54 226,56 C288,58 332,82 362,114" stroke-opacity="0.1"/>
+                  <path d="M22,236 C94,218 178,208 264,216 C312,220 344,232 368,244" stroke-opacity="0.1"/>
+                </g>
+                <!-- Turag & Buriganga river sweep (west/south) + Balu river (east) -->
+                <path d="M14,22 C44,58 56,96 52,142 C48,182 78,216 142,234 C202,250 264,244 334,258 L334,264 L120,264 C66,240 32,202 36,144 C40,98 28,62 0,28 Z" fill="url(#dmRiverHatch)" stroke="#7E9BB0" stroke-opacity="0.45" stroke-width="0.9"/>
+                <path d="M320,8 C308,52 316,94 334,132 C348,162 342,202 326,246" fill="none" stroke="#7E9BB0" stroke-opacity="0.42" stroke-width="1.3"/>
+                <!-- Hatirjheel & Gulshan Lake water ribbon -->
+                <path d="M168,144 C180,132 198,130 218,138 C232,144 244,136 254,126" fill="none" stroke="#7E9BB0" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Major Dhaka arterial avenues (Airport Rd / Progoti Sarani) -->
+                <g fill="none" stroke="#E2D39C" stroke-opacity="0.16" stroke-width="0.85">
+                  <path d="M188,12 L192,88 L178,154 L182,224"/>
+                  <path d="M226,18 L234,92 L222,162 L212,226"/>
+                  <path d="M74,122 L288,128"/>
+                  <path d="M84,168 L296,174"/>
+                </g>
+                <!-- MRT Line 6 spine (Uttara -> Farmgate -> Shahbagh -> Motijheel) -->
+                <path class="dm-mrt" d="M138,14 C144,56 150,94 156,132 C160,158 170,186 198,214" fill="none" stroke="#A39A45" stroke-opacity="0.78" stroke-width="1.8" stroke-dasharray="5 3"/>
+                <circle cx="144" cy="54" r="2.2" fill="#A39A45"/>
+                <circle cx="156" cy="132" r="2.2" fill="#A39A45"/>
+                <circle cx="198" cy="214" r="2.2" fill="#A39A45"/>
+                <!-- Survey rings & crimson beacon at Aftabnagar / AIUB -->
+                <circle class="dm-ring" cx="204" cy="136" r="24" fill="none" stroke="#CC4B3B" stroke-opacity="0.34" stroke-width="0.85" stroke-dasharray="2 3"/>
+                <circle class="dm-ring" cx="204" cy="136" r="44" fill="none" stroke="#CC4B3B" stroke-opacity="0.18" stroke-width="0.75"/>
+                <circle class="dm-pulse" cx="204" cy="136" r="7" fill="none" stroke="#CC4B3B" stroke-width="1.2"/>
+                <line x1="194" y1="136" x2="214" y2="136" stroke="#CC4B3B" stroke-width="0.9"/>
+                <line x1="204" y1="126" x2="204" y2="146" stroke="#CC4B3B" stroke-width="0.9"/>
+                <circle cx="204" cy="136" r="3.2" fill="#CC4B3B"/>
+                <!-- Drafting callout leader -->
+                <path d="M210,130 L236,104 L356,104" fill="none" stroke="#CC4B3B" stroke-width="0.85" stroke-opacity="0.85"/>
+                <text x="240" y="99" font-size="8" font-weight="700" letter-spacing="1" fill="#F9E8AC">DHAKA · AIUB</text>
+                <text x="240" y="114" font-size="6.8" letter-spacing="0.8" fill="#A89D78">AFTABNAGAR BASE</text>
+                <!-- Subtle map annotations -->
+                <text x="164" y="192" font-size="6.5" letter-spacing="0.9" fill="#A39A45" opacity="0.88">MRT-6</text>
+                <text x="64" y="232" font-size="6.5" letter-spacing="1" fill="#7E9BB0" opacity="0.82">BURIGANGA R.</text>
+                <!-- North compass rose -->
+                <g transform="translate(348, 32)">
+                  <circle cx="0" cy="0" r="14" fill="none" stroke="#F9E8AC" stroke-opacity="0.22" stroke-width="0.75"/>
+                  <path d="M0,-10 L3,2 L0,-1 L-3,2 Z" fill="#CC4B3B"/>
+                  <path d="M0,10 L2.2,1 L0,3 L-2.2,1 Z" fill="#F9E8AC" opacity="0.4"/>
+                  <text x="0" y="-17" font-size="7" font-weight="700" fill="#F9E8AC" text-anchor="middle">N</text>
+                </g>
+                <!-- Scale bar bottom-right -->
+                <g transform="translate(284, 244)">
+                  <line x1="0" y1="0" x2="76" y2="0" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
+                  <line x1="0" y1="-3" x2="0" y2="3" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
+                  <line x1="38" y1="-2" x2="38" y2="2" stroke="#F9E8AC" stroke-opacity="0.4" stroke-width="0.8"/>
+                  <line x1="76" y1="-3" x2="76" y2="3" stroke="#F9E8AC" stroke-opacity="0.5" stroke-width="1"/>
+                  <text x="76" y="-6" font-size="6.5" letter-spacing="0.8" fill="#A89D78" text-anchor="end">SCALE 5 KM</text>
+                </g>
+              </svg>
+            </div>
+            <figcaption class="dhaka-plate-foot">
+              <span>DHAKA METROPOLITAN GRID</span>
+              <span>UTC +06:00</span>
+            </figcaption>
+          </figure>
         </div>
 
         <!-- Column 2: Core Expertise Printed Sheet with Hatched Level Bars (v92) -->
@@ -7387,13 +7748,42 @@
 
       <div class="contact-grid">
         <div class="contact-left">
-          <div>
-            <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--coral-dark);margin-bottom:12px;">
-              / CONTACT
+          <div class="contact-head-row">
+            <div>
+              <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--coral-dark);margin-bottom:12px;">
+                / CONTACT
+              </div>
+              <h2 id="contact-heading" class="contact-headline">
+                LET’S MAKE<br/>DATA <span>MAKE SENSE.</span>
+              </h2>
             </div>
-            <h2 id="contact-heading" class="contact-headline">
-              LET’S MAKE<br/>DATA <span>MAKE SENSE.</span>
-            </h2>
+
+            <!-- v96 Part A: Rotating Archival Data Press Colophon Seal -->
+            <div class="contact-seal-wrap" aria-hidden="true">
+              <svg class="contact-seal-svg" id="contactSeal" viewBox="0 0 128 128">
+                <defs>
+                  <path id="sealTextPath" d="M64,64 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/>
+                </defs>
+                <!-- Outer hairline frame & inner guide -->
+                <circle cx="64" cy="64" r="60" fill="none" stroke="#F9E8AC" stroke-opacity="0.22" stroke-width="0.85"/>
+                <circle cx="64" cy="64" r="56" fill="none" stroke="#F9E8AC" stroke-opacity="0.14" stroke-width="0.7" stroke-dasharray="1.5 3.5"/>
+                <!-- Rotating circular colophon text -->
+                <g class="contact-seal-ring" id="contactSealRing">
+                  <text font-size="6.1" font-weight="700" letter-spacing="1.48" fill="#E2D39C" textLength="290" lengthAdjust="spacing">
+                    <textPath href="#sealTextPath" startOffset="0%">RESHAD HRIDDO · DHAKA · BUSINESS ANALYTICS · DATA PRESS · 2026 ·</textPath>
+                  </text>
+                </g>
+                <!-- Inner 4-plate ink arcs -->
+                <circle cx="64" cy="64" r="35" fill="none" stroke="#F9E8AC" stroke-opacity="0.18" stroke-width="0.75"/>
+                <path d="M64,33 A31,31 0 0,1 95,64" fill="none" stroke="#CC4B3B" stroke-width="2.2"/>
+                <path d="M95,64 A31,31 0 0,1 64,95" fill="none" stroke="#A39A45" stroke-width="2.2"/>
+                <path d="M64,95 A31,31 0 0,1 33,64" fill="none" stroke="#F9E8AC" stroke-width="2.2" stroke-opacity="0.85"/>
+                <path d="M33,64 A31,31 0 0,1 64,33" fill="none" stroke="#7E9BB0" stroke-width="2.2"/>
+                <!-- Center monogram & stamp -->
+                <text x="64" y="66" font-family="var(--font-display)" font-size="22" font-weight="900" letter-spacing="1" fill="#F9E8AC" text-anchor="middle">RH</text>
+                <text x="64" y="79" font-size="6.2" font-weight="700" letter-spacing="1.4" fill="#CC4B3B" text-anchor="middle">EST · 26</text>
+              </svg>
+            </div>
           </div>
 
           <p style="font-size:1.05rem;color:var(--ink-soft);max-width:52ch;line-height:1.6;">
@@ -7413,6 +7803,14 @@
         </div>
 
         <div class="contact-right">
+          <!-- v96 Part B: 4-Plate Swiss Proportion Frieze -->
+          <div class="contact-frieze" aria-hidden="true">
+            <div class="contact-frieze-seg" data-plate="transit"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">01 Transit</span></div>
+            <div class="contact-frieze-seg" data-plate="climalert"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">02 ClimAlert</span></div>
+            <div class="contact-frieze-seg" data-plate="tourmate"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">03 Tourmate</span></div>
+            <div class="contact-frieze-seg" data-plate="airline"><span class="contact-frieze-bar"></span><span class="contact-frieze-lbl">04 Airline</span></div>
+          </div>
+
           <div class="contact-row-cell">
             <div class="contact-cell-meta">
               <span class="contact-lbl">EMAIL ADDRESS</span>
@@ -12246,6 +12644,12 @@
       var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
       var bar = document.getElementById('readingProgressBar');
       if (bar) bar.style.width = pct.toFixed(1) + '%';
+
+      // v96: gently rotate the archival colophon seal with scroll progress
+      var sealRing = document.getElementById('contactSealRing');
+      if (sealRing && !prefersReducedMotion()) {
+        sealRing.style.setProperty('--seal-rot', ((scrollTop * 0.065) % 360).toFixed(2) + 'deg');
+      }
 
       // Show fixed header only after scrolling past the hero section
       var siteHeader = document.querySelector('.site-header');
