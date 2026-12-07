@@ -5343,6 +5343,432 @@
     }
 
     /* =================================================================
+       v93 ARCHIVAL DUOTONE PLATES, 35MM CONTACT SHEET & PROOF LIGHTBOX
+       ================================================================= */
+    .sa-cap-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 0 0 8px;
+    }
+    #selected-work .sa-cap-row .sa-plate-cap {
+      margin: 0;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .sa-specimen {
+      position: relative;
+      flex: 0 0 110px;
+      width: 110px;
+      height: 64px;
+      padding: 0;
+      border: 1px solid rgba(249, 232, 172, 0.22);
+      background: #100f0e;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sa-specimen:hover,
+    .sa-specimen:focus-visible {
+      border-color: var(--plate-ink, #CC4B3B);
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .sa-specimen img,
+    .proof-hero img,
+    .contact-frame img,
+    .plb-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .proof-screen {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(21, 20, 19, 0.46) 0.75px, transparent 0.75px);
+      background-size: 3px 3px;
+      pointer-events: none;
+      transition: opacity 0.42s ease;
+    }
+    .sa-specimen-tag {
+      position: absolute;
+      right: 4px;
+      bottom: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.48rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #F9E8AC;
+      background: rgba(15, 14, 13, 0.82);
+      padding: 1px 4px;
+      pointer-events: none;
+    }
+    /* Plate-ink SVG duotone mappings */
+    [data-plate="transit"] .proof-img.is-duotone { filter: url(#duotone-transit) contrast(1.06); }
+    [data-plate="climalert"] .proof-img.is-duotone { filter: url(#duotone-climalert) contrast(1.06); }
+    [data-plate="tourmate"] .proof-img.is-duotone { filter: url(#duotone-tourmate) contrast(1.06); }
+    [data-plate="airline"] .proof-img.is-duotone { filter: url(#duotone-airline) contrast(1.06); }
+    .proof-img.is-ui-proof { filter: contrast(1.04); }
+
+    .sa-specimen:hover .proof-img.is-duotone,
+    .sa-specimen:focus-visible .proof-img.is-duotone,
+    .proof-hero:hover .proof-img.is-duotone,
+    .proof-hero:focus-visible .proof-img.is-duotone,
+    .contact-frame:hover .proof-img.is-duotone,
+    .contact-frame:focus-visible .proof-img.is-duotone {
+      filter: contrast(1.05) saturate(0.95);
+    }
+    .sa-specimen:hover .proof-screen,
+    .proof-hero:hover .proof-screen,
+    .contact-frame:hover .proof-screen {
+      opacity: 0.08;
+    }
+    .proof-hero:hover img,
+    .contact-frame:hover img {
+      transform: scale(1.025);
+    }
+
+    /* Editorial Proof Dossier + 35mm Contact Strip inside Case Studies */
+    .proof-dossier {
+      margin: 14px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .proof-hero {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 21 / 9;
+      max-height: 215px;
+      padding: 0;
+      border: 1px solid rgba(249, 232, 172, 0.2);
+      border-top: 2px solid var(--plate-ink, #CC4B3B);
+      background: #100f0e;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+    }
+    .proof-hero:focus-visible {
+      outline: 2px solid var(--plate-ink, #CC4B3B);
+      outline-offset: 2px;
+    }
+    .proof-hero::before,
+    .proof-hero::after {
+      content: "+";
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: rgba(249, 232, 172, 0.65);
+      pointer-events: none;
+      z-index: 3;
+      line-height: 1;
+    }
+    .proof-hero::before { top: 7px; right: 9px; }
+    .proof-hero::after { bottom: 32px; left: 9px; }
+    .proof-hero-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 12px 7px;
+      background: linear-gradient(to top, rgba(15, 14, 13, 0.92) 0%, rgba(15, 14, 13, 0.45) 65%, transparent 100%);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #F9E8AC;
+      z-index: 2;
+    }
+    .proof-hero-bar b {
+      color: var(--plate-ink, #CC4B3B);
+      margin-right: 6px;
+    }
+    .proof-hero-cta {
+      color: rgba(249, 232, 172, 0.72);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .contact-strip {
+      border-top: 1px solid rgba(249, 232, 172, 0.16);
+      border-bottom: 1px solid rgba(249, 232, 172, 0.16);
+      padding: 8px 0 10px;
+      background: rgba(16, 15, 14, 0.55);
+    }
+    .contact-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    .contact-strip-head span:last-child {
+      color: var(--plate-ink, #CC4B3B);
+    }
+    .contact-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .contact-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      border: 1px solid rgba(249, 232, 172, 0.16);
+      background: #121110;
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      transition: border-color 0.22s ease, transform 0.22s ease;
+    }
+    .contact-frame:hover,
+    .contact-frame:focus-visible {
+      border-color: var(--plate-ink, #CC4B3B);
+      transform: translateY(-2px);
+      outline: none;
+    }
+    .contact-thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #0d0c0b;
+    }
+    .contact-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 5px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      border-top: 1px solid rgba(249, 232, 172, 0.1);
+    }
+    .contact-meta b {
+      color: var(--plate-ink, #CC4B3B);
+    }
+    .contact-meta span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Archival Proof Lightbox */
+    .proof-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 9950;
+      background: rgba(11, 10, 9, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .proof-lightbox.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .plb-sheet {
+      width: min(960px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      background: #151413;
+      border: 1px solid rgba(249, 232, 172, 0.24);
+      border-top: 3px solid var(--plate-ink, #CC4B3B);
+      overflow: hidden;
+    }
+    .plb-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid rgba(249, 232, 172, 0.14);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    .plb-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .plb-band {
+      background: var(--plate-fill, #912925);
+      color: var(--plate-on, #F9E8AC);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .plb-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .plb-btn {
+      border: 1px solid rgba(249, 232, 172, 0.24);
+      background: transparent;
+      color: #F9E8AC;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+    }
+    .plb-btn:hover,
+    .plb-btn:focus-visible {
+      border-color: var(--plate-ink, #CC4B3B);
+      color: var(--plate-ink, #CC4B3B);
+      outline: none;
+    }
+    .plb-btn.is-active {
+      background: var(--plate-fill, #912925);
+      border-color: var(--plate-fill, #912925);
+      color: var(--plate-on, #F9E8AC);
+    }
+    .plb-stage {
+      position: relative;
+      background: #0d0c0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 56px;
+      min-height: 280px;
+      max-height: 66vh;
+    }
+    .plb-frame {
+      position: relative;
+      max-width: 100%;
+      max-height: 60vh;
+      overflow: hidden;
+      border: 1px solid rgba(249, 232, 172, 0.18);
+    }
+    .plb-frame img {
+      max-width: 100%;
+      max-height: 60vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .plb-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(249, 232, 172, 0.22);
+      background: rgba(21, 20, 19, 0.85);
+      color: #F9E8AC;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+    .plb-nav:hover,
+    .plb-nav:focus-visible {
+      border-color: var(--plate-ink, #CC4B3B);
+      color: var(--plate-ink, #CC4B3B);
+      outline: none;
+    }
+    .plb-prev { left: 10px; }
+    .plb-next { right: 10px; }
+    .plb-foot {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(249, 232, 172, 0.14);
+    }
+    .plb-cap {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.04rem;
+      color: #E2D39C;
+      margin: 0;
+    }
+    .plb-credit {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+    @media (max-width: 720px) {
+      .sa-cap-row {
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+      .sa-specimen {
+        flex: 0 0 78px;
+        width: 78px;
+        height: 48px;
+      }
+      .proof-hero {
+        aspect-ratio: 16 / 9;
+        max-height: 175px;
+      }
+      .contact-meta span {
+        display: none;
+      }
+      .plb-stage {
+        padding: 12px 12px;
+      }
+      .plb-nav {
+        width: 32px;
+        height: 32px;
+      }
+      .plb-bar {
+        flex-wrap: wrap;
+        padding: 8px 12px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sa-specimen img,
+      .proof-hero img,
+      .contact-frame img,
+      .plb-frame img,
+      .proof-screen {
+        transition: none !important;
+      }
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -6145,9 +6571,41 @@
     </div>
   </header>
 
-  <!-- v71: the page comes off the press on the first visit -->
+  <!-- v71 + v93: press-run blur + archival plate-ink duotone filters -->
   <svg class="press-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <filter id="pressBlur" x="-5%" y="-25%" width="110%" height="150%"><feGaussianBlur id="pressBlurDev" stdDeviation="0 4"/></filter>
+    <filter id="duotone-transit" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.08 0.58 0.97"/>
+        <feFuncG type="table" tableValues="0.08 0.22 0.91"/>
+        <feFuncB type="table" tableValues="0.07 0.18 0.67"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="duotone-climalert" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.08 0.49 0.97"/>
+        <feFuncG type="table" tableValues="0.08 0.46 0.91"/>
+        <feFuncB type="table" tableValues="0.07 0.18 0.67"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="duotone-tourmate" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.08 0.56 0.97"/>
+        <feFuncG type="table" tableValues="0.08 0.52 0.91"/>
+        <feFuncB type="table" tableValues="0.07 0.36 0.67"/>
+      </feComponentTransfer>
+    </filter>
+    <filter id="duotone-airline" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="table" tableValues="0.08 0.31 0.97"/>
+        <feFuncG type="table" tableValues="0.08 0.43 0.91"/>
+        <feFuncB type="table" tableValues="0.07 0.52 0.67"/>
+      </feComponentTransfer>
+    </filter>
   </svg>
   <div class="press-run" id="pressRun" aria-hidden="true">
     <span class="pr-shade"></span>
@@ -6372,7 +6830,14 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
+            <div class="sa-cap-row">
+              <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
+              <button type="button" class="sa-specimen" id="ledgerSpecimen" onclick="event.stopPropagation(); openProofLightbox(ACTIVE_LEDGER_PROJ, 0)" aria-label="Inspect Cashless Transit field photograph">
+                <img class="proof-img is-duotone" id="ledgerSpecimenImg" src="assets/plates/transit-a.jpg" alt="Dhaka Metro Rail MRT Line 6 elevated station" loading="lazy" decoding="async">
+                <span class="proof-screen" aria-hidden="true"></span>
+                <span class="sa-specimen-tag" id="ledgerSpecimenTag">FIG. 01A</span>
+              </button>
+            </div>
           </div>
 
           <div class="sa-view-switch" id="ledgerViewSwitch" role="tablist" aria-label="Plate chart view" onclick="event.stopPropagation()">
@@ -6433,6 +6898,21 @@
               <p class="story-project-summary">
                 Dhaka commuters often switch between metro, bus, CNG and rickshaw on a single trip, but only the metro takes cards. This capstone asks what it would take to pay for the whole trip without cash.
               </p>
+              <div class="proof-dossier" data-plate="transit">
+                <button type="button" class="proof-hero" onclick="openProofLightbox('transit', 0)" aria-label="Inspect full-size MRT Line 6 photograph">
+                  <img class="proof-img is-duotone" src="assets/plates/transit-a.jpg" alt="Dhaka University Metro Station on MRT Line 6" loading="lazy" decoding="async">
+                  <span class="proof-screen" aria-hidden="true"></span>
+                  <span class="proof-hero-bar"><span><b>FIG. 01A</b>Dhaka MRT Line 6 · Card-ready rapid tier</span><span class="proof-hero-cta">Inspect ↗</span></span>
+                </button>
+                <div class="contact-strip" role="group" aria-label="Transit 35mm proof contact sheet">
+                  <div class="contact-strip-head"><span>Contact Sheet · 35mm Proof Strip</span><span>3 Frames</span></div>
+                  <div class="contact-strip-grid">
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('transit', 0)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/transit-a.jpg" alt="MRT Line 6 station" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>01A</b><span>MRT Line 6</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('transit', 1)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/transit-b.jpg" alt="Old Dhaka cycle rickshaws" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>01B</b><span>Rickshaw Tier</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('transit', 2)"><span class="contact-thumb"><img class="proof-img is-ui-proof" src="assets/plates/transit-c.jpg" alt="Transit interactive dashboard" loading="lazy" decoding="async"></span><span class="contact-meta"><b>01C</b><span>Dashboard</span></span></button>
+                  </div>
+                </div>
+              </div>
               <dl class="project-facts">
                 <div><dt>What I did</dt><dd>Designed the commuter and operator surveys, analysed the responses, proposed a cashless payment plan for each type of vehicle, and built an interactive web report on GitHub Pages.</dd></div>
                 <div><dt>Tools</dt><dd>Python • Orange Data Mining • Excel • GitHub Pages</dd></div>
@@ -6513,6 +6993,21 @@
               <p class="story-project-summary">
                 A 4-page Google Looker Studio dashboard that links weather (rainfall and temperature) to outbreaks of 10 diseases across Bangladesh’s 8 divisions, so health planners can see which outbreaks tend to follow which weather, and how far in advance.
               </p>
+              <div class="proof-dossier" data-plate="climalert">
+                <button type="button" class="proof-hero" onclick="openProofLightbox('climalert', 0)" aria-label="Inspect full-size Dhaka monsoon photograph">
+                  <img class="proof-img is-duotone" src="assets/plates/climalert-a.jpg" alt="Monsoon storm clouds gathering over Dhaka skyline" loading="lazy" decoding="async">
+                  <span class="proof-screen" aria-hidden="true"></span>
+                  <span class="proof-hero-bar"><span><b>FIG. 02A</b>Dhaka Monsoon Build-up · >150mm trigger</span><span class="proof-hero-cta">Inspect ↗</span></span>
+                </button>
+                <div class="contact-strip" role="group" aria-label="ClimAlert 35mm proof contact sheet">
+                  <div class="contact-strip-head"><span>Contact Sheet · 35mm Proof Strip</span><span>3 Frames</span></div>
+                  <div class="contact-strip-grid">
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('climalert', 0)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/climalert-a.jpg" alt="Dhaka monsoon sky" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>02A</b><span>Monsoon Sky</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('climalert', 1)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/climalert-b.jpg" alt="Raindrops on night glass" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>02B</b><span>Rain Lag</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('climalert', 2)"><span class="contact-thumb"><img class="proof-img is-ui-proof" src="assets/plates/climalert-c.jpg" alt="ClimAlert surveillance dashboard" loading="lazy" decoding="async"></span><span class="contact-meta"><b>02C</b><span>Dashboard</span></span></button>
+                  </div>
+                </div>
+              </div>
               <dl class="project-facts">
                 <div><dt>What I did</dt><dd>Cleaned and combined disease and weather records into one dataset (720 monthly records), measured how long each disease lags behind the weather, and built the 4-page dashboard.</dd></div>
                 <div><dt>Tools</dt><dd>Google Looker Studio • Excel • Python</dd></div>
@@ -6593,6 +7088,21 @@
               <p class="story-project-summary">
                 A travel website my team, AI Wizards, built for a course project. You type one request in Bangla or English, such as <em>“3-day Cox’s Bazar trip, 4 people, 20,000 Tk”</em>, and it plans the whole trip: schedule, hotels, transport, food and each person’s share of the cost.
               </p>
+              <div class="proof-dossier" data-plate="tourmate">
+                <button type="button" class="proof-hero" onclick="openProofLightbox('tourmate', 0)" aria-label="Inspect full-size Sajek Valley photograph">
+                  <img class="proof-img is-duotone" src="assets/plates/tourmate-a.jpg" alt="Sajek Valley rolling hills in Bangladesh" loading="lazy" decoding="async">
+                  <span class="proof-screen" aria-hidden="true"></span>
+                  <span class="proof-hero-bar"><span><b>FIG. 03A</b>Sajek Valley · 97.7% domestic trip demand</span><span class="proof-hero-cta">Inspect ↗</span></span>
+                </button>
+                <div class="contact-strip" role="group" aria-label="Tourmate 35mm proof contact sheet">
+                  <div class="contact-strip-head"><span>Contact Sheet · 35mm Proof Strip</span><span>3 Frames</span></div>
+                  <div class="contact-strip-grid">
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('tourmate', 0)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/tourmate-a.jpg" alt="Sajek Valley landscape" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>03A</b><span>Sajek Hills</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('tourmate', 1)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/tourmate-b.jpg" alt="Cox's Bazar sunset shoreline" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>03B</b><span>Cox's Bazar</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('tourmate', 2)"><span class="contact-thumb"><img class="proof-img is-ui-proof" src="assets/plates/tourmate-c.jpg" alt="Tourmate market and itinerary dashboard" loading="lazy" decoding="async"></span><span class="contact-meta"><b>03C</b><span>Dashboard</span></span></button>
+                  </div>
+                </div>
+              </div>
               <dl class="project-facts">
                 <div><dt>What I did</dt><dd>Reworked the product around how people in Bangladesh actually travel (in groups, paying by bKash/Nagad), built the clickable web prototype, and rebuilt the market-size estimate from the ground up.</dd></div>
                 <div><dt>Tools</dt><dd>Google AI Studio • Prompt design • Market sizing (TAM / SAM / SOM)</dd></div>
@@ -6672,6 +7182,21 @@
               <p class="story-project-summary">
                 An exploratory analysis of an airline passenger survey: who is satisfied, which services matter most, and how loyalty, travel purpose and delays change the picture.
               </p>
+              <div class="proof-dossier" data-plate="airline">
+                <button type="button" class="proof-hero" onclick="openProofLightbox('airline', 0)" aria-label="Inspect full-size aircraft jetbridge photograph">
+                  <img class="proof-img is-duotone" src="assets/plates/airline-a.jpg" alt="Commercial aircraft docked at terminal jetbridge at dusk" loading="lazy" decoding="async">
+                  <span class="proof-screen" aria-hidden="true"></span>
+                  <span class="proof-hero-bar"><span><b>FIG. 04A</b>Jetbridge Boarding · #1 driver (r = 0.50)</span><span class="proof-hero-cta">Inspect ↗</span></span>
+                </button>
+                <div class="contact-strip" role="group" aria-label="Airline 35mm proof contact sheet">
+                  <div class="contact-strip-head"><span>Contact Sheet · 35mm Proof Strip</span><span>3 Frames</span></div>
+                  <div class="contact-strip-grid">
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('airline', 0)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/airline-a.jpg" alt="Aircraft jetbridge at sunset" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>04A</b><span>Jetbridge</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('airline', 1)"><span class="contact-thumb"><img class="proof-img is-duotone" src="assets/plates/airline-b.jpg" alt="Airport departure concourse" loading="lazy" decoding="async"><span class="proof-screen" aria-hidden="true"></span></span><span class="contact-meta"><b>04B</b><span>Concourse</span></span></button>
+                    <button type="button" class="contact-frame" onclick="openProofLightbox('airline', 2)"><span class="contact-thumb"><img class="proof-img is-ui-proof" src="assets/plates/airline-c.jpg" alt="Airline satisfaction dashboard" loading="lazy" decoding="async"></span><span class="contact-meta"><b>04C</b><span>Dashboard</span></span></button>
+                  </div>
+                </div>
+              </div>
               <dl class="project-facts">
                 <div><dt>What we did</dt><dd>Cleaned a 129,880-response passenger survey, grouped ages and delays into bands, measured which of 13 services track satisfaction most closely, and built a 5-page report in Google Data Studio.</dd></div>
                 <div><dt>Tools</dt><dd>Google Data Studio (Looker Studio) • Google Sheets • Calculated fields</dd></div>
@@ -7447,6 +7972,35 @@
     </footer>
   </main>
 
+  <!-- v93 ARCHIVAL PROOF LIGHTBOX -->
+  <div class="proof-lightbox" id="proofLightbox" role="dialog" aria-modal="true" aria-label="Archival proof inspection" hidden onclick="if (event.target === this) closeProofLightbox()">
+    <div class="plb-sheet" id="plbSheet" data-plate="transit">
+      <div class="plb-bar">
+        <div class="plb-title">
+          <span class="plb-band" id="plbBand">FIG. 01A</span>
+          <span id="plbHeading">Dhaka MRT Line 6</span>
+        </div>
+        <div class="plb-actions">
+          <span id="plbCounter">01 / 03</span>
+          <button type="button" class="plb-btn is-active" id="plbInkBtn" onclick="toggleProofInkMode()">Plate Ink</button>
+          <button type="button" class="plb-btn" onclick="closeProofLightbox()" aria-label="Close proof lightbox">×</button>
+        </div>
+      </div>
+      <div class="plb-stage">
+        <button type="button" class="plb-nav plb-prev" onclick="stepProofLightbox(-1)" aria-label="Previous frame">←</button>
+        <div class="plb-frame">
+          <img id="plbImg" class="proof-img is-duotone" src="" alt="">
+          <span class="proof-screen" id="plbScreen" aria-hidden="true"></span>
+        </div>
+        <button type="button" class="plb-nav plb-next" onclick="stepProofLightbox(1)" aria-label="Next frame">→</button>
+      </div>
+      <div class="plb-foot">
+        <p class="plb-cap" id="plbCap"></p>
+        <span class="plb-credit" id="plbCredit"></span>
+      </div>
+    </div>
+  </div>
+
   <!-- CASE STUDY & CV MODAL SHEET -->
   <div class="modal-backdrop" id="portfolioModal" role="dialog" aria-modal="true" aria-labelledby="modalSheetTitle" onclick="handleBackdropClick(event)">
     <div class="modal-sheet">
@@ -8035,6 +8589,7 @@
         }
       }
       if (typeof updatePlateViewTabs === 'function') updatePlateViewTabs(ACTIVE_LEDGER_PROJ);
+      if (typeof updateLedgerSpecimen === 'function') updateLedgerSpecimen(ACTIVE_LEDGER_PROJ);
     }
 
     var LEDGER_ORDER = ['transit', 'climalert', 'tourmate', 'airline'];
@@ -12224,7 +12779,146 @@
       }
     }
 
+    // =================================================================
+    // v93 ARCHIVAL DUOTONE SPECIMEN & 35MM PROOF LIGHTBOX
+    // =================================================================
+    var PROOF_PLATES = {
+      transit: [
+        { src: 'assets/plates/transit-a.jpg', code: 'FIG. 01A', title: 'Dhaka MRT Line 6 · Shahbagh',
+          cap: 'Tier 1 rapid transit already runs on contactless MRT Pass / Rapid Pass cards (92% digital readiness), creating a stark divide with street-level feeder modes.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY 4.0)' },
+        { src: 'assets/plates/transit-b.jpg', code: 'FIG. 01B', title: 'Old Dhaka Cycle Rickshaws',
+          cap: 'Last-mile rickshaws (85% latent QR readiness) and city buses still require exact cash, dragging overall multimodal satisfaction down to 1.57 / 5.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY-SA 2.0)' },
+        { src: 'assets/plates/transit-c.jpg', code: 'FIG. 01C', title: 'Cashless Transit Interactive Dashboard',
+          cap: 'Empirical survey scorecard and 3-leg Dhaka fare splitter built for the BBA Business Analytics capstone.',
+          credit: 'Live Portfolio Artifact · Reshad Hriddo', isUi: true }
+      ],
+      climalert: [
+        { src: 'assets/plates/climalert-a.jpg', code: 'FIG. 02A', title: 'Monsoon Clouds Over Dhaka',
+          cap: 'Crossing 150 mm monthly monsoon rainfall triggers Aedes breeding cycles, driving dengue surges 6–8 weeks later (r = +0.82).',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY 2.0)' },
+        { src: 'assets/plates/climalert-b.jpg', code: 'FIG. 02B', title: 'Precipitation & Lag Monitoring',
+          cap: 'Combining 720 monthly records across 8 Bangladesh divisions links rainfall & temperature shifts to 10 climate-sensitive diseases.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY-SA 4.0)' },
+        { src: 'assets/plates/climalert-c.jpg', code: 'FIG. 02C', title: 'ClimAlert Surveillance Dashboard',
+          cap: '4-page Google Looker Studio surveillance workflow with disease lag curves, division heatmaps, and early-warning thresholds.',
+          credit: 'Live Portfolio Artifact · Reshad Hriddo', isUi: true }
+      ],
+      tourmate: [
+        { src: 'assets/plates/tourmate-a.jpg', code: 'FIG. 03A', title: 'Sajek Valley, Bangladesh',
+          cap: '97.7% of Bangladesh’s leisure travel market is domestic — shifting Tourmate AI away from generic foreign tourist prompts toward local group trips.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY-SA 4.0)' },
+        { src: 'assets/plates/tourmate-b.jpg', code: 'FIG. 03B', title: 'Cox’s Bazar Coastline at Dusk',
+          cap: '~70% of domestic youth trips happen in friend or family groups, making bKash/Nagad per-person cost splits the core product hook.',
+          credit: 'Documentary photo · Wikimedia Commons (CC0 Public Domain)' },
+        { src: 'assets/plates/tourmate-c.jpg', code: 'FIG. 03C', title: 'Tourmate AI Market & Prompt Dashboard',
+          cap: 'Bottom-up TAM / SAM / SOM funnel (BDT 150M → 75M → 2.25M year-one target) paired with Bangla/Banglish prompt-to-itinerary engine.',
+          credit: 'Live Portfolio Artifact · Reshad Hriddo', isUi: true }
+      ],
+      airline: [
+        { src: 'assets/plates/airline-a.jpg', code: 'FIG. 04A', title: 'Night Jetbridge Boarding',
+          cap: 'Across 129,880 passengers, frictionless online boarding (r = 0.50) outweighs cabin Wi-Fi (r = 0.28) as the strongest satisfaction driver.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY-SA 2.5)' },
+        { src: 'assets/plates/airline-b.jpg', code: 'FIG. 04B', title: 'International Departure Concourse',
+          cap: 'Satisfaction splits sharply by travel class: 69.4% in Business vs 18.8% in Economy (+50.6 pt gap), heavily shaped by pre-flight experience.',
+          credit: 'Documentary photo · Wikimedia Commons (CC BY-SA 4.0)' },
+        { src: 'assets/plates/airline-c.jpg', code: 'FIG. 04C', title: 'Airline Passenger Satisfaction Dashboard',
+          cap: 'Interactive 129,880-passenger correlation and class simulator comparing service investments across Business, Eco Plus, and Economy.',
+          credit: 'Live Portfolio Artifact · Reshad Hriddo', isUi: true }
+      ]
+    };
+    var PROOF_LB = { open: false, proj: 'transit', idx: 0, duotone: true };
+
+    function updateLedgerSpecimen(proj) {
+      var list = PROOF_PLATES[proj];
+      var img = document.getElementById('ledgerSpecimenImg');
+      var tag = document.getElementById('ledgerSpecimenTag');
+      var btn = document.getElementById('ledgerSpecimen');
+      if (!list || !list[0] || !img) return;
+      var f = list[0];
+      if (img.getAttribute('src') !== f.src) {
+        img.style.opacity = '0.35';
+        img.src = f.src;
+        img.alt = f.title;
+        requestAnimationFrame(function() { img.style.opacity = '1'; });
+      }
+      if (tag) tag.textContent = f.code;
+      if (btn) btn.setAttribute('aria-label', 'Inspect ' + f.title + ' photograph');
+    }
+
+    function renderProofLightbox() {
+      var list = PROOF_PLATES[PROOF_LB.proj];
+      if (!list || !list[PROOF_LB.idx]) return;
+      var f = list[PROOF_LB.idx];
+      var sheet = document.getElementById('plbSheet');
+      var band = document.getElementById('plbBand');
+      var heading = document.getElementById('plbHeading');
+      var counter = document.getElementById('plbCounter');
+      var img = document.getElementById('plbImg');
+      var screen = document.getElementById('plbScreen');
+      var cap = document.getElementById('plbCap');
+      var credit = document.getElementById('plbCredit');
+      var inkBtn = document.getElementById('plbInkBtn');
+      if (sheet) sheet.setAttribute('data-plate', PROOF_LB.proj);
+      if (band) band.textContent = f.code;
+      if (heading) heading.textContent = f.title;
+      if (counter) counter.textContent = '0' + (PROOF_LB.idx + 1) + ' / 0' + list.length;
+      if (img) {
+        img.src = f.src;
+        img.alt = f.title;
+        var useDuo = !f.isUi && PROOF_LB.duotone;
+        img.className = 'proof-img ' + (f.isUi ? 'is-ui-proof' : (useDuo ? 'is-duotone' : ''));
+        if (screen) screen.style.opacity = useDuo ? '1' : '0';
+      }
+      if (inkBtn) {
+        inkBtn.style.display = f.isUi ? 'none' : '';
+        inkBtn.textContent = PROOF_LB.duotone ? 'Plate Ink' : 'True Tone';
+        inkBtn.classList.toggle('is-active', PROOF_LB.duotone);
+      }
+      if (cap) cap.textContent = f.cap;
+      if (credit) credit.textContent = f.credit;
+    }
+
+    function openProofLightbox(proj, idx) {
+      if (!PROOF_PLATES[proj]) return;
+      PROOF_LB.proj = proj;
+      PROOF_LB.idx = Math.max(0, Math.min(PROOF_PLATES[proj].length - 1, idx || 0));
+      PROOF_LB.duotone = true;
+      PROOF_LB.open = true;
+      var lb = document.getElementById('proofLightbox');
+      if (!lb) return;
+      renderProofLightbox();
+      lb.hidden = false;
+      requestAnimationFrame(function() { lb.classList.add('is-open'); });
+    }
+
+    function closeProofLightbox() {
+      var lb = document.getElementById('proofLightbox');
+      if (!lb) return;
+      PROOF_LB.open = false;
+      lb.classList.remove('is-open');
+      setTimeout(function() { if (!PROOF_LB.open) lb.hidden = true; }, 220);
+    }
+
+    function stepProofLightbox(delta) {
+      if (!PROOF_LB.open || !PROOF_PLATES[PROOF_LB.proj]) return;
+      var n = PROOF_PLATES[PROOF_LB.proj].length;
+      PROOF_LB.idx = (PROOF_LB.idx + delta + n) % n;
+      renderProofLightbox();
+    }
+
+    function toggleProofInkMode() {
+      PROOF_LB.duotone = !PROOF_LB.duotone;
+      renderProofLightbox();
+    }
+
     document.addEventListener('keydown', function(e) {
+      if (PROOF_LB.open) {
+        if (e.key === 'Escape') { closeProofLightbox(); return; }
+        if (e.key === 'ArrowLeft') { stepProofLightbox(-1); return; }
+        if (e.key === 'ArrowRight') { stepProofLightbox(1); return; }
+      }
       if (e.key === 'Escape') {
         var modal = document.getElementById('portfolioModal');
         if (modal && modal.classList.contains('open')) {
