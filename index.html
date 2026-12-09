@@ -13310,11 +13310,10 @@
     });
 
     // =================================================================
-    // v113 (A+B+C+D) SCULPTED 3D ARCHITECTURAL LEAD-SCREW VERNIER SPINE
-    // A: Lathe-turned 3D lead-screw with helical threads, cast shadow, cursor specular & degree marks
-    // B: Dual-knuckle 3D Hero hinged leaves with plate bevels, raking sheen & staggered louver cascade
-    // C: Active 3D rotary escapement gear (Work), sliding Vernier caliper (About), 3-ring 3D gyro-gimbal (Contact)
-    // D: Real scroll-velocity flywheel inertia & animated beam-clamping end-flange sockets
+    // v114 CONTINUOUS 3D ARCHITECTURAL CONDUIT & 90° BEVEL-GEAR ROUTING
+    // Permanently locks each vertical 3D lead-screw to its real CSS grid divider,
+    // routes rotation across horizontal section border beams via 90° bevel-gear
+    // corner elbows, and sends a kinetic Plum Wine/Almond torque wave along the grid!
     // =================================================================
     var HERO_STACK = {
       cv: null, ctx: null, w: 0, h: 0, vis: true, raf: 0,
@@ -13323,12 +13322,13 @@
       phase: 0, hoverIdx: -1,
       leafFocus: [0, 0, 0, 0],
       leafAng: [0.16, 0.25, 0.34, 0.43],
-      // Mechanical inertia & active section states (v113)
+      // Mechanical inertia, conduit telemetry & active section states (v114)
       prevSy: 0, spin: 0, spinVel: 0,
       mx: 0, my: 0, tmx: 0, tmy: 0,
       gearAngle: 0, gearVel: 0, lastWorkIdx: 0,
       caliperY: 0, caliperInit: false, toolHoverIdx: -1,
-      lastStageRound: 0, lockFlash: 0
+      lastStageRound: 0, lockFlash: 0,
+      nodesCount: 0, pulseS: 0
     };
 
     var STACK_PLATES = [
@@ -13364,11 +13364,10 @@
       return p01 + p12 + p23;
     }
 
-    function computeSpineDividerXs(W) {
+    function computeArchitecturalConduit(W, H) {
       var mobile = W <= 1020;
-      if (mobile) return [8, 8, 8, 8];
 
-      // 0: Hero real vertical divider (.hero-identity-col right border)
+      // Measure real DOM vertical dividers
       var x0 = W * 0.54;
       var hId = document.querySelector('.hero-identity-col');
       if (hId) {
@@ -13376,15 +13375,20 @@
         if (hr.width > 100) x0 = hr.right - 0.75;
       }
 
-      // 1: Selected Work left axle right beside the 3D cylinder index numbers
-      var x1 = 30;
+      var xStat = W * 0.5;
+      var specCells = document.querySelectorAll('.hero-spec-strip .hero-spec-cell');
+      if (specCells.length >= 2) {
+        var sc2 = specCells[1].getBoundingClientRect();
+        if (sc2.width > 60) xStat = sc2.right - 0.75;
+      }
+
+      var x1 = 24;
       var swDrum = document.querySelector('#selected-work .sa-drum');
       if (swDrum) {
         var dr = swDrum.getBoundingClientRect();
         if (dr.width > 100) x1 = Math.max(24, dr.left - 28);
       }
 
-      // 2: About real vertical divider between Column 2 (Core Expertise) and Column 3 (Education)
       var x2 = W * 0.667;
       var aboutCols = document.querySelectorAll('#about .about-col');
       if (aboutCols.length >= 2) {
@@ -13392,7 +13396,6 @@
         if (c2r.width > 100) x2 = c2r.right - 0.75;
       }
 
-      // 3: Contact real vertical divider between .contact-left and .contact-right
       var x3 = W * 0.575;
       var cLeft = document.querySelector('#contact .contact-left');
       if (cLeft) {
@@ -13400,16 +13403,62 @@
         if (clr.width > 100) x3 = clr.right - 0.75;
       }
 
-      return [x0, x1, x2, x3];
+      // Measure real DOM horizontal section border beams (live viewport Ys)
+      var heroGrid = document.querySelector('.hero-main-grid');
+      var specStrip = document.querySelector('.hero-spec-strip');
+      var swSec = document.getElementById('selected-work');
+      var aboutSec = document.getElementById('about');
+      var contactSec = document.getElementById('contact');
+      var footerEl = document.querySelector('.site-footer');
+
+      var y0 = heroGrid ? heroGrid.getBoundingClientRect().top : 0;
+      var yHeroSeam = specStrip ? specStrip.getBoundingClientRect().top : (heroGrid ? heroGrid.getBoundingClientRect().bottom : H * 0.88);
+      var ySwTop = swSec ? swSec.getBoundingClientRect().top : (specStrip ? specStrip.getBoundingClientRect().bottom : H);
+      var yAboutTop = aboutSec ? aboutSec.getBoundingClientRect().top : ySwTop + 1800;
+      var yContactTop = contactSec ? contactSec.getBoundingClientRect().top : yAboutTop + 700;
+      var yFootTop = footerEl ? footerEl.getBoundingClientRect().top : (contactSec ? contactSec.getBoundingClientRect().bottom : yContactTop + 620);
+
+      if (mobile) {
+        return {
+          mobile: true,
+          xs: [8, 8, 8, 8],
+          beams: { y0: y0, yHeroSeam: yHeroSeam, ySwTop: ySwTop, yAboutTop: yAboutTop, yContactTop: yContactTop, yFootTop: yFootTop },
+          nodes: [
+            { x: 8, y: y0, r: 4.2 },
+            { x: 8, y: yFootTop, r: 4.2 }
+          ]
+        };
+      }
+
+      // Unbroken 10-point architectural conduit locked to every vertical divider AND horizontal border beam!
+      return {
+        mobile: false,
+        xs: [x0, x1, x2, x3],
+        xStat: xStat,
+        beams: { y0: y0, yHeroSeam: yHeroSeam, ySwTop: ySwTop, yAboutTop: yAboutTop, yContactTop: yContactTop, yFootTop: yFootTop },
+        nodes: [
+          { x: x0,    y: y0,          r: 7.4, role: 'hero-top' },
+          { x: x0,    y: yHeroSeam,   r: 7.4, corner: true, hRad: 5.2 },
+          { x: xStat, y: yHeroSeam,   r: 6.2, corner: true, hRad: 5.2 },
+          { x: xStat, y: ySwTop,      r: 6.2, corner: true, hRad: 5.2 },
+          { x: x1,    y: ySwTop,      r: 7.4, corner: true, hRad: 5.2 },
+          { x: x1,    y: yAboutTop,   r: 7.4, corner: true, hRad: 5.2 },
+          { x: x2,    y: yAboutTop,   r: 7.4, corner: true, hRad: 5.2 },
+          { x: x2,    y: yContactTop, r: 7.4, corner: true, hRad: 5.2 },
+          { x: x3,    y: yContactTop, r: 7.4, corner: true, hRad: 5.2 },
+          { x: x3,    y: yFootTop,    r: 7.4, role: 'foot-end' }
+        ]
+      };
     }
 
-    // A: Lathe-turned 3D precision lead-screw shaft with helical threads, cast shadow, dynamic cursor sheen & degree marks
-    function drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, alpha, accentInk, lightShift, mobile) {
-      if (yBot <= yTop + 10) return;
+    // A: Lathe-turned 3D precision vertical lead-screw shaft (world-anchored sleeves + rotating helical threads)
+    function drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, alpha, accentInk, lightShift, mobile, syOffset) {
+      if (yBot <= yTop + 4) return;
+      var syRef = syOffset || 0;
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // 1. Cast architectural drop-shadow onto the carbon page behind the rod (physical 3D lift!)
+      // 1. Cast architectural drop-shadow onto the carbon page behind the rod
       if (!mobile) {
         var shG = ctx.createLinearGradient(sx - rad * 0.4, 0, sx + rad * 2.8, 0);
         shG.addColorStop(0.0, 'rgba(0, 0, 0, 0.52)');
@@ -13424,29 +13473,23 @@
       var g = ctx.createLinearGradient(sx - rad, 0, sx + rad, 0);
       g.addColorStop(0.00, '#090A08');
       g.addColorStop(Math.max(0.05, specStop - 0.10), '#1E1F1A');
-      g.addColorStop(specStop, 'rgba(243, 233, 219, 0.46)'); // brushed metallic key-light ridge
+      g.addColorStop(specStop, 'rgba(243, 233, 219, 0.46)');
       g.addColorStop(Math.min(0.76, specStop + 0.18), '#1A1B17');
       g.addColorStop(0.84, '#10110E');
-      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.34)'); // warm Plum Wine studio rim bounce
+      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.34)');
       ctx.fillStyle = g;
       ctx.fillRect(sx - rad, yTop, rad * 2, yBot - yTop);
 
-      // 3. Clip inside cylinder silhouette to draw true 3D helical screw-threads & wrapping degree sleeves!
+      // 3. Clip inside cylinder silhouette for helical threads & document-anchored degree sleeves
       ctx.save();
       ctx.beginPath();
       ctx.rect(sx - rad, yTop, rad * 2, yBot - yTop);
       ctx.clip();
 
-      // Rotating twin-start helical lead-screw grooves climbing along the rod as you scroll!
       var threadPitch = mobile ? 18 : 22;
-      var phaseY = ((spin * 11.5) % threadPitch + threadPitch) % threadPitch;
+      var phaseY = ((spin * 11.5 - syRef) % threadPitch + threadPitch) % threadPitch;
       var yStart = Math.floor(yTop / threadPitch) * threadPitch - threadPitch + phaseY;
       for (var ty = yStart; ty <= yBot + threadPitch; ty += threadPitch) {
-        // Leave clean unthreaded vernier graduation sleeves every ~130px
-        var sleeveMod = Math.abs(Math.round((ty - phaseY) / threadPitch)) % 6;
-        if (sleeveMod === 0) continue;
-
-        // Dark undercut thread root groove
         ctx.strokeStyle = 'rgba(5, 6, 5, 0.72)';
         ctx.lineWidth = mobile ? 1.1 : 1.5;
         ctx.beginPath();
@@ -13454,7 +13497,6 @@
         ctx.quadraticCurveTo(sx, ty + 2.4, sx + rad + 1, ty + 5.6);
         ctx.stroke();
 
-        // Bright Almond machined thread crest catching studio key light
         ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
         ctx.lineWidth = mobile ? 0.7 : 0.9;
         ctx.beginPath();
@@ -13463,43 +13505,45 @@
         ctx.stroke();
       }
 
-      // Machined vernier graduation sleeves with rotating wrapped degree numerals (00, 90, 180, 270)
-      var sleeveStep = 132;
-      var sStart = Math.floor(yTop / sleeveStep) * sleeveStep + 44;
-      var degLabels = ['00', '90', '18', '27'];
-      for (var syPos = sStart; syPos <= yBot - 16; syPos += sleeveStep) {
-        if (syPos < yTop + 16) continue;
-        // Satin machined sleeve band
-        ctx.fillStyle = 'rgba(24, 25, 21, 0.86)';
-        ctx.fillRect(sx - rad, syPos - 9, rad * 2, 18);
-        ctx.strokeStyle = 'rgba(231, 212, 187, 0.30)';
-        ctx.lineWidth = 0.75;
-        ctx.beginPath();
-        ctx.moveTo(sx - rad, syPos - 9); ctx.lineTo(sx + rad, syPos - 9);
-        ctx.moveTo(sx - rad, syPos + 9); ctx.lineTo(sx + rad, syPos + 9);
-        ctx.stroke();
+      // World-anchored vernier graduation sleeves (scroll 1-to-1 with the column, degrees rotate in place!)
+      if (yBot - yTop > 60) {
+        var sleeveStep = 148;
+        var docTop = yTop + syRef;
+        var firstDoc = Math.floor(docTop / sleeveStep) * sleeveStep + 68;
+        var degLabels = ['00', '90', '18', '27'];
+        for (var dPos = firstDoc; dPos <= yBot + syRef - 18; dPos += sleeveStep) {
+          var syPos = dPos - syRef;
+          if (syPos < yTop + 18 || syPos > yBot - 18) continue;
+          ctx.fillStyle = 'rgba(24, 25, 21, 0.90)';
+          ctx.fillRect(sx - rad, syPos - 9, rad * 2, 18);
+          ctx.strokeStyle = 'rgba(231, 212, 187, 0.30)';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(sx - rad, syPos - 9); ctx.lineTo(sx + rad, syPos - 9);
+          ctx.moveTo(sx - rad, syPos + 9); ctx.lineTo(sx + rad, syPos + 9);
+          ctx.stroke();
 
-        // Wrapping degree ticks & micro numerals across front curve of cylinder
-        for (var q = 0; q < 4; q++) {
-          var th = (q / 4) * Math.PI * 2 + spin;
-          var nz = Math.cos(th);
-          if (nz <= 0.12) continue;
-          var px = sx + Math.sin(th) * (rad * 0.76);
-          if (!mobile && nz > 0.35) {
-            ctx.save();
-            ctx.translate(px, syPos + 2.5);
-            ctx.scale(Math.max(0.35, nz), 1);
-            ctx.font = '700 6.5px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = q === 0 && accentInk
-              ? accentInk
-              : ('rgba(231, 212, 187, ' + (0.25 + nz * 0.58).toFixed(2) + ')');
-            ctx.fillText(degLabels[q], 0, 0);
-            ctx.restore();
-          } else {
-            ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.2 + nz * 0.45).toFixed(2) + ')';
-            ctx.lineWidth = 0.9;
-            ctx.beginPath(); ctx.moveTo(px, syPos - 4); ctx.lineTo(px, syPos + 4); ctx.stroke();
+          for (var q = 0; q < 4; q++) {
+            var th = (q / 4) * Math.PI * 2 + spin;
+            var nz = Math.cos(th);
+            if (nz <= 0.12) continue;
+            var px = sx + Math.sin(th) * (rad * 0.76);
+            if (!mobile && nz > 0.35 && rad >= 6.5) {
+              ctx.save();
+              ctx.translate(px, syPos + 2.5);
+              ctx.scale(Math.max(0.35, nz), 1);
+              ctx.font = '700 6.5px "JetBrains Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = q === 0 && accentInk
+                ? accentInk
+                : ('rgba(231, 212, 187, ' + (0.25 + nz * 0.58).toFixed(2) + ')');
+              ctx.fillText(degLabels[q], 0, 0);
+              ctx.restore();
+            } else {
+              ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.2 + nz * 0.45).toFixed(2) + ')';
+              ctx.lineWidth = 0.9;
+              ctx.beginPath(); ctx.moveTo(px, syPos - 4); ctx.lineTo(px, syPos + 4); ctx.stroke();
+            }
           }
         }
       }
@@ -13514,6 +13558,227 @@
       ctx.moveTo(sx + rad, yTop); ctx.lineTo(sx + rad, yBot);
       ctx.stroke();
 
+      ctx.restore();
+    }
+
+    // Horizontal 3D drive-shaft conduit running dead-on each horizontal section border beam!
+    function drawHorizontalConduit(ctx, x1, x2, cy, rad, spin, dir, alpha, accentInk, lightShift) {
+      var xL = Math.min(x1, x2);
+      var xR = Math.max(x1, x2);
+      var span = xR - xL;
+      if (span < 6) return;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+
+      // 1. Soft architectural cast shadow below the horizontal drive rod
+      var shG = ctx.createLinearGradient(0, cy - rad * 0.2, 0, cy + rad * 2.8);
+      shG.addColorStop(0.0, 'rgba(0, 0, 0, 0.50)');
+      shG.addColorStop(0.5, 'rgba(0, 0, 0, 0.20)');
+      shG.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = shG;
+      ctx.fillRect(xL, cy - rad * 0.2, span, rad * 3.0);
+
+      // 2. Lathe-turned horizontal brushed cylinder body
+      var specStop = Math.max(0.16, Math.min(0.42, 0.27 + (lightShift || 0) * 0.10));
+      var g = ctx.createLinearGradient(0, cy - rad, 0, cy + rad);
+      g.addColorStop(0.00, '#090A08');
+      g.addColorStop(Math.max(0.05, specStop - 0.10), '#1E1F1A');
+      g.addColorStop(specStop, 'rgba(243, 233, 219, 0.44)');
+      g.addColorStop(Math.min(0.76, specStop + 0.18), '#191A16');
+      g.addColorStop(0.84, '#0F100D');
+      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.34)');
+      ctx.fillStyle = g;
+      ctx.fillRect(xL, cy - rad, span, rad * 2);
+
+      // 3. Clipped rotating helical drive threads flowing in exact scroll-torque direction!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(xL, cy - rad, span, rad * 2);
+      ctx.clip();
+
+      var pitch = 20;
+      var phaseX = ((spin * 11.5 * dir) % pitch + pitch) % pitch;
+      var xStart = Math.floor(xL / pitch) * pitch - pitch + phaseX;
+      for (var tx = xStart; tx <= xR + pitch; tx += pitch) {
+        ctx.strokeStyle = 'rgba(5, 6, 5, 0.72)';
+        ctx.lineWidth = 1.35;
+        ctx.beginPath();
+        ctx.moveTo(tx - 2.2, cy - rad - 1);
+        ctx.quadraticCurveTo(tx + 1.8 * dir, cy, tx + 4.4 * dir, cy + rad + 1);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(231, 212, 187, 0.26)';
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(tx - 3.2, cy - rad - 1);
+        ctx.quadraticCurveTo(tx + 0.8 * dir, cy, tx + 3.4 * dir, cy + rad + 1);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Crisp top & bottom outer rails
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.34)';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.moveTo(xL, cy - rad); ctx.lineTo(xR, cy - rad);
+      ctx.moveTo(xL, cy + rad); ctx.lineTo(xR, cy + rad);
+      ctx.stroke();
+
+      // 5. Machined pillow-block bearing clamps along long horizontal spans (> 260px)
+      if (span > 260) {
+        var count = Math.floor(span / 250);
+        for (var bi = 1; bi <= count; bi++) {
+          var bx = xL + (span * bi) / (count + 1);
+          var bh = rad + 3.0;
+          ctx.fillStyle = '#1B1C18';
+          ctx.strokeStyle = 'rgba(231, 212, 187, 0.42)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.roundRect(bx - 5.5, cy - bh, 11, bh * 2, 1.8);
+          ctx.fill(); ctx.stroke();
+          // Tiny pillow-block screw pin
+          ctx.fillStyle = accentInk || '#B66A7C';
+          ctx.beginPath(); ctx.arc(bx, cy, 1.4, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // Sculpted 3D Machined 90° Bevel-Gear Corner Gearbox right at every grid intersection!
+    function drawBevelCorner(ctx, cx, cy, rad, dirInX, dirInY, dirOutX, dirOutY, spin, accentInk, glow) {
+      var boxR = rad + 4.4;
+      var cham = 4.2;
+      ctx.save();
+
+      // Cast drop-shadow behind gearbox
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+      ctx.beginPath();
+      ctx.moveTo(cx - boxR + cham + 2, cy - boxR + 2.5);
+      ctx.lineTo(cx + boxR - cham + 2, cy - boxR + 2.5);
+      ctx.lineTo(cx + boxR + 2, cy - boxR + cham + 2.5);
+      ctx.lineTo(cx + boxR + 2, cy + boxR - cham + 2.5);
+      ctx.lineTo(cx + boxR - cham + 2, cy + boxR + 2.5);
+      ctx.lineTo(cx - boxR + cham + 2, cy + boxR + 2.5);
+      ctx.lineTo(cx - boxR + 2, cy + boxR - cham + 2.5);
+      ctx.lineTo(cx - boxR + 2, cy - boxR + cham + 2.5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Chamfered octagonal machined dark-carbon bevel gearbox housing
+      var g = ctx.createLinearGradient(cx - boxR, cy - boxR, cx + boxR, cy + boxR);
+      g.addColorStop(0.0, '#2B2B24');
+      g.addColorStop(0.38, '#1B1C18');
+      g.addColorStop(0.75, '#11120F');
+      g.addColorStop(1.0, glow > 0.15 ? 'rgba(182, 106, 124, 0.48)' : '#1D1E19');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(cx - boxR + cham, cy - boxR);
+      ctx.lineTo(cx + boxR - cham, cy - boxR);
+      ctx.lineTo(cx + boxR, cy - boxR + cham);
+      ctx.lineTo(cx + boxR, cy + boxR - cham);
+      ctx.lineTo(cx + boxR - cham, cy + boxR);
+      ctx.lineTo(cx - boxR + cham, cy + boxR);
+      ctx.lineTo(cx - boxR, cy + boxR - cham);
+      ctx.lineTo(cx - boxR, cy - boxR + cham);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = glow > 0.25 ? (accentInk || '#B66A7C') : 'rgba(231, 212, 187, 0.48)';
+      ctx.lineWidth = glow > 0.25 ? 1.25 : 0.9;
+      ctx.stroke();
+
+      // Exposed 45° diagonal miter-gear bevel seam with live animated interlocking teeth!
+      // Determine diagonal direction based on corner turn geometry
+      var diagSign = ((dirInX + dirOutX) * (dirInY + dirOutY) >= 0) ? 1 : -1;
+      var dL = boxR - 2.6;
+      ctx.strokeStyle = 'rgba(8, 9, 7, 0.85)';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(cx - dL, cy - dL * diagSign);
+      ctx.lineTo(cx + dL, cy + dL * diagSign);
+      ctx.stroke();
+
+      // Animated miter teeth meshing smoothly along the 45° bevel seam as you scroll
+      var toothStep = 4.2;
+      var tOff = ((spin * 6.5) % toothStep + toothStep) % toothStep;
+      ctx.strokeStyle = glow > 0.25 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.56)';
+      ctx.lineWidth = 1.15;
+      for (var d = -dL + 1.5 + tOff * 0.5; d <= dL - 1.5; d += toothStep) {
+        var mx = cx + d;
+        var my = cy + d * diagSign;
+        ctx.beginPath();
+        ctx.moveTo(mx - 1.5, my + 1.5 * diagSign);
+        ctx.lineTo(mx + 1.5, my - 1.5 * diagSign);
+        ctx.stroke();
+      }
+
+      // 4 micro corner hex screws
+      ctx.fillStyle = 'rgba(231, 212, 187, 0.45)';
+      var bo = boxR - 3.6;
+      ctx.beginPath(); ctx.arc(cx - bo, cy - bo, 0.95, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + bo, cy - bo, 0.95, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - bo, cy + bo, 0.95, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + bo, cy + bo, 0.95, 0, Math.PI * 2); ctx.fill();
+
+      // Central precision bevel pivot jewel — warms up subtly as torque wave rounds this corner
+      ctx.fillStyle = '#101211';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = glow > 0.15 ? (accentInk || '#B66A7C') : 'rgba(231, 212, 187, 0.72)';
+      ctx.beginPath(); ctx.arc(cx, cy, 1.8 + glow * 0.8, 0, Math.PI * 2); ctx.fill();
+
+      if (glow > 0.08) {
+        var rg = ctx.createRadialGradient(cx, cy, 1, cx, cy, boxR * 1.9);
+        rg.addColorStop(0, 'rgba(182, 106, 124, ' + (0.34 * glow).toFixed(2) + ')');
+        rg.addColorStop(1, 'rgba(182, 106, 124, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(cx, cy, boxR * 1.9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Traveling Luminous Kinetic Torque Pulse gliding strictly along the 3D architectural conduit!
+    function drawConduitTorqueWave(ctx, segs, pulseS, accentInk) {
+      var halfSpan = 210;
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (var i = 0; i < segs.length; i++) {
+        var sg = segs[i];
+        if (sg.s1 < pulseS - halfSpan || sg.s0 > pulseS + halfSpan) continue;
+        var a = Math.max(sg.s0, pulseS - halfSpan);
+        var b = Math.min(sg.s1, pulseS + halfSpan);
+        if (b <= a + 1) continue;
+
+        var u0 = (a - sg.s0) / Math.max(1, sg.len);
+        var u1 = (b - sg.s0) / Math.max(1, sg.len);
+        var ax = sg.x1 + (sg.x2 - sg.x1) * u0;
+        var ay = sg.y1 + (sg.y2 - sg.y1) * u0;
+        var bx = sg.x1 + (sg.x2 - sg.x1) * u1;
+        var by = sg.y1 + (sg.y2 - sg.y1) * u1;
+
+        var peakU = Math.max(0, Math.min(1, (pulseS - a) / Math.max(1, b - a)));
+        var distFromPeak = Math.abs((a + b) * 0.5 - pulseS);
+        var peakAlpha = Math.max(0, 1 - distFromPeak / halfSpan);
+
+        var grad = ctx.createLinearGradient(ax, ay, bx, by);
+        grad.addColorStop(0, 'rgba(182, 106, 124, 0)');
+        grad.addColorStop(Math.max(0.05, peakU - 0.28), 'rgba(182, 106, 124, ' + (0.36 * peakAlpha).toFixed(2) + ')');
+        grad.addColorStop(peakU, 'rgba(243, 233, 219, ' + (0.78 * peakAlpha).toFixed(2) + ')');
+        grad.addColorStop(Math.min(0.95, peakU + 0.28), 'rgba(182, 106, 124, ' + (0.36 * peakAlpha).toFixed(2) + ')');
+        grad.addColorStop(1, 'rgba(182, 106, 124, 0)');
+
+        // Soft outer glow sheath inside shaft silhouette
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = sg.rad * 1.15;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+
+        // Razor-sharp Almond core filament along shaft centerline
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -13817,11 +14082,13 @@
     }
 
     // C1: Selected Work — 3D Machined Rotary Indexer & 16-Tooth Escapement Gear with spring ratchet!
-    function drawSelectedWorkAxle(ctx, sx, rad, wWork, dt, isStatic) {
+    function drawSelectedWorkAxle(ctx, sx, rad, wWork, dt, isStatic, yClipTop, yClipBot) {
       var drum = document.querySelector('#selected-work .sa-drum');
       if (!drum) return;
       var dr = drum.getBoundingClientRect();
       var cy = dr.top + dr.height * 0.50;
+      if (typeof yClipTop === 'number' && cy < yClipTop + 28) return;
+      if (typeof yClipBot === 'number' && cy > yClipBot - 28) return;
       var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
       var projOrder = ['transit', 'climalert', 'tourmate', 'airline'];
       var pIdx = Math.max(0, projOrder.indexOf(activeProjKey));
@@ -14055,7 +14322,7 @@
         for (var i0 = 0; i0 < 4; i0++) st.leafFocus[i0] = (i0 === st.hoverIdx) ? 1 : 0;
       } else {
         st.phase += dt;
-        // D: Real scroll-velocity flywheel inertia!
+        // Real scroll-velocity flywheel inertia!
         st.spinVel += dSy * 0.0055;
         st.spinVel *= Math.exp(-dt * 6.8);
         if (Math.abs(st.spinVel) < 0.0005) st.spinVel = 0;
@@ -14067,7 +14334,6 @@
         st.mx += (st.tmx - st.mx) * 0.09;
         st.my += (st.tmy - st.my) * 0.09;
 
-        // Detect beam-lock arrival to trigger subtle Plum Wine lock-LED pulse
         var curRound = Math.round(st.stageT);
         if (curRound !== st.lastStageRound && Math.abs(st.stageT - curRound) < 0.12) {
           st.lastStageRound = curRound;
@@ -14083,90 +14349,146 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      var t = Math.max(0, Math.min(3, st.stageT));
-      var seg = Math.min(2, Math.floor(t));
-      var frac = smoothstep01(t - seg);
-      var w = [0, 0, 0, 0];
-      w[seg] = 1 - frac;
-      w[seg + 1] = frac;
-
-      var xs = computeSpineDividerXs(W);
-      var targetX = xs[0] * w[0] + xs[1] * w[1] + xs[2] * w[2] + xs[3] * w[3];
-      if (!st.initX || isStatic || mobile) {
-        st.spineX = targetX;
-        st.initX = true;
-      } else {
-        st.spineX += (targetX - st.spineX) * Math.min(1, dt * 11 + 0.14);
-      }
-
-      var sx = st.spineX;
-      var rad = mobile ? 4.2 : 7.4;
-
-      // Clip spine cleanly inside viewport AND bolt its ends onto the active section's structural horizontal beams!
+      // Compute safe viewport band strictly between sticky header and bottom press bar
       var headerEl = document.querySelector('.site-header');
-      var yTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
+      var yClipTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
       var pbEl = document.getElementById('pressBar');
-      var yBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
+      var yClipBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
+      if (yClipBot <= yClipTop + 20) return;
 
-      if (!mobile) {
-        if (w[0] > 0.55) {
-          var hGrid = document.querySelector('.hero-main-grid');
-          if (hGrid) {
-            var hgBot = Math.round(hGrid.getBoundingClientRect().bottom);
-            if (hgBot < yBot) yBot = Math.max(yTop, hgBot);
-          }
-        }
-        if (w[2] > 0.55) {
-          var abSec = document.getElementById('about');
-          if (abSec) {
-            var ar = abSec.getBoundingClientRect();
-            yTop = Math.max(yTop, Math.round(ar.top));
-            yBot = Math.min(yBot, Math.round(ar.bottom));
-          }
-        }
-        if (w[3] > 0.55) {
-          var ctSec = document.getElementById('contact');
-          if (ctSec) {
-            var cr = ctSec.getBoundingClientRect();
-            yTop = Math.max(yTop, Math.round(cr.top));
-          }
-        }
-      }
-      var footerEl = document.querySelector('.site-footer');
-      if (footerEl) {
-        var fTop = footerEl.getBoundingClientRect().top;
-        if (fTop < yBot) yBot = Math.max(yTop, Math.round(fTop));
-      }
-
-      var transitBell = mobile ? 0 : Math.sin(frac * Math.PI);
-      var shaftAlpha = 1 - 0.62 * transitBell;
-      var clampP = Math.max(0, 1 - transitBell * 1.4);
+      var conduit = computeArchitecturalConduit(W, H);
+      var nodes = conduit.nodes;
+      var xs = conduit.xs;
+      var bm = conduit.beams;
+      st.nodesCount = nodes.length;
+      st.spineX = xs[Math.min(3, Math.max(0, Math.round(st.stageT)))];
+      st.initX = true;
 
       var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
       var activeMeta = STACK_PLATES[Math.max(0, ['transit', 'climalert', 'tourmate', 'airline'].indexOf(activeProjKey))];
+      var accentInk = activeMeta ? activeMeta.ink : '#B66A7C';
 
-      // 1. Sculpted 3D rotating lead-screw shaft
-      drawCylindricalShaft(ctx, sx, yTop, yBot, rad, st.spin, shaftAlpha, activeMeta ? activeMeta.ink : '#B66A7C', st.mx, mobile);
-
-      // 2. Animated beam-clamping end-flange sockets
-      if (!mobile && yBot > yTop + 44 && clampP > 0.05) {
-        if (yTop > 64) drawBeamFlange(ctx, sx, yTop, true, rad, clampP, st.lockFlash);
-        if (yBot < H - 40) drawBeamFlange(ctx, sx, yBot, false, rad, clampP, st.lockFlash);
+      // Build cumulative arc-length segments & compute smooth monotonic kinetic torque wave position!
+      var segs = [];
+      var accS = 0;
+      var yFocus = yClipTop + (yClipBot - yClipTop) * 0.48;
+      var targetPulseS = 0;
+      for (var si = 0; si < nodes.length - 1; si++) {
+        var nA = nodes[si], nB = nodes[si + 1];
+        var dx = nB.x - nA.x;
+        var dy = nB.y - nA.y;
+        var isHoriz = Math.abs(dx) > Math.abs(dy);
+        var len = Math.hypot(dx, dy);
+        var sg = {
+          x1: nA.x, y1: nA.y, x2: nB.x, y2: nB.y,
+          isHoriz: isHoriz,
+          dir: isHoriz ? (dx >= 0 ? 1 : -1) : (dy >= 0 ? 1 : -1),
+          rad: isHoriz ? (nA.hRad || 5.2) : (nB.r || nA.r || 7.4),
+          len: len, s0: accS, s1: accS + len
+        };
+        segs.push(sg);
+        if (isHoriz) {
+          // Horizontal border conduit illuminates smoothly as that seam glides through the viewport!
+          var hp = smoothstep01((yFocus + 165 - nA.y) / 330);
+          targetPulseS += len * hp;
+        } else {
+          targetPulseS += Math.max(0, Math.min(len, yFocus - Math.min(nA.y, nB.y)));
+        }
+        accS += len;
       }
 
-      // 3. Active 3D mechanisms per section
-      if (w[0] > 0.04) {
-        drawHeroHingedLeaves(ctx, sx, rad, w[0], sy, W, H, mobile, dt, isStatic);
+      if (isStatic || !st.pulseS) {
+        st.pulseS = targetPulseS;
+      } else {
+        st.pulseS += (targetPulseS - st.pulseS) * Math.min(1, dt * 12 + 0.14);
       }
-      if (!mobile && w[1] > 0.08) {
-        drawSelectedWorkAxle(ctx, sx, rad, w[1], dt, isStatic);
+
+      // Clip entire architectural machine cleanly to [yClipTop, yClipBot] so it glides naturally behind header/press-bar!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, yClipTop, W, yClipBot - yClipTop);
+      ctx.clip();
+
+      // 1. Render all visible vertical columns & horizontal border conduits (permanently bolted to real grid lines!)
+      for (var j = 0; j < segs.length; j++) {
+        var s = segs[j];
+        if (s.isHoriz) {
+          if (s.y1 < yClipTop - 28 || s.y1 > yClipBot + 28) continue;
+          drawHorizontalConduit(ctx, s.x1, s.x2, s.y1, s.rad, st.spin, s.dir, 0.96, accentInk, st.mx);
+        } else {
+          var vTop = Math.max(yClipTop - 4, Math.min(s.y1, s.y2));
+          var vBot = Math.min(yClipBot + 4, Math.max(s.y1, s.y2));
+          if (vBot <= vTop + 4) continue;
+          drawCylindricalShaft(ctx, s.x1, vTop, vBot, s.rad, st.spin, 0.98, accentInk, st.mx, mobile, sy);
+        }
       }
-      if (!mobile && w[2] > 0.08) {
-        drawAboutCalipers(ctx, sx, rad, w[2], dt, isStatic);
+
+      // 2. Render traveling kinetic Plum Wine / Almond torque wave strictly inside the conduit!
+      if (!mobile) {
+        drawConduitTorqueWave(ctx, segs, st.pulseS, accentInk);
       }
-      if (!mobile && w[3] > 0.08) {
-        drawContactIntersectionNode(ctx, sx, rad, w[3], st.phase, st.mx, st.my, isStatic);
+
+      // 3. Render sculpted 90° bevel-gear corner elbows at every visible grid intersection + terminal footer flange!
+      if (!mobile) {
+        for (var ci = 1; ci < nodes.length - 1; ci++) {
+          var cn = nodes[ci];
+          if (!cn.corner) continue;
+          if (cn.y < yClipTop - 24 || cn.y > yClipBot + 24) continue;
+          var prevS = segs[ci - 1];
+          var nextS = segs[ci];
+          var distCorner = Math.abs(prevS.s1 - st.pulseS);
+          var cornerGlow = Math.max(0, 1 - distCorner / 150);
+          var dInX = prevS.isHoriz ? prevS.dir : 0;
+          var dInY = prevS.isHoriz ? 0 : prevS.dir;
+          var dOutX = nextS.isHoriz ? nextS.dir : 0;
+          var dOutY = nextS.isHoriz ? 0 : nextS.dir;
+          drawBevelCorner(ctx, cn.x, cn.y, Math.max(prevS.rad, nextS.rad), dInX, dInY, dOutX, dOutY, st.spin, accentInk, cornerGlow);
+        }
+        // Terminal bolted end-flange socket where Contact's vertical shaft clamps into the footer!
+        if (bm.yFootTop >= yClipTop + 20 && bm.yFootTop <= yClipBot + 16) {
+          drawBeamFlange(ctx, xs[3], bm.yFootTop, false, 7.4, 1.0, st.lockFlash);
+        }
       }
+
+      // 4. Render each section's active 3D mechanism bolted straight onto its own permanent vertical divider!
+      var rad = mobile ? 4.2 : 7.4;
+
+      // 4a. Hero: 4 dual-knuckle hinged 3D data leaves on x0 (Hero divider)
+      var wHero = smoothstep01((bm.yHeroSeam - yClipTop - 16) / 140);
+      if (wHero > 0.03) {
+        drawHeroHingedLeaves(ctx, xs[0], rad, wHero, sy, W, H, mobile, dt, isStatic);
+      }
+
+      // 4b. Selected Work: 16-tooth spring-ratcheting escapement gear on x1 (Selected Work left axle)
+      if (!mobile) {
+        var swDrumEl = document.querySelector('#selected-work .sa-drum');
+        if (swDrumEl) {
+          var drY = swDrumEl.getBoundingClientRect();
+          var drumCy = drY.top + drY.height * 0.50;
+          var wWork = smoothstep01((drumCy - (bm.ySwTop + 26)) / 38) * smoothstep01(((bm.yAboutTop - 26) - drumCy) / 38);
+          if (wWork > 0.03) {
+            drawSelectedWorkAxle(ctx, xs[1], rad, wWork, dt, isStatic, bm.ySwTop, bm.yAboutTop);
+          }
+        }
+      }
+
+      // 4c. About / Toolkit: Live sliding 3D Vernier Caliper carriage on x2 (CORE EXPERTISE | EDUCATION divider)
+      if (!mobile) {
+        var wAbout = smoothstep01((yClipBot - bm.yAboutTop - 30) / 140) * smoothstep01((bm.yContactTop - yClipTop - 30) / 140);
+        if (wAbout > 0.03) {
+          drawAboutCalipers(ctx, xs[2], rad, wAbout, dt, isStatic);
+        }
+      }
+
+      // 4d. Contact: Depth-occluded 3-ring 3D Gyroscopic Gimbal on x3 (Contact divider × pink horizon)
+      if (!mobile) {
+        var wContact = smoothstep01((yClipBot - bm.yContactTop - 30) / 140);
+        if (wContact > 0.03) {
+          drawContactIntersectionNode(ctx, xs[3], rad, wContact, st.phase, st.mx, st.my, isStatic);
+        }
+      }
+
+      ctx.restore(); // end viewport band clip
     }
 
     var heroStackLastT = 0;
