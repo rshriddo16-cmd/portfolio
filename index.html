@@ -13473,57 +13473,166 @@
 
       // Anchor 0: exact center of #heroArtifactAnchor in Hero
       var ancEl = document.getElementById('heroArtifactAnchor');
-      var a0 = { x: W * 0.72, y: H * 0.32, sc: 68, vis: true };
+      var a0 = { x: W * 0.72, y: H * 0.32, sc: 64, vis: 1 };
       if (ancEl) {
         var r0 = ancEl.getBoundingClientRect();
         a0.x = r0.left + r0.width * (mobile ? 0.44 : 0.41);
         a0.y = r0.top + r0.height * 0.52;
-        a0.sc = Math.min(r0.width * 0.17, r0.height * 0.34);
-        a0.vis = (r0.bottom > -40 && r0.top < H + 40);
+        a0.sc = Math.min(r0.width * 0.168, r0.height * 0.33);
+        a0.vis = (r0.bottom > -40 && r0.top < H + 40) ? 1 : 0;
       }
 
       if (mobile) {
         return [a0, a0, a0, a0];
       }
 
-      // Anchor 1: Selected Work upper-left open pocket (between / SELECTED WORK and cylinder titles)
-      var a1 = {
-        x: Math.min(W * 0.33, 470),
-        y: Math.max(168, Math.min(215, H * 0.22)),
-        sc: Math.max(40, Math.min(54, Math.min(W, H) * 0.056))
-      };
+      // Anchor 1: Selected Work — measure real open sky between top-bar & .sa-drum, strictly left of #ledgerStage
+      var a1 = { x: Math.min(W * 0.30, 420), y: Math.max(170, H * 0.21), sc: 44, vis: 1 };
+      var swTopBar = document.querySelector('#selected-work .sa-top-bar');
+      var swDrum = document.querySelector('#selected-work .sa-drum');
+      var swPlate = document.getElementById('ledgerStage');
+      if (swDrum && swPlate) {
+        var dr = swDrum.getBoundingClientRect();
+        var pr = swPlate.getBoundingClientRect();
+        var topFloor = swTopBar ? Math.max(70, swTopBar.getBoundingClientRect().bottom + 14) : 112;
+        var botCeil = dr.top - 12;
+        var availH = botCeil - topFloor;
+        var leftEdge = Math.max(48, dr.left + 20);
+        var rightEdge = Math.min(dr.right - 20, pr.left - 44);
+        var availW = rightEdge - leftEdge;
+        if (availH >= 84 && availW >= 120) {
+          a1.x = leftEdge + availW * 0.50;
+          a1.y = topFloor + availH * 0.48;
+          a1.sc = Math.max(26, Math.min(46, availH * 0.25, availW * 0.16));
+          a1.vis = Math.min(1, (availH - 76) / 48);
+        } else {
+          a1.vis = 0;
+        }
+      }
 
-      // Anchor 2: About column 3 open pocket (between Education timeline and VIEW CV button)
-      var a2 = { x: W * 0.83, y: H * 0.60, sc: 48 };
+      // Anchor 2: About column 3 — exact open gap between Education timeline and VIEW CV button
+      var a2 = { x: W * 0.83, y: H * 0.60, sc: 42, vis: 0 };
       var aboutCols = document.querySelectorAll('#about .about-col');
       if (aboutCols.length >= 3) {
         var c3 = aboutCols[2];
         var edu = c3.querySelector('.edu-timeline');
         var cvBtn = c3.querySelector('.btn-brut');
         var cr = c3.getBoundingClientRect();
-        if (edu && cvBtn && cr.width > 80) {
+        if (edu && cvBtn && cr.width > 160) {
           var er = edu.getBoundingClientRect();
           var br = cvBtn.getBoundingClientRect();
-          var gapH = br.top - er.bottom;
-          a2.x = cr.left + cr.width * 0.50;
-          a2.y = Math.max(150, Math.min(H - 120, er.bottom + gapH * 0.50));
-          a2.sc = Math.max(36, Math.min(52, gapH * 0.26));
+          var gapH = (br.top - 14) - (er.bottom + 14);
+          if (gapH >= 88) {
+            a2.x = cr.left + cr.width * 0.50;
+            a2.y = Math.max(130, Math.min(H - 110, er.bottom + 14 + gapH * 0.48));
+            a2.sc = Math.max(26, Math.min(44, gapH * 0.24, cr.width * 0.14));
+            a2.vis = Math.min(1, (gapH - 80) / 44);
+          }
         }
       }
 
-      // Anchor 3: Contact open pocket to the right of "LET'S MAKE / DATA"
-      var a3 = { x: W * 0.46, y: H * 0.42, sc: 48 };
+      // Anchor 3: Contact — exact open pocket beside "LET'S MAKE / DATA" inside .contact-left
+      var a3 = { x: W * 0.46, y: H * 0.40, sc: 42, vis: 0 };
       var cLeft = document.querySelector('#contact .contact-left');
       var cHead = document.getElementById('contact-heading');
       if (cLeft && cHead) {
         var clr = cLeft.getBoundingClientRect();
         var chr = cHead.getBoundingClientRect();
-        a3.x = Math.max(clr.left + 440, clr.right - 148);
-        a3.y = Math.max(165, Math.min(H - 170, chr.top + 86));
-        a3.sc = Math.max(42, Math.min(52, clr.width * 0.068));
+        var spanEl = cHead.querySelector('span');
+        var spanTop = spanEl ? spanEl.getBoundingClientRect().top : chr.bottom;
+        // Measure first text node ("LET'S MAKE") actual rendered right edge
+        var textRight = chr.left + chr.width * 0.62;
+        try {
+          var firstNode = cHead.firstChild;
+          if (firstNode && firstNode.nodeType === 3) {
+            var rng = document.createRange();
+            rng.selectNodeContents(firstNode);
+            var rr = rng.getBoundingClientRect();
+            if (rr.width > 40) textRight = rr.right;
+          }
+        } catch (e) {}
+        var pLeft = textRight + 28;
+        var pRight = clr.right - 26;
+        var pTop = Math.max(96, chr.top + 8);
+        var pBot = spanTop - 18;
+        var pw = pRight - pLeft;
+        var ph = pBot - pTop;
+        if (pw >= 115 && ph >= 110) {
+          a3.x = pLeft + pw * 0.50;
+          a3.y = pTop + ph * 0.48;
+          a3.sc = Math.max(28, Math.min(46, pw * 0.25, ph * 0.26));
+          a3.vis = Math.min(1, Math.min((pw - 105) / 50, (ph - 100) / 50));
+        }
       }
 
       return [a0, a1, a2, a3];
+    }
+
+    var OBSTACLE_SELECTORS = [
+      '.site-header.is-visible',
+      '.press-bar',
+      '.hero-identity-col',
+      '.hero-bio-text',
+      '.hero-actions',
+      '.hs-bay-strip',
+      '.hero-stats-row',
+      '#ledgerStage',
+      '.sa-drum',
+      '.sa-top-bar',
+      '.tool-sheet',
+      '.toolkit-detail-box',
+      '#dhakaGlobeStage',
+      '.edu-timeline',
+      '#about .btn-brut',
+      '#contact-heading span',
+      '.contact-left > p',
+      '.contact-left .hero-actions',
+      '.contact-right',
+      '.site-footer'
+    ];
+
+    function applySoftObstacleShield(ctx, cx, cy, boundR, W, H) {
+      var pad = 12;
+      var minX = cx - boundR, maxX = cx + boundR;
+      var minY = cy - boundR, maxY = cy + boundR;
+      var hits = [];
+      function pushIfHit(r) {
+        if (!r || r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > H) return;
+        if (r.right + pad > minX && r.left - pad < maxX && r.bottom + pad > minY && r.top - pad < maxY) {
+          hits.push(r);
+        }
+      }
+      for (var i = 0; i < OBSTACLE_SELECTORS.length; i++) {
+        var nodes = document.querySelectorAll(OBSTACLE_SELECTORS[i]);
+        for (var j = 0; j < nodes.length; j++) {
+          pushIfHit(nodes[j].getBoundingClientRect());
+        }
+      }
+      // Protect actual text lines inside #contact-heading (leaving its open right pocket clear!)
+      var cHead = document.getElementById('contact-heading');
+      if (cHead) {
+        try {
+          for (var cn = 0; cn < cHead.childNodes.length; cn++) {
+            var node = cHead.childNodes[cn];
+            if (node.nodeType === 3 && node.textContent.trim()) {
+              var rng = document.createRange();
+              rng.selectNodeContents(node);
+              var rects = rng.getClientRects();
+              for (var ri = 0; ri < rects.length; ri++) pushIfHit(rects[ri]);
+            }
+          }
+        } catch (e) {}
+      }
+      if (!hits.length) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      if ('filter' in ctx) ctx.filter = 'blur(8px)';
+      ctx.fillStyle = '#000';
+      for (var k = 0; k < hits.length; k++) {
+        var b = hits[k];
+        ctx.fillRect(b.left - 6, b.top - 6, b.width + 12, b.height + 12);
+      }
+      ctx.restore();
     }
 
     function updateStackReadout() {
@@ -13596,10 +13705,20 @@
       w[seg] = 1 - frac;
       w[seg + 1] = frac;
 
+      // Natural depth-recede while crossing between sections + pocket visibility guard
+      var pocketVis = anchors[0].vis * w[0] + anchors[1].vis * w[1] + anchors[2].vis * w[2] + anchors[3].vis * w[3];
+      var transitBell = Math.sin(frac * Math.PI); // 0 when settled in a pocket, 1 at exact mid-transition
+      var depthAlpha = mobile ? 1 : Math.max(0, pocketVis * (1 - 0.66 * transitBell));
+      var depthScale = mobile ? 1 : (1 - 0.16 * transitBell);
+      if (depthAlpha < 0.02) {
+        updateStackReadout();
+        return;
+      }
+
       // Target screen position & scale blended across live anchors
       var tx = anchors[0].x * w[0] + anchors[1].x * w[1] + anchors[2].x * w[2] + anchors[3].x * w[3];
       var ty = anchors[0].y * w[0] + anchors[1].y * w[1] + anchors[2].y * w[2] + anchors[3].y * w[3];
-      var tsc = anchors[0].sc * w[0] + anchors[1].sc * w[1] + anchors[2].sc * w[2] + anchors[3].sc * w[3];
+      var tsc = (anchors[0].sc * w[0] + anchors[1].sc * w[1] + anchors[2].sc * w[2] + anchors[3].sc * w[3]) * depthScale;
 
       if (!st.initPos || isStatic || w[0] > 0.96) {
         st.cx = tx; st.cy = ty; st.sc = tsc;
@@ -13612,6 +13731,8 @@
       }
 
       var cx = st.cx, cy = st.cy, sc = st.sc;
+      ctx.save();
+      ctx.globalAlpha = depthAlpha;
       var sy = window.scrollY || document.documentElement.scrollTop || 0;
       var scrollSpin = sy * 0.0026;
       var idleBreath = isStatic ? 0 : Math.sin(st.phase * 0.55) * 0.05;
@@ -13670,14 +13791,14 @@
         });
       }
 
-      // Soft darkroom halo behind the travelling instrument so it always reads crisply
-      var halo = ctx.createRadialGradient(cx, cy, sc * 0.15, cx, cy, sc * 2.2);
-      halo.addColorStop(0, 'rgba(16, 18, 17, 0.62)');
-      halo.addColorStop(0.55, 'rgba(72, 37, 47, 0.14)');
+      // Subtle warm atmospheric bloom (no dark opaque blob that obscures grid lines)
+      var halo = ctx.createRadialGradient(cx, cy, sc * 0.12, cx, cy, sc * 1.9);
+      halo.addColorStop(0, 'rgba(72, 37, 47, 0.14)');
+      halo.addColorStop(0.55, 'rgba(176, 160, 131, 0.04)');
       halo.addColorStop(1, 'rgba(16, 18, 17, 0)');
       ctx.fillStyle = halo;
       ctx.beginPath();
-      ctx.arc(cx, cy, sc * 2.2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, sc * 1.9, 0, Math.PI * 2);
       ctx.fill();
 
       // ===============================================================
@@ -13989,6 +14110,11 @@
         ctx.textAlign = 'start';
         ctx.restore();
       }
+
+      ctx.restore(); // end depthAlpha
+
+      // Soft feathered obstacle shield: guarantees the artifact NEVER paints over typography, buttons, or charts
+      applySoftObstacleShield(ctx, cx, cy, sc * 2.35, W, H);
 
       updateStackReadout();
     }
