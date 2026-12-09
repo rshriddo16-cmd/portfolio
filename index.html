@@ -5698,6 +5698,39 @@
     }
 
     /* =================================================================
+       v106 SELECTED WORK, CLEANER (D + E + F)
+       E: the side titles on the cylinder are solid (Almond at 34%) and a
+          bit smaller (layoutLedgerDrumFloat), not hollow outlines that the
+          landscape shows through. D lives in the v89 shader (uTitleBox).
+       F: no far-left folio rail, no "scroll page or click" hint, and a
+          slightly wider plate so the chart is bigger.
+       ================================================================= */
+    #saStickyStage .sa-title:not(.sa-ink) {
+      color: rgba(231, 212, 187, 0.34);
+      -webkit-text-stroke-width: 0;
+    }
+    #saStickyStage .is-previewing .sa-title:not(.sa-ink),
+    #saStickyStage .is-open .sa-title:not(.sa-ink) {
+      color: var(--ink);
+      -webkit-text-stroke-width: 1.2px;
+    }
+    #saStickyStage .is-peeking .sa-title:not(.sa-ink) {
+      color: rgba(182, 106, 124, 0.8);
+    }
+    #saStickyStage .sa-kicker-sub,
+    #saStickyStage .sa-folio-rail {
+      display: none;
+    }
+    #saStickyStage.sa-sticky-stage {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    }
+    @media (max-width: 1020px) {
+      #saStickyStage.sa-sticky-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
        ================================================================= */
     body.work-overlay-open {
@@ -9280,6 +9313,7 @@
       quiet: [0, 0, 0, 0, 0],
       quiet2: [0, 0, 0, 0, 0],
       quiet3: [0, 0, 0, 0, 0],
+      titleBox: new Float32Array(20), titleOn: new Float32Array(5),
       horizonY: 0, horizonOn: 0,
       dirty: true
     };
@@ -9502,6 +9536,8 @@
       'uniform float uQuiet2On;',
       'uniform vec4 uQuiet3;',
       'uniform float uQuiet3On;',
+      'uniform vec4 uTitleBox[5];',
+      'uniform float uTitleOn[5];',
       'uniform float uToolkit;',
       'uniform float uContact;',
       'uniform float uCompact;',
@@ -9512,6 +9548,14 @@
       '  if (on <= 0.01) return 1.0;',
       '  float inX = smoothstep(q.x - pad.x, q.x + 0.02, p.x) * (1.0 - smoothstep(q.z - 0.02, q.z + pad.x, p.x));',
       '  float inY = smoothstep(q.y - pad.y, q.y + 0.02, p.y) * (1.0 - smoothstep(q.w - 0.02, q.w + pad.y, p.y));',
+      '  return mix(1.0, floorVal, inX * inY * on);',
+      '}',
+      '',
+      '// v106: full strength inside the box, soft edge only outside it (hugs one title line)',
+      'float softBox(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
+      '  if (on <= 0.01) return 1.0;',
+      '  float inX = smoothstep(q.x - pad.x, q.x, p.x) * (1.0 - smoothstep(q.z, q.z + pad.x, p.x));',
+      '  float inY = smoothstep(q.y - pad.y, q.y, p.y) * (1.0 - smoothstep(q.w, q.w + pad.y, p.y));',
       '  return mix(1.0, floorVal, inX * inY * on);',
       '}',
       '',
@@ -9554,6 +9598,8 @@
       '  float q1 = boxMask(vScreen, uQuiet, vec2(0.035, 0.045), 0.12, uQuietOn);',
       '  float q2 = boxMask(vScreen, uQuiet2, vec2(0.04, 0.05), 0.18, uQuiet2On);',
       '  float q3 = boxMask(vScreen, uQuiet3, vec2(0.03, 0.04), 0.24, uQuiet3On);',
+      '  float qt = 1.0;',
+      '  for (int i = 0; i < 5; i++) qt *= softBox(vScreen, uTitleBox[i], vec2(0.014, 0.022), 0.05, uTitleOn[i]);',
       '  float vVig = smoothstep(0.03, 0.14, vScreen.y) * smoothstep(0.97, 0.86, vScreen.y);',
       '',
       '  // 7. Color grading locked to Dark Print Palette (#E7D4BB cream + plate ink accents)',
@@ -9564,7 +9610,7 @@
       '  vec3 dotCol = mix(vec3(0.42, 0.38, 0.33), accentBright * 0.80, hiMix);',
       '',
       '  float crestBoost = 0.50 + 0.54 * vElev + 0.48 * vPeak + 0.65 * vFocus + 0.34 * vPulse;',
-      '  float vis = depthFade * lamp * q1 * q2 * q3 * vVig * mix(1.0, 0.54, uToolkit) * mix(1.0, 0.56, uCompact);',
+      '  float vis = depthFade * lamp * q1 * q2 * q3 * qt * vVig * mix(1.0, 0.54, uToolkit) * mix(1.0, 0.56, uCompact);',
       '  vec3 col = (lineCol * crest * crestBoost',
       '            + dotCol * halftone * 0.62',
       '            + dotCol * softGlow',
@@ -9609,6 +9655,51 @@
       TOPO.quiet = topoMeasureRect(document.getElementById('ledgerStage'));
       TOPO.quiet2 = topoMeasureRect(document.querySelector('.hero-bio-text'));
       TOPO.quiet3 = topoMeasureRect(document.querySelector('.tool-sheet'));
+      topoMeasureTitles();
+    }
+
+    // v106 (D): one soft box per visible cylinder title (the letters themselves, measured with a
+    // Range so the box ends where the word ends), plus the centred title's subtitle and number.
+    // The landscape fades out inside them, so no line runs through the type, and stays visible
+    // in the gaps between the lines and beside the shorter titles.
+    var TOPO_TITLE_RANGE = null;
+    function topoMeasureTitles() {
+      var T = TOPO, box = T.titleBox, on = T.titleOn, i;
+      for (i = 0; i < 5; i++) on[i] = 0;
+      if (!T.W || !T.H) return;
+      var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
+      if (!rows.length) return;
+      if (!TOPO_TITLE_RANGE) TOPO_TITLE_RANGE = document.createRange();
+      var n = 0;
+      function add(rect, weight) {
+        if (n >= 5 || !rect || rect.width < 4 || rect.height < 4) return;
+        if (rect.bottom < 0 || rect.top > T.H) return;
+        box[n * 4] = rect.left / T.W; box[n * 4 + 1] = rect.top / T.H;
+        box[n * 4 + 2] = rect.right / T.W; box[n * 4 + 3] = rect.bottom / T.H;
+        on[n] = weight; n++;
+      }
+      for (i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        var op = parseFloat(row.style.opacity);
+        if (isNaN(op)) op = 1;
+        if (op < 0.04) continue;
+        var title = row.querySelector('.sa-title:not(.sa-ink)');
+        if (!title) continue;
+        TOPO_TITLE_RANGE.selectNodeContents(title);
+        var r = TOPO_TITLE_RANGE.getBoundingClientRect();
+        var idx = row.querySelector('.sa-idx');
+        var left = r.left, right = r.right, top = r.top, bottom = r.bottom;
+        if (idx) { var ri = idx.getBoundingClientRect(); if (ri.width > 0) { left = Math.min(left, ri.left); top = Math.min(top, ri.top); bottom = Math.max(bottom, ri.bottom); } }
+        if (row.classList.contains('is-previewing')) {
+          var sub = row.querySelector('.sa-sub');
+          if (sub) {
+            TOPO_TITLE_RANGE.selectNodeContents(sub);
+            var rs = TOPO_TITLE_RANGE.getBoundingClientRect();
+            if (rs.width > 0) { right = Math.max(right, rs.right); bottom = Math.max(bottom, rs.bottom); }
+          }
+        }
+        add({ left: left, right: right, top: top, bottom: bottom, width: right - left, height: bottom - top }, Math.min(1, op * 1.6));
+      }
     }
 
     function topoSectionWeights() {
@@ -9740,6 +9831,10 @@
       gl.uniform1f(T.u.quiet2On, T.W > 720 ? T.quiet2[4] * w[0] : 0.0);
       gl.uniform4f(T.u.quiet3, T.quiet3[0], T.quiet3[1], T.quiet3[2], T.quiet3[3]);
       gl.uniform1f(T.u.quiet3On, T.quiet3[4] * w[5]);
+      var tOn = T.titleOn, tScaled = T.titleOnScaled || (T.titleOnScaled = new Float32Array(5));
+      for (var ti = 0; ti < 5; ti++) tScaled[ti] = tOn[ti] * st.workEnv;
+      gl.uniform4fv(T.u.titleBox, T.titleBox);
+      gl.uniform1fv(T.u.titleOn, tScaled);
       gl.uniform1f(T.u.toolkit, w[5]);
       gl.uniform1f(T.u.contact, w[6]);
       gl.uniform1f(T.u.dpr, T.dpr);
@@ -9834,6 +9929,8 @@
         quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
         quiet3: gl.getUniformLocation(prog, 'uQuiet3'),
         quiet3On: gl.getUniformLocation(prog, 'uQuiet3On'),
+        titleBox: gl.getUniformLocation(prog, 'uTitleBox'),
+        titleOn: gl.getUniformLocation(prog, 'uTitleOn'),
         toolkit: gl.getUniformLocation(prog, 'uToolkit'),
         contact: gl.getUniformLocation(prog, 'uContact'),
         dpr: gl.getUniformLocation(prog, 'uDpr')
@@ -10434,7 +10531,7 @@
     function layoutLedgerDrumFloat(floatIdx) {
       var reduced = prefersReducedMotion();
       var compact = window.innerWidth <= 720;
-      var step1 = 102;
+      var step1 = 94;
       var xStep = compact ? Math.max(210, Math.min(270, Math.round(window.innerWidth * 0.64))) : 0;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
@@ -10468,7 +10565,7 @@
           return;
         }
         if (reduced) {
-          row.style.transform = 'translateY(calc(-50% + ' + (diff * step1).toFixed(1) + 'px))';
+          row.style.transform = 'translateY(calc(-50% + ' + (diff * step1).toFixed(1) + 'px)) scale(' + Math.max(0.62, 1 - abs * 0.26).toFixed(3) + ')';
           row.style.opacity = Math.max(0, 1 - abs * 0.55).toFixed(3);
           row.style.zIndex = String(10 - Math.round(abs * 2));
           return;
@@ -10476,7 +10573,8 @@
         var yOffset = diff === 0 ? 0 : (diff > 0 ? 1 : -1) * Math.pow(abs, 0.88) * step1;
         var zOffset = -Math.min(175, abs * 74);
         var rotX = Math.max(-54, Math.min(54, -diff * 28));
-        var scale = Math.max(0.80, 1 - abs * 0.08);
+        // v106 (E): side titles are solid and a bit smaller as they turn away
+        var scale = Math.max(0.62, 1 - abs * 0.26);
         var op = Math.max(0, 1 - abs * 0.36);
         row.style.transform =
           'translateY(calc(-50% + ' + yOffset.toFixed(1) + 'px)) ' +
