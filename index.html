@@ -5525,24 +5525,192 @@
     }
 
     /* =================================================================
-       v97 FRAMELESS 3D ENGRAVED HALFTONE SCULPTURES (OPTION A):
-       HERO DATA MONOLITH & ABOUT ME 3D DHAKA MERIDIAN GLOBE
+       v108 (A) FRAMELESS ORTHOGRAPHIC DATA INSTRUMENT (HERO)
+       & v97 ABOUT ME 3D DHAKA MERIDIAN GLOBE
        ================================================================= */
-    .hero-sculpt-stage {
+    .hero-instrument-stage {
       position: relative;
       width: 100%;
-      height: 186px;
+      margin: 4px 0 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      opacity: 1;
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hi-spec-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      opacity: 1;
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(231, 212, 187, 0.16);
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
     }
-    .hero-sculpt-canvas {
+    .hi-spec-id {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .hi-spec-id i {
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: var(--coral);
+      display: inline-block;
+    }
+    .hi-spec-readout {
+      color: var(--ink);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: color 0.18s ease;
+    }
+    .hi-spec-readout[data-plate="transit"] { color: #D48A9B; }
+    .hi-spec-readout[data-plate="climalert"] { color: #CBB998; }
+    .hi-spec-readout[data-plate="tourmate"] { color: #E7D4BB; }
+    .hi-spec-readout[data-plate="airline"] { color: #B6B999; }
+
+    .hi-svg {
       display: block;
       width: 100%;
-      height: 100%;
-      pointer-events: none;
+      height: auto;
+      overflow: visible;
+      user-select: none;
+    }
+    .hi-datum {
+      stroke: rgba(231, 212, 187, 0.34);
+      stroke-width: 1;
+    }
+    .hi-ticks {
+      stroke: rgba(231, 212, 187, 0.30);
+      stroke-width: 0.9;
+      fill: none;
+    }
+    .hi-bay {
+      cursor: pointer;
+      color: var(--bay-ink, #E7D4BB);
+      transition: opacity 0.2s ease;
+      outline: none;
+    }
+    .hi-bay[data-proj="transit"] { --bay-ink: #B66A7C; }
+    .hi-bay[data-proj="climalert"] { --bay-ink: #B0A083; }
+    .hi-bay[data-proj="tourmate"] { --bay-ink: #E7D4BB; }
+    .hi-bay[data-proj="airline"] { --bay-ink: #A0A385; }
+
+    .hi-svg.has-focus .hi-bay:not(.is-focused) {
+      opacity: 0.34;
+    }
+    .hi-hit {
+      fill: transparent;
+      stroke: none;
+    }
+    .hi-bay-code {
+      font-family: var(--font-mono);
+      font-size: 7.4px;
+      font-weight: 700;
+      fill: rgba(231, 212, 187, 0.68);
+      letter-spacing: 0.02em;
+      transition: fill 0.18s ease;
+    }
+    .hi-bay-val {
+      font-family: var(--font-mono);
+      font-size: 8.2px;
+      font-weight: 700;
+      fill: var(--bay-ink);
+    }
+    .hi-sub {
+      font-family: var(--font-mono);
+      font-size: 6.8px;
+      font-weight: 600;
+      fill: rgba(231, 212, 187, 0.50);
+      transition: fill 0.18s ease;
+    }
+    .hi-dim {
+      font-family: var(--font-mono);
+      font-size: 6.4px;
+      font-weight: 600;
+      fill: rgba(231, 212, 187, 0.54);
+    }
+    .hi-dim-hi {
+      fill: var(--bay-ink);
+      font-weight: 700;
+    }
+    .hi-bar {
+      fill: rgba(231, 212, 187, 0.03);
+      stroke: rgba(231, 212, 187, 0.42);
+      stroke-width: 1;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+    .hi-bar-hi {
+      stroke: var(--bay-ink);
+      stroke-width: 1.25;
+    }
+    .hi-line {
+      fill: none;
+      stroke: var(--bay-ink);
+      stroke-width: 1.35;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .hi-area {
+      stroke: none;
+      opacity: 0.9;
+    }
+    .hi-ref {
+      stroke: rgba(231, 212, 187, 0.28);
+      stroke-width: 0.8;
+      stroke-dasharray: 2.5 2.5;
+    }
+    .hi-drop {
+      stroke: rgba(231, 212, 187, 0.24);
+      stroke-width: 0.8;
+    }
+    .hi-leader {
+      stroke: var(--bay-ink);
+      stroke-width: 0.95;
+    }
+    .hi-dot {
+      fill: var(--bay-ink);
+      stroke: #101211;
+      stroke-width: 1;
+      transition: transform 0.18s ease;
+    }
+    .hi-bay:hover .hi-bay-code,
+    .hi-bay:focus-visible .hi-bay-code,
+    .hi-bay.is-focused .hi-bay-code,
+    .hi-bay:hover .hi-sub,
+    .hi-bay:focus-visible .hi-sub,
+    .hi-bay.is-focused .hi-sub {
+      fill: var(--ink);
+    }
+    .hi-bay:hover .hi-bar,
+    .hi-bay:focus-visible .hi-bar,
+    .hi-bay.is-focused .hi-bar {
+      stroke: rgba(231, 212, 187, 0.72);
+    }
+    .hi-bay:hover .hi-bar-hi,
+    .hi-bay:focus-visible .hi-bar-hi,
+    .hi-bay.is-focused .hi-bar-hi {
+      stroke: var(--bay-ink);
+      stroke-width: 1.5;
+    }
+    .hi-bay:focus-visible .hi-hit {
+      stroke: var(--bay-ink);
+      stroke-width: 1;
+      stroke-dasharray: 3 2;
+    }
+    html.press-intro .hero-instrument-stage,
+    html.press-intro .dhaka-globe-stage {
+      opacity: 0;
     }
     .dhaka-globe-stage {
       position: relative;
@@ -5579,21 +5747,31 @@
       color: var(--coral);
       font-weight: 700;
     }
-    html.press-intro .hero-sculpt-stage,
-    html.press-intro .dhaka-globe-stage {
-      opacity: 0;
-    }
     @media (max-width: 1020px) {
-      .hero-sculpt-stage {
-        height: 146px;
-      }
       .dhaka-globe-canvas {
         height: 256px;
       }
     }
     @media (max-width: 640px) {
-      .hero-sculpt-stage {
-        height: 130px;
+      .hero-instrument-stage {
+        padding: 8px 0 6px;
+        background: radial-gradient(ellipse 96% 88% at 50% 54%, rgba(16, 18, 17, 0.84) 0%, rgba(16, 18, 17, 0.45) 76%, transparent 100%);
+      }
+      .hi-spec-bar {
+        font-size: 0.6rem;
+        gap: 8px;
+      }
+      .hi-bay-code,
+      .hi-bay-val {
+        font-size: 8.6px;
+      }
+      .hi-sub {
+        font-size: 7.4px;
+        fill: rgba(231, 212, 187, 0.68);
+      }
+      .hi-bar {
+        stroke: rgba(231, 212, 187, 0.56);
+        stroke-width: 1.15;
       }
       .dhaka-globe-canvas {
         height: 238px;
@@ -6641,6 +6819,246 @@
         padding: 16px 18px;
       }
     }
+
+    /* =================================================================
+       v108 (B) TEENAGE ENGINEERING-INSPIRED MACHINED EQUIPMENT TABS
+       & COMPACT HARDWARE CONTROLS (Plum Wine / Carbon / Almond)
+       ================================================================= */
+
+    /* 1. Printed Equipment-Label Section Tabs */
+    .hero-zone-label {
+      align-items: center;
+      padding-bottom: 10px;
+    }
+    .hero-zone-label > span:first-child,
+    .sa-kicker-title,
+    .contact-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 4px 10px 4px 9px;
+      border-radius: 5px;
+      background: #48252F;
+      color: #F3E9DB;
+      border: 1px solid rgba(182, 106, 124, 0.45);
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      box-shadow: inset 0 1px 0 rgba(243, 233, 219, 0.12);
+    }
+    .hero-zone-label > span:first-child::before,
+    .sa-kicker-title::before,
+    .contact-kicker::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 1.5px;
+      background: #E7D4BB;
+      flex-shrink: 0;
+    }
+    .hero-zone-label > span:last-child {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 4.5px;
+      background: rgba(26, 27, 23, 0.86);
+      border: 1px solid rgba(231, 212, 187, 0.18);
+      color: var(--ink-muted);
+      font-size: 0.67rem;
+      letter-spacing: 0.03em;
+    }
+    .contact-kicker {
+      margin-bottom: 14px;
+    }
+
+    /* Plate header printed tab */
+    .ink-band {
+      border-radius: 4.5px;
+      padding: 4px 9px;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(243, 233, 219, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* About column headings: subtle machined registration notch */
+    .about-col .col-heading {
+      position: relative;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(231, 212, 187, 0.22);
+    }
+    .about-col .col-heading::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -1px;
+      width: 24px;
+      height: 2px;
+      background: var(--coral);
+    }
+
+    /* 2. Compact Machined Hardware Controls (4.5px crisp industrial corners) */
+    .btn-brut {
+      border-radius: 4.5px;
+      padding: 10px 16px;
+      min-height: 40px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(231, 212, 187, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+    .btn-brut.primary {
+      background: var(--ink);
+      color: var(--bg-ivory);
+      border-color: var(--ink);
+    }
+    .btn-brut.primary:hover {
+      background: #48252F;
+      color: #F3E9DB;
+      border-color: var(--coral);
+      transform: none;
+    }
+    .btn-brut.secondary {
+      background: #1A1B17;
+      color: var(--ink);
+      border-color: rgba(231, 212, 187, 0.32);
+    }
+    .btn-brut.secondary:hover {
+      background: #29281E;
+      color: #F3E9DB;
+      border-color: var(--yellow);
+      transform: none;
+    }
+    .btn-brut:active,
+    .btn-sm-brut:active,
+    .wb-mode-btn:active,
+    .filter-pill:active,
+    .modal-close-btn:active,
+    .work-sheet-close:active,
+    .header-cta:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm-brut {
+      border-radius: 4.5px;
+      padding: 6px 12px;
+      min-height: 31px;
+      font-size: 0.71rem;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(231, 212, 187, 0.30);
+      background: #1A1B17;
+      color: var(--ink);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+    .btn-sm-brut:hover {
+      background: #29281E;
+      border-color: var(--yellow);
+      color: #F3E9DB;
+    }
+    .btn-sm-brut.primary {
+      background: #48252F;
+      color: #F3E9DB;
+      border-color: var(--coral);
+    }
+    .btn-sm-brut.primary:hover {
+      background: var(--ink);
+      color: var(--bg-ivory);
+      border-color: var(--ink);
+    }
+
+    /* Dashboard mode switch & filter keys: machined hardware keys (no generic 999px pills) */
+    .wb-mode-btn {
+      border-radius: 4.5px;
+      padding: 5px 12px;
+      min-height: 31px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: #1A1B17;
+      border: 1px solid rgba(231, 212, 187, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+    .wb-mode-btn:hover {
+      background: #48252F;
+      border-color: var(--coral);
+      color: #F3E9DB;
+    }
+    .filter-pill {
+      border-radius: 4.5px;
+      min-height: 30px;
+      padding: 5px 11px;
+      letter-spacing: 0.02em;
+      border: 1px solid rgba(231, 212, 187, 0.22);
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+    }
+    .filter-pill.active {
+      background: #48252F;
+      color: #F3E9DB;
+      border-color: var(--coral);
+    }
+
+    /* Header CTA & modal close controls: crisp machined keys */
+    .header-cta {
+      border-radius: 4.5px;
+      margin: 9px 12px;
+      padding: 0 14px;
+      height: 38px;
+      align-self: center;
+      background: #48252F;
+      color: #F3E9DB;
+      border: 1px solid var(--coral);
+      font-size: 0.71rem;
+      letter-spacing: 0.03em;
+      box-shadow: inset 0 1px 0 rgba(243, 233, 219, 0.12);
+    }
+    .header-cta:hover {
+      background: var(--ink);
+      color: var(--bg-ivory);
+      border-color: var(--ink);
+    }
+    .modal-close-btn,
+    .work-sheet-close,
+    .li-copy-btn {
+      border-radius: 4.5px;
+    }
+    .modal-close-btn {
+      background: #48252F;
+      color: #F3E9DB;
+      border: 1px solid var(--coral);
+      min-height: 31px;
+      padding: 5px 12px;
+      letter-spacing: 0.03em;
+    }
+    .modal-close-btn:hover {
+      background: var(--bg-ivory);
+      color: var(--ink);
+      border-color: var(--bg-ivory);
+    }
+
+    /* Subtle hardware corners on modal sheet */
+    .modal-sheet {
+      border-radius: 6px;
+    }
+    @media (max-width: 720px) {
+      .header-cta {
+        margin: 6px 8px;
+        height: 34px;
+        padding: 0 10px;
+      }
+      .sa-kicker-title {
+        font-size: 0.64rem;
+        padding: 3px 8px;
+      }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -6791,9 +7209,110 @@
                 <span>/ ABOUT ME</span>
                 <span>01 / INTRO</span>
               </div>
-              <!-- v97: Frameless 3D Engraved Halftone Data Monolith -->
-              <div class="hero-sculpt-stage" id="heroSculptStage" aria-hidden="true">
-                <canvas class="hero-sculpt-canvas" id="heroSculptCanvas"></canvas>
+              <!-- v108 (A): Teenage Engineering-inspired Frameless Orthographic Data Instrument -->
+              <div class="hero-instrument-stage" id="heroInstrumentStage">
+                <div class="hi-spec-bar">
+                  <span class="hi-spec-id"><i aria-hidden="true"></i>FIG. 01–04 · DATA ELEVATION</span>
+                  <span class="hi-spec-readout" id="hiSpecReadout" aria-live="polite">4 STUDIES · SELECT ANY BAY</span>
+                </div>
+                <svg class="hi-svg" id="heroInstrumentSvg" viewBox="0 0 560 154" role="group" aria-label="Interactive orthographic data blueprint of all four portfolio studies">
+                  <defs>
+                    <marker id="hiArrow" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                      <path d="M0,0.8 L5.2,3 L0,5.2 Z" fill="currentColor"/>
+                    </marker>
+                    <pattern id="hiHatchPlum" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#B66A7C" stroke-width="1" stroke-opacity="0.48"/>
+                    </pattern>
+                    <pattern id="hiHatchSand" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#B0A083" stroke-width="1" stroke-opacity="0.38"/>
+                    </pattern>
+                    <pattern id="hiHatchAlmond" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#E7D4BB" stroke-width="1" stroke-opacity="0.30"/>
+                    </pattern>
+                    <pattern id="hiHatchSage" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                      <line x1="0" y1="0" x2="0" y2="5" stroke="#A0A385" stroke-width="1" stroke-opacity="0.38"/>
+                    </pattern>
+                  </defs>
+
+                  <line class="hi-datum" x1="0" y1="124" x2="560" y2="124"/>
+                  <g class="hi-ticks" aria-hidden="true">
+                    <path d="M137,120 v8 M133,124 h8 M280,120 v8 M276,124 h8 M423,120 v8 M419,124 h8"/>
+                    <path d="M137,22 v6 M280,22 v6 M423,22 v6"/>
+                  </g>
+
+                  <!-- BAY 01: TRANSIT (Plum Wine #B66A7C) -->
+                  <g class="hi-bay" data-proj="transit" data-idx="0" data-readout="01 TRANSIT · 1.57/5 · −2.03 SATISFACTION GAP" role="button" tabindex="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction, minus 2.03 gap. Select to jump to study.">
+                    <rect class="hi-hit" x="0" y="0" width="133" height="154"/>
+                    <text class="hi-bay-code" x="2" y="13">01 TRANSIT</text>
+                    <text class="hi-bay-val" x="129" y="13" text-anchor="end">1.57/5</text>
+                    <rect class="hi-bar" x="5" y="40" width="16" height="84" rx="1"/>
+                    <rect class="hi-bar" x="27" y="42" width="16" height="82" rx="1"/>
+                    <rect class="hi-bar" x="49" y="44" width="16" height="80" rx="1"/>
+                    <rect class="hi-bar" x="71" y="59" width="16" height="65" rx="1"/>
+                    <rect class="hi-bar hi-bar-hi" x="93" y="90" width="16" height="34" rx="1" fill="url(#hiHatchPlum)"/>
+                    <line class="hi-ref" x1="13" y1="40" x2="124" y2="40"/>
+                    <line class="hi-leader" x1="120" y1="43" x2="120" y2="87" marker-start="url(#hiArrow)" marker-end="url(#hiArrow)"/>
+                    <text class="hi-dim hi-dim-hi" x="115" y="68" text-anchor="end">−2.03</text>
+                    <circle class="hi-dot" cx="101" cy="90" r="2.6"/>
+                    <text class="hi-sub" x="2" y="142">EASE 3.60 → SAT 1.57</text>
+                  </g>
+
+                  <!-- BAY 02: CLIMALERT (Sandalwood #B0A083) -->
+                  <g class="hi-bay" data-proj="climalert" data-idx="1" data-readout="02 CLIMALERT · 2,890 AUG PEAK · 6–8 WK LAG" role="button" tabindex="0" aria-label="02 ClimAlert: 2,890 August dengue peak with 6 to 8 week monsoon lag. Select to jump to study.">
+                    <rect class="hi-hit" x="142" y="0" width="134" height="154"/>
+                    <text class="hi-bay-code" x="145" y="13">02 CLIMALERT</text>
+                    <text class="hi-bay-val" x="272" y="13" text-anchor="end">2,890</text>
+                    <line class="hi-ref" x1="145" y1="82" x2="272" y2="82"/>
+                    <text class="hi-dim" x="146" y="78">150mm</text>
+                    <polygon class="hi-area" points="202,124 202,76 215,32 228,52 228,124" fill="url(#hiHatchSand)"/>
+                    <polyline class="hi-line" points="148,119 159,118 170,116 181,112 191,103 202,76 215,32 228,52 239,81 250,104 260,115 270,119"/>
+                    <line class="hi-leader" x1="191" y1="32" x2="212" y2="32" marker-start="url(#hiArrow)" marker-end="url(#hiArrow)"/>
+                    <text class="hi-dim hi-dim-hi" x="188" y="35" text-anchor="end">6–8W</text>
+                    <line class="hi-drop" x1="215" y1="32" x2="215" y2="124"/>
+                    <circle class="hi-dot" cx="215" cy="32" r="2.6"/>
+                    <text class="hi-sub" x="145" y="142">AUG SPIRE · r = +0.82</text>
+                  </g>
+
+                  <!-- BAY 03: TOURMATE (Almond #E7D4BB) -->
+                  <g class="hi-bay" data-proj="tourmate" data-idx="2" data-readout="03 TOURMATE · 450 GROUP TRIPS · BDT 2.25M" role="button" tabindex="0" aria-label="03 Tourmate: 450 Year-1 group trips, BDT 2.25 million target. Select to jump to study.">
+                    <rect class="hi-hit" x="285" y="0" width="134" height="154"/>
+                    <text class="hi-bay-code" x="288" y="13">03 TOURMATE</text>
+                    <text class="hi-bay-val" x="415" y="13" text-anchor="end">2.25M</text>
+                    <rect class="hi-bar" x="290" y="34" width="124" height="18" rx="1"/>
+                    <text class="hi-dim" x="296" y="46">TAM · DOMESTIC</text>
+                    <line class="hi-drop" x1="290" y1="52" x2="306" y2="66"/>
+                    <line class="hi-drop" x1="414" y1="52" x2="398" y2="66"/>
+                    <rect class="hi-bar" x="306" y="66" width="92" height="18" rx="1"/>
+                    <text class="hi-dim" x="312" y="78">SAM · 70% GRP</text>
+                    <line class="hi-drop" x1="306" y1="84" x2="324" y2="98"/>
+                    <line class="hi-drop" x1="398" y1="84" x2="380" y2="98"/>
+                    <rect class="hi-bar hi-bar-hi" x="324" y="98" width="56" height="20" rx="1" fill="url(#hiHatchAlmond)"/>
+                    <text class="hi-dim hi-dim-hi" x="352" y="111" text-anchor="middle">450</text>
+                    <circle class="hi-dot" cx="380" cy="108" r="2.6"/>
+                    <text class="hi-sub" x="288" y="142">450 TRIPS · bKash SPLIT</text>
+                  </g>
+
+                  <!-- BAY 04: AIRLINE (Green Velvet sage #A0A385) -->
+                  <g class="hi-bay" data-proj="airline" data-idx="3" data-readout="04 AIRLINE · 129,880 PAX · r = 0.50 BOARDING" role="button" tabindex="0" aria-label="04 Airline Satisfaction: 129,880 passengers, online boarding r equals 0.50. Select to jump to study.">
+                    <rect class="hi-hit" x="428" y="0" width="132" height="154"/>
+                    <text class="hi-bay-code" x="431" y="13">04 AIRLINE</text>
+                    <text class="hi-bay-val" x="558" y="13" text-anchor="end">r=0.50</text>
+                    <line class="hi-drop" x1="466" y1="28" x2="466" y2="118"/>
+                    <text class="hi-dim hi-dim-hi" x="462" y="40" text-anchor="end">BRD</text>
+                    <rect class="hi-bar hi-bar-hi" x="466" y="32" width="84" height="11" rx="1" fill="url(#hiHatchSage)"/>
+                    <circle class="hi-dot" cx="550" cy="37.5" r="2.6"/>
+                    <text class="hi-dim" x="462" y="58" text-anchor="end">ENT</text>
+                    <rect class="hi-bar" x="466" y="50" width="67" height="11" rx="1"/>
+                    <text class="hi-dim" x="462" y="76" text-anchor="end">SEAT</text>
+                    <rect class="hi-bar" x="466" y="68" width="59" height="11" rx="1"/>
+                    <text class="hi-dim" x="462" y="94" text-anchor="end">LEG</text>
+                    <rect class="hi-bar" x="466" y="86" width="47" height="11" rx="1"/>
+                    <text class="hi-dim" x="462" y="112" text-anchor="end">WIFI</text>
+                    <rect class="hi-bar" x="466" y="104" width="26" height="11" rx="1"/>
+                    <line class="hi-leader" x1="495" y1="109.5" x2="548" y2="109.5" marker-start="url(#hiArrow)" marker-end="url(#hiArrow)"/>
+                    <text class="hi-sub" x="431" y="142">129,880 PAX · BOARDING</text>
+                  </g>
+                </svg>
               </div>
               <p class="hero-bio-text">
                 I’m a <strong>Business Analytics student (BBA)</strong> at <strong>American International University-Bangladesh</strong>. I collect and clean data, find what matters in it, and present it in dashboards people can actually use. My projects cover Dhaka public transport, weather-driven disease outbreaks, group travel planning and airline customer satisfaction.
@@ -7939,7 +8458,7 @@
       <div class="contact-grid">
         <div class="contact-left">
           <div>
-            <div style="font-family:var(--font-mono);font-size:0.75rem;font-weight:700;color:var(--coral-dark);margin-bottom:12px;">
+            <div class="contact-kicker">
               / CONTACT
             </div>
             <h2 id="contact-heading" class="contact-headline">
@@ -13023,12 +13542,51 @@
     });
 
     // =================================================================
-    // v97 FRAMELESS 3D ENGRAVED HALFTONE SCULPTURES (OPTION A):
-    // 1. Hero Data Monolith (80-facet mezzotint geodesic crystal + ring)
-    // 2. About Me 3D Meridian Globe tilted to Dhaka (23.81°N, 90.41°E)
+    // v108 (A) HERO ORTHOGRAPHIC DATA INSTRUMENT INTERACTION
+    // =================================================================
+    (function initHeroInstrument() {
+      var svg = document.getElementById('heroInstrumentSvg');
+      var readout = document.getElementById('hiSpecReadout');
+      if (!svg) return;
+      var defaultTxt = readout ? readout.textContent : '';
+      var bays = svg.querySelectorAll('.hi-bay');
+
+      function focusBay(bay) {
+        if (!bay) {
+          svg.classList.remove('has-focus');
+          bays.forEach(function(b) { b.classList.remove('is-focused'); });
+          if (readout) {
+            readout.textContent = defaultTxt;
+            readout.removeAttribute('data-plate');
+          }
+          return;
+        }
+        svg.classList.add('has-focus');
+        bays.forEach(function(b) { b.classList.toggle('is-focused', b === bay); });
+        if (readout) {
+          readout.textContent = bay.getAttribute('data-readout') || defaultTxt;
+          readout.setAttribute('data-plate', bay.getAttribute('data-proj') || '');
+        }
+      }
+
+      bays.forEach(function(bay) {
+        bay.addEventListener('pointerenter', function() { focusBay(bay); });
+        bay.addEventListener('focus', function() { focusBay(bay); });
+        bay.addEventListener('blur', function() { focusBay(null); });
+        bay.addEventListener('click', function() {
+          var idx = parseInt(bay.getAttribute('data-idx'), 10);
+          if (!isNaN(idx) && typeof scrollToLedgerIndex === 'function') {
+            scrollToLedgerIndex(idx);
+          }
+        });
+      });
+      svg.addEventListener('pointerleave', function() { focusBay(null); });
+    })();
+
+    // =================================================================
+    // v97 ABOUT ME 3D ENGRAVED DHAKA MERIDIAN GLOBE (23.81°N, 90.41°E)
     // =================================================================
     var SCULPT = {
-      hero: { cv: null, ctx: null, w: 0, h: 0, vis: true, raf: 0, mx: 0, my: 0, tmx: 0, tmy: 0, angle: 0.45 },
       globe: { cv: null, ctx: null, w: 0, h: 0, vis: false, raf: 0, mx: 0, my: 0, tmx: 0, tmy: 0, drag: false, dragX: 0, dragY: 0, userLon: 0, userLat: 0, phase: 0 }
     };
 
@@ -13046,15 +13604,7 @@
 
     function kickPrintSculptures() {
       if (typeof SCULPT === 'undefined' || !SCULPT) return;
-      if (SCULPT.hero.cv && typeof renderHeroSculpt === 'function') {
-        if (prefersReducedMotion()) {
-          if (SCULPT.hero.raf) { cancelAnimationFrame(SCULPT.hero.raf); SCULPT.hero.raf = 0; }
-          renderHeroSculpt(0, true);
-        } else if (SCULPT.hero.vis && !SCULPT.hero.raf) {
-          SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
-        }
-      }
-      if (SCULPT.globe.cv && typeof renderDhakaGlobe === 'function') {
+      if (SCULPT.globe && SCULPT.globe.cv && typeof renderDhakaGlobe === 'function') {
         if (prefersReducedMotion()) {
           if (SCULPT.globe.raf) { cancelAnimationFrame(SCULPT.globe.raf); SCULPT.globe.raf = 0; }
           renderDhakaGlobe(0, true);
@@ -13062,240 +13612,6 @@
           SCULPT.globe.raf = requestAnimationFrame(dhakaGlobeLoop);
         }
       }
-    }
-
-    // Build 1x subdivided icosahedron (80 facets) subtly sculpted by 4 data harmonics
-    var HERO_MESH = (function() {
-      var phi = (1 + Math.sqrt(5)) / 2;
-      var rawV = [
-        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
-      ];
-      var rawF = [
-        [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
-        [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
-        [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
-        [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
-      ];
-      function norm(v) {
-        var l = Math.hypot(v[0], v[1], v[2]) || 1;
-        return [v[0] / l, v[1] / l, v[2] / l];
-      }
-      var verts = rawV.map(norm);
-      var midCache = {};
-      function mid(a, b) {
-        var k = a < b ? a + '_' + b : b + '_' + a;
-        if (midCache[k] !== undefined) return midCache[k];
-        var va = verts[a], vb = verts[b];
-        var idx = verts.length;
-        verts.push(norm([(va[0] + vb[0]) * 0.5, (va[1] + vb[1]) * 0.5, (va[2] + vb[2]) * 0.5]));
-        midCache[k] = idx;
-        return idx;
-      }
-      var faces = [];
-      rawF.forEach(function(f) {
-        var a = mid(f[0], f[1]), b = mid(f[1], f[2]), c = mid(f[2], f[0]);
-        faces.push([f[0], a, c], [f[1], b, a], [f[2], c, b], [a, b, c]);
-      });
-      // Sculpt each vertex subtly with 4 harmonic lobes (monolith facet rhythm)
-      verts = verts.map(function(v) {
-        var r = 1.0
-          + 0.14 * Math.sin(v[0] * 3.1 + v[1] * 2.2)
-          + 0.09 * Math.cos(v[2] * 3.8 - v[0] * 1.9)
-          + 0.07 * Math.sin(v[1] * 4.5);
-        return [v[0] * r * 1.12, v[1] * r * 0.94, v[2] * r * 1.04];
-      });
-      return { verts: verts, faces: faces };
-    })();
-
-    var HERO_PATS = null;
-    function renderHeroSculpt(dt, isStatic) {
-      var st = SCULPT.hero, ctx = st.ctx;
-      if (!ctx || !st.w || !st.h) return;
-      if (!HERO_PATS) {
-        HERO_PATS = {
-          cream: makeHalftonePat(ctx, 'rgba(231, 212, 187, 0.85)', 0.92, 3.2),
-          olive: makeHalftonePat(ctx, 'rgba(176, 160, 131, 0.78)', 0.88, 3.4),
-          red: makeHalftonePat(ctx, 'rgba(182, 106, 124, 0.85)', 0.9, 3.4)
-        };
-      }
-      if (!isStatic) {
-        st.angle += dt * 0.24;
-        st.mx += (st.tmx - st.mx) * 0.07;
-        st.my += (st.tmy - st.my) * 0.07;
-      }
-      var W = st.w, H = st.h;
-      ctx.clearRect(0, 0, W, H);
-      var cx = W * 0.5, cy = H * 0.50;
-      var scale = Math.min(W * 0.24, H * 0.37);
-      var fov = 3.6;
-
-      // Subtle atmospheric darkroom halo behind monolith (no hard boundary)
-      var halo = ctx.createRadialGradient(cx - scale * 0.22, cy - scale * 0.18, scale * 0.08, cx, cy, scale * 1.85);
-      halo.addColorStop(0, 'rgba(160, 163, 133, 0.14)');
-      halo.addColorStop(0.48, 'rgba(182, 106, 124, 0.055)');
-      halo.addColorStop(1, 'rgba(16, 18, 17, 0)');
-      ctx.fillStyle = halo;
-      ctx.fillRect(0, 0, W, H);
-
-      var ay = st.angle + st.mx * 0.55;
-      var ax = 0.34 + Math.sin(st.angle * 0.6) * 0.12 - st.my * 0.38;
-      var cyA = Math.cos(ay), syA = Math.sin(ay);
-      var cxA = Math.cos(ax), sxA = Math.sin(ax);
-
-      function rotP(p) {
-        var x1 = p[0] * cyA + p[2] * syA;
-        var z1 = -p[0] * syA + p[2] * cyA;
-        var y2 = p[1] * cxA - z1 * sxA;
-        var z2 = p[1] * sxA + z1 * cxA;
-        return [x1, y2, z2];
-      }
-      function proj(p) {
-        var k = fov / (fov - p[2]);
-        return [cx + p[0] * scale * k, cy + p[1] * scale * k, p[2], k];
-      }
-
-      // Orbiting tilted precision ring (split back & front halves for true depth)
-      var ringR = 1.36;
-      var ringPts = [];
-      var rYaw = -st.angle * 0.42 + st.mx * 0.3;
-      var rTilt = 1.18 + st.my * 0.2;
-      var cRY = Math.cos(rYaw), sRY = Math.sin(rYaw);
-      var cRT = Math.cos(rTilt), sRT = Math.sin(rTilt);
-      for (var i = 0; i <= 96; i++) {
-        var th = (i / 96) * Math.PI * 2;
-        var rx = Math.cos(th) * ringR, rz = Math.sin(th) * ringR, ry = 0;
-        var ry1 = ry * cRT - rz * sRT, rz1 = ry * sRT + rz * cRT;
-        var rx2 = rx * cRY + rz1 * sRY, rz2 = -rx * sRY + rz1 * cRY;
-        ringPts.push(proj([rx2, ry1, rz2]));
-      }
-      function drawRingHalf(front) {
-        ctx.save();
-        ctx.lineWidth = front ? 0.95 : 0.65;
-        ctx.strokeStyle = front ? 'rgba(231, 212, 187, 0.30)' : 'rgba(231, 212, 187, 0.11)';
-        ctx.setLineDash([3, 5]);
-        ctx.beginPath();
-        var pen = false;
-        for (var j = 0; j < ringPts.length; j++) {
-          var q = ringPts[j];
-          var ok = front ? q[2] >= 0 : q[2] < 0;
-          if (ok) {
-            if (!pen) { ctx.moveTo(q[0], q[1]); pen = true; }
-            else ctx.lineTo(q[0], q[1]);
-          } else {
-            pen = false;
-          }
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
-        // Two calibrated index nodes on the ring
-        [14, 62].forEach(function(idx, n) {
-          var q = ringPts[idx];
-          if ((front && q[2] >= 0) || (!front && q[2] < 0)) {
-            ctx.fillStyle = n === 0 ? '#B66A7C' : '#E7D4BB';
-            ctx.beginPath();
-            ctx.arc(q[0], q[1], n === 0 ? 2.6 : 1.9, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        });
-        ctx.restore();
-      }
-      drawRingHalf(false);
-
-      // Transform monolith vertices
-      var rv = HERO_MESH.verts.map(rotP);
-      var pv = rv.map(proj);
-
-      // Key light upper-left + crimson back-rim lower-right
-      var L1 = [-0.55, -0.62, 0.56];
-      var L2 = [0.68, 0.44, -0.58];
-      var drawFaces = [];
-      for (var f = 0; f < HERO_MESH.faces.length; f++) {
-        var tri = HERO_MESH.faces[f];
-        var v0 = rv[tri[0]], v1 = rv[tri[1]], v2 = rv[tri[2]];
-        var e1x = v1[0] - v0[0], e1y = v1[1] - v0[1], e1z = v1[2] - v0[2];
-        var e2x = v2[0] - v0[0], e2y = v2[1] - v0[1], e2z = v2[2] - v0[2];
-        var nx = e1y * e2z - e1z * e2y;
-        var ny = e1z * e2x - e1x * e2z;
-        var nz = e1x * e2y - e1y * e2x;
-        var nl = Math.hypot(nx, ny, nz) || 1;
-        nx /= nl; ny /= nl; nz /= nl;
-        // Screen-space winding / front-face check
-        var p0 = pv[tri[0]], p1 = pv[tri[1]], p2 = pv[tri[2]];
-        var cross2d = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p1[1] - p0[1]) * (p2[0] - p0[0]);
-        if (cross2d <= 0) continue;
-        // Ensure normal points toward viewer (+z)
-        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
-        var cz = (v0[2] + v1[2] + v2[2]) / 3;
-        var diff = Math.max(0, nx * L1[0] + ny * L1[1] + nz * L1[2]);
-        var rim = Math.pow(Math.max(0, 1 - nz), 2.1);
-        var backGlow = Math.max(0, nx * L2[0] + ny * L2[1] + nz * L2[2]);
-        drawFaces.push({ p0: p0, p1: p1, p2: p2, cz: cz, diff: diff, rim: rim, backGlow: backGlow });
-      }
-      drawFaces.sort(function(a, b) { return a.cz - b.cz; });
-
-      for (var d = 0; d < drawFaces.length; d++) {
-        var df = drawFaces[d];
-        ctx.beginPath();
-        ctx.moveTo(df.p0[0], df.p0[1]);
-        ctx.lineTo(df.p1[0], df.p1[1]);
-        ctx.lineTo(df.p2[0], df.p2[1]);
-        ctx.closePath();
-
-        // 1. Opaque archival midnight-indigo core
-        ctx.fillStyle = '#141410';
-        ctx.fill();
-
-        // 2. Mezzotint halftone stipple shading
-        if (df.diff > 0.10) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(0.86, df.diff * 0.88);
-          ctx.fillStyle = df.diff > 0.52 ? HERO_PATS.cream : HERO_PATS.olive;
-          ctx.fill();
-          ctx.restore();
-        }
-        if (df.rim > 0.20 || df.backGlow > 0.22) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(0.76, df.rim * 0.66 + df.backGlow * 0.34);
-          ctx.fillStyle = HERO_PATS.red;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 3. Engraved hairline facet strokes (warm cream key / crimson rim)
-        if (df.rim > 0.38) {
-          ctx.strokeStyle = 'rgba(182, 106, 124, ' + (0.48 + df.rim * 0.50).toFixed(2) + ')';
-          ctx.lineWidth = 1.2;
-        } else {
-          ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.20 + df.diff * 0.58).toFixed(2) + ')';
-          ctx.lineWidth = 0.72;
-        }
-        ctx.stroke();
-      }
-
-      // Highlight glowing vertex pinpricks on closest bright peaks
-      for (var k = 0; k < pv.length; k++) {
-        if (pv[k][2] > 0.72) {
-          var al = Math.min(0.85, (pv[k][2] - 0.72) * 2.2);
-          ctx.fillStyle = 'rgba(231, 212, 187, ' + al.toFixed(2) + ')';
-          ctx.beginPath();
-          ctx.arc(pv[k][0], pv[k][1], 1.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      drawRingHalf(true);
-    }
-
-    var heroLastT = 0;
-    function heroSculptLoop(ts) {
-      SCULPT.hero.raf = 0;
-      if (!SCULPT.hero.vis || prefersReducedMotion()) return;
-      var dt = heroLastT ? Math.min(0.05, (ts - heroLastT) / 1000) : 0.016;
-      heroLastT = ts;
-      renderHeroSculpt(dt, false);
-      SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
     }
 
     // Authentic simplified lat/lon coastal contours focused on South Asia, Asia, Africa & Indian Ocean
@@ -13523,11 +13839,9 @@
     }
 
     (function initPrintSculptures() {
-      var hCv = document.getElementById('heroSculptCanvas');
       var gCv = document.getElementById('dhakaGlobeCanvas');
-      var heroSec = document.getElementById('hero');
       function sizeCanvas(obj) {
-        if (!obj.cv) return;
+        if (!obj || !obj.cv) return;
         // Use layout clientWidth/clientHeight (immune to #main-content 3D press-intro transform)
         var w = obj.cv.clientWidth || (obj.cv.parentElement ? obj.cv.parentElement.clientWidth : 300);
         var h = obj.cv.clientHeight || 240;
@@ -13538,21 +13852,6 @@
         obj.cv.height = Math.round(obj.h * dpr);
         obj.ctx = obj.cv.getContext('2d');
         obj.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      }
-      if (hCv) {
-        SCULPT.hero.cv = hCv;
-        sizeCanvas(SCULPT.hero);
-        renderHeroSculpt(0, true);
-        if (heroSec) {
-          heroSec.addEventListener('pointermove', function(e) {
-            var r = heroSec.getBoundingClientRect();
-            SCULPT.hero.tmx = ((e.clientX - r.left) / r.width - 0.5) * 2;
-            SCULPT.hero.tmy = ((e.clientY - r.top) / r.height - 0.5) * 2;
-          }, { passive: true });
-          heroSec.addEventListener('pointerleave', function() {
-            SCULPT.hero.tmx = 0; SCULPT.hero.tmy = 0;
-          }, { passive: true });
-        }
       }
       if (gCv) {
         SCULPT.globe.cv = gCv;
@@ -13582,35 +13881,22 @@
         }, { passive: true });
       }
       window.addEventListener('resize', function() {
-        sizeCanvas(SCULPT.hero);
         sizeCanvas(SCULPT.globe);
-        HERO_PATS = null;
         GLOBE_PAT = null;
-        renderHeroSculpt(0, true);
         renderDhakaGlobe(0, true);
       });
       if ('ResizeObserver' in window) {
         var ro = new ResizeObserver(function() {
-          sizeCanvas(SCULPT.hero);
           sizeCanvas(SCULPT.globe);
-          HERO_PATS = null;
           GLOBE_PAT = null;
-          renderHeroSculpt(0, true);
           renderDhakaGlobe(0, true);
         });
-        if (hCv) ro.observe(hCv);
         if (gCv) ro.observe(gCv);
       }
       if ('IntersectionObserver' in window) {
         var io = new IntersectionObserver(function(entries) {
           entries.forEach(function(en) {
-            if (en.target === hCv) {
-              SCULPT.hero.vis = en.isIntersecting;
-              if (en.isIntersecting && !prefersReducedMotion() && !SCULPT.hero.raf) {
-                heroLastT = 0;
-                SCULPT.hero.raf = requestAnimationFrame(heroSculptLoop);
-              }
-            } else if (en.target === gCv) {
+            if (en.target === gCv) {
               SCULPT.globe.vis = en.isIntersecting;
               if (en.isIntersecting && !prefersReducedMotion() && !SCULPT.globe.raf) {
                 globeLastT = 0;
@@ -13619,7 +13905,6 @@
             }
           });
         }, { threshold: 0.05 });
-        if (hCv) io.observe(hCv);
         if (gCv) io.observe(gCv);
       }
       kickPrintSculptures();
