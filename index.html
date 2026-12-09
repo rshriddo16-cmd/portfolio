@@ -13310,9 +13310,11 @@
     });
 
     // =================================================================
-    // v112 (A) 3D ARCHITECTURAL VERNIER SPINE ENGINE
-    // Built directly into the page's structural grid dividers:
-    //   Hero divider -> Work cylinder axle -> About Col 2|3 divider -> Contact divider
+    // v113 (A+B+C+D) SCULPTED 3D ARCHITECTURAL LEAD-SCREW VERNIER SPINE
+    // A: Lathe-turned 3D lead-screw with helical threads, cast shadow, cursor specular & degree marks
+    // B: Dual-knuckle 3D Hero hinged leaves with plate bevels, raking sheen & staggered louver cascade
+    // C: Active 3D rotary escapement gear (Work), sliding Vernier caliper (About), 3-ring 3D gyro-gimbal (Contact)
+    // D: Real scroll-velocity flywheel inertia & animated beam-clamping end-flange sockets
     // =================================================================
     var HERO_STACK = {
       cv: null, ctx: null, w: 0, h: 0, vis: true, raf: 0,
@@ -13320,14 +13322,20 @@
       spineX: 0, initX: false,
       phase: 0, hoverIdx: -1,
       leafFocus: [0, 0, 0, 0],
-      foldP: 0
+      leafAng: [0.16, 0.25, 0.34, 0.43],
+      // Mechanical inertia & active section states (v113)
+      prevSy: 0, spin: 0, spinVel: 0,
+      mx: 0, my: 0, tmx: 0, tmy: 0,
+      gearAngle: 0, gearVel: 0, lastWorkIdx: 0,
+      caliperY: 0, caliperInit: false, toolHoverIdx: -1,
+      lastStageRound: 0, lockFlash: 0
     };
 
     var STACK_PLATES = [
-      { key: 'transit',   code: '01', name: 'TRANSIT',   metric: '1.57/5', ink: '#B66A7C', fill: 'rgba(72, 37, 47, 0.56)',   sub: 'EASE 3.60 → SAT 1.57' },
-      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',  ink: '#B0A083', fill: 'rgba(94, 84, 68, 0.48)',   sub: 'AUG SPIRE · 6–8 WK LAG' },
-      { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',  ink: '#E7D4BB', fill: 'rgba(133, 120, 97, 0.36)', sub: '450 GROUP TRIPS · YR-1' },
-      { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50', ink: '#A0A385', fill: 'rgba(86, 90, 68, 0.48)',   sub: '129,880 PAX · BOARDING' }
+      { key: 'transit',   code: '01', name: 'TRANSIT',   metric: '1.57/5', ink: '#B66A7C', fill: 'rgba(72, 37, 47, 0.62)',   sub: 'EASE 3.60 → SAT 1.57' },
+      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',  ink: '#B0A083', fill: 'rgba(94, 84, 68, 0.54)',   sub: 'AUG SPIRE · 6–8 WK LAG' },
+      { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',  ink: '#E7D4BB', fill: 'rgba(133, 120, 97, 0.40)', sub: '450 GROUP TRIPS · YR-1' },
+      { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50', ink: '#A0A385', fill: 'rgba(86, 90, 68, 0.54)',   sub: '129,880 PAX · BOARDING' }
     ];
 
     function smoothstep01(t) {
@@ -13369,11 +13377,11 @@
       }
 
       // 1: Selected Work left axle right beside the 3D cylinder index numbers
-      var x1 = 32;
+      var x1 = 30;
       var swDrum = document.querySelector('#selected-work .sa-drum');
       if (swDrum) {
         var dr = swDrum.getBoundingClientRect();
-        if (dr.width > 100) x1 = Math.max(22, dr.left - 26);
+        if (dr.width > 100) x1 = Math.max(24, dr.left - 28);
       }
 
       // 2: About real vertical divider between Column 2 (Core Expertise) and Column 3 (Education)
@@ -13395,95 +13403,202 @@
       return [x0, x1, x2, x3];
     }
 
-    function drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, alpha, accentInk) {
+    // A: Lathe-turned 3D precision lead-screw shaft with helical threads, cast shadow, dynamic cursor sheen & degree marks
+    function drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, alpha, accentInk, lightShift, mobile) {
       if (yBot <= yTop + 10) return;
       ctx.save();
       ctx.globalAlpha = alpha;
 
-      // 1. Turned 3D cylindrical metal/carbon body gradient
+      // 1. Cast architectural drop-shadow onto the carbon page behind the rod (physical 3D lift!)
+      if (!mobile) {
+        var shG = ctx.createLinearGradient(sx - rad * 0.4, 0, sx + rad * 2.8, 0);
+        shG.addColorStop(0.0, 'rgba(0, 0, 0, 0.52)');
+        shG.addColorStop(0.45, 'rgba(0, 0, 0, 0.24)');
+        shG.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = shG;
+        ctx.fillRect(sx - rad * 0.4, yTop, rad * 3.2, yBot - yTop);
+      }
+
+      // 2. Turned 3D brushed titanium/carbon barrel with cursor-reactive specular flute
+      var specStop = Math.max(0.14, Math.min(0.42, 0.26 + (lightShift || 0) * 0.14));
       var g = ctx.createLinearGradient(sx - rad, 0, sx + rad, 0);
-      g.addColorStop(0.00, '#0C0D0B');
-      g.addColorStop(0.24, 'rgba(231, 212, 187, 0.34)'); // key-light specular flute
-      g.addColorStop(0.46, '#1B1C18');
-      g.addColorStop(0.80, '#121310');
-      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.28)'); // warm plum bounce rim
+      g.addColorStop(0.00, '#090A08');
+      g.addColorStop(Math.max(0.05, specStop - 0.10), '#1E1F1A');
+      g.addColorStop(specStop, 'rgba(243, 233, 219, 0.46)'); // brushed metallic key-light ridge
+      g.addColorStop(Math.min(0.76, specStop + 0.18), '#1A1B17');
+      g.addColorStop(0.84, '#10110E');
+      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.34)'); // warm Plum Wine studio rim bounce
       ctx.fillStyle = g;
       ctx.fillRect(sx - rad, yTop, rad * 2, yBot - yTop);
 
-      // 2. Crisp silhouette rails
-      ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
-      ctx.lineWidth = 0.8;
+      // 3. Clip inside cylinder silhouette to draw true 3D helical screw-threads & wrapping degree sleeves!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(sx - rad, yTop, rad * 2, yBot - yTop);
+      ctx.clip();
+
+      // Rotating twin-start helical lead-screw grooves climbing along the rod as you scroll!
+      var threadPitch = mobile ? 18 : 22;
+      var phaseY = ((spin * 11.5) % threadPitch + threadPitch) % threadPitch;
+      var yStart = Math.floor(yTop / threadPitch) * threadPitch - threadPitch + phaseY;
+      for (var ty = yStart; ty <= yBot + threadPitch; ty += threadPitch) {
+        // Leave clean unthreaded vernier graduation sleeves every ~130px
+        var sleeveMod = Math.abs(Math.round((ty - phaseY) / threadPitch)) % 6;
+        if (sleeveMod === 0) continue;
+
+        // Dark undercut thread root groove
+        ctx.strokeStyle = 'rgba(5, 6, 5, 0.72)';
+        ctx.lineWidth = mobile ? 1.1 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx - rad - 1, ty - 2.6);
+        ctx.quadraticCurveTo(sx, ty + 2.4, sx + rad + 1, ty + 5.6);
+        ctx.stroke();
+
+        // Bright Almond machined thread crest catching studio key light
+        ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
+        ctx.lineWidth = mobile ? 0.7 : 0.9;
+        ctx.beginPath();
+        ctx.moveTo(sx - rad - 1, ty - 3.6);
+        ctx.quadraticCurveTo(sx, ty + 1.3, sx + rad + 1, ty + 4.5);
+        ctx.stroke();
+      }
+
+      // Machined vernier graduation sleeves with rotating wrapped degree numerals (00, 90, 180, 270)
+      var sleeveStep = 132;
+      var sStart = Math.floor(yTop / sleeveStep) * sleeveStep + 44;
+      var degLabels = ['00', '90', '18', '27'];
+      for (var syPos = sStart; syPos <= yBot - 16; syPos += sleeveStep) {
+        if (syPos < yTop + 16) continue;
+        // Satin machined sleeve band
+        ctx.fillStyle = 'rgba(24, 25, 21, 0.86)';
+        ctx.fillRect(sx - rad, syPos - 9, rad * 2, 18);
+        ctx.strokeStyle = 'rgba(231, 212, 187, 0.30)';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        ctx.moveTo(sx - rad, syPos - 9); ctx.lineTo(sx + rad, syPos - 9);
+        ctx.moveTo(sx - rad, syPos + 9); ctx.lineTo(sx + rad, syPos + 9);
+        ctx.stroke();
+
+        // Wrapping degree ticks & micro numerals across front curve of cylinder
+        for (var q = 0; q < 4; q++) {
+          var th = (q / 4) * Math.PI * 2 + spin;
+          var nz = Math.cos(th);
+          if (nz <= 0.12) continue;
+          var px = sx + Math.sin(th) * (rad * 0.76);
+          if (!mobile && nz > 0.35) {
+            ctx.save();
+            ctx.translate(px, syPos + 2.5);
+            ctx.scale(Math.max(0.35, nz), 1);
+            ctx.font = '700 6.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = q === 0 && accentInk
+              ? accentInk
+              : ('rgba(231, 212, 187, ' + (0.25 + nz * 0.58).toFixed(2) + ')');
+            ctx.fillText(degLabels[q], 0, 0);
+            ctx.restore();
+          } else {
+            ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.2 + nz * 0.45).toFixed(2) + ')';
+            ctx.lineWidth = 0.9;
+            ctx.beginPath(); ctx.moveTo(px, syPos - 4); ctx.lineTo(px, syPos + 4); ctx.stroke();
+          }
+        }
+      }
+
+      ctx.restore(); // end cylinder clip
+
+      // 4. Crisp machined outer silhouette rails
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.34)';
+      ctx.lineWidth = 0.85;
       ctx.beginPath();
       ctx.moveTo(sx - rad, yTop); ctx.lineTo(sx - rad, yBot);
       ctx.moveTo(sx + rad, yTop); ctx.lineTo(sx + rad, yBot);
       ctx.stroke();
 
-      // 3. Rotating 3D circumferential vernier ticks wrapping around front of cylinder!
-      var step = 22;
-      var startY = Math.floor(yTop / step) * step;
-      for (var y = startY; y <= yBot; y += step) {
-        if (y < yTop + 4 || y > yBot - 4) continue;
-        var rowIdx = Math.round(y / step);
-        var isMajor = (rowIdx % 5 === 0);
-
-        // Curved 3D elliptical collar line across front face
-        ctx.strokeStyle = isMajor ? 'rgba(231, 212, 187, 0.26)' : 'rgba(231, 212, 187, 0.11)';
-        ctx.lineWidth = isMajor ? 0.9 : 0.65;
-        ctx.beginPath();
-        ctx.ellipse(sx, y, rad, rad * 0.26, 0, 0, Math.PI);
-        ctx.stroke();
-
-        // Rotating knurled graduation pips wrapping around cylinder Y-axis
-        var pips = isMajor ? 8 : 4;
-        for (var p = 0; p < pips; p++) {
-          var th = (p / pips) * Math.PI * 2 + spin + rowIdx * 0.18;
-          var nz = Math.cos(th);
-          if (nz <= 0.05) continue;
-          var px = sx + Math.sin(th) * (rad - 0.8);
-          var py = y + nz * (rad * 0.24);
-          var tickH = isMajor ? 3.8 : 2.0;
-          ctx.strokeStyle = (isMajor && p === 0 && accentInk)
-            ? accentInk
-            : ('rgba(231, 212, 187, ' + (0.14 + nz * (isMajor ? 0.46 : 0.24)).toFixed(2) + ')');
-          ctx.lineWidth = isMajor ? 1.05 : 0.75;
-          ctx.beginPath();
-          ctx.moveTo(px, py - tickH * 0.5);
-          ctx.lineTo(px, py + tickH * 0.5);
-          ctx.stroke();
-        }
-      }
-
       ctx.restore();
     }
 
-    function draw3DCollar(ctx, sx, cy, rad, h, ink, active) {
-      var cr = rad + (active ? 3.6 : 2.2);
+    function draw3DCollar(ctx, sx, cy, rad, h, ink, active, showHex) {
+      var cr = rad + (active ? 4.2 : 2.6);
       var ch = h * 0.5;
       ctx.save();
+      // Subtle cast shadow behind collar
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.roundRect(sx - cr + 2.5, cy - ch + 2, cr * 2, h, 2.5);
+      ctx.fill();
+
       var g = ctx.createLinearGradient(sx - cr, 0, sx + cr, 0);
-      g.addColorStop(0.00, '#101211');
-      g.addColorStop(0.28, active ? ink : 'rgba(231, 212, 187, 0.45)');
-      g.addColorStop(0.55, '#22231D');
-      g.addColorStop(1.00, active ? ink : 'rgba(231, 212, 187, 0.20)');
+      g.addColorStop(0.00, '#0D0E0C');
+      g.addColorStop(0.26, active ? ink : 'rgba(231, 212, 187, 0.50)');
+      g.addColorStop(0.54, '#24251F');
+      g.addColorStop(0.84, '#141512');
+      g.addColorStop(1.00, active ? ink : 'rgba(231, 212, 187, 0.24)');
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.roundRect(sx - cr, cy - ch, cr * 2, h, 2.5);
       ctx.fill();
-      ctx.strokeStyle = active ? ink : 'rgba(231, 212, 187, 0.42)';
-      ctx.lineWidth = active ? 1.15 : 0.8;
+      ctx.strokeStyle = active ? ink : 'rgba(231, 212, 187, 0.44)';
+      ctx.lineWidth = active ? 1.2 : 0.8;
       ctx.stroke();
 
-      // Top & bottom machined chamfer bevel lines
-      ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
+      // Machined chamfer grooves
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.26)';
       ctx.lineWidth = 0.65;
       ctx.beginPath();
-      ctx.moveTo(sx - cr + 1.5, cy - ch + 2); ctx.lineTo(sx + cr - 1.5, cy - ch + 2);
-      ctx.moveTo(sx - cr + 1.5, cy + ch - 2); ctx.lineTo(sx + cr - 1.5, cy + ch - 2);
+      ctx.moveTo(sx - cr + 1.5, cy - ch + 2.2); ctx.lineTo(sx + cr - 1.5, cy - ch + 2.2);
+      ctx.moveTo(sx - cr + 1.5, cy + ch - 2.2); ctx.lineTo(sx + cr - 1.5, cy + ch - 2.2);
       ctx.stroke();
+
+      // Optional precision cross-slotted screw head on collar face
+      if (showHex) {
+        ctx.fillStyle = '#101211';
+        ctx.strokeStyle = active ? '#F3E9DB' : 'rgba(231, 212, 187, 0.55)';
+        ctx.lineWidth = 0.7;
+        ctx.beginPath(); ctx.arc(sx, cy, 2.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(sx - 1.3, cy); ctx.lineTo(sx + 1.3, cy);
+        ctx.moveTo(sx, cy - 1.3); ctx.lineTo(sx, cy + 1.3);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
-    function drawHeroHingedLeaves(ctx, sx, rad, wHero, foldP, W, H, mobile) {
+    // D: Animated beam-clamping end-flange sockets with lock-detent LED flash
+    function drawBeamFlange(ctx, sx, yEdge, isTop, rad, clampP, lockFlash) {
+      var slide = (1 - clampP) * 10 * (isTop ? 1 : -1);
+      var cy = yEdge + (isTop ? 5 : -5) + slide;
+      var fw = rad * 2.5;
+      ctx.save();
+      ctx.globalAlpha = clampP;
+      var g = ctx.createLinearGradient(sx - fw, 0, sx + fw, 0);
+      g.addColorStop(0, '#101211');
+      g.addColorStop(0.32, 'rgba(231, 212, 187, 0.44)');
+      g.addColorStop(0.65, '#1D1E19');
+      g.addColorStop(1, '#101211');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(sx - fw, cy - 4, fw * 2, 8, 2);
+      ctx.fill();
+      ctx.strokeStyle = lockFlash > 0.1 ? '#B66A7C' : 'rgba(231, 212, 187, 0.46)';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Two mounting hex bolt dots + center lock LED pip
+      ctx.fillStyle = 'rgba(231, 212, 187, 0.55)';
+      ctx.beginPath();
+      ctx.arc(sx - fw + 4.5, cy, 1.2, 0, Math.PI * 2);
+      ctx.arc(sx + fw - 4.5, cy, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (lockFlash > 0.05) {
+        ctx.fillStyle = 'rgba(182, 106, 124, ' + Math.min(1, lockFlash).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(sx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // B: Dual-knuckle 3D Hero Hinged Data Leaves with plate thickness, cast shadow, raking sheen & staggered cascade
+    function drawHeroHingedLeaves(ctx, sx, rad, wHero, sy, W, H, mobile, dt, isStatic) {
       var slot = document.getElementById('heroSpineSlot');
       if (!slot) return;
       var sr = slot.getBoundingClientRect();
@@ -13491,60 +13606,87 @@
 
       var leafCount = 4;
       var rowH = sr.height / leafCount;
-      var leafH = Math.max(36, rowH - 10);
-      // Leaf spans from the spine's collar right edge across the clean Hero bay
-      var hingeX = sx + rad + 1;
-      var targetRight = sr.right;
-      var maxLeafW = Math.max(160, targetRight - hingeX);
+      var leafH = Math.max(38, rowH - 9);
+      var hingeX = sx + rad + 2;
+      var maxLeafW = Math.max(165, sr.right - hingeX);
       var anyHover = HERO_STACK.hoverIdx >= 0;
 
       for (var k = 0; k < leafCount; k++) {
         var meta = STACK_PLATES[k];
         var cy = sr.top + (k + 0.5) * rowH;
-        var foc = HERO_STACK.leafFocus[k]; // 0 -> 1 smoothly on hover/focus
+        var foc = HERO_STACK.leafFocus[k];
 
-        // True 3D Y-axis hinge angle (0 = flat facing viewer, PI/2 = folded edge-on into the spine!)
-        var baseAng = 0.16 + k * 0.085;
+        // Staggered mechanical louver cascade: Leaf 04 folds first -> 03 -> 02 -> 01!
+        var staggerDelay = (3 - k) * 24;
+        var localFold = smoothstep01((sy - staggerDelay) / 145);
+
+        var baseAng = 0.14 + k * 0.08;
         var hoverDelta = anyHover ? (foc > 0.05 ? -baseAng * foc : 0.34 * (1 - foc)) : 0;
-        var foldAng = foldP * 1.38;
-        var ang = Math.max(0.02, Math.min(1.52, baseAng + hoverDelta + foldAng));
+        var targetAng = Math.max(0.02, Math.min(1.52, baseAng + hoverDelta + localFold * 1.42));
 
+        if (isStatic) {
+          HERO_STACK.leafAng[k] = targetAng;
+        } else {
+          HERO_STACK.leafAng[k] += (targetAng - HERO_STACK.leafAng[k]) * Math.min(1, dt * 11 + 0.12);
+        }
+        var ang = HERO_STACK.leafAng[k];
         var cosA = Math.cos(ang);
         var sinA = Math.sin(ang);
-        if (cosA < 0.06) continue;
+        if (cosA < 0.05) continue;
 
-        // Perspective foreshortening of outer edge (right side recedes in Z = maxLeafW * sinA)
-        var fov = 920;
+        var fov = 860;
         var zFar = maxLeafW * sinA;
         var kFar = fov / (fov + zFar);
         var visW = maxLeafW * cosA * kFar;
         var halfH0 = leafH * 0.5;
         var halfH1 = halfH0 * kFar;
-        var cham = 5 * kFar;
+        var cham = 5.5 * kFar;
+        var isLit = foc > 0.25 || (!anyHover && k === 0);
 
-        // 1. Machined 3D hinge collar bolted directly onto the vertical spine
-        draw3DCollar(ctx, sx, cy, rad, Math.min(20, leafH * 0.44), meta.ink, foc > 0.25 || (!anyHover && k === 0));
+        // 1. Dual machined barrel-hinge knuckles bolted onto the vertical lead-screw shaft!
+        draw3DCollar(ctx, sx, cy - 8.5, rad, 7.5, meta.ink, isLit, false);
+        draw3DCollar(ctx, sx, cy + 8.5, rad, 7.5, meta.ink, isLit, false);
+        // Central precision yoke + hex pin between the two knuckles
+        draw3DCollar(ctx, sx, cy, rad, 7.5, meta.ink, isLit, true);
 
-        // Tiny machined hinge pin bridge connecting collar to leaf
         ctx.save();
-        ctx.globalAlpha = wHero * (anyHover && foc < 0.2 ? 0.42 : 0.96);
-        ctx.strokeStyle = foc > 0.25 ? meta.ink : 'rgba(231, 212, 187, 0.48)';
-        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = wHero * (anyHover && foc < 0.2 ? 0.40 : 0.98);
+
+        // Dual machined hinge straps bridging collar -> plate
+        ctx.strokeStyle = isLit ? meta.ink : 'rgba(231, 212, 187, 0.50)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.moveTo(sx + rad + 1, cy - 5); ctx.lineTo(hingeX + 8, cy - 5);
-        ctx.moveTo(sx + rad + 1, cy + 5); ctx.lineTo(hingeX + 8, cy + 5);
+        ctx.moveTo(sx + rad + 1, cy - 8.5); ctx.lineTo(hingeX + 8, cy - 8.5);
+        ctx.moveTo(sx + rad + 1, cy + 8.5); ctx.lineTo(hingeX + 8, cy + 8.5);
         ctx.stroke();
 
-        // 2. 3D Perspective trapezoidal chamfered data plate
         var xL = hingeX + 6;
         var xR = xL + Math.max(24, visW - 6);
         var yTL = cy - halfH0, yBL = cy + halfH0;
         var yTR = cy - halfH1, yBR = cy + halfH1;
 
-        var plateG = ctx.createLinearGradient(xL, cy, xR, cy);
-        plateG.addColorStop(0, foc > 0.25 ? meta.fill : 'rgba(24, 24, 20, 0.84)');
-        plateG.addColorStop(0.6, 'rgba(18, 19, 16, 0.78)');
-        plateG.addColorStop(1, 'rgba(14, 15, 13, 0.62)');
+        // 2. Soft cast shadow onto the leaf / page beneath
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, ' + (0.36 * cosA).toFixed(2) + ')';
+        ctx.beginPath();
+        ctx.moveTo(xL + 2, yTL + 6);
+        ctx.lineTo(xR - cham + 4, yTR + 6);
+        ctx.lineTo(xR + 4, yTR + cham + 6);
+        ctx.lineTo(xR + 4, yBR - cham + 6);
+        ctx.lineTo(xR - cham + 4, yBR + 6);
+        ctx.lineTo(xL + 2, yBL + 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 3. 3D Perspective plate body with angle-driven anodized raking sheen!
+        var sheenPos = Math.max(0.12, Math.min(0.88, 0.22 + (1 - cosA) * 0.9 + foc * 0.25));
+        var plateG = ctx.createLinearGradient(xL, yTL, xR, yBR);
+        plateG.addColorStop(0.0, foc > 0.25 ? meta.fill : 'rgba(26, 26, 22, 0.88)');
+        plateG.addColorStop(Math.max(0.04, sheenPos - 0.14), 'rgba(20, 21, 18, 0.82)');
+        plateG.addColorStop(sheenPos, foc > 0.25 ? 'rgba(243, 233, 219, 0.14)' : 'rgba(231, 212, 187, 0.08)');
+        plateG.addColorStop(Math.min(0.96, sheenPos + 0.16), 'rgba(17, 18, 15, 0.80)');
+        plateG.addColorStop(1.0, 'rgba(13, 14, 12, 0.72)');
 
         ctx.beginPath();
         ctx.moveTo(xL, yTL);
@@ -13557,22 +13699,32 @@
         ctx.fillStyle = plateG;
         ctx.fill();
 
-        // Rim stroke (lights up in plate ink on hover)
-        ctx.strokeStyle = foc > 0.25 ? meta.ink : (k === 0 && !anyHover ? 'rgba(182, 106, 124, 0.56)' : 'rgba(231, 212, 187, 0.26)');
-        ctx.lineWidth = foc > 0.25 ? 1.3 : 0.9;
+        // Visible 3D bottom beveled plate edge thickness
+        ctx.strokeStyle = 'rgba(231, 212, 187, 0.16)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(xL + 1, yBL + 1.2);
+        ctx.lineTo(xR - cham, yBR + 1.2);
         ctx.stroke();
 
-        // Thin 3D outer edge thickness visible as leaf swings in perspective
-        if (sinA > 0.14) {
-          var edgeW = Math.min(5, sinA * 5.5);
-          ctx.fillStyle = foc > 0.25 ? meta.ink : 'rgba(231, 212, 187, 0.22)';
+        // Crisp rim stroke
+        ctx.strokeStyle = foc > 0.25 ? meta.ink : (k === 0 && !anyHover ? 'rgba(182, 106, 124, 0.62)' : 'rgba(231, 212, 187, 0.28)');
+        ctx.lineWidth = foc > 0.25 ? 1.35 : 0.95;
+        ctx.stroke();
+
+        // Visible 3D outer metallic thickness face as the leaf rotates in Y
+        if (sinA > 0.10) {
+          var edgeW = Math.min(6.5, sinA * 6.8);
+          var eg = ctx.createLinearGradient(xR, yTR, xR + edgeW, yTR);
+          eg.addColorStop(0, foc > 0.25 ? meta.ink : 'rgba(231, 212, 187, 0.36)');
+          eg.addColorStop(1, '#101211');
+          ctx.fillStyle = eg;
           ctx.fillRect(xR, yTR + cham, edgeW, Math.max(2, (yBR - cham) - (yTR + cham)));
         }
 
-        // 3. Engraved plate content (foreshortened cleanly via horizontal scale!)
+        // 4. Engraved plate content + micro scale ticks + hover OPEN detent
         if (visW > 110) {
           ctx.save();
-          // Clip cleanly inside the trapezoid
           ctx.beginPath();
           ctx.moveTo(xL + 1, yTL + 1);
           ctx.lineTo(xR - cham, yTR + 1);
@@ -13583,38 +13735,41 @@
           ctx.closePath();
           ctx.clip();
 
-          var scaleX = Math.max(0.25, (xR - xL) / Math.max(180, maxLeafW - 6));
-          var contentW = Math.max(180, maxLeafW - 6);
+          var contentW = Math.max(185, maxLeafW - 6);
+          var scaleX = Math.max(0.24, (xR - xL) / contentW);
           ctx.translate(xL, cy);
           ctx.scale(scaleX, 1);
 
-          // Left index pip + title
+          // Left index pip + title + subtitle
           ctx.fillStyle = meta.ink;
-          ctx.fillRect(12, -4.5, 4.5, 4.5);
+          ctx.fillRect(12, -5.5, 4.5, 4.5);
 
-          ctx.font = '700 9.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = foc > 0.25 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.88)';
-          ctx.fillText(meta.code + ' ' + meta.name, 23, -1);
+          ctx.font = '700 9.6px "JetBrains Mono", monospace';
+          ctx.fillStyle = foc > 0.25 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.90)';
+          ctx.fillText(meta.code + ' ' + meta.name, 23, -1.5);
 
           ctx.font = '600 7.2px "JetBrains Mono", monospace';
-          ctx.fillStyle = 'rgba(231, 212, 187, 0.46)';
+          ctx.fillStyle = foc > 0.25 ? 'rgba(243, 233, 219, 0.72)' : 'rgba(231, 212, 187, 0.46)';
           ctx.fillText(meta.sub, 23, 10.5);
 
-          // Center micro orthographic data silhouette (real study shape!)
+          // Center real study orthographic silhouette + baseline datum ticks
           if (contentW > 260) {
-            var gx = Math.round(contentW * 0.48);
-            var gw = Math.min(116, Math.round(contentW * 0.26));
+            var gx = Math.round(contentW * 0.45);
+            var gw = Math.min(116, Math.round(contentW * 0.24));
+            // Hairline baseline rule
+            ctx.strokeStyle = 'rgba(231, 212, 187, 0.22)';
+            ctx.lineWidth = 0.7;
+            ctx.beginPath(); ctx.moveTo(gx - 2, 10.5); ctx.lineTo(gx + gw + 2, 10.5); ctx.stroke();
+
             if (k === 0) {
-              // Transit 5-bar drop
               var tv = [0.95, 0.93, 0.90, 0.72, 0.36];
               var bw = Math.max(6, Math.floor((gw - 16) / 5));
               for (var ti = 0; ti < 5; ti++) {
-                var bh = Math.round(tv[ti] * 20);
-                ctx.fillStyle = ti === 4 ? meta.ink : 'rgba(231, 212, 187, 0.22)';
+                var bh = Math.round(tv[ti] * 21);
+                ctx.fillStyle = ti === 4 ? meta.ink : 'rgba(231, 212, 187, 0.24)';
                 ctx.fillRect(gx + ti * (bw + 3), 10 - bh, bw, bh);
               }
             } else if (k === 1) {
-              // ClimAlert August spire
               var cv = [0.08, 0.10, 0.14, 0.22, 0.40, 0.72, 1.0, 0.72, 0.40, 0.20, 0.10, 0.08];
               ctx.beginPath();
               for (var ci = 0; ci < cv.length; ci++) {
@@ -13623,33 +13778,36 @@
                 if (ci === 0) ctx.moveTo(cxp, cyp); else ctx.lineTo(cxp, cyp);
               }
               ctx.strokeStyle = meta.ink;
-              ctx.lineWidth = 1.4;
+              ctx.lineWidth = 1.45;
               ctx.stroke();
               ctx.fillStyle = meta.ink;
-              ctx.beginPath(); ctx.arc(gx + (6 / 11) * gw, 10 - 21, 2.2, 0, Math.PI * 2); ctx.fill();
+              ctx.beginPath(); ctx.arc(gx + (6 / 11) * gw, 10 - 21, 2.4, 0, Math.PI * 2); ctx.fill();
             } else if (k === 2) {
-              // Tourmate 3-step funnel
               var fw = [gw, gw * 0.70, gw * 0.40];
               for (var fi = 0; fi < 3; fi++) {
                 var fx = gx + (gw - fw[fi]) * 0.5;
-                ctx.fillStyle = fi === 2 ? meta.ink : 'rgba(231, 212, 187, 0.20)';
-                ctx.fillRect(fx, -10 + fi * 7.5, fw[fi], 4.5);
+                ctx.fillStyle = fi === 2 ? meta.ink : 'rgba(231, 212, 187, 0.22)';
+                ctx.fillRect(fx, -10 + fi * 7.4, fw[fi], 4.6);
               }
             } else if (k === 3) {
-              // Airline 4 horizontal correlation bars
               var av = [1.0, 0.78, 0.66, 0.34];
               for (var ai = 0; ai < 4; ai++) {
-                ctx.fillStyle = ai === 0 ? meta.ink : 'rgba(160, 163, 133, 0.26)';
-                ctx.fillRect(gx, -10 + ai * 5.6, av[ai] * gw, 3.2);
+                ctx.fillStyle = ai === 0 ? meta.ink : 'rgba(160, 163, 133, 0.28)';
+                ctx.fillRect(gx, -10 + ai * 5.6, av[ai] * gw, 3.3);
               }
             }
           }
 
-          // Right metric value
-          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          // Right metric + hover OPEN detent badge
           ctx.textAlign = 'right';
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
           ctx.fillStyle = meta.ink;
-          ctx.fillText(meta.metric, contentW - 14, 3);
+          ctx.fillText(meta.metric, contentW - 14, foc > 0.35 ? -1 : 3.5);
+          if (foc > 0.35) {
+            ctx.font = '700 7px "JetBrains Mono", monospace';
+            ctx.fillStyle = '#F3E9DB';
+            ctx.fillText('JUMP →', contentW - 14, 10.5);
+          }
           ctx.textAlign = 'start';
 
           ctx.restore();
@@ -13658,7 +13816,8 @@
       }
     }
 
-    function drawSelectedWorkAxle(ctx, sx, rad, wWork, spin) {
+    // C1: Selected Work — 3D Machined Rotary Indexer & 16-Tooth Escapement Gear with spring ratchet!
+    function drawSelectedWorkAxle(ctx, sx, rad, wWork, dt, isStatic) {
       var drum = document.querySelector('#selected-work .sa-drum');
       if (!drum) return;
       var dr = drum.getBoundingClientRect();
@@ -13668,62 +13827,145 @@
       var pIdx = Math.max(0, projOrder.indexOf(activeProjKey));
       var meta = STACK_PLATES[pIdx] || STACK_PLATES[0];
 
+      // Spring-damped rotary gear ratchet every time active project changes!
+      var targetGear = pIdx * (Math.PI * 0.5);
+      if (isStatic) {
+        HERO_STACK.gearAngle = targetGear;
+        HERO_STACK.gearVel = 0;
+      } else {
+        var diff = targetGear - HERO_STACK.gearAngle;
+        HERO_STACK.gearVel += diff * Math.min(1, dt * 42);
+        HERO_STACK.gearVel *= Math.exp(-dt * 8.5);
+        HERO_STACK.gearAngle += HERO_STACK.gearVel * dt;
+      }
+
       ctx.save();
       ctx.globalAlpha = wWork;
 
-      // 4 machined cam stops along the axle aligned to cylinder spacing
-      for (var k = 0; k < 4; k++) {
-        var offsetY = (k - pIdx) * 52;
-        var y = cy + offsetY;
-        if (Math.abs(offsetY) > 130) continue;
-        var isAct = (k === pIdx);
-        draw3DCollar(ctx, sx, y, rad, isAct ? 22 : 10, STACK_PLATES[k].ink, isAct);
+      // 3D Perspective 16-tooth escapement wheel bolted around the vertical axle!
+      var gRx = rad + 12.5, gRy = 7.5;
+      var teeth = 16;
+      // Back teeth
+      for (var t = 0; t < teeth; t++) {
+        var ang = (t / teeth) * Math.PI * 2 + HERO_STACK.gearAngle;
+        if (Math.sin(ang) >= 0) continue;
+        var tx = sx + Math.cos(ang) * gRx;
+        var ty = cy + Math.sin(ang) * gRy;
+        ctx.strokeStyle = 'rgba(231, 212, 187, 0.22)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(tx, ty - 4); ctx.lineTo(tx, ty + 4); ctx.stroke();
+      }
+      // Machined gear hub drum
+      draw3DCollar(ctx, sx, cy, rad + 2, 24, meta.ink, true, true);
+      // Front-facing 3D gear teeth wrapping in perspective
+      for (var tf = 0; tf < teeth; tf++) {
+        var angF = (tf / teeth) * Math.PI * 2 + HERO_STACK.gearAngle;
+        var sF = Math.sin(angF);
+        if (sF < 0) continue;
+        var fx = sx + Math.cos(angF) * gRx;
+        var fy = cy + sF * gRy;
+        var isCard = (tf % 4 === 0);
+        ctx.strokeStyle = isCard ? meta.ink : ('rgba(231, 212, 187, ' + (0.28 + sF * 0.52).toFixed(2) + ')');
+        ctx.lineWidth = isCard ? 2.4 : 1.7;
+        ctx.beginPath(); ctx.moveTo(fx, fy - 5); ctx.lineTo(fx, fy + 5); ctx.stroke();
       }
 
-      // Active project horizontal machined index pointer extending right toward the cylinder index number
+      // Secondary cam collars above & below
+      for (var k = 0; k < 4; k++) {
+        if (k === pIdx) continue;
+        var offsetY = (k - pIdx) * 56;
+        if (Math.abs(offsetY) > 130) continue;
+        draw3DCollar(ctx, sx, cy + offsetY, rad, 9, STACK_PLATES[k].ink, false, false);
+      }
+
+      // Glowing machined index pawl & pointer arm toward the centered project
       ctx.strokeStyle = meta.ink;
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(sx + rad + 4, cy);
-      ctx.lineTo(sx + rad + 20, cy);
+      ctx.moveTo(sx + gRx + 2, cy);
+      ctx.lineTo(sx + gRx + 14, cy);
       ctx.stroke();
       ctx.fillStyle = meta.ink;
-      ctx.beginPath();
-      ctx.arc(sx + rad + 20, cy, 2.4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + gRx + 14, cy, 2.5, 0, Math.PI * 2); ctx.fill();
 
       ctx.restore();
     }
 
-    function drawAboutCalipers(ctx, sx, rad, wAbout) {
+    // C2: About / Toolkit — Live Sliding 3D Vernier Caliper Carriage tracking active/hovered tool!
+    function drawAboutCalipers(ctx, sx, rad, wAbout, dt, isStatic) {
       var rows = document.querySelectorAll('#about .tool-row');
       if (!rows.length) return;
-      ctx.save();
-      ctx.globalAlpha = wAbout;
-      rows.forEach(function(row) {
+
+      var targetY = 0;
+      var activeRow = null;
+      var activePct = '95%';
+
+      rows.forEach(function(row, idx) {
         var r = row.getBoundingClientRect();
         var cy = r.top + r.height * 0.5;
-        if (cy < 70 || cy > window.innerHeight - 50) return;
-        var isAct = row.classList.contains('is-active');
-        draw3DCollar(ctx, sx, cy, rad, isAct ? 18 : 9, isAct ? '#B66A7C' : '#B0A083', isAct);
-        if (isAct) {
-          // Short machined caliper pointer left toward the active expertise percentage
-          ctx.strokeStyle = '#B66A7C';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(sx - rad - 4, cy);
-          ctx.lineTo(sx - rad - 18, cy);
-          ctx.stroke();
-          ctx.fillStyle = '#B66A7C';
-          ctx.beginPath();
-          ctx.arc(sx - rad - 18, cy, 2.2, 0, Math.PI * 2);
-          ctx.fill();
+        if (cy >= 65 && cy <= window.innerHeight - 45) {
+          // Subtle datum ring stops on all 5 tool heights
+          ctx.save();
+          ctx.globalAlpha = wAbout * 0.55;
+          draw3DCollar(ctx, sx, cy, rad - 0.5, 6, '#B0A083', false, false);
+          ctx.restore();
+        }
+        var isPicked = (HERO_STACK.toolHoverIdx >= 0) ? (idx === HERO_STACK.toolHoverIdx) : row.classList.contains('is-active');
+        if (isPicked) {
+          activeRow = row;
+          targetY = cy;
+          var pctEl = row.querySelector('.ts-pct');
+          if (pctEl) activePct = pctEl.textContent.trim();
         }
       });
+
+      if (!activeRow || targetY < 65 || targetY > window.innerHeight - 45) return;
+
+      if (!HERO_STACK.caliperInit || isStatic) {
+        HERO_STACK.caliperY = targetY;
+        HERO_STACK.caliperInit = true;
+      } else {
+        HERO_STACK.caliperY += (targetY - HERO_STACK.caliperY) * Math.min(1, dt * 13 + 0.14);
+      }
+
+      var cy = HERO_STACK.caliperY;
+      ctx.save();
+      ctx.globalAlpha = wAbout;
+
+      // Gleaming sliding 3D Vernier Caliper Carriage housing
+      draw3DCollar(ctx, sx, cy, rad + 1.5, 30, '#B66A7C', true, true);
+
+      // Right knurled thumb-wheel on carriage (with machined knurl grooves; no right-side text to keep Education gutter spotless)
+      ctx.fillStyle = '#24251F';
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.58)';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath();
+      ctx.roundRect(sx + rad + 5.5, cy - 7.5, 4.5, 15, 1.5);
+      ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
+      ctx.lineWidth = 0.65;
+      for (var kn = -5; kn <= 5; kn += 2.5) {
+        ctx.beginPath();
+        ctx.moveTo(sx + rad + 6, cy + kn);
+        ctx.lineTo(sx + rad + 9.5, cy + kn);
+        ctx.stroke();
+      }
+
+      // Left precision depth-caliper jaw & glowing Plum Wine pointer toward tool %
+      ctx.strokeStyle = '#B66A7C';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(sx - rad - 5, cy);
+      ctx.lineTo(sx - rad - 22, cy);
+      ctx.stroke();
+      ctx.fillStyle = '#B66A7C';
+      ctx.beginPath(); ctx.arc(sx - rad - 22, cy, 2.4, 0, Math.PI * 2); ctx.fill();
+
       ctx.restore();
     }
 
-    function drawContactIntersectionNode(ctx, sx, rad, wContact, phase) {
+    // C3: Contact — True 3D Interactive 3-Ring Gyroscopic Gimbal at Horizon × Spine intersection!
+    function drawContactIntersectionNode(ctx, sx, rad, wContact, phase, mx, my, isStatic) {
       var firstRow = document.querySelector('.contact-right .contact-row-cell');
       if (!firstRow) return;
       var hy = firstRow.getBoundingClientRect().top;
@@ -13732,36 +13974,63 @@
       ctx.save();
       ctx.globalAlpha = wContact;
 
-      // 3D Machined Vernier Gimbal Ring clamped directly at the Horizon × Spine intersection!
-      var gR = 22;
-      var tilt = 0.28 + Math.sin(phase * 0.6) * 0.08;
-      var yaw = phase * 0.35;
+      // Real 3D rotation matrix driven subtly by cursor + slow precession
+      var ax = 0.42 - my * 0.42 + (isStatic ? 0 : Math.sin(phase * 0.45) * 0.10);
+      var ay = 0.32 + mx * 0.55 + (isStatic ? 0 : phase * 0.32);
+      var cX = Math.cos(ax), sX = Math.sin(ax);
+      var cY = Math.cos(ay), sY = Math.sin(ay);
+      var fov = 260;
 
-      // Outer brass/Almond gimbal ring
-      ctx.strokeStyle = 'rgba(231, 212, 187, 0.52)';
-      ctx.lineWidth = 1.05;
-      ctx.beginPath();
-      ctx.ellipse(sx, hy, gR, gR * Math.cos(tilt), 0, 0, Math.PI * 2);
-      ctx.stroke();
+      function p3(x, y, z) {
+        var x1 = x * cY + z * sY;
+        var z1 = -x * sY + z * cY;
+        var y2 = y * cX - z1 * sX;
+        var z2 = y * sX + z1 * cX;
+        var k = fov / (fov - z2);
+        return [sx + x1 * k, hy - y2 * k, z2];
+      }
 
-      // Inner rotating tilted Plum Wine calibration ring
-      ctx.strokeStyle = 'rgba(182, 106, 124, 0.72)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      ctx.ellipse(sx, hy, gR * 0.68, gR * 0.68 * Math.abs(Math.sin(yaw * 0.5 + 0.6)), 0.35, 0, Math.PI * 2);
-      ctx.stroke();
+      function draw3DRingHalf(radius, plane, spinA, strokeC, lw, wantFront) {
+        var segs = 40;
+        var prev = null;
+        ctx.strokeStyle = strokeC;
+        ctx.lineWidth = lw;
+        for (var i = 0; i <= segs; i++) {
+          var th = (i / segs) * Math.PI * 2 + spinA;
+          var ca = Math.cos(th) * radius, sa = Math.sin(th) * radius;
+          var pt = plane === 0 ? p3(ca, sa, 0) : (plane === 1 ? p3(ca, 0, sa) : p3(0, ca, sa));
+          if (prev) {
+            var midZ = (prev[2] + pt[2]) * 0.5;
+            if ((wantFront && midZ >= 0) || (!wantFront && midZ < 0)) {
+              ctx.beginPath();
+              ctx.moveTo(prev[0], prev[1]);
+              ctx.lineTo(pt[0], pt[1]);
+              ctx.stroke();
+            }
+          }
+          prev = pt;
+        }
+      }
 
-      // Collar + Plum Wine intersection jewel
-      draw3DCollar(ctx, sx, hy, rad, 14, '#B66A7C', true);
-      ctx.fillStyle = '#E7D4BB';
-      ctx.beginPath();
-      ctx.arc(sx, hy, 2.6, 0, Math.PI * 2);
-      ctx.fill();
+      // Back halves of 3 orthogonal 3D gimbal rings (dimmed behind shaft)
+      draw3DRingHalf(29, 0, 0, 'rgba(231, 212, 187, 0.22)', 0.95, false);
+      draw3DRingHalf(22.5, 1, phase * 0.25, 'rgba(176, 160, 131, 0.25)', 0.95, false);
+      draw3DRingHalf(16, 2, -phase * 0.40, 'rgba(182, 106, 124, 0.35)', 1.05, false);
 
-      // Tiny technical coordinate engraving cleanly tucked above-right of the intersection
+      // Precision collar + glowing intersection jewel
+      draw3DCollar(ctx, sx, hy, rad, 14, '#B66A7C', true, false);
+      ctx.fillStyle = '#F3E9DB';
+      ctx.beginPath(); ctx.arc(sx, hy, 2.7, 0, Math.PI * 2); ctx.fill();
+
+      // Front halves of 3 orthogonal 3D gimbal rings (bright & sculpted in front of shaft!)
+      draw3DRingHalf(29, 0, 0, 'rgba(231, 212, 187, 0.72)', 1.2, true);          // Outer Almond pitch ring
+      draw3DRingHalf(22.5, 1, phase * 0.25, 'rgba(176, 160, 131, 0.78)', 1.15, true); // Middle Sandalwood roll ring
+      draw3DRingHalf(16, 2, -phase * 0.40, 'rgba(212, 138, 155, 0.95)', 1.35, true);  // Inner Plum Wine yaw ring
+
+      // Engraved Dhaka coordinates tucked cleanly above-right of the gimbal
       ctx.font = '700 7.8px "JetBrains Mono", monospace';
-      ctx.fillStyle = 'rgba(231, 212, 187, 0.62)';
-      ctx.fillText('23.81°N · 90.41°E', sx + gR + 8, hy - 7);
+      ctx.fillStyle = 'rgba(231, 212, 187, 0.74)';
+      ctx.fillText('23.8103° N · 90.4125° E · DHAKA', sx + 36, hy - 8);
 
       ctx.restore();
     }
@@ -13773,18 +14042,39 @@
       var W = st.w, H = st.h;
       var mobile = W <= 1020;
       var sy = window.scrollY || document.documentElement.scrollTop || 0;
+      var dSy = sy - st.prevSy;
+      st.prevSy = sy;
       st.targetT = computeSpineStageT();
 
-      var targetFold = Math.max(0, Math.min(1, sy / 240));
       if (isStatic) {
         st.stageT = st.targetT;
-        st.foldP = targetFold;
+        st.spin = sy * 0.011;
+        st.spinVel = 0;
+        st.mx = 0; st.my = 0;
+        st.lockFlash = 0;
         for (var i0 = 0; i0 < 4; i0++) st.leafFocus[i0] = (i0 === st.hoverIdx) ? 1 : 0;
       } else {
         st.phase += dt;
+        // D: Real scroll-velocity flywheel inertia!
+        st.spinVel += dSy * 0.0055;
+        st.spinVel *= Math.exp(-dt * 6.8);
+        if (Math.abs(st.spinVel) < 0.0005) st.spinVel = 0;
+        st.spin += dSy * 0.009 + st.spinVel * dt * 18;
+
         st.stageT += (st.targetT - st.stageT) * Math.min(1, dt * 10 + 0.1);
         if (Math.abs(st.targetT - st.stageT) < 0.001) st.stageT = st.targetT;
-        st.foldP += (targetFold - st.foldP) * Math.min(1, dt * 12 + 0.12);
+
+        st.mx += (st.tmx - st.mx) * 0.09;
+        st.my += (st.tmy - st.my) * 0.09;
+
+        // Detect beam-lock arrival to trigger subtle Plum Wine lock-LED pulse
+        var curRound = Math.round(st.stageT);
+        if (curRound !== st.lastStageRound && Math.abs(st.stageT - curRound) < 0.12) {
+          st.lastStageRound = curRound;
+          st.lockFlash = 1.0;
+        }
+        if (st.lockFlash > 0) st.lockFlash = Math.max(0, st.lockFlash - dt * 1.6);
+
         for (var i1 = 0; i1 < 4; i1++) {
           var tf = (i1 === st.hoverIdx) ? 1 : 0;
           st.leafFocus[i1] += (tf - st.leafFocus[i1]) * Math.min(1, dt * 14 + 0.12);
@@ -13810,8 +14100,7 @@
       }
 
       var sx = st.spineX;
-      var rad = mobile ? 3.8 : 6.2;
-      var spin = sy * 0.011;
+      var rad = mobile ? 4.2 : 7.4;
 
       // Clip spine cleanly inside viewport AND bolt its ends onto the active section's structural horizontal beams!
       var headerEl = document.querySelector('.site-header');
@@ -13821,7 +14110,6 @@
 
       if (!mobile) {
         if (w[0] > 0.55) {
-          // Hero divider stops cleanly at the horizontal beam above the 4-column .hero-stats-row
           var hGrid = document.querySelector('.hero-main-grid');
           if (hGrid) {
             var hgBot = Math.round(hGrid.getBoundingClientRect().bottom);
@@ -13850,37 +14138,34 @@
         if (fTop < yBot) yBot = Math.max(yTop, Math.round(fTop));
       }
 
-      // Gently ghost the shaft slightly while gliding horizontally between dividers
       var transitBell = mobile ? 0 : Math.sin(frac * Math.PI);
       var shaftAlpha = 1 - 0.62 * transitBell;
+      var clampP = Math.max(0, 1 - transitBell * 1.4);
 
       var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
       var activeMeta = STACK_PLATES[Math.max(0, ['transit', 'climalert', 'tourmate', 'airline'].indexOf(activeProjKey))];
 
-      // 1. Draw the rotating 3D cylindrical vernier spine right on the grid divider!
-      drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, shaftAlpha, activeMeta ? activeMeta.ink : '#B66A7C');
+      // 1. Sculpted 3D rotating lead-screw shaft
+      drawCylindricalShaft(ctx, sx, yTop, yBot, rad, st.spin, shaftAlpha, activeMeta ? activeMeta.ink : '#B66A7C', st.mx, mobile);
 
-      // Machined end-flange sockets where the shaft bolts into section top/bottom beams
-      if (!mobile && yBot > yTop + 40 && shaftAlpha > 0.45) {
-        ctx.save();
-        ctx.globalAlpha = shaftAlpha;
-        if (yTop > 64) draw3DCollar(ctx, sx, yTop + 4, rad, 7, '#E7D4BB', false);
-        if (yBot < H - 40) draw3DCollar(ctx, sx, yBot - 4, rad, 7, '#E7D4BB', false);
-        ctx.restore();
+      // 2. Animated beam-clamping end-flange sockets
+      if (!mobile && yBot > yTop + 44 && clampP > 0.05) {
+        if (yTop > 64) drawBeamFlange(ctx, sx, yTop, true, rad, clampP, st.lockFlash);
+        if (yBot < H - 40) drawBeamFlange(ctx, sx, yBot, false, rad, clampP, st.lockFlash);
       }
 
-      // 2. Section-locked 3D hardware attachments
+      // 3. Active 3D mechanisms per section
       if (w[0] > 0.04) {
-        drawHeroHingedLeaves(ctx, sx, rad, w[0], st.foldP, W, H, mobile);
+        drawHeroHingedLeaves(ctx, sx, rad, w[0], sy, W, H, mobile, dt, isStatic);
       }
       if (!mobile && w[1] > 0.08) {
-        drawSelectedWorkAxle(ctx, sx, rad, w[1], spin);
+        drawSelectedWorkAxle(ctx, sx, rad, w[1], dt, isStatic);
       }
       if (!mobile && w[2] > 0.08) {
-        drawAboutCalipers(ctx, sx, rad, w[2]);
+        drawAboutCalipers(ctx, sx, rad, w[2], dt, isStatic);
       }
       if (!mobile && w[3] > 0.08) {
-        drawContactIntersectionNode(ctx, sx, rad, w[3], st.phase);
+        drawContactIntersectionNode(ctx, sx, rad, w[3], st.phase, st.mx, st.my, isStatic);
       }
     }
 
@@ -13899,6 +14184,7 @@
       var slot = document.getElementById('heroSpineSlot');
       if (!cv) return;
       HERO_STACK.cv = cv;
+      HERO_STACK.prevSy = window.scrollY || document.documentElement.scrollTop || 0;
 
       function sizeSpineCanvas() {
         var w = window.innerWidth || 1280;
@@ -13917,6 +14203,11 @@
 
       window.addEventListener('scroll', function() {
         if (prefersReducedMotion()) renderHeroStack(0, true);
+      }, { passive: true });
+
+      window.addEventListener('pointermove', function(e) {
+        HERO_STACK.tmx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        HERO_STACK.tmy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
       }, { passive: true });
 
       if (slot) {
@@ -13944,6 +14235,27 @@
           });
         });
       }
+
+      // Bind About Core Expertise rows so hovering or clicking smoothly slides the 3D Vernier Caliper carriage!
+      var toolRows = document.querySelectorAll('#about .tool-row');
+      toolRows.forEach(function(row, idx) {
+        row.addEventListener('pointerenter', function() {
+          HERO_STACK.toolHoverIdx = idx;
+          if (prefersReducedMotion()) renderHeroStack(0, true);
+        });
+        row.addEventListener('pointerleave', function() {
+          HERO_STACK.toolHoverIdx = -1;
+          if (prefersReducedMotion()) renderHeroStack(0, true);
+        });
+        row.addEventListener('focus', function() {
+          HERO_STACK.toolHoverIdx = idx;
+          if (prefersReducedMotion()) renderHeroStack(0, true);
+        });
+        row.addEventListener('blur', function() {
+          HERO_STACK.toolHoverIdx = -1;
+          if (prefersReducedMotion()) renderHeroStack(0, true);
+        });
+      });
 
       window.addEventListener('resize', sizeSpineCanvas);
       if (!prefersReducedMotion()) {
