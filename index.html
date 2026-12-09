@@ -5525,10 +5525,10 @@
     }
 
     /* =================================================================
-       v110 (B) FULL-PAGE TRAVELLING 3D INSTRUMENT (HERO -> WORK -> ABOUT -> CONTACT)
+       v112 (A) 3D ARCHITECTURAL VERNIER SPINE (BUILT INTO GRID DIVIDERS)
        & v97 ABOUT ME 3D DHAKA MERIDIAN GLOBE
        ================================================================= */
-    .travel-artifact-canvas {
+    .arch-spine-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -5538,123 +5538,38 @@
       opacity: 1;
       transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    html.press-intro .travel-artifact-canvas,
-    body.work-overlay-open .travel-artifact-canvas {
+    html.press-intro .arch-spine-canvas,
+    body.work-overlay-open .arch-spine-canvas {
       opacity: 0;
     }
 
-    .hero-stack-stage {
+    /* Frameless Hero hinge bay: reserves clean air off the center spine for the 4 hinged 3D data leaves */
+    .hero-spine-slot {
       position: relative;
       width: 100%;
-      margin: 2px 0 8px;
+      height: 232px;
+      margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      opacity: 1;
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .hs-spec-bar {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(231, 212, 187, 0.16);
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--ink-muted);
+      padding: 6px 0;
     }
-    .hs-spec-id {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--ink-soft);
-      white-space: nowrap;
-    }
-    .hs-spec-id i {
-      width: 6px;
-      height: 6px;
-      border-radius: 1.5px;
-      background: var(--coral);
-      display: inline-block;
-    }
-    .hs-spec-readout {
-      color: var(--ink);
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: color 0.18s ease;
-    }
-    .hs-spec-readout[data-plate="transit"] { color: #D48A9B; }
-    .hs-spec-readout[data-plate="climalert"] { color: #CBB998; }
-    .hs-spec-readout[data-plate="tourmate"] { color: #E7D4BB; }
-    .hs-spec-readout[data-plate="airline"] { color: #B6B999; }
-
-    .hs-canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 220px;
-    }
-    .hs-canvas-anchor {
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-    }
-    .hs-bay-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-      padding-top: 6px;
-      border-top: 1px solid rgba(231, 212, 187, 0.14);
-    }
-    .hs-chip {
+    .spine-leaf-hit {
       appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 4px 6px;
+      position: relative;
+      display: block;
+      width: 100%;
+      flex: 1;
+      border: 0;
       border-radius: 4px;
-      border: 1px solid rgba(231, 212, 187, 0.14);
-      background: rgba(26, 27, 23, 0.55);
-      color: rgba(231, 212, 187, 0.64);
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.02em;
+      background: transparent;
       cursor: pointer;
-      white-space: nowrap;
-      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease, transform 0.08s ease;
+      padding: 0;
+      text-align: left;
     }
-    .hs-chip i {
-      width: 5px;
-      height: 5px;
-      border-radius: 1px;
-      background: var(--chip-ink, #E7D4BB);
-      flex-shrink: 0;
-    }
-    .hs-chip[data-proj="transit"] { --chip-ink: #B66A7C; }
-    .hs-chip[data-proj="climalert"] { --chip-ink: #B0A083; }
-    .hs-chip[data-proj="tourmate"] { --chip-ink: #E7D4BB; }
-    .hs-chip[data-proj="airline"] { --chip-ink: #A0A385; }
-    .hs-chip:hover,
-    .hs-chip:focus-visible,
-    .hs-chip.is-active {
-      color: var(--ink);
-      border-color: var(--chip-ink);
-      background: rgba(26, 27, 23, 0.94);
-    }
-    .hs-chip:active {
-      transform: translateY(1px);
-    }
-    html.press-intro .hero-stack-stage,
-    html.press-intro .dhaka-globe-stage {
-      opacity: 0;
+    .spine-leaf-hit:focus-visible {
+      outline: 1.5px dashed var(--coral) !important;
+      outline-offset: 2px !important;
     }
     .dhaka-globe-stage {
       position: relative;
@@ -5691,30 +5606,20 @@
       color: var(--coral);
       font-weight: 700;
     }
+    html.press-intro .dhaka-globe-stage {
+      opacity: 0;
+    }
     @media (max-width: 1020px) {
-      .hs-canvas-wrap {
-        height: 192px;
+      .hero-spine-slot {
+        height: 204px;
       }
       .dhaka-globe-canvas {
         height: 256px;
       }
     }
     @media (max-width: 640px) {
-      .hero-stack-stage {
-        padding: 4px 0;
-        background: radial-gradient(ellipse 96% 88% at 50% 50%, rgba(16, 18, 17, 0.80) 0%, rgba(16, 18, 17, 0.40) 76%, transparent 100%);
-      }
-      .hs-spec-bar {
-        font-size: 0.6rem;
-      }
-      .hs-id-ext {
-        display: none;
-      }
-      .hs-canvas-wrap {
-        height: 180px;
-      }
-      .hs-bay-strip {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+      .hero-spine-slot {
+        height: 190px;
       }
       .dhaka-globe-canvas {
         height: 238px;
@@ -7021,8 +6926,8 @@
 <body>
   <a href="#main-content" class="skip-link">Skip to main portfolio content</a>
   <div class="paper-grain" aria-hidden="true"></div>
-  <!-- v110 (B): Full-page travelling 3D instrument canvas -->
-  <canvas class="travel-artifact-canvas" id="travelArtifactCanvas" aria-hidden="true"></canvas>
+  <!-- v112 (A): 3D Architectural Vernier Spine locked onto the page's structural grid dividers -->
+  <canvas class="arch-spine-canvas" id="archSpineCanvas" aria-hidden="true"></canvas>
 
   <!-- TOP ARCHITECTURAL NAVIGATION BAR -->
   <header class="site-header">
@@ -7154,21 +7059,12 @@
                 <span>/ ABOUT ME</span>
                 <span>01 / INTRO</span>
               </div>
-              <!-- v110 (B): Hero dock for the Full-Page Travelling 3D Instrument -->
-              <div class="hero-stack-stage" id="heroStackStage">
-                <div class="hs-spec-bar">
-                  <span class="hs-spec-id"><i aria-hidden="true"></i>FIG. 01–04<span class="hs-id-ext"> · 3D TRAVELLING INSTRUMENT</span></span>
-                  <span class="hs-spec-readout" id="hsSpecReadout" aria-live="polite">01 DATA CORE · SCROLL TO TRAVEL</span>
-                </div>
-                <div class="hs-canvas-wrap">
-                  <div class="hs-canvas-anchor" id="heroArtifactAnchor" aria-label="3D travelling data instrument docked in intro; scroll to glide and transform across all sections"></div>
-                </div>
-                <div class="hs-bay-strip" role="group" aria-label="Inspect or jump to a dataset plate">
-                  <button type="button" class="hs-chip" data-proj="transit" data-idx="0"><i aria-hidden="true"></i>01 TRANSIT</button>
-                  <button type="button" class="hs-chip" data-proj="climalert" data-idx="1"><i aria-hidden="true"></i>02 CLIMALERT</button>
-                  <button type="button" class="hs-chip" data-proj="tourmate" data-idx="2"><i aria-hidden="true"></i>03 TOURMATE</button>
-                  <button type="button" class="hs-chip" data-proj="airline" data-idx="3"><i aria-hidden="true"></i>04 AIRLINE</button>
-                </div>
+              <!-- v112 (A): Frameless interactive hit-bay for the 4 3D data leaves hinged directly off the center architectural spine -->
+              <div class="hero-spine-slot" id="heroSpineSlot" role="group" aria-label="Four 3D data leaves hinged to the center spine; select any leaf to jump to that study">
+                <button type="button" class="spine-leaf-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Jump to study."></button>
+                <button type="button" class="spine-leaf-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Jump to study."></button>
+                <button type="button" class="spine-leaf-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: 450 Year-1 group trips, BDT 2.25M. Jump to study."></button>
+                <button type="button" class="spine-leaf-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Jump to study."></button>
               </div>
               <p class="hero-bio-text">
                 I’m a <strong>Business Analytics student (BBA)</strong> at <strong>American International University-Bangladesh</strong>. I collect and clean data, find what matters in it, and present it in dashboards people can actually use. My projects cover Dhaka public transport, weather-driven disease outbreaks, group travel planning and airline customer satisfaction.
@@ -13414,32 +13310,24 @@
     });
 
     // =================================================================
-    // v110 (B) FULL-PAGE TRAVELLING 3D INSTRUMENT ENGINE
-    // Glides & morphs continuously: Hero Core -> Work Dial -> About Gauge -> Contact Compass
+    // v112 (A) 3D ARCHITECTURAL VERNIER SPINE ENGINE
+    // Built directly into the page's structural grid dividers:
+    //   Hero divider -> Work cylinder axle -> About Col 2|3 divider -> Contact divider
     // =================================================================
     var HERO_STACK = {
       cv: null, ctx: null, w: 0, h: 0, vis: true, raf: 0,
       stageT: 0, targetT: 0,
-      cx: 0, cy: 0, sc: 64, initPos: false,
-      mx: 0, my: 0, tmx: 0, tmy: 0,
-      phase: 0, hoverIdx: -1, chipIdx: -1,
-      pulls: [0, 0, 0, 0],
-      hitPolys: [null, null, null, null]
+      spineX: 0, initX: false,
+      phase: 0, hoverIdx: -1,
+      leafFocus: [0, 0, 0, 0],
+      foldP: 0
     };
 
     var STACK_PLATES = [
-      { key: 'transit',   code: '01', name: 'TRANSIT',   metric: '1.57/5', ink: '#B66A7C', inkSoft: 'rgba(182,106,124,0.28)', readout: '01 TRANSIT · 1.57/5 · −2.03 SATISFACTION GAP' },
-      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',  ink: '#B0A083', inkSoft: 'rgba(176,160,131,0.24)', readout: '02 CLIMALERT · 2,890 AUG PEAK · 6–8 WK LAG' },
-      { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',  ink: '#E7D4BB', inkSoft: 'rgba(231,212,187,0.20)', readout: '03 TOURMATE · 450 GROUP TRIPS · BDT 2.25M' },
-      { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50', ink: '#A0A385', inkSoft: 'rgba(160,163,133,0.24)', readout: '04 AIRLINE · 129,880 PAX · r = 0.50 BOARDING' }
-    ];
-
-    var SKILL_RINGS = [
-      { name: 'LOOKER', pct: 0.95, ink: '#B66A7C' },
-      { name: 'EXCEL',  pct: 0.92, ink: '#E7D4BB' },
-      { name: 'AI',     pct: 0.90, ink: '#B0A083' },
-      { name: 'ORANGE', pct: 0.86, ink: '#A0A385' },
-      { name: 'PYTHON', pct: 0.84, ink: 'rgba(231,212,187,0.62)' }
+      { key: 'transit',   code: '01', name: 'TRANSIT',   metric: '1.57/5', ink: '#B66A7C', fill: 'rgba(72, 37, 47, 0.56)',   sub: 'EASE 3.60 → SAT 1.57' },
+      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',  ink: '#B0A083', fill: 'rgba(94, 84, 68, 0.48)',   sub: 'AUG SPIRE · 6–8 WK LAG' },
+      { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',  ink: '#E7D4BB', fill: 'rgba(133, 120, 97, 0.36)', sub: '450 GROUP TRIPS · YR-1' },
+      { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50', ink: '#A0A385', fill: 'rgba(86, 90, 68, 0.48)',   sub: '129,880 PAX · BOARDING' }
     ];
 
     function smoothstep01(t) {
@@ -13447,7 +13335,7 @@
       return x * x * (3 - 2 * x);
     }
 
-    function computeTravelStageT() {
+    function computeSpineStageT() {
       var H = window.innerHeight || 900;
       var hero = document.getElementById('hero');
       var about = document.getElementById('about');
@@ -13455,215 +13343,427 @@
       var p01 = 0, p12 = 0, p23 = 0;
       if (hero) {
         var hb = hero.getBoundingClientRect().bottom;
-        p01 = smoothstep01((H * 0.96 - hb) / (H * 0.62));
+        p01 = smoothstep01((H * 0.94 - hb) / (H * 0.60));
       }
       if (about) {
         var at = about.getBoundingClientRect().top;
-        p12 = smoothstep01((H * 0.88 - at) / (H * 0.58));
+        p12 = smoothstep01((H * 0.86 - at) / (H * 0.56));
       }
       if (contact) {
         var ct = contact.getBoundingClientRect().top;
-        p23 = smoothstep01((H * 0.85 - ct) / (H * 0.54));
+        p23 = smoothstep01((H * 0.84 - ct) / (H * 0.52));
       }
-      return p01 + p12 + p23; // 0 (Hero) -> 1 (Work) -> 2 (About) -> 3 (Contact)
+      return p01 + p12 + p23;
     }
 
-    function computeStageAnchors(W, H) {
+    function computeSpineDividerXs(W) {
       var mobile = W <= 1020;
+      if (mobile) return [8, 8, 8, 8];
 
-      // Anchor 0: exact center of #heroArtifactAnchor in Hero
-      var ancEl = document.getElementById('heroArtifactAnchor');
-      var a0 = { x: W * 0.72, y: H * 0.32, sc: 64, vis: 1 };
-      if (ancEl) {
-        var r0 = ancEl.getBoundingClientRect();
-        a0.x = r0.left + r0.width * (mobile ? 0.44 : 0.41);
-        a0.y = r0.top + r0.height * 0.52;
-        a0.sc = Math.min(r0.width * 0.168, r0.height * 0.33);
-        a0.vis = (r0.bottom > -40 && r0.top < H + 40) ? 1 : 0;
+      // 0: Hero real vertical divider (.hero-identity-col right border)
+      var x0 = W * 0.54;
+      var hId = document.querySelector('.hero-identity-col');
+      if (hId) {
+        var hr = hId.getBoundingClientRect();
+        if (hr.width > 100) x0 = hr.right - 0.75;
       }
 
-      if (mobile) {
-        return [a0, a0, a0, a0];
-      }
-
-      // Anchor 1: Selected Work — measure real open sky between top-bar & .sa-drum, strictly left of #ledgerStage
-      var a1 = { x: Math.min(W * 0.30, 420), y: Math.max(170, H * 0.21), sc: 44, vis: 1 };
-      var swTopBar = document.querySelector('#selected-work .sa-top-bar');
+      // 1: Selected Work left axle right beside the 3D cylinder index numbers
+      var x1 = 32;
       var swDrum = document.querySelector('#selected-work .sa-drum');
-      var swPlate = document.getElementById('ledgerStage');
-      if (swDrum && swPlate) {
+      if (swDrum) {
         var dr = swDrum.getBoundingClientRect();
-        var pr = swPlate.getBoundingClientRect();
-        var topFloor = swTopBar ? Math.max(70, swTopBar.getBoundingClientRect().bottom + 14) : 112;
-        var botCeil = dr.top - 12;
-        var availH = botCeil - topFloor;
-        var leftEdge = Math.max(48, dr.left + 20);
-        var rightEdge = Math.min(dr.right - 20, pr.left - 44);
-        var availW = rightEdge - leftEdge;
-        if (availH >= 84 && availW >= 120) {
-          a1.x = leftEdge + availW * 0.50;
-          a1.y = topFloor + availH * 0.48;
-          a1.sc = Math.max(26, Math.min(46, availH * 0.25, availW * 0.16));
-          a1.vis = Math.min(1, (availH - 76) / 48);
-        } else {
-          a1.vis = 0;
-        }
+        if (dr.width > 100) x1 = Math.max(22, dr.left - 26);
       }
 
-      // Anchor 2: About column 3 — exact open gap between Education timeline and VIEW CV button
-      var a2 = { x: W * 0.83, y: H * 0.60, sc: 42, vis: 0 };
+      // 2: About real vertical divider between Column 2 (Core Expertise) and Column 3 (Education)
+      var x2 = W * 0.667;
       var aboutCols = document.querySelectorAll('#about .about-col');
-      if (aboutCols.length >= 3) {
-        var c3 = aboutCols[2];
-        var edu = c3.querySelector('.edu-timeline');
-        var cvBtn = c3.querySelector('.btn-brut');
-        var cr = c3.getBoundingClientRect();
-        if (edu && cvBtn && cr.width > 160) {
-          var er = edu.getBoundingClientRect();
-          var br = cvBtn.getBoundingClientRect();
-          var gapH = (br.top - 14) - (er.bottom + 14);
-          if (gapH >= 88) {
-            a2.x = cr.left + cr.width * 0.50;
-            a2.y = Math.max(130, Math.min(H - 110, er.bottom + 14 + gapH * 0.48));
-            a2.sc = Math.max(26, Math.min(44, gapH * 0.24, cr.width * 0.14));
-            a2.vis = Math.min(1, (gapH - 80) / 44);
-          }
-        }
+      if (aboutCols.length >= 2) {
+        var c2r = aboutCols[1].getBoundingClientRect();
+        if (c2r.width > 100) x2 = c2r.right - 0.75;
       }
 
-      // Anchor 3: Contact — exact open pocket beside "LET'S MAKE / DATA" inside .contact-left
-      var a3 = { x: W * 0.46, y: H * 0.40, sc: 42, vis: 0 };
+      // 3: Contact real vertical divider between .contact-left and .contact-right
+      var x3 = W * 0.575;
       var cLeft = document.querySelector('#contact .contact-left');
-      var cHead = document.getElementById('contact-heading');
-      if (cLeft && cHead) {
+      if (cLeft) {
         var clr = cLeft.getBoundingClientRect();
-        var chr = cHead.getBoundingClientRect();
-        var spanEl = cHead.querySelector('span');
-        var spanTop = spanEl ? spanEl.getBoundingClientRect().top : chr.bottom;
-        // Measure first text node ("LET'S MAKE") actual rendered right edge
-        var textRight = chr.left + chr.width * 0.62;
-        try {
-          var firstNode = cHead.firstChild;
-          if (firstNode && firstNode.nodeType === 3) {
-            var rng = document.createRange();
-            rng.selectNodeContents(firstNode);
-            var rr = rng.getBoundingClientRect();
-            if (rr.width > 40) textRight = rr.right;
-          }
-        } catch (e) {}
-        var pLeft = textRight + 28;
-        var pRight = clr.right - 26;
-        var pTop = Math.max(96, chr.top + 8);
-        var pBot = spanTop - 18;
-        var pw = pRight - pLeft;
-        var ph = pBot - pTop;
-        if (pw >= 115 && ph >= 110) {
-          a3.x = pLeft + pw * 0.50;
-          a3.y = pTop + ph * 0.48;
-          a3.sc = Math.max(28, Math.min(46, pw * 0.25, ph * 0.26));
-          a3.vis = Math.min(1, Math.min((pw - 105) / 50, (ph - 100) / 50));
-        }
+        if (clr.width > 100) x3 = clr.right - 0.75;
       }
 
-      return [a0, a1, a2, a3];
+      return [x0, x1, x2, x3];
     }
 
-    var OBSTACLE_SELECTORS = [
-      '.site-header.is-visible',
-      '.press-bar',
-      '.hero-identity-col',
-      '.hero-bio-text',
-      '.hero-actions',
-      '.hs-bay-strip',
-      '.hero-stats-row',
-      '#ledgerStage',
-      '.sa-drum',
-      '.sa-top-bar',
-      '.tool-sheet',
-      '.toolkit-detail-box',
-      '#dhakaGlobeStage',
-      '.edu-timeline',
-      '#about .btn-brut',
-      '#contact-heading span',
-      '.contact-left > p',
-      '.contact-left .hero-actions',
-      '.contact-right',
-      '.site-footer'
-    ];
-
-    function applySoftObstacleShield(ctx, cx, cy, boundR, W, H) {
-      var pad = 12;
-      var minX = cx - boundR, maxX = cx + boundR;
-      var minY = cy - boundR, maxY = cy + boundR;
-      var hits = [];
-      function pushIfHit(r) {
-        if (!r || r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > H) return;
-        if (r.right + pad > minX && r.left - pad < maxX && r.bottom + pad > minY && r.top - pad < maxY) {
-          hits.push(r);
-        }
-      }
-      for (var i = 0; i < OBSTACLE_SELECTORS.length; i++) {
-        var nodes = document.querySelectorAll(OBSTACLE_SELECTORS[i]);
-        for (var j = 0; j < nodes.length; j++) {
-          pushIfHit(nodes[j].getBoundingClientRect());
-        }
-      }
-      // Protect actual text lines inside #contact-heading (leaving its open right pocket clear!)
-      var cHead = document.getElementById('contact-heading');
-      if (cHead) {
-        try {
-          for (var cn = 0; cn < cHead.childNodes.length; cn++) {
-            var node = cHead.childNodes[cn];
-            if (node.nodeType === 3 && node.textContent.trim()) {
-              var rng = document.createRange();
-              rng.selectNodeContents(node);
-              var rects = rng.getClientRects();
-              for (var ri = 0; ri < rects.length; ri++) pushIfHit(rects[ri]);
-            }
-          }
-        } catch (e) {}
-      }
-      if (!hits.length) return;
+    function drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, alpha, accentInk) {
+      if (yBot <= yTop + 10) return;
       ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      if ('filter' in ctx) ctx.filter = 'blur(8px)';
-      ctx.fillStyle = '#000';
-      for (var k = 0; k < hits.length; k++) {
-        var b = hits[k];
-        ctx.fillRect(b.left - 6, b.top - 6, b.width + 12, b.height + 12);
+      ctx.globalAlpha = alpha;
+
+      // 1. Turned 3D cylindrical metal/carbon body gradient
+      var g = ctx.createLinearGradient(sx - rad, 0, sx + rad, 0);
+      g.addColorStop(0.00, '#0C0D0B');
+      g.addColorStop(0.24, 'rgba(231, 212, 187, 0.34)'); // key-light specular flute
+      g.addColorStop(0.46, '#1B1C18');
+      g.addColorStop(0.80, '#121310');
+      g.addColorStop(1.00, 'rgba(182, 106, 124, 0.28)'); // warm plum bounce rim
+      ctx.fillStyle = g;
+      ctx.fillRect(sx - rad, yTop, rad * 2, yBot - yTop);
+
+      // 2. Crisp silhouette rails
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(sx - rad, yTop); ctx.lineTo(sx - rad, yBot);
+      ctx.moveTo(sx + rad, yTop); ctx.lineTo(sx + rad, yBot);
+      ctx.stroke();
+
+      // 3. Rotating 3D circumferential vernier ticks wrapping around front of cylinder!
+      var step = 22;
+      var startY = Math.floor(yTop / step) * step;
+      for (var y = startY; y <= yBot; y += step) {
+        if (y < yTop + 4 || y > yBot - 4) continue;
+        var rowIdx = Math.round(y / step);
+        var isMajor = (rowIdx % 5 === 0);
+
+        // Curved 3D elliptical collar line across front face
+        ctx.strokeStyle = isMajor ? 'rgba(231, 212, 187, 0.26)' : 'rgba(231, 212, 187, 0.11)';
+        ctx.lineWidth = isMajor ? 0.9 : 0.65;
+        ctx.beginPath();
+        ctx.ellipse(sx, y, rad, rad * 0.26, 0, 0, Math.PI);
+        ctx.stroke();
+
+        // Rotating knurled graduation pips wrapping around cylinder Y-axis
+        var pips = isMajor ? 8 : 4;
+        for (var p = 0; p < pips; p++) {
+          var th = (p / pips) * Math.PI * 2 + spin + rowIdx * 0.18;
+          var nz = Math.cos(th);
+          if (nz <= 0.05) continue;
+          var px = sx + Math.sin(th) * (rad - 0.8);
+          var py = y + nz * (rad * 0.24);
+          var tickH = isMajor ? 3.8 : 2.0;
+          ctx.strokeStyle = (isMajor && p === 0 && accentInk)
+            ? accentInk
+            : ('rgba(231, 212, 187, ' + (0.14 + nz * (isMajor ? 0.46 : 0.24)).toFixed(2) + ')');
+          ctx.lineWidth = isMajor ? 1.05 : 0.75;
+          ctx.beginPath();
+          ctx.moveTo(px, py - tickH * 0.5);
+          ctx.lineTo(px, py + tickH * 0.5);
+          ctx.stroke();
+        }
       }
+
       ctx.restore();
     }
 
-    function updateStackReadout() {
-      var readout = document.getElementById('hsSpecReadout');
-      var chips = document.querySelectorAll('#heroStackStage .hs-chip');
-      var activeIdx = HERO_STACK.chipIdx >= 0 ? HERO_STACK.chipIdx : HERO_STACK.hoverIdx;
-      chips.forEach(function(ch, i) { ch.classList.toggle('is-active', i === activeIdx); });
-      if (!readout) return;
-      if (activeIdx >= 0 && STACK_PLATES[activeIdx]) {
-        readout.textContent = STACK_PLATES[activeIdx].readout;
-        readout.setAttribute('data-plate', STACK_PLATES[activeIdx].key);
-      } else {
-        readout.removeAttribute('data-plate');
-        var t = HERO_STACK.stageT;
-        if (t < 0.35) readout.textContent = '01 DATA CORE · SCROLL TO TRAVEL';
-        else if (t < 1.5) readout.textContent = '02 ROTARY DIAL · SELECTED WORK';
-        else if (t < 2.5) readout.textContent = '03 SKILL GAUGE · TOOLKIT';
-        else readout.textContent = '04 DHAKA COMPASS · CONTACT';
+    function draw3DCollar(ctx, sx, cy, rad, h, ink, active) {
+      var cr = rad + (active ? 3.6 : 2.2);
+      var ch = h * 0.5;
+      ctx.save();
+      var g = ctx.createLinearGradient(sx - cr, 0, sx + cr, 0);
+      g.addColorStop(0.00, '#101211');
+      g.addColorStop(0.28, active ? ink : 'rgba(231, 212, 187, 0.45)');
+      g.addColorStop(0.55, '#22231D');
+      g.addColorStop(1.00, active ? ink : 'rgba(231, 212, 187, 0.20)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(sx - cr, cy - ch, cr * 2, h, 2.5);
+      ctx.fill();
+      ctx.strokeStyle = active ? ink : 'rgba(231, 212, 187, 0.42)';
+      ctx.lineWidth = active ? 1.15 : 0.8;
+      ctx.stroke();
+
+      // Top & bottom machined chamfer bevel lines
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.28)';
+      ctx.lineWidth = 0.65;
+      ctx.beginPath();
+      ctx.moveTo(sx - cr + 1.5, cy - ch + 2); ctx.lineTo(sx + cr - 1.5, cy - ch + 2);
+      ctx.moveTo(sx - cr + 1.5, cy + ch - 2); ctx.lineTo(sx + cr - 1.5, cy + ch - 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHeroHingedLeaves(ctx, sx, rad, wHero, foldP, W, H, mobile) {
+      var slot = document.getElementById('heroSpineSlot');
+      if (!slot) return;
+      var sr = slot.getBoundingClientRect();
+      if (sr.bottom < -20 || sr.top > H + 20) return;
+
+      var leafCount = 4;
+      var rowH = sr.height / leafCount;
+      var leafH = Math.max(36, rowH - 10);
+      // Leaf spans from the spine's collar right edge across the clean Hero bay
+      var hingeX = sx + rad + 1;
+      var targetRight = sr.right;
+      var maxLeafW = Math.max(160, targetRight - hingeX);
+      var anyHover = HERO_STACK.hoverIdx >= 0;
+
+      for (var k = 0; k < leafCount; k++) {
+        var meta = STACK_PLATES[k];
+        var cy = sr.top + (k + 0.5) * rowH;
+        var foc = HERO_STACK.leafFocus[k]; // 0 -> 1 smoothly on hover/focus
+
+        // True 3D Y-axis hinge angle (0 = flat facing viewer, PI/2 = folded edge-on into the spine!)
+        var baseAng = 0.16 + k * 0.085;
+        var hoverDelta = anyHover ? (foc > 0.05 ? -baseAng * foc : 0.34 * (1 - foc)) : 0;
+        var foldAng = foldP * 1.38;
+        var ang = Math.max(0.02, Math.min(1.52, baseAng + hoverDelta + foldAng));
+
+        var cosA = Math.cos(ang);
+        var sinA = Math.sin(ang);
+        if (cosA < 0.06) continue;
+
+        // Perspective foreshortening of outer edge (right side recedes in Z = maxLeafW * sinA)
+        var fov = 920;
+        var zFar = maxLeafW * sinA;
+        var kFar = fov / (fov + zFar);
+        var visW = maxLeafW * cosA * kFar;
+        var halfH0 = leafH * 0.5;
+        var halfH1 = halfH0 * kFar;
+        var cham = 5 * kFar;
+
+        // 1. Machined 3D hinge collar bolted directly onto the vertical spine
+        draw3DCollar(ctx, sx, cy, rad, Math.min(20, leafH * 0.44), meta.ink, foc > 0.25 || (!anyHover && k === 0));
+
+        // Tiny machined hinge pin bridge connecting collar to leaf
+        ctx.save();
+        ctx.globalAlpha = wHero * (anyHover && foc < 0.2 ? 0.42 : 0.96);
+        ctx.strokeStyle = foc > 0.25 ? meta.ink : 'rgba(231, 212, 187, 0.48)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(sx + rad + 1, cy - 5); ctx.lineTo(hingeX + 8, cy - 5);
+        ctx.moveTo(sx + rad + 1, cy + 5); ctx.lineTo(hingeX + 8, cy + 5);
+        ctx.stroke();
+
+        // 2. 3D Perspective trapezoidal chamfered data plate
+        var xL = hingeX + 6;
+        var xR = xL + Math.max(24, visW - 6);
+        var yTL = cy - halfH0, yBL = cy + halfH0;
+        var yTR = cy - halfH1, yBR = cy + halfH1;
+
+        var plateG = ctx.createLinearGradient(xL, cy, xR, cy);
+        plateG.addColorStop(0, foc > 0.25 ? meta.fill : 'rgba(24, 24, 20, 0.84)');
+        plateG.addColorStop(0.6, 'rgba(18, 19, 16, 0.78)');
+        plateG.addColorStop(1, 'rgba(14, 15, 13, 0.62)');
+
+        ctx.beginPath();
+        ctx.moveTo(xL, yTL);
+        ctx.lineTo(xR - cham, yTR);
+        ctx.lineTo(xR, yTR + cham);
+        ctx.lineTo(xR, yBR - cham);
+        ctx.lineTo(xR - cham, yBR);
+        ctx.lineTo(xL, yBL);
+        ctx.closePath();
+        ctx.fillStyle = plateG;
+        ctx.fill();
+
+        // Rim stroke (lights up in plate ink on hover)
+        ctx.strokeStyle = foc > 0.25 ? meta.ink : (k === 0 && !anyHover ? 'rgba(182, 106, 124, 0.56)' : 'rgba(231, 212, 187, 0.26)');
+        ctx.lineWidth = foc > 0.25 ? 1.3 : 0.9;
+        ctx.stroke();
+
+        // Thin 3D outer edge thickness visible as leaf swings in perspective
+        if (sinA > 0.14) {
+          var edgeW = Math.min(5, sinA * 5.5);
+          ctx.fillStyle = foc > 0.25 ? meta.ink : 'rgba(231, 212, 187, 0.22)';
+          ctx.fillRect(xR, yTR + cham, edgeW, Math.max(2, (yBR - cham) - (yTR + cham)));
+        }
+
+        // 3. Engraved plate content (foreshortened cleanly via horizontal scale!)
+        if (visW > 110) {
+          ctx.save();
+          // Clip cleanly inside the trapezoid
+          ctx.beginPath();
+          ctx.moveTo(xL + 1, yTL + 1);
+          ctx.lineTo(xR - cham, yTR + 1);
+          ctx.lineTo(xR - 1, yTR + cham);
+          ctx.lineTo(xR - 1, yBR - cham);
+          ctx.lineTo(xR - cham, yBR - 1);
+          ctx.lineTo(xL + 1, yBL - 1);
+          ctx.closePath();
+          ctx.clip();
+
+          var scaleX = Math.max(0.25, (xR - xL) / Math.max(180, maxLeafW - 6));
+          var contentW = Math.max(180, maxLeafW - 6);
+          ctx.translate(xL, cy);
+          ctx.scale(scaleX, 1);
+
+          // Left index pip + title
+          ctx.fillStyle = meta.ink;
+          ctx.fillRect(12, -4.5, 4.5, 4.5);
+
+          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = foc > 0.25 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.88)';
+          ctx.fillText(meta.code + ' ' + meta.name, 23, -1);
+
+          ctx.font = '600 7.2px "JetBrains Mono", monospace';
+          ctx.fillStyle = 'rgba(231, 212, 187, 0.46)';
+          ctx.fillText(meta.sub, 23, 10.5);
+
+          // Center micro orthographic data silhouette (real study shape!)
+          if (contentW > 260) {
+            var gx = Math.round(contentW * 0.48);
+            var gw = Math.min(116, Math.round(contentW * 0.26));
+            if (k === 0) {
+              // Transit 5-bar drop
+              var tv = [0.95, 0.93, 0.90, 0.72, 0.36];
+              var bw = Math.max(6, Math.floor((gw - 16) / 5));
+              for (var ti = 0; ti < 5; ti++) {
+                var bh = Math.round(tv[ti] * 20);
+                ctx.fillStyle = ti === 4 ? meta.ink : 'rgba(231, 212, 187, 0.22)';
+                ctx.fillRect(gx + ti * (bw + 3), 10 - bh, bw, bh);
+              }
+            } else if (k === 1) {
+              // ClimAlert August spire
+              var cv = [0.08, 0.10, 0.14, 0.22, 0.40, 0.72, 1.0, 0.72, 0.40, 0.20, 0.10, 0.08];
+              ctx.beginPath();
+              for (var ci = 0; ci < cv.length; ci++) {
+                var cxp = gx + (ci / (cv.length - 1)) * gw;
+                var cyp = 10 - cv[ci] * 21;
+                if (ci === 0) ctx.moveTo(cxp, cyp); else ctx.lineTo(cxp, cyp);
+              }
+              ctx.strokeStyle = meta.ink;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.fillStyle = meta.ink;
+              ctx.beginPath(); ctx.arc(gx + (6 / 11) * gw, 10 - 21, 2.2, 0, Math.PI * 2); ctx.fill();
+            } else if (k === 2) {
+              // Tourmate 3-step funnel
+              var fw = [gw, gw * 0.70, gw * 0.40];
+              for (var fi = 0; fi < 3; fi++) {
+                var fx = gx + (gw - fw[fi]) * 0.5;
+                ctx.fillStyle = fi === 2 ? meta.ink : 'rgba(231, 212, 187, 0.20)';
+                ctx.fillRect(fx, -10 + fi * 7.5, fw[fi], 4.5);
+              }
+            } else if (k === 3) {
+              // Airline 4 horizontal correlation bars
+              var av = [1.0, 0.78, 0.66, 0.34];
+              for (var ai = 0; ai < 4; ai++) {
+                ctx.fillStyle = ai === 0 ? meta.ink : 'rgba(160, 163, 133, 0.26)';
+                ctx.fillRect(gx, -10 + ai * 5.6, av[ai] * gw, 3.2);
+              }
+            }
+          }
+
+          // Right metric value
+          ctx.font = '700 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.fillStyle = meta.ink;
+          ctx.fillText(meta.metric, contentW - 14, 3);
+          ctx.textAlign = 'start';
+
+          ctx.restore();
+        }
+        ctx.restore();
       }
     }
 
-    function ptInPoly(x, y, poly) {
-      if (!poly || poly.length < 3) return false;
-      var inside = false;
-      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        var xi = poly[i][0], yi = poly[i][1];
-        var xj = poly[j][0], yj = poly[j][1];
-        var intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 1e-6) + xi);
-        if (intersect) inside = !inside;
+    function drawSelectedWorkAxle(ctx, sx, rad, wWork, spin) {
+      var drum = document.querySelector('#selected-work .sa-drum');
+      if (!drum) return;
+      var dr = drum.getBoundingClientRect();
+      var cy = dr.top + dr.height * 0.50;
+      var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
+      var projOrder = ['transit', 'climalert', 'tourmate', 'airline'];
+      var pIdx = Math.max(0, projOrder.indexOf(activeProjKey));
+      var meta = STACK_PLATES[pIdx] || STACK_PLATES[0];
+
+      ctx.save();
+      ctx.globalAlpha = wWork;
+
+      // 4 machined cam stops along the axle aligned to cylinder spacing
+      for (var k = 0; k < 4; k++) {
+        var offsetY = (k - pIdx) * 52;
+        var y = cy + offsetY;
+        if (Math.abs(offsetY) > 130) continue;
+        var isAct = (k === pIdx);
+        draw3DCollar(ctx, sx, y, rad, isAct ? 22 : 10, STACK_PLATES[k].ink, isAct);
       }
-      return inside;
+
+      // Active project horizontal machined index pointer extending right toward the cylinder index number
+      ctx.strokeStyle = meta.ink;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(sx + rad + 4, cy);
+      ctx.lineTo(sx + rad + 20, cy);
+      ctx.stroke();
+      ctx.fillStyle = meta.ink;
+      ctx.beginPath();
+      ctx.arc(sx + rad + 20, cy, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawAboutCalipers(ctx, sx, rad, wAbout) {
+      var rows = document.querySelectorAll('#about .tool-row');
+      if (!rows.length) return;
+      ctx.save();
+      ctx.globalAlpha = wAbout;
+      rows.forEach(function(row) {
+        var r = row.getBoundingClientRect();
+        var cy = r.top + r.height * 0.5;
+        if (cy < 70 || cy > window.innerHeight - 50) return;
+        var isAct = row.classList.contains('is-active');
+        draw3DCollar(ctx, sx, cy, rad, isAct ? 18 : 9, isAct ? '#B66A7C' : '#B0A083', isAct);
+        if (isAct) {
+          // Short machined caliper pointer left toward the active expertise percentage
+          ctx.strokeStyle = '#B66A7C';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(sx - rad - 4, cy);
+          ctx.lineTo(sx - rad - 18, cy);
+          ctx.stroke();
+          ctx.fillStyle = '#B66A7C';
+          ctx.beginPath();
+          ctx.arc(sx - rad - 18, cy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawContactIntersectionNode(ctx, sx, rad, wContact, phase) {
+      var firstRow = document.querySelector('.contact-right .contact-row-cell');
+      if (!firstRow) return;
+      var hy = firstRow.getBoundingClientRect().top;
+      if (hy < 70 || hy > window.innerHeight - 60) return;
+
+      ctx.save();
+      ctx.globalAlpha = wContact;
+
+      // 3D Machined Vernier Gimbal Ring clamped directly at the Horizon × Spine intersection!
+      var gR = 22;
+      var tilt = 0.28 + Math.sin(phase * 0.6) * 0.08;
+      var yaw = phase * 0.35;
+
+      // Outer brass/Almond gimbal ring
+      ctx.strokeStyle = 'rgba(231, 212, 187, 0.52)';
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.ellipse(sx, hy, gR, gR * Math.cos(tilt), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner rotating tilted Plum Wine calibration ring
+      ctx.strokeStyle = 'rgba(182, 106, 124, 0.72)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(sx, hy, gR * 0.68, gR * 0.68 * Math.abs(Math.sin(yaw * 0.5 + 0.6)), 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Collar + Plum Wine intersection jewel
+      draw3DCollar(ctx, sx, hy, rad, 14, '#B66A7C', true);
+      ctx.fillStyle = '#E7D4BB';
+      ctx.beginPath();
+      ctx.arc(sx, hy, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiny technical coordinate engraving cleanly tucked above-right of the intersection
+      ctx.font = '700 7.8px "JetBrains Mono", monospace';
+      ctx.fillStyle = 'rgba(231, 212, 187, 0.62)';
+      ctx.fillText('23.81°N · 90.41°E', sx + gR + 8, hy - 7);
+
+      ctx.restore();
     }
 
     function renderHeroStack(dt, isStatic) {
@@ -13672,32 +13772,27 @@
 
       var W = st.w, H = st.h;
       var mobile = W <= 1020;
-      var rawT = computeTravelStageT();
-      st.targetT = mobile ? 0 : rawT;
-      var activeIdx = st.chipIdx >= 0 ? st.chipIdx : st.hoverIdx;
+      var sy = window.scrollY || document.documentElement.scrollTop || 0;
+      st.targetT = computeSpineStageT();
 
+      var targetFold = Math.max(0, Math.min(1, sy / 240));
       if (isStatic) {
         st.stageT = st.targetT;
-        st.mx = 0; st.my = 0;
-        for (var p0 = 0; p0 < 4; p0++) st.pulls[p0] = (p0 === activeIdx) ? 1 : 0;
+        st.foldP = targetFold;
+        for (var i0 = 0; i0 < 4; i0++) st.leafFocus[i0] = (i0 === st.hoverIdx) ? 1 : 0;
       } else {
         st.phase += dt;
-        st.stageT += (st.targetT - st.stageT) * Math.min(1, dt * 9 + 0.08);
+        st.stageT += (st.targetT - st.stageT) * Math.min(1, dt * 10 + 0.1);
         if (Math.abs(st.targetT - st.stageT) < 0.001) st.stageT = st.targetT;
-        st.mx += (st.tmx - st.mx) * 0.08;
-        st.my += (st.tmy - st.my) * 0.08;
-        for (var p1 = 0; p1 < 4; p1++) {
-          var tp = (p1 === activeIdx) ? 1 : 0;
-          st.pulls[p1] += (tp - st.pulls[p1]) * Math.min(1, dt * 12 + 0.1);
+        st.foldP += (targetFold - st.foldP) * Math.min(1, dt * 12 + 0.12);
+        for (var i1 = 0; i1 < 4; i1++) {
+          var tf = (i1 === st.hoverIdx) ? 1 : 0;
+          st.leafFocus[i1] += (tf - st.leafFocus[i1]) * Math.min(1, dt * 14 + 0.12);
         }
       }
 
       ctx.clearRect(0, 0, W, H);
 
-      var anchors = computeStageAnchors(W, H);
-      if (mobile && !anchors[0].vis) return;
-
-      // Compute smooth section weights [w0, w1, w2, w3] from stageT in [0..3]
       var t = Math.max(0, Math.min(3, st.stageT));
       var seg = Math.min(2, Math.floor(t));
       var frac = smoothstep01(t - seg);
@@ -13705,418 +13800,88 @@
       w[seg] = 1 - frac;
       w[seg + 1] = frac;
 
-      // Natural depth-recede while crossing between sections + pocket visibility guard
-      var pocketVis = anchors[0].vis * w[0] + anchors[1].vis * w[1] + anchors[2].vis * w[2] + anchors[3].vis * w[3];
-      var transitBell = Math.sin(frac * Math.PI); // 0 when settled in a pocket, 1 at exact mid-transition
-      var depthAlpha = mobile ? 1 : Math.max(0, pocketVis * (1 - 0.66 * transitBell));
-      var depthScale = mobile ? 1 : (1 - 0.16 * transitBell);
-      if (depthAlpha < 0.02) {
-        updateStackReadout();
-        return;
-      }
-
-      // Target screen position & scale blended across live anchors
-      var tx = anchors[0].x * w[0] + anchors[1].x * w[1] + anchors[2].x * w[2] + anchors[3].x * w[3];
-      var ty = anchors[0].y * w[0] + anchors[1].y * w[1] + anchors[2].y * w[2] + anchors[3].y * w[3];
-      var tsc = (anchors[0].sc * w[0] + anchors[1].sc * w[1] + anchors[2].sc * w[2] + anchors[3].sc * w[3]) * depthScale;
-
-      if (!st.initPos || isStatic || w[0] > 0.96) {
-        st.cx = tx; st.cy = ty; st.sc = tsc;
-        st.initPos = true;
+      var xs = computeSpineDividerXs(W);
+      var targetX = xs[0] * w[0] + xs[1] * w[1] + xs[2] * w[2] + xs[3] * w[3];
+      if (!st.initX || isStatic || mobile) {
+        st.spineX = targetX;
+        st.initX = true;
       } else {
-        var follow = Math.min(1, dt * 11 + 0.12);
-        st.cx += (tx - st.cx) * follow;
-        st.cy += (ty - st.cy) * follow;
-        st.sc += (tsc - st.sc) * follow;
+        st.spineX += (targetX - st.spineX) * Math.min(1, dt * 11 + 0.14);
       }
 
-      var cx = st.cx, cy = st.cy, sc = st.sc;
-      ctx.save();
-      ctx.globalAlpha = depthAlpha;
-      var sy = window.scrollY || document.documentElement.scrollTop || 0;
-      var scrollSpin = sy * 0.0026;
-      var idleBreath = isStatic ? 0 : Math.sin(st.phase * 0.55) * 0.05;
+      var sx = st.spineX;
+      var rad = mobile ? 3.8 : 6.2;
+      var spin = sy * 0.011;
 
-      // Determine active Selected Work project index (0..3)
+      // Clip spine cleanly inside viewport AND bolt its ends onto the active section's structural horizontal beams!
+      var headerEl = document.querySelector('.site-header');
+      var yTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
+      var pbEl = document.getElementById('pressBar');
+      var yBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
+
+      if (!mobile) {
+        if (w[0] > 0.55) {
+          // Hero divider stops cleanly at the horizontal beam above the 4-column .hero-stats-row
+          var hGrid = document.querySelector('.hero-main-grid');
+          if (hGrid) {
+            var hgBot = Math.round(hGrid.getBoundingClientRect().bottom);
+            if (hgBot < yBot) yBot = Math.max(yTop, hgBot);
+          }
+        }
+        if (w[2] > 0.55) {
+          var abSec = document.getElementById('about');
+          if (abSec) {
+            var ar = abSec.getBoundingClientRect();
+            yTop = Math.max(yTop, Math.round(ar.top));
+            yBot = Math.min(yBot, Math.round(ar.bottom));
+          }
+        }
+        if (w[3] > 0.55) {
+          var ctSec = document.getElementById('contact');
+          if (ctSec) {
+            var cr = ctSec.getBoundingClientRect();
+            yTop = Math.max(yTop, Math.round(cr.top));
+          }
+        }
+      }
+      var footerEl = document.querySelector('.site-footer');
+      if (footerEl) {
+        var fTop = footerEl.getBoundingClientRect().top;
+        if (fTop < yBot) yBot = Math.max(yTop, Math.round(fTop));
+      }
+
+      // Gently ghost the shaft slightly while gliding horizontally between dividers
+      var transitBell = mobile ? 0 : Math.sin(frac * Math.PI);
+      var shaftAlpha = 1 - 0.62 * transitBell;
+
       var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
-      var projOrder = ['transit', 'climalert', 'tourmate', 'airline'];
-      var workIdx = Math.max(0, projOrder.indexOf(activeProjKey));
-      var workMeta = STACK_PLATES[workIdx] || STACK_PLATES[0];
+      var activeMeta = STACK_PLATES[Math.max(0, ['transit', 'climalert', 'tourmate', 'airline'].indexOf(activeProjKey))];
 
-      // Shared 3D perspective camera: flattens smoothly to orthographic in Contact (w[3])
-      var baseYaw = -0.56 + scrollSpin + st.mx * 0.20 + idleBreath;
-      var yaw = baseYaw * (1 - w[3]) + (st.mx * 0.14) * w[3];
-      var pitch = 0.52 * w[0] + 0.44 * w[1] + 0.56 * w[2] + 0.12 * w[3] - st.my * 0.10;
-      var cyA = Math.cos(yaw), syA = Math.sin(yaw);
-      var cxA = Math.cos(pitch), sxA = Math.sin(pitch);
-      var fov = 6.2;
+      // 1. Draw the rotating 3D cylindrical vernier spine right on the grid divider!
+      drawCylindricalShaft(ctx, sx, yTop, yBot, rad, spin, shaftAlpha, activeMeta ? activeMeta.ink : '#B66A7C');
 
-      function proj(x, y, z, localSc) {
-        var s = localSc || sc;
-        var x1 = x * cyA + z * syA;
-        var z1 = -x * syA + z * cyA;
-        var y2 = y * cxA - z1 * sxA;
-        var z2 = y * sxA + z1 * cxA;
-        var k = fov / (fov - z2);
-        return [cx + x1 * s * k, cy - y2 * s * k, z2, k];
-      }
-
-      function drawPoly(pts, fill, stroke, lw) {
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0], pts[0][1]);
-        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
-        ctx.closePath();
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
-      }
-
-      function drawBox3D(x0, y0, z0, bw, bh, bd, topC, frontC, sideC, strokeC, localSc) {
-        if (bh < 0.008) return;
-        var x1 = x0 + bw, y1 = y0 + bh, z1 = z0 + bd;
-        var b00 = proj(x0, y0, z0, localSc), b10 = proj(x1, y0, z0, localSc), b11 = proj(x1, y0, z1, localSc), b01 = proj(x0, y0, z1, localSc);
-        var t00 = proj(x0, y1, z0, localSc), t10 = proj(x1, y1, z0, localSc), t11 = proj(x1, y1, z1, localSc), t01 = proj(x0, y1, z1, localSc);
-        var faces = [
-          { pts: [b01, b11, t11, t01], fill: frontC },
-          { pts: [b10, b11, t11, t10], fill: sideC },
-          { pts: [b00, b01, t01, t00], fill: sideC },
-          { pts: [b00, b10, t10, t00], fill: frontC },
-          { pts: [t00, t10, t11, t01], fill: topC }
-        ];
-        faces.forEach(function(f) {
-          f.z = (f.pts[0][2] + f.pts[1][2] + f.pts[2][2] + f.pts[3][2]) * 0.25;
-        });
-        faces.sort(function(a, b) { return a.z - b.z; });
-        faces.slice(2).forEach(function(f) {
-          drawPoly(f.pts, f.fill, strokeC, 0.85);
-        });
-      }
-
-      // Subtle warm atmospheric bloom (no dark opaque blob that obscures grid lines)
-      var halo = ctx.createRadialGradient(cx, cy, sc * 0.12, cx, cy, sc * 1.9);
-      halo.addColorStop(0, 'rgba(72, 37, 47, 0.14)');
-      halo.addColorStop(0.55, 'rgba(176, 160, 131, 0.04)');
-      halo.addColorStop(1, 'rgba(16, 18, 17, 0)');
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, sc * 1.9, 0, Math.PI * 2);
-      ctx.fill();
-
-      // ===============================================================
-      // FORM 0: HERO — 4-PLATE MACHINED DATA CORE (w[0])
-      // ===============================================================
-      if (w[0] > 0.02) {
+      // Machined end-flange sockets where the shaft bolts into section top/bottom beams
+      if (!mobile && yBot > yTop + 40 && shaftAlpha > 0.45) {
         ctx.save();
-        ctx.globalAlpha = w[0];
-        var s0 = sc * (0.85 + 0.15 * w[0]);
-        var PW = 2.14, PD = 1.24, CHAM = 0.11, THICK = 0.055;
-        var hw = PW * 0.5, hd = PD * 0.5;
-        // Slight breath-open as it begins leaving Hero (or on mobile scroll)
-        var leaveP = mobile ? Math.min(1, sy / 220) : (1 - w[0]);
-        var gap = 0.25 + leaveP * 0.34;
-        var pins = [[-hw + 0.14, -hd + 0.14], [hw - 0.14, -hd + 0.14], [hw - 0.14, hd - 0.14], [-hw + 0.14, hd - 0.14]];
-
-        function coreCenter(idx) {
-          var pull = st.pulls[idx];
-          return { x: pull * 0.26, y: (1.5 - idx) * gap, z: pull * 0.20 };
-        }
-        function coreFootprint(x0, y0, z0) {
-          return [
-            [-hw + CHAM, -hd], [hw - CHAM, -hd], [hw, -hd + CHAM], [hw, hd - CHAM],
-            [hw - CHAM, hd], [-hw + CHAM, hd], [-hw, hd - CHAM], [-hw, -hd + CHAM]
-          ].map(function(p) { return proj(x0 + p[0], y0, z0 + p[1], s0); });
-        }
-        function drawCorePins(yBot, yTop, al) {
-          ctx.save();
-          ctx.strokeStyle = 'rgba(231, 212, 187, ' + al.toFixed(2) + ')';
-          ctx.lineWidth = 0.8;
-          ctx.setLineDash([2.5, 3]);
-          pins.forEach(function(pin) {
-            var a = proj(pin[0], yBot, pin[1], s0);
-            var b = proj(pin[0], yTop, pin[1], s0);
-            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-          });
-          ctx.restore();
-        }
-
-        for (var k = 3; k >= 0; k--) {
-          var meta = STACK_PLATES[k];
-          var c = coreCenter(k);
-          var pull = st.pulls[k];
-          var dimmed = (activeIdx >= 0 && activeIdx !== k);
-          if (k < 3) {
-            var prev = coreCenter(k + 1);
-            drawCorePins(prev.y, c.y - THICK, 0.24 + leaveP * 0.16);
-          }
-          ctx.save();
-          ctx.globalAlpha = w[0] * (dimmed ? 0.36 : 1);
-          var topPoly = coreFootprint(c.x, c.y, c.z);
-          var botPoly = coreFootprint(c.x, c.y - THICK, c.z);
-          if (w[0] > 0.6) st.hitPolys[k] = topPoly;
-
-          for (var e = 0; e < topPoly.length; e++) {
-            var ne = (e + 1) % topPoly.length;
-            var quad = [topPoly[e], topPoly[ne], botPoly[ne], botPoly[e]];
-            var cross = (quad[1][0] - quad[0][0]) * (quad[2][1] - quad[0][1]) - (quad[1][1] - quad[0][1]) * (quad[2][0] - quad[0][0]);
-            if (cross >= 0) drawPoly(quad, 'rgba(38, 37, 30, 0.92)', 'rgba(231, 212, 187, 0.18)', 0.65);
-          }
-          var deckG = ctx.createLinearGradient(topPoly[7][0], topPoly[7][1], topPoly[3][0], topPoly[3][1]);
-          deckG.addColorStop(0, pull > 0.2 ? 'rgba(34, 33, 27, 0.88)' : 'rgba(24, 24, 20, 0.82)');
-          deckG.addColorStop(1, 'rgba(15, 16, 14, 0.74)');
-          drawPoly(topPoly, deckG, pull > 0.2 ? meta.ink : (k === 0 ? 'rgba(231,212,187,0.56)' : 'rgba(231,212,187,0.34)'), pull > 0.2 ? 1.3 : 0.95);
-
-          pins.forEach(function(pin) {
-            var gp = proj(c.x + pin[0], c.y, c.z + pin[1], s0);
-            ctx.fillStyle = '#101211'; ctx.strokeStyle = 'rgba(231,212,187,0.42)'; ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.arc(gp[0], gp[1], 2.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          });
-
-          var relief = (k === 0) ? (0.36 + pull * 0.08) : (0.14 + leaveP * 0.24 + pull * 0.16);
-          if (k === 0) {
-            var tVals = [0.96, 0.94, 0.92, 0.76, 0.40];
-            for (var ti = 0; ti < 5; ti++) {
-              var isLow = (ti === 4);
-              drawBox3D(
-                c.x - 0.78 + ti * 0.34, c.y, c.z - 0.15, 0.20, tVals[ti] * relief, 0.30,
-                isLow ? '#C97B8D' : 'rgba(231,212,187,0.28)',
-                isLow ? '#8C4858' : 'rgba(42,41,34,0.88)',
-                isLow ? '#5E2D3A' : 'rgba(28,28,23,0.92)',
-                isLow ? '#E7D4BB' : 'rgba(231,212,187,0.50)', s0
-              );
-            }
-          } else if (k === 1) {
-            var cVals = [0.06, 0.08, 0.12, 0.18, 0.32, 0.62, 1.00, 0.74, 0.44, 0.22, 0.11, 0.06];
-            var ribPts = cVals.map(function(v, ci) { return proj(c.x - 0.84 + (ci / 11) * 1.68, c.y + v * relief, c.z, s0); });
-            ctx.beginPath(); ctx.moveTo(ribPts[0][0], ribPts[0][1]);
-            for (var cj = 1; cj < ribPts.length; cj++) ctx.lineTo(ribPts[cj][0], ribPts[cj][1]);
-            ctx.strokeStyle = meta.ink; ctx.lineWidth = 1.4; ctx.stroke();
-          } else if (k === 2) {
-            drawBox3D(c.x - 0.48, c.y, c.z - 0.24, 0.96, 0.26 * relief, 0.48, 'rgba(231,212,187,0.34)', 'rgba(54,52,44,0.84)', 'rgba(32,32,26,0.88)', '#E7D4BB', s0);
-          } else if (k === 3) {
-            drawBox3D(c.x - 0.72, c.y, c.z - 0.10, 1.44, 0.34 * relief, 0.14, '#B6B999', '#787B62', '#565A44', '#E7D4BB', s0);
-          }
-
-          if (w[0] > 0.55) {
-            var anchor = proj(c.x + hw, c.y, c.z, s0);
-            var labelX = Math.min(W - 80, anchor[0] + 24);
-            ctx.save();
-            ctx.globalAlpha = w[0] * (dimmed ? 0.3 : (k === 0 || pull > 0.2 ? 0.95 : 0.52));
-            ctx.strokeStyle = pull > 0.2 ? meta.ink : 'rgba(231,212,187,0.30)';
-            ctx.lineWidth = 0.8;
-            ctx.beginPath(); ctx.moveTo(anchor[0] + 2, anchor[1]); ctx.lineTo(labelX - 5, anchor[1]); ctx.stroke();
-            ctx.font = '700 9px "JetBrains Mono", monospace';
-            ctx.fillStyle = pull > 0.2 ? meta.ink : 'rgba(231,212,187,0.84)';
-            ctx.fillText(meta.code + ' ' + meta.metric, labelX, anchor[1] + 3);
-            ctx.restore();
-          }
-          ctx.restore();
-        }
+        ctx.globalAlpha = shaftAlpha;
+        if (yTop > 64) draw3DCollar(ctx, sx, yTop + 4, rad, 7, '#E7D4BB', false);
+        if (yBot < H - 40) draw3DCollar(ctx, sx, yBot - 4, rad, 7, '#E7D4BB', false);
         ctx.restore();
       }
 
-      // ===============================================================
-      // FORM 1: SELECTED WORK — 3D ROTARY SPECIMEN DIAL (w[1])
-      // ===============================================================
-      if (w[1] > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = w[1];
-        var s1 = sc * (0.86 + 0.14 * w[1]);
-        var R = 1.26, rIn = 0.52, dialH = 0.18;
-        var dialAngle = -workIdx * (Math.PI * 0.5) + (isStatic ? 0 : Math.sin(st.phase * 0.45) * 0.04);
-
-        // Build machined 3D cylinder rim (top & bottom rings)
-        var segs = 32;
-        var topR = [], botR = [];
-        for (var i = 0; i <= segs; i++) {
-          var th = (i / segs) * Math.PI * 2 + dialAngle;
-          topR.push(proj(Math.cos(th) * R, dialH * 0.5, Math.sin(th) * R, s1));
-          botR.push(proj(Math.cos(th) * R, -dialH * 0.5, Math.sin(th) * R, s1));
-        }
-        drawPoly(botR, 'rgba(18, 19, 16, 0.82)', 'rgba(231, 212, 187, 0.22)', 0.8);
-        drawPoly(topR, 'rgba(24, 24, 20, 0.84)', 'rgba(231, 212, 187, 0.46)', 1.05);
-
-        // 24 precision machined perimeter ticks + vertical knurling lines
-        for (var tk = 0; tk < 24; tk++) {
-          var tha = (tk / 24) * Math.PI * 2 + dialAngle;
-          var major = (tk % 6 === 0);
-          var pOut = proj(Math.cos(tha) * R, dialH * 0.5, Math.sin(tha) * R, s1);
-          var pIn = proj(Math.cos(tha) * (R - (major ? 0.22 : 0.11)), dialH * 0.5, Math.sin(tha) * (R - (major ? 0.22 : 0.11)), s1);
-          ctx.strokeStyle = major ? 'rgba(231,212,187,0.65)' : 'rgba(231,212,187,0.24)';
-          ctx.lineWidth = major ? 1.15 : 0.7;
-          ctx.beginPath(); ctx.moveTo(pOut[0], pOut[1]); ctx.lineTo(pIn[0], pIn[1]); ctx.stroke();
-        }
-
-        // 4 Quadrant arcs representing the 4 studies (active quadrant raised & lit in plate ink!)
-        for (var q = 0; q < 4; q++) {
-          var qMeta = STACK_PLATES[q];
-          var isAct = (q === workIdx);
-          var aStart = q * Math.PI * 0.5 + 0.14 + dialAngle;
-          var aEnd = (q + 1) * Math.PI * 0.5 - 0.14 + dialAngle;
-          var qY = dialH * 0.5 + (isAct ? 0.16 : 0.03);
-          ctx.beginPath();
-          for (var s = 0; s <= 12; s++) {
-            var ang = aStart + (aEnd - aStart) * (s / 12);
-            var qp = proj(Math.cos(ang) * 0.86, qY, Math.sin(ang) * 0.86, s1);
-            if (s === 0) ctx.moveTo(qp[0], qp[1]); else ctx.lineTo(qp[0], qp[1]);
-          }
-          ctx.strokeStyle = isAct ? qMeta.ink : 'rgba(231,212,187,0.26)';
-          ctx.lineWidth = isAct ? 3.2 : 1.1;
-          ctx.stroke();
-          if (isAct) {
-            var midAng = (aStart + aEnd) * 0.5;
-            var nd = proj(Math.cos(midAng) * 0.86, qY, Math.sin(midAng) * 0.86, s1);
-            var ctr = proj(0, dialH * 0.5, 0, s1);
-            ctx.strokeStyle = qMeta.ink; ctx.lineWidth = 1.1;
-            ctx.beginPath(); ctx.moveTo(ctr[0], ctr[1]); ctx.lineTo(nd[0], nd[1]); ctx.stroke();
-            ctx.fillStyle = qMeta.ink;
-            ctx.beginPath(); ctx.arc(nd[0], nd[1], 3.0, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-
-        // Center inner gimbal hub
-        var hub = [];
-        for (var hi = 0; hi <= 20; hi++) {
-          var hth = (hi / 20) * Math.PI * 2;
-          hub.push(proj(Math.cos(hth) * rIn, dialH * 0.5 + 0.04, Math.sin(hth) * rIn, s1));
-        }
-        drawPoly(hub, 'rgba(16, 18, 17, 0.88)', workMeta.ink, 1.1);
-
-        // Crisp floating micro-tag below dial
-        ctx.font = '700 8.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = workMeta.ink;
-        ctx.fillText('02 DIAL · ' + workMeta.code + ' ' + workMeta.name + ' · ' + workMeta.metric, cx, cy + s1 * 1.48);
-        ctx.textAlign = 'start';
-        ctx.restore();
+      // 2. Section-locked 3D hardware attachments
+      if (w[0] > 0.04) {
+        drawHeroHingedLeaves(ctx, sx, rad, w[0], st.foldP, W, H, mobile);
       }
-
-      // ===============================================================
-      // FORM 2: ABOUT / TOOLKIT — 5-RING 3D PRECISION SKILL GAUGE (w[2])
-      // ===============================================================
-      if (w[2] > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = w[2];
-        var s2 = sc * (0.86 + 0.14 * w[2]);
-        // Central vertical spindle axis
-        var spBot = proj(0, -0.92, 0, s2);
-        var spTop = proj(0, 0.92, 0, s2);
-        ctx.strokeStyle = 'rgba(231,212,187,0.34)';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(spBot[0], spBot[1]); ctx.lineTo(spTop[0], spTop[1]); ctx.stroke();
-
-        // Draw 5 coaxial 3D skill rings bottom-to-top (84% Python -> 95% Looker Studio)
-        for (var ri = SKILL_RINGS.length - 1; ri >= 0; ri--) {
-          var sk = SKILL_RINGS[ri];
-          var ry = (2 - ri) * 0.34;
-          var rRad = 1.18 - ri * 0.08;
-          // Faint full 360 track ring
-          ctx.beginPath();
-          for (var g = 0; g <= 36; g++) {
-            var ga = (g / 36) * Math.PI * 2;
-            var gp = proj(Math.cos(ga) * rRad, ry, Math.sin(ga) * rRad, s2);
-            if (g === 0) ctx.moveTo(gp[0], gp[1]); else ctx.lineTo(gp[0], gp[1]);
-          }
-          ctx.strokeStyle = 'rgba(231,212,187,0.16)';
-          ctx.lineWidth = 1;
-          ctx.stroke();
-
-          // Filled skill arc spanning exact expertise %
-          var span = sk.pct * Math.PI * 2;
-          var startA = -Math.PI * 0.5 + ri * 0.28;
-          ctx.beginPath();
-          var steps = 32;
-          for (var a = 0; a <= steps; a++) {
-            var aa = startA + span * (a / steps);
-            var ap = proj(Math.cos(aa) * rRad, ry, Math.sin(aa) * rRad, s2);
-            if (a === 0) ctx.moveTo(ap[0], ap[1]); else ctx.lineTo(ap[0], ap[1]);
-          }
-          ctx.strokeStyle = sk.ink;
-          ctx.lineWidth = (ri === 0) ? 2.8 : 1.7;
-          ctx.stroke();
-
-          // End-cap node
-          var endP = proj(Math.cos(startA + span) * rRad, ry, Math.sin(startA + span) * rRad, s2);
-          ctx.fillStyle = sk.ink;
-          ctx.beginPath(); ctx.arc(endP[0], endP[1], ri === 0 ? 2.8 : 2.0, 0, Math.PI * 2); ctx.fill();
-        }
-
-        ctx.font = '700 8.5px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(231, 212, 187, 0.82)';
-        ctx.fillText('03 GAUGE · 95% LOOKER · 5 TOOLS', cx, cy + s2 * 1.56);
-        ctx.textAlign = 'start';
-        ctx.restore();
+      if (!mobile && w[1] > 0.08) {
+        drawSelectedWorkAxle(ctx, sx, rad, w[1], spin);
       }
-
-      // ===============================================================
-      // FORM 3: CONTACT — ORTHOGRAPHIC DHAKA COMPASS (w[3])
-      // ===============================================================
-      if (w[3] > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = w[3];
-        var s3 = sc * (0.90 + 0.10 * w[3]);
-        var cR = 1.32;
-
-        // Outer & inner concentric orthographic rings (lying on X-Y plane, z = 0)
-        [cR, cR * 0.68, cR * 0.30].forEach(function(rad, idx) {
-          ctx.beginPath();
-          for (var i = 0; i <= 48; i++) {
-            var ang = (i / 48) * Math.PI * 2;
-            var pt = proj(Math.cos(ang) * rad, Math.sin(ang) * rad, 0, s3);
-            if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
-          }
-          ctx.strokeStyle = idx === 0 ? 'rgba(231,212,187,0.52)' : 'rgba(231,212,187,0.22)';
-          ctx.lineWidth = idx === 0 ? 1.1 : 0.75;
-          ctx.stroke();
-        });
-
-        // 36 degree bezel ticks
-        for (var d = 0; d < 36; d++) {
-          var da = (d / 36) * Math.PI * 2;
-          var card = (d % 9 === 0);
-          var p1 = proj(Math.cos(da) * cR, Math.sin(da) * cR, 0, s3);
-          var p2 = proj(Math.cos(da) * (cR - (card ? 0.24 : 0.10)), Math.sin(da) * (cR - (card ? 0.24 : 0.10)), 0, s3);
-          ctx.strokeStyle = card ? '#E7D4BB' : 'rgba(231,212,187,0.28)';
-          ctx.lineWidth = card ? 1.2 : 0.7;
-          ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke();
-        }
-
-        // Cardinal crosshairs
-        var nPt = proj(0, cR * 1.18, 0, s3);
-        var ePt = proj(cR * 1.18, 0, 0, s3);
-        ctx.font = '700 8px "JetBrains Mono", monospace';
-        ctx.fillStyle = 'rgba(231,212,187,0.68)';
-        ctx.textAlign = 'center';
-        ctx.fillText('N', nPt[0], nPt[1] + 2);
-        ctx.fillText('E', ePt[0] + 2, ePt[1] + 3);
-
-        // Dhaka bearing needle (23.81°N, 90.41°E) with gentle living sweep
-        var bear = 0.42 + (isStatic ? 0 : Math.sin(st.phase * 0.7) * 0.06);
-        var tip = proj(Math.cos(bear) * (cR * 0.88), Math.sin(bear) * (cR * 0.88), 0.08, s3);
-        var tail = proj(-Math.cos(bear) * (cR * 0.42), -Math.sin(bear) * (cR * 0.42), 0.02, s3);
-        var center = proj(0, 0, 0.05, s3);
-
-        ctx.strokeStyle = '#B66A7C';
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(tail[0], tail[1]); ctx.lineTo(tip[0], tip[1]); ctx.stroke();
-
-        ctx.fillStyle = '#B66A7C';
-        ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#E7D4BB';
-        ctx.beginPath(); ctx.arc(center[0], center[1], 2.4, 0, Math.PI * 2); ctx.fill();
-
-        ctx.font = '700 8.5px "JetBrains Mono", monospace';
-        ctx.fillStyle = '#D48A9B';
-        ctx.fillText('04 DHAKA · 23.81°N · 90.41°E', cx, cy + s3 * 1.62);
-        ctx.textAlign = 'start';
-        ctx.restore();
+      if (!mobile && w[2] > 0.08) {
+        drawAboutCalipers(ctx, sx, rad, w[2]);
       }
-
-      ctx.restore(); // end depthAlpha
-
-      // Soft feathered obstacle shield: guarantees the artifact NEVER paints over typography, buttons, or charts
-      applySoftObstacleShield(ctx, cx, cy, sc * 2.35, W, H);
-
-      updateStackReadout();
+      if (!mobile && w[3] > 0.08) {
+        drawContactIntersectionNode(ctx, sx, rad, w[3], st.phase);
+      }
     }
 
     var heroStackLastT = 0;
@@ -14130,13 +13895,12 @@
     }
 
     (function initHeroStack() {
-      var cv = document.getElementById('travelArtifactCanvas');
-      var stage = document.getElementById('heroStackStage');
-      var anchor = document.getElementById('heroArtifactAnchor');
+      var cv = document.getElementById('archSpineCanvas');
+      var slot = document.getElementById('heroSpineSlot');
       if (!cv) return;
       HERO_STACK.cv = cv;
 
-      function sizeTravelCanvas() {
+      function sizeSpineCanvas() {
         var w = window.innerWidth || 1280;
         var h = window.innerHeight || 800;
         var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -14149,61 +13913,39 @@
         renderHeroStack(0, prefersReducedMotion());
       }
 
-      sizeTravelCanvas();
+      sizeSpineCanvas();
 
       window.addEventListener('scroll', function() {
         if (prefersReducedMotion()) renderHeroStack(0, true);
       }, { passive: true });
 
-      window.addEventListener('pointermove', function(e) {
-        HERO_STACK.tmx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-        HERO_STACK.tmy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-        if (HERO_STACK.stageT < 0.45) {
-          var hit = -1;
-          for (var k = 0; k < 4; k++) {
-            if (ptInPoly(e.clientX, e.clientY, HERO_STACK.hitPolys[k])) { hit = k; break; }
-          }
-          HERO_STACK.hoverIdx = hit;
-          if (prefersReducedMotion()) renderHeroStack(0, true);
-        } else if (HERO_STACK.hoverIdx !== -1) {
-          HERO_STACK.hoverIdx = -1;
-        }
-      }, { passive: true });
-
-      if (anchor) {
-        anchor.addEventListener('click', function() {
-          var idx = HERO_STACK.hoverIdx >= 0 ? HERO_STACK.hoverIdx : 0;
-          if (typeof scrollToLedgerIndex === 'function') scrollToLedgerIndex(idx);
-        });
-      }
-
-      if (stage) {
-        var chips = stage.querySelectorAll('.hs-chip');
-        chips.forEach(function(ch) {
-          var idx = parseInt(ch.getAttribute('data-idx'), 10);
-          ch.addEventListener('pointerenter', function() {
-            HERO_STACK.chipIdx = idx;
+      if (slot) {
+        var hits = slot.querySelectorAll('.spine-leaf-hit');
+        hits.forEach(function(btn) {
+          var idx = parseInt(btn.getAttribute('data-idx'), 10);
+          btn.addEventListener('pointerenter', function() {
+            HERO_STACK.hoverIdx = idx;
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
-          ch.addEventListener('pointerleave', function() {
-            HERO_STACK.chipIdx = -1;
+          btn.addEventListener('pointerleave', function() {
+            HERO_STACK.hoverIdx = -1;
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
-          ch.addEventListener('focus', function() {
-            HERO_STACK.chipIdx = idx;
+          btn.addEventListener('focus', function() {
+            HERO_STACK.hoverIdx = idx;
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
-          ch.addEventListener('blur', function() {
-            HERO_STACK.chipIdx = -1;
+          btn.addEventListener('blur', function() {
+            HERO_STACK.hoverIdx = -1;
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
-          ch.addEventListener('click', function() {
+          btn.addEventListener('click', function() {
             if (!isNaN(idx) && typeof scrollToLedgerIndex === 'function') scrollToLedgerIndex(idx);
           });
         });
       }
 
-      window.addEventListener('resize', sizeTravelCanvas);
+      window.addEventListener('resize', sizeSpineCanvas);
       if (!prefersReducedMotion()) {
         HERO_STACK.raf = requestAnimationFrame(heroStackLoop);
       }
