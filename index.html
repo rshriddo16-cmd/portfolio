@@ -23,23 +23,9 @@
   <meta name="theme-color" content="#101211" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23B66A7C'/%3E%3Ctext x='34' y='52' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='30' fill='%23E7D4BB'%3ER%3C/text%3E%3C/svg%3E" />
-  <script>
-    (function() {
-      var l1 = document.createElement('link');
-      l1.rel = 'preconnect';
-      l1.href = ['https:', '', 'fonts.googleapis.com'].join('/');
-      document.head.appendChild(l1);
-      var l2 = document.createElement('link');
-      l2.rel = 'preconnect';
-      l2.href = ['https:', '', 'fonts.gstatic.com'].join('/');
-      l2.crossOrigin = 'anonymous';
-      document.head.appendChild(l2);
-      var l3 = document.createElement('link');
-      l3.rel = 'stylesheet';
-      l3.href = ['https:', '', 'fonts.googleapis.com', 'css2?family=Big+Shoulders+Display:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap'].join('/');
-      document.head.appendChild(l3);
-    })();
-  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --bg-ivory: #101211;
@@ -137,6 +123,60 @@
     :focus-visible {
       outline: 2.5px solid var(--coral) !important;
       outline-offset: 2px !important;
+    }
+    main[tabindex="-1"]:focus:not(:focus-visible),
+    section[tabindex="-1"]:focus:not(:focus-visible),
+    h1[tabindex="-1"]:focus:not(:focus-visible) {
+      outline: none !important;
+    }
+
+    /* Visually Hidden Utility (accessible to screen readers) */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* Typography Polish (v107): balanced headings, orphan-free body copy */
+    h2, h3,
+    .sa-plate-cap,
+    .story-project-title,
+    .contact-headline,
+    .modal-title,
+    .open-file-name {
+      text-wrap: balance;
+    }
+    .hero-bio-text,
+    .story-project-summary,
+    .about-col p,
+    .step-body,
+    .contact-left > p,
+    .modal-body p {
+      text-wrap: pretty;
+    }
+
+    /* Below-the-Fold Rendering Containment (v107) */
+    #about {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 740px;
+    }
+    #contact {
+      content-visibility: auto;
+      contain-intrinsic-size: auto none auto 520px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*),
+      ::view-transition-old(*),
+      ::view-transition-new(*) {
+        animation: none !important;
+      }
     }
 
     /* Skip to Content Link */
@@ -239,6 +279,7 @@
       justify-content: flex-end;
       overflow-x: auto;
       scrollbar-width: none;
+      scroll-target-group: auto;
     }
     .header-nav::-webkit-scrollbar {
       display: none;
@@ -266,7 +307,7 @@
       background-color: var(--bg-stone);
     }
 
-    .nav-link.active {
+    .nav-link:is(:target-current, .active) {
       background-color: var(--ink);
       color: var(--bg-ivory);
     }
@@ -276,7 +317,7 @@
       margin-right: 6px;
       font-weight: 700;
     }
-    .nav-link.active .nav-num {
+    .nav-link:is(:target-current, .active) .nav-num {
       color: var(--yellow);
     }
 
@@ -297,7 +338,7 @@
       color: #fff;
     }
 
-    /* Reading Progress Track */
+    /* Reading Progress Track (Compositor Scroll-Driven Animation, v107) */
     .reading-progress-track {
       width: 100%;
       height: 3px;
@@ -307,9 +348,22 @@
     }
     .reading-progress-bar {
       height: 100%;
-      width: 0%;
+      width: 100%;
       background: var(--coral);
-      transition: width 0.08s linear;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-reading-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .reading-progress-bar {
+          animation: grow-reading-progress auto linear;
+          animation-timeline: scroll(root block);
+        }
+      }
     }
 
     /* ARCHITECTURAL PAGE SHELL */
@@ -2391,19 +2445,73 @@
       gap: 12px;
     }
 
-    /* CASE STUDY & CV PREVIEW MODAL DRAWER */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(18, 18, 15, 0.82);
-      z-index: 5000;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
+    /* CASE STUDY & CV PREVIEW MODAL DRAWER (Native <dialog>, v107) */
+    dialog:modal {
+      overscroll-behavior: contain;
     }
-    .modal-backdrop.open {
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    dialog.modal-backdrop {
+      position: fixed;
+      margin: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      width: min(920px, calc(100vw - 48px));
+      max-width: none;
+      max-height: 88vh;
+      overflow: visible;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.26s;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.modal-backdrop {
+        transform: translateY(14px) scale(0.97);
+      }
+    }
+    dialog.modal-backdrop[open] {
       display: flex;
+      flex-direction: column;
+    }
+    dialog.modal-backdrop[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.modal-backdrop[open]:where(:not([data-closing])) {
+        transform: translateY(0) scale(1);
+        @starting-style {
+          transform: translateY(14px) scale(0.97);
+        }
+      }
+    }
+    dialog.modal-backdrop::backdrop {
+      background-color: rgba(18, 18, 15, 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 0.24s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    dialog.modal-backdrop[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(18, 18, 15, 0.82);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+      @starting-style {
+        background-color: rgba(18, 18, 15, 0);
+        -webkit-backdrop-filter: blur(0px);
+        backdrop-filter: blur(0px);
+      }
     }
 
     .modal-sheet {
@@ -2411,7 +2519,6 @@
       color: var(--ink);
       border: 2px solid var(--ink);
       box-shadow: 10px 10px 0 var(--coral);
-      max-width: 920px;
       width: 100%;
       max-height: 88vh;
       display: flex;
@@ -3213,8 +3320,9 @@
         align-items: flex-start;
         gap: 8px;
       }
-      .modal-backdrop {
-        padding: 12px;
+      dialog.modal-backdrop {
+        width: calc(100vw - 24px);
+        max-height: 92vh;
       }
       .modal-sheet {
         max-height: 92vh;
@@ -5731,11 +5839,8 @@
     }
 
     /* =================================================================
-       ARCHIVAL EXHIBITION OVERLAY WINDOW (v46)
+       ARCHIVAL EXHIBITION OVERLAY WINDOW (v46 -> Native <dialog> v107)
        ================================================================= */
-    body.work-overlay-open {
-      overflow: hidden;
-    }
     #selected-work:not(.has-open-file) .scrolly-workspace {
       display: none;
     }
@@ -5746,30 +5851,86 @@
       border-bottom: none;
     }
 
-    .work-overlay {
+    dialog.work-overlay {
+      --sheet-top-gap: 20px;
       position: fixed;
-      inset: 0;
-      z-index: 9600;
-      background: rgba(18, 18, 15, 0.72);
+      inset: var(--sheet-top-gap) 22px 0 22px;
+      width: calc(100vw - 44px);
+      height: calc(100vh - var(--sheet-top-gap));
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, transform, display, overlay;
+      transition-duration: 0.42s;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      transition-behavior: allow-discrete;
+    }
+    @supports (height: 100svh) {
+      dialog.work-overlay {
+        height: calc(100svh - var(--sheet-top-gap));
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.work-overlay {
+        transform: translateY(100%);
+      }
+    }
+    dialog.work-overlay[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog.work-overlay[open]:where(:not([data-closing])) {
+      opacity: 1;
+      @starting-style {
+        opacity: 0;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      dialog.work-overlay[open]:where(:not([data-closing])) {
+        transform: translateY(0);
+        @starting-style {
+          transform: translateY(100%);
+        }
+      }
+    }
+    dialog.work-overlay::backdrop {
+      background-color: rgba(18, 18, 15, 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+      transition-property: background-color, backdrop-filter, display, overlay;
+      transition-duration: 0.36s;
+      transition-timing-function: ease;
+      transition-behavior: allow-discrete;
+    }
+    dialog.work-overlay[open]:where(:not([data-closing]))::backdrop {
+      background-color: rgba(18, 18, 15, 0.72);
       -webkit-backdrop-filter: blur(4px);
       backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.36s ease;
+      @starting-style {
+        background-color: rgba(18, 18, 15, 0);
+        -webkit-backdrop-filter: blur(0px);
+        backdrop-filter: blur(0px);
+      }
     }
-    .work-overlay[hidden] {
-      display: none;
-    }
-    .work-overlay.is-open {
-      opacity: 1;
-      pointer-events: auto;
+    html.motion-off dialog.work-overlay,
+    html.motion-off dialog.modal-backdrop {
+      transform: none !important;
+      transition-duration: 0.08s !important;
     }
     .work-sheet {
       --sheet-bar-h: 62px;
       --sheet-top-gap: 20px;
       --sheet-body-h: calc(100vh - var(--sheet-top-gap) - var(--sheet-bar-h));
-      position: absolute;
-      inset: var(--sheet-top-gap) 22px 0 22px;
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
       background: var(--bg-ivory);
       border: 1.5px solid var(--ink);
       border-bottom: 0;
@@ -5778,16 +5939,11 @@
       flex-direction: column;
       overflow: hidden;
       box-shadow: 0 -24px 64px rgba(15, 15, 12, 0.45);
-      transform: translateY(100%);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @supports (height: 100svh) {
       .work-sheet {
         --sheet-body-h: calc(100svh - var(--sheet-top-gap) - var(--sheet-bar-h));
       }
-    }
-    .work-overlay.is-open .work-sheet {
-      transform: translateY(0);
     }
     .work-sheet-bar {
       flex-shrink: 0;
@@ -6058,10 +6214,15 @@
         gap: 4px 10px;
         margin-bottom: 8px;
       }
+      dialog.work-overlay {
+        --sheet-top-gap: 0px;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+      }
       .work-sheet {
         --sheet-top-gap: 0px;
         --sheet-bar-h: 92px;
-        inset: 0;
         border-left: 0;
         border-right: 0;
       }
@@ -6091,6 +6252,9 @@
         .sa-scroll-track {
           --sa-step-h: 34svh;
         }
+        dialog.work-overlay {
+          height: 100svh;
+        }
       }
     }
 
@@ -6100,10 +6264,14 @@
       .sa-sub,
       .sa-plate,
       .sa-plate-body,
-      .sa-open,
-      .work-overlay,
-      .work-sheet {
+      .sa-open {
         transition: none;
+      }
+      dialog.work-overlay,
+      dialog.work-overlay::backdrop,
+      dialog.modal-backdrop,
+      dialog.modal-backdrop::backdrop {
+        transition-duration: 0.1s;
       }
     }
       /* =================================================================
@@ -6494,18 +6662,18 @@
   <div class="paper-grain" aria-hidden="true"></div>
 
   <!-- TOP ARCHITECTURAL NAVIGATION BAR -->
-  <header class="site-header" role="banner">
+  <header class="site-header">
     <div class="header-grid">
       <a href="#hero" class="header-cell header-brand" aria-label="Reshad Hriddo Home">
-        <span class="brand-dot"></span>
+        <span class="brand-dot" aria-hidden="true"></span>
         <span>RESHAD HRIDDO</span>
       </a>
-      <div class="header-cell header-coords" aria-label="Location">
+      <div class="header-cell header-coords">
         <span>Dhaka, Bangladesh</span>
       </div>
-      <nav class="header-nav" aria-label="Primary Portfolio Navigation">
-        <a href="#hero" class="nav-link active" data-sec="hero"><span class="nav-num">01</span>INTRO</a>
-                <a href="#selected-work" class="nav-link" data-sec="selected-work"><span class="nav-num">02</span>SELECTED WORK</a>
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#hero" class="nav-link active" data-sec="hero" aria-current="true"><span class="nav-num">01</span>INTRO</a>
+        <a href="#selected-work" class="nav-link" data-sec="selected-work"><span class="nav-num">02</span>SELECTED WORK</a>
         <a href="#about" class="nav-link" data-sec="about"><span class="nav-num">03</span>TOOLKIT &amp; CV</a>
         <a href="#contact" class="nav-link" data-sec="contact"><span class="nav-num">04</span>CONTACT</a>
       </nav>
@@ -6583,12 +6751,12 @@
   <!-- v88: 3D WebGL2 statistical topography — Complex data to Clear horizon (initTopoStage) -->
   <canvas id="topoStage" class="topo-stage" aria-hidden="true"></canvas>
 
-  <main id="main-content" class="page-shell">
+  <main id="main-content" class="page-shell" tabindex="-1">
 
     <!-- =================================================================
          1. HERO — SWISS EDITORIAL ASYMMETRIC GRID
          ================================================================= -->
-    <section id="hero" class="hero-section" aria-labelledby="hero-title">
+    <section id="hero" class="hero-section" aria-labelledby="hero-title" tabindex="-1">
       <div class="hero-clean-shell">
         <div class="hero-main-grid">
           <div class="hero-identity-col">
@@ -6669,7 +6837,7 @@
     <!-- =================================================================
          3 & 4. SELECTED WORK & INTERACTIVE EXPLORATION
          ================================================================= -->
-    <section id="selected-work" class="work-section" aria-labelledby="work-heading">
+    <section id="selected-work" class="work-section" aria-labelledby="work-heading" tabindex="-1">
 
       <!-- Kinetic Letterpress Cylinder + Tipped-in Specimen Plate -->
       <div class="sa-scroll-track" id="saScrollTrack">
@@ -6772,13 +6940,13 @@
         </div>
       </div>
 
-      <!-- OPEN EXHIBITION WINDOW: the chosen project's story and interactive dashboard glide up here -->
-      <div class="work-overlay" id="workOverlay" role="dialog" aria-modal="true" aria-labelledby="openFileName" hidden onclick="if (event.target === this) foldProjectFile()">
+      <!-- OPEN EXHIBITION WINDOW: native modal <dialog> (v107) -->
+      <dialog class="work-overlay" id="workOverlay" closedby="any" aria-labelledby="openFileName">
         <div class="work-sheet" id="workSheet" data-plate="transit">
           <header class="work-sheet-bar" id="openFileBar">
             <div class="work-sheet-title-wrap">
               <span class="work-sheet-plate" id="openFilePlate">Plate 01</span>
-              <span class="open-file-name" id="openFileName"></span>
+              <h1 class="open-file-name" id="openFileName" tabindex="-1"></h1>
             </div>
             <div class="work-sheet-actions">
               <nav class="work-sheet-switcher" aria-label="Switch project plate">
@@ -6787,7 +6955,7 @@
                 <button type="button" class="work-sheet-dot" data-proj="tourmate" onclick="openProjectFile('tourmate')"><span class="ws-dot-num">03</span><span>Tourmate</span></button>
                 <button type="button" class="work-sheet-dot" data-proj="airline" onclick="openProjectFile('airline')"><span class="ws-dot-num">04</span><span>Airline</span></button>
               </nav>
-              <button type="button" class="work-sheet-close" id="workSheetClose" onclick="foldProjectFile()" aria-label="Close project window">
+              <button type="button" class="work-sheet-close" id="workSheetClose" autofocus onclick="foldProjectFile()" aria-label="Close project window">
                 <span aria-hidden="true">×</span>
               </button>
             </div>
@@ -7636,13 +7804,14 @@
       </div>
           </div>
         </div>
-      </div>
+      </dialog>
     </section>
 
     <!-- =================================================================
          5. ABOUT, SKILLS, AND EDUCATION
          ================================================================= -->
-    <section id="about" class="about-section" aria-labelledby="about-heading">
+    <section id="about" class="about-section" aria-labelledby="about-heading" tabindex="-1">
+      <h2 id="about-heading" class="visually-hidden">About, Core Expertise, and Education</h2>
 
       <div class="about-three-col">
         <!-- Column 1: About Me -->
@@ -7765,7 +7934,7 @@
     <!-- =================================================================
          6. CONTACT
          ================================================================= -->
-    <section id="contact" class="contact-section" aria-labelledby="contact-heading">
+    <section id="contact" class="contact-section" aria-labelledby="contact-heading" tabindex="-1">
 
       <div class="contact-grid">
         <div class="contact-left">
@@ -7841,25 +8010,25 @@
     </section>
 
     <!-- FOOTER -->
-    <footer class="site-footer" role="contentinfo">
+    <footer class="site-footer">
       <div>© 2026 RESHAD HRIDDO</div>
       <a class="footer-li-link" href="https://www.linkedin.com/in/reshadhriddo" target="_blank" rel="noopener noreferrer">LINKEDIN / IN / RESHADHRIDDO ↗</a>
       <div>DHAKA, BANGLADESH</div>
     </footer>
   </main>
 
-  <!-- CASE STUDY & CV MODAL SHEET -->
-  <div class="modal-backdrop" id="portfolioModal" role="dialog" aria-modal="true" aria-labelledby="modalSheetTitle" onclick="handleBackdropClick(event)">
+  <!-- CASE STUDY & CV MODAL SHEET (Native <dialog>, v107) -->
+  <dialog class="modal-backdrop" id="portfolioModal" closedby="any" aria-labelledby="modalSheetTitle">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title" id="modalSheetTitle">PROJECT CASE STUDY</div>
-        <button type="button" class="modal-close-btn" onclick="closePortfolioModal()">CLOSE [ESC] ✕</button>
+        <h1 class="modal-title" id="modalSheetTitle" tabindex="-1">PROJECT CASE STUDY</h1>
+        <button type="button" class="modal-close-btn" autofocus onclick="closePortfolioModal()">CLOSE [ESC] ✕</button>
       </div>
       <div class="modal-body" id="modalSheetBody">
         <!-- Populated dynamically via JS -->
       </div>
     </div>
-  </div>
+  </dialog>
 
   <!-- TOAST NOTIFICATION -->
   <div class="toast-msg" id="toastMsg" role="status" aria-live="polite">COPIED TO CLIPBOARD</div>
@@ -8034,6 +8203,68 @@
       if (sc) sc.scrollTo({ top: 0, behavior: (instant || prefersReducedMotion()) ? 'instant' : 'smooth' });
     }
 
+    var _supportsDisplayTransition;
+    function canTransitionDisplay() {
+      if (_supportsDisplayTransition !== undefined) return _supportsDisplayTransition;
+      if (!window.CSS || !CSS.supports || !CSS.supports('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+      }
+      var probe = document.createElement('div');
+      probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+      document.body.appendChild(probe);
+      getComputedStyle(probe).display;
+      probe.style.display = 'none';
+      _supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+      probe.remove();
+      return _supportsDisplayTransition;
+    }
+
+    function supportsTopLayerExit() {
+      return !!(window.CSS && CSS.supports && CSS.supports('overlay', 'auto') && canTransitionDisplay());
+    }
+
+    function closeTopLayer(dialog) {
+      if (!dialog || !dialog.open) return;
+      if (prefersReducedMotion() || supportsTopLayerExit()) {
+        dialog.removeAttribute('data-closing');
+        dialog.close();
+        return;
+      }
+      if (dialog.hasAttribute('data-closing')) return;
+      dialog.setAttribute('data-closing', '');
+      var animations = dialog.getAnimations ? dialog.getAnimations({ subtree: true }) : [];
+      var finishClose = function() {
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+        if (dialog.open) dialog.close();
+      };
+      if (animations.length > 0 && window.Promise) {
+        Promise.race([
+          Promise.allSettled ? Promise.allSettled(animations.map(function(a) { return a.finished; })) : Promise.all(animations.map(function(a) { return a.finished.catch(function() {}); })),
+          new Promise(function(r) { setTimeout(r, 600); })
+        ]).then(finishClose);
+      } else {
+        setTimeout(finishClose, 380);
+      }
+    }
+
+    function cleanupWorkOverlayState() {
+      var section = document.getElementById('selected-work');
+      OPEN_PROJECT = null;
+      document.body.classList.remove('work-overlay-open');
+      if (section) section.classList.remove('has-open-file');
+      document.querySelectorAll('.project-story-block').forEach(function(b) { b.classList.remove('is-open-file'); });
+      document.querySelectorAll('.chart-cover').forEach(function(cv) {
+        cv.classList.remove('is-open');
+        cv.setAttribute('aria-expanded', 'false');
+      });
+      document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
+        dot.classList.remove('is-active');
+        dot.removeAttribute('aria-current');
+      });
+      if (history.replaceState) history.replaceState(null, '', '#selected-work');
+    }
+
     function openProjectFile(proj, opts) {
       opts = opts || {};
       var section = document.getElementById('selected-work');
@@ -8043,57 +8274,72 @@
       var bar = document.getElementById('openFileBar');
       if (!section || !overlay || !sc || !ws || !bar) return;
 
-      clearTimeout(WORK_OVERLAY_HIDE_TIMER);
-      var wasOpen = overlay.classList.contains('is-open') && !overlay.hidden;
+      overlay.removeAttribute('data-closing');
+      var wasOpen = !!overlay.open;
       if (OPEN_PROJECT === proj && wasOpen) {
         if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
         return;
       }
 
-      ensureStepWheels();
-      OPEN_PROJECT = proj;
-      section.classList.add('has-open-file');
-      document.body.classList.add('work-overlay-open');
+      function applyProjectDOM() {
+        ensureStepWheels();
+        OPEN_PROJECT = proj;
+        section.classList.add('has-open-file');
+        document.body.classList.add('work-overlay-open');
 
-      document.querySelectorAll('.project-story-block').forEach(function(b) {
-        b.classList.toggle('is-open-file', b.getAttribute('data-project') === proj);
-      });
-      document.querySelectorAll('.chart-cover').forEach(function(cv) {
-        var on = cv.getAttribute('data-proj') === proj;
-        cv.classList.toggle('is-open', on);
-        cv.setAttribute('aria-expanded', on ? 'true' : 'false');
-      });
-      document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
-        dot.classList.toggle('is-active', dot.getAttribute('data-proj') === proj);
-      });
+        document.querySelectorAll('.project-story-block').forEach(function(b) {
+          b.classList.toggle('is-open-file', b.getAttribute('data-project') === proj);
+        });
+        document.querySelectorAll('.chart-cover').forEach(function(cv) {
+          var on = cv.getAttribute('data-proj') === proj;
+          cv.classList.toggle('is-open', on);
+          cv.setAttribute('aria-expanded', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
+          var active = dot.getAttribute('data-proj') === proj;
+          dot.classList.toggle('is-active', active);
+          if (active) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
 
-      var plateIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(proj) : 0;
-      var plateEl = document.getElementById('openFilePlate');
-      if (plateEl) plateEl.textContent = 'Plate 0' + ((plateIdx >= 0 ? plateIdx : 0) + 1);
-      var sheetEl = document.getElementById('workSheet');
-      if (sheetEl) sheetEl.setAttribute('data-plate', proj);
-      var nameEl = document.getElementById('openFileName');
-      if (nameEl) nameEl.textContent = PROJECT_FILE_NAMES[proj] || '';
+        var plateIdx = typeof LEDGER_ORDER !== 'undefined' ? LEDGER_ORDER.indexOf(proj) : 0;
+        var plateEl = document.getElementById('openFilePlate');
+        if (plateEl) plateEl.textContent = 'Plate 0' + ((plateIdx >= 0 ? plateIdx : 0) + 1);
+        var sheetEl = document.getElementById('workSheet');
+        if (sheetEl) sheetEl.setAttribute('data-plate', proj);
+        var nameEl = document.getElementById('openFileName');
+        if (nameEl) nameEl.textContent = PROJECT_FILE_NAMES[proj] || '';
 
-      if (typeof previewLedgerProject === 'function') previewLedgerProject(proj, true);
+        if (typeof previewLedgerProject === 'function') previewLedgerProject(proj, true);
 
-      overlay.hidden = false;
-      sc.scrollTop = 0;
-      if (!wasOpen) {
-        void overlay.offsetWidth;
-        overlay.classList.add('is-open');
+        if (!overlay.open) {
+          overlay.showModal();
+        }
+        sc.scrollTop = 0;
+
+        LAST_SYNCED_PROJ = proj;
+        LAST_SYNCED_STEP = 1;
+        SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
+        placeWorkbenchForProject(proj);
+        triggerStoryStep(proj, 1, false);
+        if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
+
+        layoutStepWheel();
+        if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
+        if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
       }
 
-      LAST_SYNCED_PROJ = proj;
-      LAST_SYNCED_STEP = 1;
-      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
-      placeWorkbenchForProject(proj);
-      triggerStoryStep(proj, 1, false);
-      if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
-
-      layoutStepWheel();
-      if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
-      if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
+      if (wasOpen && typeof canMorphCharts === 'function' && canMorphCharts()) {
+        var vt = document.startViewTransition(applyProjectDOM);
+        if (vt && vt.finished) {
+          vt.finished.finally(function() {
+            var nameEl = document.getElementById('openFileName');
+            if (nameEl) nameEl.focus({ preventScroll: true });
+          });
+        }
+      } else {
+        applyProjectDOM();
+      }
 
       setTimeout(function() {
         layoutStepWheel();
@@ -8108,31 +8354,9 @@
     }
 
     function foldProjectFile() {
-      var section = document.getElementById('selected-work');
       var overlay = document.getElementById('workOverlay');
-      if (!section || !overlay || !OPEN_PROJECT) return;
-      var closing = OPEN_PROJECT;
-      function finish() {
-        OPEN_PROJECT = null;
-        overlay.hidden = true;
-        document.body.classList.remove('work-overlay-open');
-        section.classList.remove('has-open-file');
-        document.querySelectorAll('.project-story-block').forEach(function(b) { b.classList.remove('is-open-file'); });
-        document.querySelectorAll('.chart-cover').forEach(function(cv) {
-          cv.classList.remove('is-open');
-          cv.setAttribute('aria-expanded', 'false');
-        });
-        document.querySelectorAll('.work-sheet-dot').forEach(function(dot) {
-          dot.classList.remove('is-active');
-        });
-        if (history.replaceState) history.replaceState(null, '', '#selected-work');
-        var cover = document.getElementById('cover-' + closing);
-        if (cover) cover.focus({ preventScroll: true });
-      }
-      clearTimeout(WORK_OVERLAY_HIDE_TIMER);
-      overlay.classList.remove('is-open');
-      if (prefersReducedMotion()) { finish(); return; }
-      WORK_OVERLAY_HIDE_TIMER = setTimeout(finish, 460);
+      if (!overlay || !overlay.open) return;
+      closeTopLayer(overlay);
     }
 
     // =================================================================
@@ -10138,7 +10362,7 @@
       // text may be one string or a list of lines; the second line is the comparison (brick)
       var lines = typeof text === 'string' ? [text] : text;
       var NS = 'http://www.w3.org/2000/svg';
-      while (txt.firstChild) txt.removeChild(txt.firstChild);
+      txt.replaceChildren();
       var top = Math.max(11, y - 9.5 * (lines.length - 1));
       txt.setAttribute('x', x.toFixed(1));
       txt.setAttribute('y', top.toFixed(1));
@@ -12688,7 +12912,9 @@
       if (!modal || !body) return;
       title.textContent = 'CASE STUDY & DATA SPECIFICATION // ' + projKey.toUpperCase();
       body.innerHTML = CASE_STUDIES_HTML[projKey] ? CASE_STUDIES_HTML[projKey]() : '';
-      modal.classList.add('open');
+      body.scrollTop = 0;
+      modal.removeAttribute('data-closing');
+      if (!modal.open) modal.showModal();
     }
 
     function openCVPreviewModal() {
@@ -12700,7 +12926,7 @@
       body.innerHTML = (
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border-bottom:var(--grid-line);padding-bottom:16px;">' +
           '<div>' +
-            '<h4 style="font-family:var(--font-display);font-size:2.5rem;text-transform:uppercase;line-height:0.95;">RESHAD HRIDDO</h4>' +
+            '<h2 style="font-family:var(--font-display);font-size:2.5rem;text-transform:uppercase;line-height:0.95;">RESHAD HRIDDO</h2>' +
             '<div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--coral-dark);margin-top:4px;">BBA Student Majoring in Business Analytics • Aftabnagar, Dhaka, Bangladesh</div>' +
           '</div>' +
           '<button type="button" class="btn-sm-brut primary" onclick="downloadSuppliedCV()">DOWNLOAD CV (PDF • 245 KB) ↓</button>' +
@@ -12709,7 +12935,7 @@
           'BBA student majoring in Business Analytics at AIUB specializing in data storytelling, statistical analysis, and interactive web dashboard development. Experienced in modeling urban transit systems, analyzing cross-platform audience metrics, and translating complex datasets into clear visual insights.' +
         '</p>' +
         '<table class="cs-table">' +
-          '<thead><tr><th>Section</th><th>Qualification / Project</th><th>Timeline &amp; Details</th></tr></thead>' +
+          '<thead><tr><th scope="col">Section</th><th scope="col">Qualification / Project</th><th scope="col">Timeline &amp; Details</th></tr></thead>' +
           '<tbody>' +
             '<tr><td><strong>Project 01</strong></td><td>Multimodal Cashless Public Transit</td><td>2026–2027, Fall • Capstone Project (MRT-6, Buses, Water Taxis, CNGs, Rickshaws)</td></tr>' +
             '<tr><td><strong>Project 02</strong></td><td>ClimAlert: Public Health Surveillance Dashboard</td><td>2025–2026, Spring • Analytics in Healthcare &amp; Medical Industries (4-Page Looker Studio)</td></tr>' +
@@ -12721,30 +12947,78 @@
           '</tbody>' +
         '</table>'
       );
-      modal.classList.add('open');
+      body.scrollTop = 0;
+      modal.removeAttribute('data-closing');
+      if (!modal.open) modal.showModal();
     }
 
     function closePortfolioModal() {
       var modal = document.getElementById('portfolioModal');
-      if (modal) modal.classList.remove('open');
+      if (modal && modal.open) closeTopLayer(modal);
     }
 
-    function handleBackdropClick(e) {
-      if (e.target && e.target.id === 'portfolioModal') {
-        closePortfolioModal();
+    // Native <dialog> lifecycle: exit animation fallback, Safari closedby fallback, and clean state reset (v107)
+    (function initNativeDialogs() {
+      var dialogs = [
+        document.getElementById('workOverlay'),
+        document.getElementById('portfolioModal')
+      ].filter(Boolean);
+
+      dialogs.forEach(function(dialog) {
+        dialog.addEventListener('cancel', function(e) {
+          if (!prefersReducedMotion() && !supportsTopLayerExit()) {
+            e.preventDefault();
+            closeTopLayer(dialog);
+          }
+        });
+        dialog.addEventListener('close', function() {
+          dialog.removeAttribute('data-closing');
+          dialog.returnValue = '';
+          if (dialog.id === 'workOverlay') {
+            cleanupWorkOverlayState();
+          }
+        });
+      });
+
+      // Fallback for browsers without <dialog closedby="any"> (e.g., Safari)
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        var outsideRect = function(e, dialog) {
+          var r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        dialogs.forEach(function(dialog) {
+          if (dialog.getAttribute('closedby') !== 'any') return;
+          var pressedOutside = false;
+          dialog.addEventListener('pointerdown', function(e) {
+            pressedOutside = outsideRect(e, dialog);
+          });
+          dialog.addEventListener('pointerup', function(e) {
+            if (pressedOutside && outsideRect(e, dialog)) {
+              closeTopLayer(dialog);
+            }
+            pressedOutside = false;
+          });
+        });
       }
-    }
+    })();
 
+    // Delegated keyboard activation (Enter on keydown, Space on keyup) for non-native [role="button"] controls (v107)
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        var modal = document.getElementById('portfolioModal');
-        if (modal && modal.classList.contains('open')) {
-          closePortfolioModal();
-          return;
-        }
-        if (typeof OPEN_PROJECT !== 'undefined' && OPEN_PROJECT) {
-          foldProjectFile();
-        }
+      if (e.isComposing || e.keyCode === 229) return;
+      var el = e.target && e.target.closest ? e.target.closest('[role="button"][tabindex="0"]') : null;
+      if (!el || el.tagName === 'BUTTON' || el.tagName === 'A' || el.tagName === 'INPUT') return;
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        el.click();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('keyup', function(e) {
+      var el = e.target && e.target.closest ? e.target.closest('[role="button"][tabindex="0"]') : null;
+      if (!el || el.tagName === 'BUTTON' || el.tagName === 'A' || el.tagName === 'INPUT') return;
+      if (e.key === ' ') {
+        el.click();
       }
     });
 
@@ -13352,44 +13626,101 @@
     })();
 
     // =================================================================
-    // READING PROGRESS BAR & ACTIVE NAV HIGHLIGHT
+    // READING PROGRESS BAR, NATIVE CSS SCROLLSPY & HEADER VISIBILITY (v107)
     // =================================================================
+    var ACTIVE_SCROLL_SEC = 'hero';
+    var SUPPORTS_SCROLL_TIMELINE = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()'));
+    var SUPPORTS_SCROLL_TARGET_GROUP = !!(window.CSS && CSS.supports && CSS.supports('scroll-target-group', 'auto'));
+
+    function initNavigationObservers() {
+      var navLinks = document.querySelectorAll('.header-nav .nav-link');
+      var sectionIds = ['hero', 'selected-work', 'about', 'contact'];
+      var sections = sectionIds.map(function(id) { return document.getElementById(id); }).filter(Boolean);
+
+      function applyFallbackNav(secId) {
+        ACTIVE_SCROLL_SEC = secId;
+        if (!SUPPORTS_SCROLL_TARGET_GROUP) {
+          navLinks.forEach(function(link) {
+            var isAct = link.getAttribute('data-sec') === secId;
+            link.classList.toggle('active', isAct);
+            link.setAttribute('aria-current', isAct ? 'true' : 'false');
+          });
+        }
+        if (typeof updatePressBar === 'function') {
+          var st = window.scrollY || document.documentElement.scrollTop;
+          var dh = document.documentElement.scrollHeight - window.innerHeight;
+          updatePressBar(secId, dh > 0 ? Math.min(1, Math.max(0, st / dh)) : 0);
+        }
+      }
+
+      if (SUPPORTS_SCROLL_TARGET_GROUP) {
+        // Let native :target-current drive visual styling; mirror aria-current for screen readers
+        navLinks.forEach(function(link) { link.classList.remove('active'); });
+        var syncAriaCurrent = function() {
+          var currentLink = document.querySelector('.header-nav .nav-link:target-current');
+          if (currentLink) {
+            var sec = currentLink.getAttribute('data-sec');
+            if (sec) {
+              ACTIVE_SCROLL_SEC = sec;
+              if (typeof updatePressBar === 'function') {
+                var st = window.scrollY || document.documentElement.scrollTop;
+                var dh = document.documentElement.scrollHeight - window.innerHeight;
+                updatePressBar(sec, dh > 0 ? Math.min(1, Math.max(0, st / dh)) : 0);
+              }
+            }
+          }
+          navLinks.forEach(function(link) {
+            link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
+          });
+        };
+        syncAriaCurrent();
+        document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+      }
+
+      if ('IntersectionObserver' in window) {
+        // Track current section for press-bar (and fallback nav highlight in Safari/Firefox)
+        var secObserver = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting && entry.target && entry.target.id) {
+              applyFallbackNav(entry.target.id);
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
+        sections.forEach(function(sec) { secObserver.observe(sec); });
+
+        // Reveal fixed header once #hero leaves the top 80px band
+        var siteHeader = document.querySelector('.site-header');
+        var heroEl = document.getElementById('hero');
+        if (siteHeader && heroEl) {
+          var heroObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              siteHeader.classList.toggle('is-visible', !entry.isIntersecting);
+            });
+          }, { rootMargin: '-80px 0px 0px 0px', threshold: 0 });
+          heroObserver.observe(heroEl);
+        }
+      }
+    }
+
     function updateScrollProgress() {
       var scrollTop = window.scrollY || document.documentElement.scrollTop;
       var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      var bar = document.getElementById('readingProgressBar');
-      if (bar) bar.style.width = pct.toFixed(1) + '%';
+      var ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
 
-      // Show fixed header only after scrolling past the hero section
-      var siteHeader = document.querySelector('.site-header');
-      var heroEl = document.getElementById('hero');
-      if (siteHeader && heroEl) {
-        var heroBottom = heroEl.getBoundingClientRect().bottom;
-        siteHeader.classList.toggle('is-visible', heroBottom <= 80);
+      // Fallback GPU scaleX update only when native CSS scroll-driven animation isn't active
+      if (!SUPPORTS_SCROLL_TIMELINE || prefersReducedMotion()) {
+        var bar = document.getElementById('readingProgressBar');
+        if (bar) bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
       }
 
       if (typeof syncLedgerCylinderOnScroll === 'function') syncLedgerCylinderOnScroll();
 
-      var sections = ['hero', 'selected-work', 'about', 'contact'];
-      var currentSec = 'hero';
-      sections.forEach(function(secId) {
-        var el = document.getElementById(secId);
-        if (el) {
-          var rect = el.getBoundingClientRect();
-          if (rect.top <= 160) {
-            currentSec = secId;
-          }
-        }
-      });
-
-      if (docHeight > 0 && scrollTop >= docHeight - 4) currentSec = sections[sections.length - 1];
-
-      var navLinks = document.querySelectorAll('.header-nav .nav-link');
-      navLinks.forEach(function(link) {
-        link.classList.toggle('active', link.getAttribute('data-sec') === currentSec);
-      });
-      if (typeof updatePressBar === 'function') updatePressBar(currentSec, docHeight > 0 ? scrollTop / docHeight : 0);
+      var sec = (docHeight > 0 && scrollTop >= docHeight - 4) ? 'contact' : ACTIVE_SCROLL_SEC;
+      if (SUPPORTS_SCROLL_TARGET_GROUP) {
+        var tc = document.querySelector('.header-nav .nav-link:target-current');
+        if (tc && tc.getAttribute('data-sec')) sec = tc.getAttribute('data-sec');
+      }
+      if (typeof updatePressBar === 'function') updatePressBar(sec, ratio);
     }
 
     window.addEventListener('scroll', updateScrollProgress, { passive: true });
@@ -13502,6 +13833,7 @@
       renderAirlineDashboard();
       initScrollRevealChoreography();
       initScrollyObserver();
+      initNavigationObservers();
       updateScrollProgress();
       initTopoStage();
     });
