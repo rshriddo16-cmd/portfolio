@@ -14323,6 +14323,11 @@
       document.getElementById('skillDetailTitle').textContent = d.title;
       document.getElementById('skillDetailDesc').textContent = d.desc;
       document.getElementById('skillDetailProjects').textContent = d.projects;
+      if (typeof HERO_STACK !== 'undefined' && HERO_STACK) {
+        HERO_STACK.activeSkill = key;
+        HERO_STACK.orbitPulse = 1.0;
+        HERO_STACK.orbitPulseU = 0.0;
+      }
     }
 
     // =================================================================
@@ -14567,7 +14572,19 @@
       projBlend: 0,
       inkRGB: [182, 106, 124],
       toolPulse: 0, toolHoverIdx: -1,
+      activeSkill: 'bi', toolHoverKey: null,
+      orbitRoll: -0.41, orbitPitch: 0.42,
+      orbitPulse: 0, orbitPulseU: 0,
       workRest: 0, workOpacity: 1
+    };
+
+    // v131 (A+C): Skill-reactive planetary orbit inclinations & plate inks around Dhaka Earth
+    var SKILL_ORBITS = {
+      bi:  { roll: -0.41, pitch: 0.42, rgb: [182, 106, 124] }, // 23.5° Tropic · Plum Wine
+      odm: { roll:  0.34, pitch: 0.48, rgb: [194, 130, 140] }, // Steep ascending · Rose Wine
+      ai:  { roll: -0.16, pitch: 0.34, rgb: [231, 212, 187] }, // Equatorial sweep · Almond
+      py:  { roll:  0.46, pitch: 0.40, rgb: [176, 160, 131] }, // High-latitude · Sandalwood
+      xls: { roll: -0.52, pitch: 0.46, rgb: [160, 163, 133] }  // Diagonal meridian · Green Velvet
     };
 
     var STACK_PLATES = [
@@ -14643,6 +14660,7 @@
         if (stageT > 0.15) {
           pushEl('#selected-work .sa-drum', 16, 12, 0.84);
           pushEl('#selected-work .sa-plate', 20, 18, 0.90);
+          pushEl('#about .dhaka-globe-caption', 12, 8, 0.86);
           pushEl('#about .tool-sheet', 16, 14, 0.88);
           pushEl('#about .tool-detail', 16, 14, 0.90);
           pushEl('#about .edu-timeline', 14, 12, 0.86);
@@ -14813,7 +14831,11 @@
         st.mx = 0; st.my = 0;
         st.projBlend = pIdx;
         st.toolPulse = 0;
-        st.inkRGB = targetMeta.rgb.slice();
+        st.orbitPulse = 0;
+        var skStatic = SKILL_ORBITS[st.activeSkill] || SKILL_ORBITS.bi;
+        st.orbitRoll = skStatic.roll;
+        st.orbitPitch = skStatic.pitch;
+        st.inkRGB = (st.stageT > 1.55 && st.stageT < 2.65) ? skStatic.rgb.slice() : targetMeta.rgb.slice();
         for (var i0 = 0; i0 < 4; i0++) st.crestFocus[i0] = (i0 === st.hoverIdx) ? 1 : 0;
       } else {
         st.phase += dt;
@@ -14831,7 +14853,20 @@
         st.mx += (st.tmx - st.mx) * 0.08;
         st.my += (st.tmy - st.my) * 0.08;
 
-        var trgb = (st.stageT < 0.55 && st.hoverIdx >= 0) ? STACK_PLATES[st.hoverIdx].rgb : (st.stageT > 1.6 ? [182, 106, 124] : targetMeta.rgb);
+        var skKey = (st.toolHoverKey && SKILL_ORBITS[st.toolHoverKey]) ? st.toolHoverKey : st.activeSkill;
+        var skOrb = SKILL_ORBITS[skKey] || SKILL_ORBITS.bi;
+        st.orbitRoll += (skOrb.roll - st.orbitRoll) * Math.min(1, dt * 5.5 + 0.06);
+        st.orbitPitch += (skOrb.pitch - st.orbitPitch) * Math.min(1, dt * 5.5 + 0.06);
+        if (st.orbitPulse > 0.004) {
+          st.orbitPulseU = (st.orbitPulseU + dt * 1.15) % 1.0;
+          st.orbitPulse *= Math.exp(-dt * 1.65);
+        } else {
+          st.orbitPulse = 0;
+        }
+
+        var trgb = (st.stageT < 0.55 && st.hoverIdx >= 0)
+          ? STACK_PLATES[st.hoverIdx].rgb
+          : ((st.stageT > 1.55 && st.stageT < 2.65) ? skOrb.rgb : (st.stageT >= 2.65 ? [182, 106, 124] : targetMeta.rgb));
         for (var ci = 0; ci < 3; ci++) st.inkRGB[ci] += (trgb[ci] - st.inkRGB[ci]) * Math.min(1, dt * 6 + 0.06);
 
         var tPulseTarget = st.toolHoverIdx >= 0 ? 1 : 0;
@@ -14853,12 +14888,12 @@
       var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
 
-      var yClipTop, yClipBot, bay, gx, gy, cHy, cDivX;
+      var yClipTop, yClipBot, bay, gx, gy, gR, hasGlobe, cHy, cDivX;
       if (inMorph && window.PRESS_3D.bayCache) {
         yClipTop = 0;
         yClipBot = H;
         bay = window.PRESS_3D.bayCache;
-        gx = W * 0.16; gy = H * 0.62; cHy = H * 0.42; cDivX = W * 0.575;
+        gx = W * 0.16; gy = H * 0.62; gR = 130; hasGlobe = false; cHy = H * 0.42; cDivX = W * 0.575;
       } else {
         // Safe viewport band strictly between sticky header and bottom press bar
         var headerEl = document.querySelector('.site-header');
@@ -14874,8 +14909,10 @@
 
         var globeEl = document.getElementById('dhakaGlobeCanvas');
         var glR = globeEl ? globeEl.getBoundingClientRect() : null;
+        hasGlobe = !!(glR && glR.width > 60 && glR.bottom > yClipTop && glR.top < yClipBot);
         gx = (glR && glR.width > 60) ? (glR.left + glR.width * 0.5) : W * 0.16;
         gy = (glR && glR.height > 60) ? (glR.top + glR.height * 0.5) : H * 0.62;
+        gR = (glR && glR.width > 60) ? Math.min(glR.width * 0.41, glR.height * 0.435) : (mobile ? 95 : 132);
 
         var cRow = document.querySelector('.contact-right .contact-row-cell');
         var cLeftEl = document.querySelector('#contact .contact-left');
@@ -14928,11 +14965,12 @@
       var cx0 = W * 0.5;
       var cy0 = H * 0.5;
 
-      // Ease out the camera orbit so the ribbon tip can meet the SVG in screen space.
+      // Ease out global camera orbit in Work (sightline lock) and About (true Earth-centered 3D sphere occlusion)
       // v130 (A): Gentle spatial 3D perspective orbit during the datum-to-3D ribbon lift, settling smoothly to 0
       var introOrb = inMorph ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
-      var camY = st.mx * 0.16 * (1 - w[1]) - introOrb * 0.30;
-      var camX = -st.my * 0.11 * (1 - w[1]) + introOrb * 0.24;
+      var camScale = (1 - w[1]) * (1 - w[2]);
+      var camY = st.mx * 0.16 * camScale - introOrb * 0.30;
+      var camX = -st.my * 0.11 * camScale + introOrb * 0.24;
       var cCY = Math.cos(camY), sCY = Math.sin(camY);
       var cCX = Math.cos(camX), sCX = Math.sin(camX);
 
@@ -14945,6 +14983,20 @@
         var k = fov / Math.max(240, fov - z2);
         return { sx: cx0 + x1 * k, sy: cy0 + y2 * k, wx: x1, wy: y2, wz: z2, k: k };
       }
+
+      // v131 (A+C): Live Earth orientation & skill-reactive planetary ring parameters for Stage 2
+      var gState = (typeof SCULPT !== 'undefined' && SCULPT.globe) ? SCULPT.globe : null;
+      var gUserLon = gState ? ((gState.userLon || 0) * Math.PI / 180) : 0;
+      var gUserLat = gState ? ((gState.userLat || 0) * Math.PI / 180) : 0;
+      var gMx = gState ? (gState.mx || 0) : 0;
+      var gMy = gState ? (gState.my || 0) : 0;
+      // Tightly framed around the Earth's real radius (zero overlap with Toolkit text or Dhaka caption); expands smoothly when slingshotting on scroll
+      var orbRad = gR * (mobile ? 1.22 : 1.27) * (1 + (w[2] < 0.99 ? transitBell * 0.22 : 0));
+      var orbPitch = st.orbitPitch + gUserLat * 0.55 - gMy * 0.16 + Math.sin(ph * 0.34) * 0.035;
+      var orbRoll = st.orbitRoll + gMx * 0.14;
+      var cOP = Math.cos(orbPitch), sOP = Math.sin(orbPitch);
+      var cOR = Math.cos(orbRoll), sOR = Math.sin(orbRoll);
+      var orbSpin = -ph * 0.42 - gUserLon * 0.65 - sp * 0.32;
 
       // Compute spine curve points, local tangent & twist at each sample u in [0..1]
       var spinePts = new Array(N + 1);
@@ -14993,15 +15045,18 @@
         var tw1 = u * Math.PI * 2.5 + sp * 0.80 + ph * 0.35 + dsY * 0.85;
         var hw1 = 23 * taper * (1 - dock * 0.92);
 
-        // --- Stage 2 (About / Toolkit): Sweeping 3D orbital crescent cradling Dhaka Globe cleanly ---
-        var orbAng = -0.52 + u * Math.PI * 1.42 + ph * 0.18 + st.mx * 0.14;
-        var orbRx = mobile ? W * 0.42 : Math.min(W * 0.25, 340);
-        var orbRy = mobile ? H * 0.19 : H * 0.24;
-        var x2 = (mobile ? W * 0.5 : gx + W * 0.03) + Math.cos(orbAng) * orbRx;
-        var y2 = (mobile ? H * 0.52 : gy - H * 0.02) + Math.sin(orbAng) * orbRy;
-        var z2 = Math.sin(orbAng * 1.5 + ph * 0.4) * 125;
-        var tw2 = u * Math.PI * 2.1 + ph * 0.42 + sp * 0.45 + st.toolPulse * Math.sin(u * Math.PI * 4 - ph * 4) * 0.45;
-        var hw2 = (mobile ? 18 : 32) * taper;
+        // --- Stage 2 (About / Toolkit): True 3D Saturn-style planetary orbit around Dhaka Earth (v131 A+C) ---
+        var oTh = orbSpin + u * Math.PI * 1.94;
+        var olx = Math.cos(oTh) * orbRad;
+        var oly = Math.sin(oTh * 2.0 + ph * 1.1) * (gR * 0.042);
+        var olz = Math.sin(oTh) * orbRad;
+        var oyP = oly * cOP - olz * sOP;
+        var ozP = oly * sOP + olz * cOP;
+        var x2 = gx + (olx * cOR - oyP * sOR);
+        var y2 = gy + (olx * sOR + oyP * cOR);
+        var z2 = ozP;
+        var tw2 = oTh + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
+        var hw2 = (mobile ? 10.5 : 15.5) * taper;
 
         // --- Stage 3 (Contact): Resolves into ONE razor-sharp luminous 3D horizon blade! ---
         var x3 = W * (0.04 + u * 0.92);
@@ -15112,10 +15167,36 @@
         }
       }
 
+      // v131 (A): True 3D front/back Earth sphere occlusion — back quads (z < earthZ) get cleanly masked behind the globe before front quads draw!
+      var earthCenterP = (hasGlobe && w[2] > 0.06) ? proj3(gx, gy, 0) : null;
+      var earthMasked = false;
+      function applyEarthOcclusion() {
+        if (earthMasked || !earthCenterP || w[2] <= 0.06) return;
+        earthMasked = true;
+        var occA = smoothstep01((w[2] - 0.06) / 0.24);
+        if (occA < 0.01) return;
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalAlpha = occA;
+        var eg = ctx.createRadialGradient(gx, gy, Math.max(1, gR - 2.0), gx, gy, gR + 0.8);
+        eg.addColorStop(0, 'rgba(0,0,0,1)');
+        eg.addColorStop(0.82, 'rgba(0,0,0,1)');
+        eg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = eg;
+        ctx.beginPath();
+        ctx.arc(gx, gy, gR + 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.globalAlpha = meshAlpha;
+      }
+
       // Render back-to-front 3D lit facets!
       ctx.globalAlpha = meshAlpha;
       for (var k = 0; k < quads.length; k++) {
         var q = quads[k];
+        if (!earthMasked && earthCenterP && q.z >= earthCenterP.wz) {
+          applyEarthOcclusion();
+        }
         var a = q.p00, b = q.p10, c = q.p11, d = q.p01;
 
         // World-space surface normal
@@ -15145,17 +15226,26 @@
         } else if (w[0] > 0.1 && st.hoverIdx >= 0) {
           var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
           pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
-        } else if (st.toolPulse > 0.05) {
-          pulseBoost = st.toolPulse * (0.20 + 0.25 * Math.max(0, Math.sin(q.u * Math.PI * 5 - ph * 5)));
+        } else if (w[2] > 0.12 && (st.orbitPulse > 0.02 || st.toolPulse > 0.05)) {
+          var duP = Math.abs(q.u - st.orbitPulseU);
+          if (duP > 0.5) duP = 1 - duP;
+          var ringWave = st.orbitPulse > 0.02 ? Math.exp(-(duP / 0.11) * (duP / 0.11)) * st.orbitPulse * 0.85 : 0;
+          var hovWave = st.toolPulse > 0.05 ? st.toolPulse * (0.16 + 0.22 * Math.max(0, Math.sin(q.u * Math.PI * 5 - ph * 5))) : 0;
+          pulseBoost = Math.min(1.0, ringWave + hovWave);
         }
 
+        // Subtle atmospheric limb shadow as the planetary ring curves behind the far side of the Earth
+        var limbShade = (earthCenterP && q.z < earthCenterP.wz)
+          ? (1 - w[2] * 0.34 * smoothstep01((earthCenterP.wz - q.z) / Math.max(40, gR * 0.85)))
+          : 1;
+
         // Velvet-carbon front vs deep Plum-obsidian back face shading!
-        var baseR = front ? (22 + diff1 * 56 + diff2 * (ir * 0.30) + spec * 150 + pulseBoost * ir * 0.45)
-                          : (24 + diff1 * 20 + diff2 * (ir * 0.42) + spec * 75  + pulseBoost * ir * 0.40);
-        var baseG = front ? (22 + diff1 * 48 + diff2 * (ig * 0.26) + spec * 136 + pulseBoost * ig * 0.40)
-                          : (17 + diff1 * 14 + diff2 * (ig * 0.26) + spec * 52  + pulseBoost * ig * 0.30);
-        var baseB = front ? (19 + diff1 * 38 + diff2 * (ib * 0.28) + spec * 116 + pulseBoost * ib * 0.42)
-                          : (20 + diff1 * 15 + diff2 * (ib * 0.34) + spec * 60  + pulseBoost * ib * 0.38);
+        var baseR = (front ? (22 + diff1 * 56 + diff2 * (ir * 0.30) + spec * 150 + pulseBoost * ir * 0.45)
+                           : (24 + diff1 * 20 + diff2 * (ir * 0.42) + spec * 75  + pulseBoost * ir * 0.40)) * limbShade;
+        var baseG = (front ? (22 + diff1 * 48 + diff2 * (ig * 0.26) + spec * 136 + pulseBoost * ig * 0.40)
+                           : (17 + diff1 * 14 + diff2 * (ig * 0.26) + spec * 52  + pulseBoost * ig * 0.30)) * limbShade;
+        var baseB = (front ? (19 + diff1 * 38 + diff2 * (ib * 0.28) + spec * 116 + pulseBoost * ib * 0.42)
+                           : (20 + diff1 * 15 + diff2 * (ib * 0.34) + spec * 60  + pulseBoost * ib * 0.38)) * limbShade;
 
         var rC = Math.min(246, Math.round(baseR));
         var gC = Math.min(235, Math.round(baseG));
@@ -15201,6 +15291,7 @@
         }
       }
 
+      if (!earthMasked && earthCenterP) applyEarthOcclusion();
       ctx.globalAlpha = 1;
 
       // Contact Stage 3: Sculpted slowly-rotating 3D faceted diamond prism right on the horizon × divider!
@@ -15371,10 +15462,11 @@
       // Bind About tool rows so hovering sends a warm Plum Wine resonance wave down the 3D ribbon!
       var toolRows = document.querySelectorAll('#about .tool-row');
       toolRows.forEach(function(row, idx) {
-        row.addEventListener('pointerenter', function() { HERO_STACK.toolHoverIdx = idx; });
-        row.addEventListener('pointerleave', function() { HERO_STACK.toolHoverIdx = -1; });
-        row.addEventListener('focus', function() { HERO_STACK.toolHoverIdx = idx; });
-        row.addEventListener('blur', function() { HERO_STACK.toolHoverIdx = -1; });
+        var rKey = (row.id || '').replace('skillBtn-', '') || null;
+        row.addEventListener('pointerenter', function() { HERO_STACK.toolHoverIdx = idx; HERO_STACK.toolHoverKey = rKey; });
+        row.addEventListener('pointerleave', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
+        row.addEventListener('focus', function() { HERO_STACK.toolHoverIdx = idx; HERO_STACK.toolHoverKey = rKey; });
+        row.addEventListener('blur', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
       });
 
       window.addEventListener('resize', sizeRibbonCanvas);
