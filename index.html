@@ -1579,57 +1579,8 @@
       transition: width 0.12s linear;
     }
 
-    #wbActiveWorkTitle,
     #wbActiveStepBadge {
       transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Workbench Top Instrument Control Bar */
-    .wb-topbar {
-      background: #0F0F0C;
-      border-bottom: 1.5px solid var(--panel-border);
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .wb-project-tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .wb-proj-tab {
-      background: var(--panel-sub);
-      color: var(--ivory-muted);
-      border: 1px solid var(--panel-border);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .wb-proj-tab:hover {
-      color: #fff;
-      border-color: var(--taupe);
-    }
-    .wb-proj-tab.active {
-      background: var(--coral);
-      color: #fff;
-      border-color: var(--coral);
-    }
-
-    .wb-mode-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     .wb-explore-btn {
@@ -1992,72 +1943,6 @@
       font-weight: 700;
       text-transform: uppercase;
       font-size: 0.68rem;
-    }
-
-    /* Interactive 12-Month Chart Grid for ClimAlert */
-    .month-chart-stage {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 6px;
-      align-items: end;
-      height: 175px;
-      padding: 16px 8px 6px;
-      background: #12120F;
-      border-radius: 16px;
-      border: 1px solid var(--panel-border);
-    }
-
-    .month-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      height: 100%;
-      gap: 6px;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .month-bar-wrap {
-      width: 100%;
-      height: 125px;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 2px;
-    }
-
-    .m-bar-cases {
-      width: 65%;
-      background: var(--coral);
-      border-radius: 999px 999px 4px 4px;
-      transition: height 0.35s ease, background-color 0.15s ease;
-      min-height: 6px;
-    }
-
-    .m-bar-rain {
-      width: 28%;
-      background: var(--yellow);
-      opacity: 0.75;
-      border-radius: 999px 999px 2px 2px;
-      transition: height 0.35s ease;
-      min-height: 4px;
-    }
-
-    .month-col:hover .m-bar-cases,
-    .month-col.active-month .m-bar-cases {
-      background: #F3E9DB;
-    }
-
-    .month-lbl {
-      font-family: var(--font-mono);
-      font-size: 0.62rem;
-      color: var(--ivory-muted);
-      font-weight: 600;
-    }
-    .month-col.active-month .month-lbl {
-      color: var(--yellow);
-      font-weight: 700;
     }
 
     /* Interactive Sliders for Simulators */
@@ -2619,13 +2504,6 @@
       flex-shrink: 0;
     }
 
-    .wb-topbar {
-      padding: 9px 18px !important;
-      gap: 8px !important;
-      flex-shrink: 0;
-    }
-
-    .wb-proj-tab,
     .wb-explore-btn,
     .wb-reset-btn {
       padding: 5px 12px !important;
@@ -2776,16 +2654,6 @@
       line-height: 1.3;
     }
 
-    .month-chart-stage {
-      height: 165px !important;
-      padding: 14px 10px 6px !important;
-      border-radius: 14px !important;
-    }
-
-    .month-bar-wrap {
-      height: 120px !important;
-    }
-
     .sim-slider-grid {
       gap: 10px !important;
     }
@@ -2930,12 +2798,6 @@
       to {
         transform: scaleY(1);
       }
-    }
-
-    .m-bar-cases,
-    .m-bar-rain {
-      transform-origin: bottom center;
-      animation: monthBarRise 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
     /* Smooth Hero Scroll-Away Parallax Vars */
@@ -3233,25 +3095,6 @@
         font-size: 0.66rem !important;
         gap: 6px;
       }
-      .wb-topbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px !important;
-        padding: 12px 14px !important;
-      }
-      .wb-project-tabs {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-      }
-      .wb-proj-tab {
-        padding: 8px 6px !important;
-        font-size: 0.66rem !important;
-        text-align: center;
-      }
-      .wb-mode-controls {
-        justify-content: flex-end;
-      }
       .wb-stage-body {
         padding: 14px !important;
       }
@@ -3270,11 +3113,6 @@
       .viz-panel {
         padding: 14px;
         border-radius: 14px;
-      }
-      .month-chart-stage {
-        gap: 3px;
-        height: 150px;
-        padding: 12px 6px 6px;
       }
       .viz-panel table {
         display: block;
@@ -3433,7 +3271,6 @@
     }
 
     /* Story mode: hide the controls, keep the chart */
-    #stickyWorkbench.story-mode .wb-topbar,
     #stickyWorkbench.story-mode .dash-control-bar,
     #stickyWorkbench.story-mode .sim-slider-grid,
     #stickyWorkbench.story-mode .viz-subtitle,
@@ -3462,19 +3299,7 @@
     #stickyWorkbench.story-mode .interactive-bar-list .ibar-row.selected .ibar-fill {
       background: var(--coral);
     }
-    #stickyWorkbench.story-mode .month-chart-stage:has(.active-month) .month-col:not(.active-month) .m-bar-cases {
-      background: #4A4B3F;
-    }
-    #stickyWorkbench.story-mode .month-col.active-month .m-bar-cases {
-      background: var(--coral);
-    }
-    #stickyWorkbench.story-mode .m-bar-rain {
-      background: var(--ivory-muted);
-      opacity: 0.35;
-    }
-    .ibar-fill,
-    .m-bar-cases,
-    .m-bar-rain {
+    .ibar-fill {
       transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), height 0.35s ease, background-color 0.35s ease, opacity 0.35s ease;
     }
 
@@ -4372,25 +4197,9 @@
     .ibar-row,
     .dash-kpi-card,
     .dash-viz-card,
-    .month-chart-stage,
     .dash-detail-readout {
       border-radius: 2px !important;
     }
-    .month-bar-wrap {
-      background: repeating-linear-gradient(45deg, rgba(231, 212, 187, 0.13) 0 1.5px, rgba(231, 212, 187, 0.03) 1.5px 6px);
-      gap: 0 !important;
-    }
-    .m-bar-cases,
-    .m-bar-rain {
-      border-radius: 0 !important;
-    }
-    .m-bar-cases {
-      width: 66% !important;
-    }
-    .m-bar-rain {
-      width: 34% !important;
-    }
-
     /* segmented ring gauge on percentage KPIs */
     .dash-kpi-card {
       position: relative;
@@ -5252,9 +5061,7 @@
        v79 HALFTONE PRINTING + REVERSED HEADLINE
        ================================================================= */
     /* dashboard bars printed through a halftone screen: ink dots, a lighter tint between them */
-    .ibar-fill,
-    .m-bar-cases,
-    .m-bar-rain {
+    .ibar-fill {
       background-image: radial-gradient(circle, rgba(16, 18, 17, 0) 0 0.85px, rgba(16, 18, 17, 0.36) 1.35px) !important;
       background-size: 3px 3px !important;
     }
@@ -6419,11 +6226,6 @@
       border-top-color: var(--plate-ink);
       accent-color: var(--plate-ink);
     }
-    #workSheet .wb-proj-tab.active {
-      background: var(--plate-ink);
-      border-color: var(--plate-ink);
-      color: var(--bg-ivory);
-    }
     #workSheet :is(.dash-subtab, .filter-pill).active {
       background: var(--sheet-ink-wash);
       border-color: var(--plate-ink);
@@ -6434,7 +6236,7 @@
       border-color: var(--plate-ink);
       color: var(--plate-ink);
     }
-    #workSheet :is(.work-sheet-dot, .wb-proj-tab, .dash-subtab, .filter-pill):focus-visible {
+    #workSheet :is(.work-sheet-dot, .dash-subtab, .filter-pill):focus-visible {
       outline: 2px solid var(--plate-ink);
       outline-offset: 2px;
     }
@@ -6466,14 +6268,6 @@
       background: var(--plate-ink);
       color: var(--bg-ivory);
     }
-    /* Keep rainfall distinct when ClimAlert's case series uses Sandalwood. */
-    #workSheet .m-bar-rain {
-      background-color: var(--ink-soft);
-      background-image: repeating-linear-gradient(to top, rgba(16, 18, 17, 0.65) 0 1px, transparent 1px 4px) !important;
-      background-size: auto !important;
-      opacity: 0.58;
-    }
-
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46 -> Native <dialog> v107)
        ================================================================= */
@@ -7514,6 +7308,193 @@
         padding: 3px 8px;
       }
     }
+    /* v122 · One project switcher. The chart leads, supporting metrics follow. */
+    #stickyWorkbench { --rule: 1px solid var(--panel-border); text-align: left; }
+    #wbActiveWorkHeader { flex: none; padding: 3px 20px !important; }
+    #wbActiveWorkHeader button {
+      background: none; border: none; padding: 0 4px !important;
+      font: 600 .75rem var(--font-mono) !important; min-height: 38px;
+    }
+    #stickyWorkbench.story-mode :is(.wb-reset-btn,.split-inputs),
+    #dashPane-transit[data-view="sim"] .study-options,
+    #dashPane-climalert[data-view="page3"] .study-options,
+    #dashPane-tourmate[data-view="market"] .study-options,
+    #stickyWorkbench .featured .dash-kpi-grid { display: none; }
+    #stickyWorkbench .wb-stage-body {
+      padding: 0 clamp(16px,2vw,36px) 16px !important;
+      display: block; min-height: 0; overflow: auto; scrollbar-width: thin;
+    }
+    #stickyWorkbench .dashboard-pane { height: auto; min-height: 100%; justify-content: flex-start; gap: 14px !important; }
+    #stickyWorkbench :is(.dash-viz-card,.dash-control-bar,.dash-kpi-card,.sim-control-box,.ibar-row,.dash-detail-readout) {
+      border: 0; background: none; box-shadow: none; border-radius: 0 !important; padding: 0 !important;
+    }
+    #stickyWorkbench .dash-control-bar { flex-flow: row wrap; align-items: center; justify-content: space-between; border-bottom: var(--rule); gap: 0 16px !important; }
+    #stickyWorkbench .dash-tabs-row { overflow: visible; padding: 0 !important; }
+    #stickyWorkbench .dash-view-tabs { gap: clamp(12px,2vw,32px); }
+    #stickyWorkbench .dash-subtab {
+      padding: 0 !important; min-height: 46px; font: 600 .83rem var(--font-sans) !important;
+      background: none; border: none; border-radius: 0 !important; border-bottom: 2px solid transparent;
+    }
+    #stickyWorkbench .dash-subtab:is(.active,:hover) { border-color: var(--plate-ink); color: var(--ink); }
+    #stickyWorkbench .study-options { color: var(--ink-soft); font: 500 .76rem var(--font-mono); }
+    .study-options summary { cursor: pointer; padding: 10px 0; }
+    .study-options summary::after { content: ' · ' attr(data-choice); color: var(--ink); }
+    .study-options[open] { flex-basis: 100%; }
+    #stickyWorkbench .study-options .dash-filters-row { padding: 0 0 12px; border: 0; }
+    #stickyWorkbench .study-options .filter-label { display: none; }
+    #stickyWorkbench .filter-pill { min-height: 34px; font-size: .74rem !important; }
+    #stickyWorkbench .dash-viz-card { justify-content: flex-start; gap: 16px !important; flex: 1 0 auto; }
+    #stickyWorkbench .dash-viz-card > :not(.viz-header) { margin-block: 0; }
+    #stickyWorkbench .dashboard-pane:not(.featured) .dash-viz-card { justify-content: center; }
+    #stickyWorkbench .ibar-row { padding: 8px 0 !important; }
+    #stickyWorkbench .dash-kpi-grid { order: 2; padding-top: 14px; border-top: var(--rule); }
+    #stickyWorkbench .dash-kpi-card { justify-content: flex-start; }
+    #stickyWorkbench .dash-kpi-card.has-ring { padding-right: 58px !important; }
+    #stickyWorkbench .kpi-sub, #stickyWorkbench .viz-subtitle { font-size: .78rem !important; color: var(--ivory-muted); }
+    #stickyWorkbench .dash-detail-readout {
+      padding: 12px 0 6px !important; border-top: var(--rule);
+      font: 500 .88rem/1.5 var(--font-sans) !important; color: var(--ink-soft);
+    }
+    #stickyWorkbench .detail-head { font-size: .74rem !important; color: var(--ink); }
+    #stickyWorkbench.story-mode .dashboard-pane { padding-top: 16px; }
+    #stickyWorkbench .feature-chart { justify-content: center; gap: clamp(14px,2vh,24px) !important; }
+    .feature-body { display: flex; flex-direction: column; flex: 1; gap: clamp(12px,2vh,24px); justify-content: center; }
+    .feature-lead, .season-label, .delay-scale > div:first-child {
+      display: flex; justify-content: space-between; align-items: end; gap: 10px;
+      color: var(--ink-soft); font: 500 .77rem/1.4 var(--font-mono);
+    }
+    .feature-lead { align-items: center; padding: 8px 0; }
+    .feature-lead > div:last-child { text-align: right; }
+    .feature-lead h3 { margin: 5px 0 0; text-transform: uppercase; font: 900 clamp(2rem,3.5vw,4rem)/1 var(--font-display); color: var(--ink); }
+    .feature-value { display: inline-block; white-space: nowrap; font: 900 clamp(3rem,5.8vw,6rem)/1 var(--font-display); color: var(--plate-ink); }
+    .feature-value + span { display: block; }
+    .feature-value small { font-size: .5em; }
+    .feature-body button { color: var(--ink-soft); font: 500 .85rem var(--font-mono); background: none; border: none; padding: 0; cursor: pointer; }
+    .feature-body button:is([aria-pressed="true"],:hover,:focus-visible) { color: var(--ink); background: var(--sheet-ink-wash); }
+    #trViewPane-sim .sim-slider-grid, .split-inputs { order: 1; padding: 12px 0 4px; border-top: var(--rule); }
+    #trViewPane-sim .sim-slider-grid { grid-template-columns: 1fr; }
+    #trViewPane-sim .sim-control-box { display: grid; grid-template-columns: 72px 1fr; align-items: center; }
+    #trViewPane-sim .filter-pill-group { margin: 0 !important; }
+    .route-legs { --exhibit-line: var(--plate-ink); margin: 0; padding: 0; }
+    .route-legs::before { height: 2px; }
+    .route-legs li { padding-top: 28px; gap: 8px; }
+    .route-legs li::before { width: 14px; height: 14px; top: -2px; border: 3px solid var(--plate-ink); }
+    .route-legs li > span:first-child { font: 800 clamp(2rem,3.2vw,3.8rem)/1 var(--font-display); color: var(--ink); }
+    .route-legs strong { font: 600 clamp(.9rem,1.26vw,1.22rem)/1.3 var(--font-sans); }
+    .delay-line {
+      margin: 10px 0 0; position: relative; height: 16px;
+      background: linear-gradient(to right, var(--plate-ink) var(--delay),transparent var(--delay)),
+        repeating-linear-gradient(120deg,#474334 0 1px,transparent 1px 5px);
+    }
+    .delay-line::after, .delay-line::before { content: ""; position: absolute; inset: -3px 0 -3px auto; width: 2px; background: var(--ink); }
+    .delay-line::before { left: var(--tap); }
+    .season-peak {
+      position: absolute; left: 0; top: calc(50% + 32px); width: var(--peak); pointer-events: none;
+      display: flex; align-items: center; gap: 8px; color: var(--ink); text-transform: uppercase;
+      font: 600 clamp(.61rem,1vw,.84rem) var(--font-mono);
+    }
+    .season-peak::after { content: ""; flex: 1; border-top: 1px dashed var(--plate-ink); }
+    .season-plot { position: relative; display: grid; grid-template-columns: repeat(12,1fr); flex: 1; min-height: 198px; }
+    .season-plot button { display: grid; grid-template-rows: 1fr 34px 1fr; min-width: 0; }
+    .season-plot b { font: 500 .78rem/34px var(--font-mono); }
+    .season-plot button[aria-pressed="true"] b { background: var(--plate-ink); color: var(--bg-ivory); }
+    .season-plot button span {
+      border-bottom: 1px solid var(--yellow); display: flex; align-items: end;
+      background: repeating-linear-gradient(to top, transparent 0 calc(50% - 1px), #e7d4bb1a calc(50% - 1px) 50%);
+    }
+    .season-plot i { display: block; width: 76%; margin: auto auto 0; background: var(--plate-ink); }
+    .season-plot span:first-child i { background: repeating-linear-gradient(-45deg,var(--ink-soft) 0 2px,transparent 2px 5px); }
+    .season-plot button[aria-pressed="true"] span:last-child i { background: var(--ink); }
+    .season-label span:last-child { color: var(--ink); }
+    .split-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; font: 500 .82rem var(--font-mono); }
+    .split-inputs output { float: right; color: var(--ink); }
+    .split-inputs input { display: block; width: 100%; height: 36px; cursor: pointer; margin: 4px 0 0; }
+    .cost-plot { display: flex; gap: clamp(4px,.65vw,12px); flex: 1; min-height: 130px; }
+    .cost-plot > div { flex: 1; display: flex; flex-direction: column; }
+    .cost-plot i { border-bottom: 2px solid var(--panel-bg); }
+    .cost-0 { background: var(--plate-ink); }
+    .cost-1 { background: repeating-linear-gradient(125deg,var(--yellow) 0 2px,transparent 2px 5px); }
+    .cost-2 { background: #92977b; }
+    .cost-3 { background: radial-gradient(var(--ink) 1px,transparent 1.2px) 0 0 / 5px 5px, #48252F; }
+    .cost-key { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+    .cost-key button { display: grid; gap: 4px 9px; text-align: left; align-items: center; grid-template-columns: 12px 1fr; padding: 6px; }
+    .cost-key i { width: 12px; height: 12px; }
+    .cost-key b { font: 800 1.85rem var(--font-display); color: var(--ink); }
+    .cost-key button > :nth-child(n+3) { grid-column: 2; }
+    .cost-key span:last-child { font-size: .76rem; }
+    .cabin-pair, .cabin-context { display: grid; grid-template-columns: 1fr 1fr; gap: 3%; }
+    .cabin-pair { flex: 1; min-height: 215px; }
+    .cabin-pair button, .cabin-context button { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 12px; text-align: left; border-top: var(--rule); }
+    .cabin-pair button[aria-pressed="true"], .cabin-context button[aria-pressed="true"] { border-color: var(--plate-ink); }
+    .cabin-pair strong { color: var(--ink); font: 900 clamp(4rem,7vw,8rem)/1 var(--font-display); }
+    .cabin-pair i { flex: 1; min-height: 50px; background: linear-gradient(to right, var(--plate-ink) var(--rate), #393a30 var(--rate)); mask: repeating-linear-gradient(90deg,black 0 calc(5% - 2px),transparent calc(5% - 2px) 5%); }
+    .cabin-pair small, .cabin-context small { font-size: .79rem; }
+    .cabin-context button { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+    .cabin-context strong { grid-row: 1/3; grid-column: 2; color: var(--ink); font: 800 2rem var(--font-display); }
+    .cabin-context i { display: none; }
+    @media (max-width:1120px) {
+      #stickyWorkbench .wb-stage-body { flex: auto; overflow: visible; }
+      #stickyWorkbench .feature-chart { min-height: min(52svh,540px); }
+      #stickyWorkbench .season-plot { min-height: 32svh; }
+      #stickyWorkbench .cost-plot { min-height: 20svh; }
+    }
+    @media (max-width:720px) {
+      #workSheet .work-sheet-dot { min-height: 38px; }
+      #workSheet .work-sheet-close { width: 40px; height: 40px; }
+      #workSheet .scrolly-right-track { margin-inline: -12px; width: calc(100% + 24px); border: 0; }
+      #stickyWorkbench .wb-stage-body { padding-inline: 12px !important; }
+      #wbActiveWorkHeader { padding-inline: 9px !important; }
+      #stickyWorkbench .dash-tabs-row, #stickyWorkbench .dash-view-tabs { width: 100%; justify-content: space-between; gap: 5px; }
+      #stickyWorkbench .dash-subtab { font-size: .76rem !important; min-height: 40px; }
+      #stickyWorkbench .dashboard-pane, #stickyWorkbench .feature-chart, .feature-body { gap: 11px !important; }
+      #stickyWorkbench .feature-chart { min-height: auto; }
+      #stickyWorkbench .dash-kpi-grid { grid-template-columns: 1fr 1fr !important; }
+      #stickyWorkbench .kpi-ring { display: none; }
+      #stickyWorkbench .dash-kpi-card.has-ring { padding: 0 !important; }
+      #stickyWorkbench .ibar-top { flex-wrap: wrap; }
+      .feature-lead, .season-label, .delay-scale > div:first-child { font-size: .7rem; }
+      .feature-lead > div:last-child { flex: 0 0 42%; }
+      .feature-lead h3 { font-size: clamp(1.55rem,7.6vw,2.2rem); }
+      .feature-value { font-size: clamp(2rem,10vw,3.5rem); }
+      #tmBudgetSplitBars .feature-value { font-size: clamp(1.75rem,8.6vw,3.3rem); }
+      #tmBudgetSplitBars .feature-lead h3 { font-size: clamp(1.4rem,6.4vw,2.2rem); }
+      .route-legs { margin: 6px 0; gap: 9px; }
+      .route-legs li { padding-top: 18px; }
+      .route-legs strong { font-size: .8rem; }
+      #trViewPane-sim .sim-control-box { display: flex; align-items: start; flex-direction: column; gap: 5px; }
+      #trViewPane-sim .filter-pill { padding-inline: 7px !important; }
+      .season-plot b { font-size: clamp(.52rem,2.55vw,.73rem); }
+      .cost-key { grid-template-columns: 1fr 1fr; }
+      .cost-key button { font-size: .7rem; gap: 2px 6px; padding: 2px; }
+      .cost-key b { font-size: 1.4rem; }
+      .cost-key span:last-child { font-size: .7rem; }
+      .split-inputs { font-size: .74rem; gap: 15px; }
+      .split-inputs label { min-width: 0; }
+      .cabin-pair button, .cabin-context button { display: flex; padding: 8px 4px; align-items: stretch; }
+      .cabin-pair strong { font-size: clamp(2.65rem,13vw,4.5rem); }
+      .cabin-pair small, .cabin-context small { font-size: .66rem; }
+      .cabin-pair { min-height: 180px; }
+    }
+    @media (min-width:1121px) {
+      #transitSimBreakdown { justify-content: space-evenly; }
+      #airDriverBars { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 24px !important; }
+      #stickyWorkbench :is(#airDriverBars,#airDelayBars) .ibar-row { padding-block: 4px !important; }
+      #airDriverBars .ibar-top { flex-wrap: wrap; }
+    }
+    .cost-plot i { transition: opacity .18s ease; }
+    #tmBudgetSplitBars:has(.cost-key button[aria-pressed=true]) .cost-plot i:not(.picked) { opacity: .35; }
+    html.expanding-study #stickyWorkbench :is(.smooth-view-enter,.dashboard-pane) { animation: none; }
+    html.study-expanded .dashboard-pane.active .feature-plot { view-transition-name: study-plot; }
+    html.study-expanded .dashboard-pane.active .feature-value { view-transition-name: study-value; }
+    html.expanding-study::view-transition-group(study-plot),
+    html.expanding-study::view-transition-group(study-value) {
+      animation-duration: .55s; animation-timing-function: cubic-bezier(.22,.72,.22,1);
+    }
+    html.expanding-study::view-transition-new(root) { animation: study-arrive .35s .05s both; }
+    html.expanding-study::view-transition-old(study-value) { animation: none; opacity: 0; }
+    html.expanding-study::view-transition-new(study-value) { animation: none; }
+    @keyframes study-arrive { from { opacity: 0; } to { opacity: 1; } }
+
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -7882,7 +7863,7 @@
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
-                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('transit')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('transit')">Explore the data <span aria-hidden="true">→</span></button>
                   <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
                 </div>
               </section>
@@ -7904,7 +7885,7 @@
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
-                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('climalert')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('climalert')">Explore the data <span aria-hidden="true">→</span></button>
                   <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
                 </div>
               </section>
@@ -7938,7 +7919,7 @@
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
-                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('tourmate')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('tourmate')">Explore the data <span aria-hidden="true">→</span></button>
                   <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
                 </div>
               </section>
@@ -7960,7 +7941,7 @@
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
-                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('airline')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('airline')">Explore the data <span aria-hidden="true">→</span></button>
                   <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
                 </div>
               </section>
@@ -8258,25 +8239,9 @@
         <!-- RIGHT COLUMN: STICKY INTERACTIVE ANALYTICS WORKBENCH -->
         <div class="scrolly-right-track" id="scrollyRightTrack">
         <aside class="scrolly-sticky-col story-mode" id="stickyWorkbench" aria-label="Interactive Project Dashboard Preview">
-          <!-- Active Work Indicator Header -->
           <div class="wb-active-work-header" id="wbActiveWorkHeader">
-            <span id="wbActiveWorkTitle">Multimodal Cashless Public Transit</span>
             <button type="button" class="wb-mode-btn" id="wbModeBtn" onclick="toggleWorkbenchMode()">Explore it yourself →</button>
-          </div>
-          <!-- Top Bar: Project Switcher + Explore Mode Lock + Reset -->
-          <div class="wb-topbar">
-            <div class="wb-project-tabs" role="tablist" aria-label="Active Project Dashboard">
-              <button type="button" class="wb-proj-tab active" id="wbTab-transit" onclick="userSelectProject('transit')">01 TRANSIT</button>
-              <button type="button" class="wb-proj-tab" id="wbTab-climalert" onclick="userSelectProject('climalert')">02 CLIMALERT</button>
-              <button type="button" class="wb-proj-tab" id="wbTab-tourmate" onclick="userSelectProject('tourmate')">03 TOURMATE</button>
-              <button type="button" class="wb-proj-tab" id="wbTab-airline" onclick="userSelectProject('airline')">04 AIRLINE</button>
-            </div>
-
-            <div class="wb-mode-controls">
-              <button type="button" class="wb-reset-btn" onclick="resetActiveDashboard()" title="Restore initial dashboard state">
-                RESET ↺
-              </button>
-            </div>
+            <button type="button" class="wb-reset-btn" onclick="resetActiveDashboard()">Reset ↺</button>
           </div>
 
           <!-- WORKBENCH BODY -->
@@ -8289,25 +8254,28 @@
               <!-- Control Bar: Sub-Tabs + Filters -->
               <div class="dash-control-bar">
                 <div class="dash-tabs-row">
-                  <div class="dash-view-tabs" role="tablist" aria-label="Dhaka Transit Views">
-                    <button type="button" class="dash-subtab active" id="trSubTab-paradox" onclick="setTransitView('paradox', true)">1. Satisfaction Paradox</button>
-                    <button type="button" class="dash-subtab" id="trSubTab-tiers" onclick="setTransitView('tiers', true)">2. 4 Transit Tiers</button>
-                    <button type="button" class="dash-subtab" id="trSubTab-sim" onclick="setTransitView('sim', true)">3. Trip Simulator</button>
+                  <div class="dash-view-tabs" role="group" aria-label="Dhaka Transit Views">
+                    <button type="button" class="dash-subtab active" id="trSubTab-paradox" onclick="setTransitView('paradox', true)">Survey</button>
+                    <button type="button" class="dash-subtab" id="trSubTab-tiers" onclick="setTransitView('tiers', true)">Tiers</button>
+                    <button type="button" class="dash-subtab" id="trSubTab-sim" onclick="setTransitView('sim', true)">Trip simulator</button>
                   </div>
                   <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">AIUB CAPSTONE &amp; GROUP 8 RESEARCH</span>
                 </div>
 
                 <!-- Dynamic Filters for Transit Dashboard -->
-                <div class="dash-filters-row" id="transitFilterRow">
-                  <span class="filter-label">FILTER COHORT / TIER:</span>
-                  <div class="filter-pill-group">
-                    <button type="button" class="filter-pill active" data-tfilter="all" onclick="filterTransitTier('all', true)">All Modes (4 Tiers)</button>
-                    <button type="button" class="filter-pill" data-tfilter="tier1" onclick="filterTransitTier('tier1', true)">Tier 1: MRT-6</button>
-                    <button type="button" class="filter-pill" data-tfilter="tier2" onclick="filterTransitTier('tier2', true)">Tier 2: Bus &amp; Water Taxi</button>
-                    <button type="button" class="filter-pill" data-tfilter="tier3" onclick="filterTransitTier('tier3', true)">Tier 3: CNG</button>
-                    <button type="button" class="filter-pill" data-tfilter="tier4" onclick="filterTransitTier('tier4', true)">Tier 4: Rickshaw</button>
+                <details class="study-options">
+                  <summary>Transport modes</summary>
+                  <div class="dash-filters-row" id="transitFilterRow">
+                    <span class="filter-label">FILTER COHORT / TIER:</span>
+                    <div class="filter-pill-group">
+                      <button type="button" class="filter-pill active" data-tfilter="all" onclick="filterTransitTier('all', true)">All Modes (4 Tiers)</button>
+                      <button type="button" class="filter-pill" data-tfilter="tier1" onclick="filterTransitTier('tier1', true)">Tier 1: MRT-6</button>
+                      <button type="button" class="filter-pill" data-tfilter="tier2" onclick="filterTransitTier('tier2', true)">Tier 2: Bus &amp; Water Taxi</button>
+                      <button type="button" class="filter-pill" data-tfilter="tier3" onclick="filterTransitTier('tier3', true)">Tier 3: CNG</button>
+                      <button type="button" class="filter-pill" data-tfilter="tier4" onclick="filterTransitTier('tier4', true)">Tier 4: Rickshaw</button>
+                    </div>
                   </div>
-                </div>
+                </details>
               </div>
 
               <!-- 4 KPI Readout Cards -->
@@ -8365,19 +8333,11 @@
               </div>
 
               <!-- TRANSIT VIEW C: CLEARINGHOUSE TRIP SIMULATOR -->
-              <div class="dash-viz-card" id="trViewPane-sim" style="display:none;">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title">3-Leg Commute &amp; Instant Fare-Split Simulator</div>
-                    <div class="viz-subtitle">Compare physical cash against unified tap + QR across a full Dhaka commute</div>
-                  </div>
-                  <span class="wb-data-badge" style="border-color:var(--coral);color:var(--coral);">DEMO FARE-SPLIT MODEL</span>
-                </div>
-
+              <div class="dash-viz-card feature-chart" id="trViewPane-sim" style="display:none;">
                 <div class="sim-slider-grid">
                   <div class="sim-control-box">
                     <div class="sim-control-top">
-                      <span>1. SELECT 3-LEG COMMUTE CORRIDOR:</span>
+                      <span>Route</span>
                     </div>
                     <div class="filter-pill-group" style="margin-top:6px;">
                       <button type="button" class="filter-pill active" id="simRoute-0" onclick="setTransitSimRoute(0)">Mirpur 10 → Motijheel</button>
@@ -8388,19 +8348,17 @@
 
                   <div class="sim-control-box">
                     <div class="sim-control-top">
-                      <span>2. SELECT PAYMENT POLICY PACKAGE:</span>
+                      <span>Payment</span>
                     </div>
                     <div class="filter-pill-group" style="margin-top:6px;">
-                      <button type="button" class="filter-pill" id="simPkg-cash" onclick="setTransitSimPkg('cash')">Physical Cash</button>
-                      <button type="button" class="filter-pill active" id="simPkg-hybrid" onclick="setTransitSimPkg('hybrid')">Unified Tap + 0-Tk QR</button>
-                      <button type="button" class="filter-pill" id="simPkg-bonus" onclick="setTransitSimPkg('bonus')">Unified + 2% Driver Bonus</button>
+                      <button type="button" class="filter-pill" id="simPkg-cash" onclick="setTransitSimPkg('cash')">Cash</button>
+                      <button type="button" class="filter-pill active" id="simPkg-hybrid" onclick="setTransitSimPkg('hybrid')">Tap + QR</button>
+                      <button type="button" class="filter-pill" id="simPkg-bonus" onclick="setTransitSimPkg('bonus')">Tap + QR + 2% bonus</button>
                     </div>
                   </div>
                 </div>
 
-                <div class="interactive-bar-list" id="transitSimBreakdown">
-                  <!-- Populated dynamically via JS -->
-                </div>
+                <div class="feature-body" id="transitSimBreakdown"></div>
               </div>
 
               <!-- Interactive Detail Tooltip / Callout Box -->
@@ -8416,25 +8374,28 @@
             <div class="dashboard-pane" id="dashPane-climalert">
               <div class="dash-control-bar">
                 <div class="dash-tabs-row">
-                  <div class="dash-view-tabs" role="tablist" aria-label="ClimAlert Looker Studio Pages">
-                    <button type="button" class="dash-subtab active" id="caSubTab-page1" onclick="setClimAlertView('page1', true)">1. Seasonal Curve</button>
-                    <button type="button" class="dash-subtab" id="caSubTab-page2" onclick="setClimAlertView('page2', true)">2. By Division &amp; Age</button>
-                    <button type="button" class="dash-subtab" id="caSubTab-page3" onclick="setClimAlertView('page3', true)">3. Warning Simulator</button>
+                  <div class="dash-view-tabs" role="group" aria-label="ClimAlert Looker Studio Pages">
+                    <button type="button" class="dash-subtab active" id="caSubTab-page1" onclick="setClimAlertView('page1', true)">Seasonal</button>
+                    <button type="button" class="dash-subtab" id="caSubTab-page2" onclick="setClimAlertView('page2', true)">Groups</button>
+                    <button type="button" class="dash-subtab" id="caSubTab-page3" onclick="setClimAlertView('page3', true)">Simulator</button>
                   </div>
                   <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">CLIMALERT_MASTER_CLEANED (720 ROWS)</span>
                 </div>
 
                 <!-- Disease Selector Pills -->
-                <div class="dash-filters-row">
-                  <span class="filter-label">DISEASE:</span>
-                  <div class="filter-pill-group" id="climDiseasePills">
-                    <button type="button" class="filter-pill active" data-dis="Dengue" onclick="selectClimDisease('Dengue', true)">Dengue</button>
-                    <button type="button" class="filter-pill" data-dis="Pneumonia" onclick="selectClimDisease('Pneumonia', true)">Pneumonia</button>
-                    <button type="button" class="filter-pill" data-dis="Diarrhea" onclick="selectClimDisease('Diarrhea', true)">Diarrhea</button>
-                    <button type="button" class="filter-pill" data-dis="Cholera" onclick="selectClimDisease('Cholera', true)">Cholera</button>
-                    <button type="button" class="filter-pill" data-dis="Nipah" onclick="selectClimDisease('Nipah', true)">Nipah</button>
+                <details class="study-options">
+                  <summary>Disease</summary>
+                  <div class="dash-filters-row">
+                    <span class="filter-label">DISEASE:</span>
+                    <div class="filter-pill-group" id="climDiseasePills">
+                      <button type="button" class="filter-pill active" data-dis="Dengue" onclick="selectClimDisease('Dengue', true)">Dengue</button>
+                      <button type="button" class="filter-pill" data-dis="Pneumonia" onclick="selectClimDisease('Pneumonia', true)">Pneumonia</button>
+                      <button type="button" class="filter-pill" data-dis="Diarrhea" onclick="selectClimDisease('Diarrhea', true)">Diarrhea</button>
+                      <button type="button" class="filter-pill" data-dis="Cholera" onclick="selectClimDisease('Cholera', true)">Cholera</button>
+                      <button type="button" class="filter-pill" data-dis="Nipah" onclick="selectClimDisease('Nipah', true)">Nipah</button>
+                    </div>
                   </div>
-                </div>
+                </details>
               </div>
 
               <!-- 4 KPI Cards for ClimAlert -->
@@ -8462,18 +8423,8 @@
               </div>
 
               <!-- CLIMALERT PAGE 1: 12-MONTH SEASONAL OUTBREAK & RAINFALL CURVE -->
-              <div class="dash-viz-card" id="caViewPane-page1">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title" id="caChart1Title">Dengue: 12-Month Outbreak Curve vs. Monsoon Rainfall (mm)</div>
-                    <div class="viz-subtitle">Wide bars show cases. Narrow striped bars show rainfall.</div>
-                  </div>
-                  <span class="wb-data-badge">DGHS / IEDCR / WHO SERIES</span>
-                </div>
-
-                <div class="month-chart-stage" id="climMonthChart">
-                  <!-- Populated dynamically via JS -->
-                </div>
+              <div class="dash-viz-card feature-chart" id="caViewPane-page1">
+                <div class="feature-body" id="climMonthChart"></div>
               </div>
 
               <!-- CLIMALERT PAGE 2: 8-DIVISION & 5-AGE-BRACKET TARGETING -->
@@ -8539,24 +8490,27 @@
             <div class="dashboard-pane" id="dashPane-tourmate">
               <div class="dash-control-bar">
                 <div class="dash-tabs-row">
-                  <div class="dash-view-tabs" role="tablist" aria-label="Tourmate Views">
-                    <button type="button" class="dash-subtab active" id="tmSubTab-planner" onclick="setTourmateView('planner', true)">1. AI Trip Planner</button>
-                    <button type="button" class="dash-subtab" id="tmSubTab-split" onclick="setTourmateView('split', true)">2. Group Cost Split</button>
-                    <button type="button" class="dash-subtab" id="tmSubTab-market" onclick="setTourmateView('market', true)">3. Market Sizing</button>
+                  <div class="dash-view-tabs" role="group" aria-label="Tourmate Views">
+                    <button type="button" class="dash-subtab active" id="tmSubTab-planner" onclick="setTourmateView('planner', true)">Planner</button>
+                    <button type="button" class="dash-subtab" id="tmSubTab-split" onclick="setTourmateView('split', true)">Cost split</button>
+                    <button type="button" class="dash-subtab" id="tmSubTab-market" onclick="setTourmateView('market', true)">Market</button>
                   </div>
                   <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">TEAM AI WIZARDS • AI IN BUSINESS</span>
                 </div>
 
                 <!-- Sample Prompt Presets (Bangla/Banglish & English) -->
-                <div class="dash-filters-row">
-                  <span class="filter-label">TRIP PROMPT:</span>
-                  <div class="filter-pill-group">
-                    <button type="button" class="filter-pill active" id="tmPreset-cox" onclick="selectTourmatePreset('cox', true)">Cox's Bazar (4 ppl • 20k)</button>
-                    <button type="button" class="filter-pill" id="tmPreset-sylhet" onclick="selectTourmatePreset('sylhet', true)">Sylhet (6 ppl • 27k)</button>
-                    <button type="button" class="filter-pill" id="tmPreset-sajek" onclick="selectTourmatePreset('sajek', true)">Sajek Valley (5 ppl • 22.5k)</button>
-                    <button type="button" class="filter-pill" id="tmPreset-sundarban" onclick="selectTourmatePreset('sundarban', true)">Sundarbans (4 ppl • 28k)</button>
+                <details class="study-options">
+                  <summary>Trip presets</summary>
+                  <div class="dash-filters-row">
+                    <span class="filter-label">TRIP PROMPT:</span>
+                    <div class="filter-pill-group">
+                      <button type="button" class="filter-pill active" id="tmPreset-cox" onclick="selectTourmatePreset('cox', true)">Cox's Bazar (4 ppl • 20k)</button>
+                      <button type="button" class="filter-pill" id="tmPreset-sylhet" onclick="selectTourmatePreset('sylhet', true)">Sylhet (6 ppl • 27k)</button>
+                      <button type="button" class="filter-pill" id="tmPreset-sajek" onclick="selectTourmatePreset('sajek', true)">Sajek Valley (5 ppl • 22.5k)</button>
+                      <button type="button" class="filter-pill" id="tmPreset-sundarban" onclick="selectTourmatePreset('sundarban', true)">Sundarbans (4 ppl • 28k)</button>
+                    </div>
                   </div>
-                </div>
+                </details>
               </div>
 
               <!-- 4 KPI Readout Cards for Tourmate -->
@@ -8572,9 +8526,9 @@
                   <span class="kpi-sub" id="tmKpiSub-safety">Verified stays • No hidden markup</span>
                 </div>
                 <div class="dash-kpi-card" id="tmKpi-dom">
-                  <span class="kpi-micro">LOCAL MARKET FIT</span>
+                  <span class="kpi-micro">DOMESTIC SHARE</span>
                   <span class="kpi-value" id="tmKpiVal-dom">97.7%</span>
-                  <span class="kpi-sub" id="tmKpiSub-dom">~70% travel in groups</span>
+                  <span class="kpi-sub" id="tmKpiSub-dom">Of tourism revenue</span>
                 </div>
                 <div class="dash-kpi-card" id="tmKpi-som">
                   <span class="kpi-micro">YEAR-1 TARGET SOM</span>
@@ -8618,18 +8572,16 @@
               </div>
 
               <!-- TOURMATE VIEW 2: GROUP EXPENSE SPLIT & AI VENDOR SAFETY -->
-              <div class="dash-viz-card" id="tmViewPane-split" style="display:none;">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title">Group Budget Breakdown &amp; bKash Split</div>
-                    <div class="viz-subtitle">Click any category to see vendor safety &amp; per-person share</div>
-                  </div>
-                  <span class="wb-data-badge">GROUP COST SPLIT</span>
+              <div class="dash-viz-card feature-chart" id="tmViewPane-split" style="display:none;">
+                <div class="split-inputs">
+                  <label>Travelers <output id="splitCount" for="splitPeople"></output>
+                    <input type="range" id="splitPeople" min="2" max="10" oninput="changeSplit()">
+                  </label>
+                  <label>Budget <output id="splitTotal" for="splitBudget"></output>
+                    <input type="range" id="splitBudget" min="8000" max="60000" step="1000" oninput="changeSplit()">
+                  </label>
                 </div>
-
-                <div class="interactive-bar-list" id="tmBudgetSplitBars">
-                  <!-- Populated dynamically via JS -->
-                </div>
+                <div class="feature-body" id="tmBudgetSplitBars"></div>
               </div>
 
               <!-- TOURMATE VIEW 3: BANGLADESH MARKET SIZING & AI ASSUMPTION PIVOT -->
@@ -8660,11 +8612,11 @@
             <div class="dashboard-pane" id="dashPane-airline">
               <div class="dash-control-bar">
                 <div class="dash-tabs-row">
-                  <div class="dash-view-tabs" role="tablist" aria-label="Airline Satisfaction Views">
-                    <button type="button" class="dash-subtab active" id="airSubTab-class" onclick="setAirlineView('class', true)">1. By Cabin</button>
-                    <button type="button" class="dash-subtab" id="airSubTab-drivers" onclick="setAirlineView('drivers', true)">2. Service Drivers</button>
-                    <button type="button" class="dash-subtab" id="airSubTab-segments" onclick="setAirlineView('segments', true)">3. Passenger Groups</button>
-                    <button type="button" class="dash-subtab" id="airSubTab-delays" onclick="setAirlineView('delays', true)">4. Delays &amp; Distance</button>
+                  <div class="dash-view-tabs" role="group" aria-label="Airline Satisfaction Views">
+                    <button type="button" class="dash-subtab active" id="airSubTab-class" onclick="setAirlineView('class', true)">Cabins</button>
+                    <button type="button" class="dash-subtab" id="airSubTab-drivers" onclick="setAirlineView('drivers', true)">Drivers</button>
+                    <button type="button" class="dash-subtab" id="airSubTab-segments" onclick="setAirlineView('segments', true)">Groups</button>
+                    <button type="button" class="dash-subtab" id="airSubTab-delays" onclick="setAirlineView('delays', true)">Delays</button>
                   </div>
                   <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">129,880 RESPONSES • TEAM PROJECT</span>
                 </div>
@@ -8693,15 +8645,8 @@
                 </div>
               </div>
 
-              <div class="dash-viz-card" id="airViewPane-class">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title">Satisfaction by Cabin Class</div>
-                    <div class="viz-subtitle">Click any cabin to see its numbers</div>
-                  </div>
-                  <span class="wb-data-badge">REPORT PAGE 1</span>
-                </div>
-                <div class="interactive-bar-list" id="airClassBars"></div>
+              <div class="dash-viz-card feature-chart" id="airViewPane-class">
+                <div class="feature-body" id="airClassBars"></div>
               </div>
 
               <div class="dash-viz-card" id="airViewPane-drivers" style="display:none;">
@@ -12158,6 +12103,150 @@
       }
     }
 
+    // v122: match the opening figure and its number to the live dashboard.
+    function expandStudy(proj) {
+      if (!canMorphCharts()) {
+        activateExploreModeFor(proj, true);
+        return;
+      }
+      var root = document.documentElement;
+      var opening = document.querySelector('.study-opening:not([hidden])');
+      var source = opening.querySelector('#studyTransitRoute, #studyClimatePlot, #studyTourmateParts, #studyCabins');
+      var number = opening.querySelector('.study-exhibit-result strong');
+      source.style.viewTransitionName = 'study-plot';
+      number.style.viewTransitionName = 'study-value';
+      root.classList.add('expanding-study');
+      function clearSource() {
+        source.style.viewTransitionName = number.style.viewTransitionName = '';
+      }
+      var transition = document.startViewTransition(function() {
+        clearSource();
+        activateExploreModeFor(proj, true);
+        root.classList.add('study-expanded');
+      });
+      transition.finished.finally(function() {
+        clearSource();
+        root.classList.remove('expanding-study', 'study-expanded');
+      });
+    }
+
+    function initStudyControls() {
+      var wb = document.getElementById('stickyWorkbench');
+      function updateControls() {
+        wb.querySelectorAll('.dash-subtab, .filter-pill').forEach(function(btn) {
+          btn.setAttribute('aria-pressed', btn.classList.contains('active'));
+        });
+        wb.querySelectorAll('.study-options').forEach(function(options) {
+          var selected = options.querySelector('.filter-pill.active');
+          var summary = options.querySelector('summary');
+          summary.dataset.choice = selected ? selected.textContent.split(' (')[0] : '';
+        });
+      }
+      var observer = new MutationObserver(updateControls);
+      wb.querySelectorAll('.dash-subtab, .filter-pill').forEach(function(btn) {
+        observer.observe(btn, {attributes: true, attributeFilter: ['class']});
+      });
+      updateControls();
+      wb.querySelectorAll('.study-options').forEach(function(options) {
+        options.addEventListener('click', function(e) {
+          if (!e.target.closest('.filter-pill')) return;
+          options.open = false;
+          options.querySelector('summary').focus({preventScroll:true});
+        });
+      });
+      wb.querySelectorAll('.dash-kpi-card[onclick]').forEach(function(card) {
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+      });
+    }
+
+    function featureLead(label, title, value, unit) {
+      return `<div class="feature-lead">
+        <div><span>${label}</span><h3>${title}</h3></div>
+        <div><strong class="feature-value">${value}</strong><span>${unit}</span></div>
+      </div>`;
+    }
+
+    function drawSeason(name, d) {
+      var maxCases = Math.max.apply(null, d.monthlyCases);
+      var maxRain = Math.max.apply(null, d.monthlyRain);
+      var lag = d.lag.split('(')[0].trim().replace(/Wks?/i, 'weeks');
+      var columns = d.monthlyCases.map(function(cases, i) {
+        var rain = d.monthlyRain[i];
+        return `<button type="button" aria-pressed="${WB_STATE.climalert.selectedMonth === i}"
+            aria-label="${MONTHS_SHORT[i]} · ${rain} mm · ${cases} cases"
+            onclick="selectClimMonth(${i})" onmouseenter="previewClimMonth(${i})" onfocus="previewClimMonth(${i})">
+          <span><i style="height:${rain / maxRain * 100}%"></i></span>
+          <b>${MONTHS_SHORT[i]}</b>
+          <span><i style="height:${cases / maxCases * 100}%"></i></span>
+        </button>`;
+      }).join('');
+      var peak = d.monthlyCases.indexOf(maxCases);
+      var peakLabel = name === 'Dengue'
+        ? '<span class="season-peak" aria-hidden="true" style="--peak:' + (peak / 12 * 100) + '%">' +
+          MONTHS_SHORT[peak] + ' peak · ' + airNum(maxCases) + '</span>'
+        : '';
+      var label = name === 'Dengue' ? 'Reported lag after heavy rain' : 'Reported weather lag';
+      document.getElementById('climMonthChart').innerHTML =
+        featureLead('Bangladesh · Monthly records', name + ' & rainfall', lag.replace(' weeks', ' <small>weeks</small>'), label) +
+        `<div class="season-label"><span>Rainfall · 0–${maxRain} mm</span><span id="rainReading"></span></div>
+         <div class="season-plot feature-plot" onmouseleave="previewClimMonth(WB_STATE.climalert.selectedMonth)">${columns}${peakLabel}</div>
+         <div class="season-label"><span>Cases · 0–${airNum(maxCases)}</span><span id="caseReading"></span></div>`;
+      previewClimMonth(WB_STATE.climalert.selectedMonth);
+    }
+
+    function changeSplit() {
+      document.getElementById('tmGroupSlider').value = document.getElementById('splitPeople').value;
+      document.getElementById('tmBudgetSlider').value = document.getElementById('splitBudget').value;
+      updateTourmateCustomSliders();
+    }
+
+    function drawSplit(preset, total, size) {
+      var taka = function(value) { return '৳' + Math.round(value).toLocaleString('en-US'); };
+      document.getElementById('splitPeople').value = size;
+      document.getElementById('splitBudget').value = total;
+      document.getElementById('splitCount').textContent = size;
+      document.getElementById('splitTotal').textContent = taka(total);
+      var labels = ['Stay', 'Travel', 'Meals', 'Activities'];
+      var amounts = preset.splits.map(function(s, i) {
+        var cost = total * s.pct / 100;
+        return `<button type="button" onclick="inspectTourmateSplit(${i})" title="${s.cat}">
+          <i class="cost-${i}"></i><span>${labels[i]} · ${s.pct}%</span>
+          <b>${taka(cost)}</b><span>${taka(cost / size)} each</span>
+        </button>`;
+      }).join('');
+      var column = preset.splits.map(function(s, i) {
+        return `<i class="cost-${i}" style="height:${s.pct}%"></i>`;
+      }).join('');
+      var share = (total % size ? '≈' : '') + taka(total / size);
+      document.getElementById('tmBudgetSplitBars').innerHTML =
+        featureLead('Group budget · ' + taka(total), preset.title.split(' (')[0], share, 'Each · ' + size + ' travelers') +
+        `<div class="cost-plot feature-plot" aria-hidden="true">${('<div>' + column + '</div>').repeat(size)}</div>
+         <div class="cost-key">${amounts}</div>`;
+    }
+
+    function cabinName(c) {
+      return c.key === 'Eco' ? 'Economy' : c.key === 'Eco Plus' ? 'Economy Plus' : c.key;
+    }
+
+    function drawCabins(selected) {
+      function cabin(i) {
+        var c = AIRLINE_CLASSES[i];
+        var pct = airPct(c.sat, c.total).toFixed(1);
+        var name = cabinName(c);
+        return `<button type="button" data-cabin="${i}" onclick="selectAirlineClass(${i})" aria-pressed="${selected === i}">
+          <span>${name}</span><strong>${pct}%</strong>
+          <i aria-hidden="true" style="--rate:${pct}%"></i>
+          <small>${airNum(c.sat)} of ${airNum(c.total)}</small>
+        </button>`;
+      }
+      var gap = document.getElementById('studyCabinGap').innerHTML;
+      document.getElementById('airClassBars').innerHTML =
+        featureLead('Passenger survey · ' + airNum(AIRLINE_CLASSES[0].total), 'Cabin satisfaction', gap, 'Business vs. Economy') +
+        `<div class="cabin-pair feature-plot">${cabin(1)}${cabin(3)}</div>
+         <div class="cabin-context">${cabin(2)}${cabin(0)}</div>`;
+    }
+
     function activateExploreModeFor(proj, instant) {
       openWorkbenchFor(proj);
       setWorkbenchMode('explore');
@@ -12183,47 +12272,13 @@
         selectClimMonth(7);
       } else if (proj === 'airline') {
         setAirlineView('class', false);
+        selectAirlineClass(1);
       }
+      document.querySelectorAll('.study-options').forEach(function(el) { el.open = false; });
+      document.querySelector('.wb-stage-body').scrollTop = 0;
+      fitWorkbenchContentToScreen();
       scrollWorkbenchIntoView(instant);
     }
-
-    function userSelectProject(proj) {
-      if (OPEN_PROJECT && OPEN_PROJECT !== proj) {
-        openProjectFile(proj, { explore: true });
-        return;
-      }
-      LAST_SYNCED_PROJ = proj;
-      LAST_SYNCED_STEP = 1;
-      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
-      if (window.innerWidth <= 1120) {
-        SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
-        openWorkbenchFor(proj);
-        placeWorkbenchForProject(proj);
-        switchActiveProjectPane(proj, 1);
-        scrollWorkbenchIntoView();
-        return;
-      }
-      switchActiveProjectPane(proj, 1);
-    }
-
-    function jumpToProject(proj) {
-      LAST_SYNCED_PROJ = proj;
-      LAST_SYNCED_STEP = 1;
-      SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
-      placeWorkbenchForProject(proj);
-      switchActiveProjectPane(proj, 1);
-      var block = document.getElementById('project-block-' + proj);
-      if (block) {
-        block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    var WORK_TITLES = {
-      transit: 'Multimodal Cashless Public Transit',
-      climalert: 'ClimAlert: Public Health Surveillance',
-      tourmate: 'Tourmate: AI Trip Planner',
-      airline: 'Airline Passenger Satisfaction'
-    };
 
     var STEP_LABELS = {
       1: 'THE PROBLEM',
@@ -12255,10 +12310,8 @@
       WB_STATE.activeProject = proj;
       ['transit', 'climalert', 'tourmate', 'airline'].forEach(function(p) {
         var pane = document.getElementById('dashPane-' + p);
-        var tab = document.getElementById('wbTab-' + p);
         var idxRow = document.getElementById('idxRow-' + p);
         if (pane) pane.classList.toggle('active', p === proj);
-        if (tab) tab.classList.toggle('active', p === proj);
         if (idxRow) {
           idxRow.classList.toggle('active', p === proj);
           var actSpan = idxRow.querySelector('.idx-action');
@@ -12267,10 +12320,6 @@
           }
         }
       });
-      var wTitle = document.getElementById('wbActiveWorkTitle');
-      if (wTitle && WORK_TITLES[proj]) {
-        animateHeaderBadgeText(wTitle, WORK_TITLES[proj]);
-      }
       var sBadge = document.getElementById('wbActiveStepBadge');
       if (sBadge && stepNum && STEP_LABELS[stepNum]) {
         var pIdx = proj === 'transit' ? '01.' : (proj === 'climalert' ? '02.' : '03.');
@@ -12432,8 +12481,13 @@
         if (WB_STATE.transit.tierFilter === 'all') return true;
         return c.tier === 'all' || c.tier === WB_STATE.transit.tierFilter;
       });
+      var state = WB_STATE.transit;
+      if (state.view === 'paradox' && !filteredConstructs.includes(TRANSIT_CONSTRUCTS[state.selectedConstruct])) {
+        state.selectedConstruct = 0;
+      }
       if (cContainer) {
-        cContainer.innerHTML = filteredConstructs.map(function(c, idx) {
+        cContainer.innerHTML = filteredConstructs.map(function(c) {
+          var idx = TRANSIT_CONSTRUCTS.indexOf(c);
           var isSel = idx === WB_STATE.transit.selectedConstruct;
           return (
             '<div class="ibar-row ' + (isSel ? 'selected' : '') + '" onclick="selectTransitConstruct(' + idx + ')" tabindex="0" role="button">' +
@@ -12478,10 +12532,17 @@
 
     function selectTransitConstruct(idx) {
       WB_STATE.transit.selectedConstruct = idx;
-      var item = TRANSIT_CONSTRUCTS[idx] || TRANSIT_CONSTRUCTS[0];
+      renderTransitDashboard();
+      updateTransitReadout();
+    }
+
+    function updateTransitReadout() {
+      var state = WB_STATE.transit;
+      if (state.view === 'tiers') inspectTransitTierItem(state.tierFilter === 'all' ? 'tier1' : state.tierFilter);
+      if (state.view !== 'paradox') return;
+      var item = TRANSIT_CONSTRUCTS[state.selectedConstruct];
       document.getElementById('transitDetailTitle').textContent = 'KEY TAKEAWAY // ' + item.name.toUpperCase();
       document.getElementById('transitDetailBody').textContent = item.insight;
-      renderTransitDashboard();
     }
 
     function inspectTransitTierItem(tierKey) {
@@ -12511,6 +12572,9 @@
     function setTransitView(viewName, isUserClick) {
       var prevView = WB_STATE.transit.view;
       WB_STATE.transit.view = viewName;
+      var dashboard = document.getElementById('dashPane-transit');
+      dashboard.dataset.view = viewName;
+      dashboard.classList.toggle('featured', viewName === 'sim');
       ['paradox', 'tiers', 'sim'].forEach(function(v) {
         var tab = document.getElementById('trSubTab-' + v);
         var pane = document.getElementById('trViewPane-' + v);
@@ -12523,6 +12587,7 @@
         }
       });
       renderTransitDashboard();
+      updateTransitReadout();
       if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
     }
 
@@ -12534,6 +12599,7 @@
         p.classList.toggle('active', p.getAttribute('data-tfilter') === tierKey);
       });
       renderTransitDashboard();
+      updateTransitReadout();
     }
 
     function setTransitSimRoute(routeIdx) {
@@ -12560,41 +12626,28 @@
       var container = document.getElementById('transitSimBreakdown');
       if (!container) return;
 
-      var feeLoss = pkg === 'cash' ? 0 : 0; // Under proposed 0-Tk MFS policy, fee is 0 vs 1.85% standard MFS
-      var standardMfsLoss = (route.totalFare * 0.0185).toFixed(1);
-      var bonusEarned = pkg === 'bonus' ? (route.totalFare * 0.02).toFixed(1) : '0.0';
-      var delayMin = pkg === 'cash' ? route.cashDelayMin : route.hybridDelayMin;
-
-      var html = route.legs.map(function(leg) {
-        var driverNet = leg.fare - (pkg === 'cash' ? 0 : leg.jama);
-        var splitText = pkg === 'cash'
-          ? 'Cash only • Change ("bhangti") delay'
-          : 'Auto-split: ' + leg.jama + ' Tk owner + ' + driverNet + ' Tk driver (0 Tk fee)';
-        return (
-          '<div class="ibar-row">' +
-            '<div class="ibar-top">' +
-              '<span class="ibar-name">' + leg.mode + '</span>' +
-              '<span class="ibar-score">' + leg.fare + ' Tk</span>' +
-            '</div>' +
-            '<div class="ibar-note">' + splitText + '</div>' +
-          '</div>'
-        );
+      var cash = pkg === 'cash';
+      var delay = cash ? route.cashDelayMin : route.hybridDelayMin;
+      var saved = (route.cashDelayMin - route.hybridDelayMin).toFixed(1);
+      var stops = route.legs.map(function(leg) {
+        var mode = leg.mode.replace(/^Leg \d: /, '').replace(/ \(Tier \d\)$/, '');
+        var split = cash ? 'Paid in cash' : 'Owner ৳' + leg.jama + ' · Driver ৳' + (leg.fare - leg.jama);
+        return `<li><span>৳${leg.fare}</span><strong>${mode}</strong><span>${split}</span></li>`;
       }).join('');
-
-      html += (
-        '<div class="ibar-row selected">' +
-          '<div class="ibar-top">' +
-            '<span class="ibar-name">TOTAL: ' + route.totalFare + ' TK • ' + (pkg === 'cash' ? route.cashDelayMin + ' min delay' : 'Saved ' + (route.cashDelayMin - delayMin).toFixed(1) + ' min') + '</span>' +
-            '<span class="ibar-score">' + (pkg === 'cash' ? '0 Tk saved' : 'Fee Saved: ' + standardMfsLoss + ' Tk' + (pkg === 'bonus' ? ' (+' + bonusEarned + ' Tk bonus)' : '')) + '</span>' +
-          '</div>' +
-        '</div>'
-      );
-
-      container.innerHTML = html;
-      document.getElementById('transitDetailTitle').textContent = 'TRIP SIMULATOR // ' + route.name.split('(')[0].trim().toUpperCase();
-      document.getElementById('transitDetailBody').textContent = pkg === 'cash'
-        ? 'Physical cash adds ~' + route.cashDelayMin + ' minutes of change delays across 3 rides and leaves 15–25% ticket leakage.'
-        : 'Unified Tap + 0-Tk QR splits ' + route.totalFare + ' Tk automatically across all 3 operators and saves ' + (route.cashDelayMin - delayMin).toFixed(1) + ' min per trip.';
+      var corridor = route.name.split(' (')[0];
+      container.innerHTML = featureLead('Fare simulation · ৳' + route.totalFare, corridor,
+        delay.toFixed(1) + ' <small>min</small>', 'Payment delay') +
+        `<ol class="study-route route-legs feature-plot" aria-label="Fare by leg">${stops}</ol>
+         <div class="delay-scale">
+           <div><span>Tap + QR · ${route.hybridDelayMin} min</span><span>Cash · ${route.cashDelayMin} min</span></div>
+           <div class="delay-line" aria-hidden="true" style="--delay:${delay / route.cashDelayMin * 100}%;--tap:${route.hybridDelayMin / route.cashDelayMin * 100}%"></div>
+         </div>`;
+      if (WB_STATE.transit.view !== 'sim') return;
+      document.getElementById('transitDetailTitle').textContent = 'Estimated difference · ' + saved + ' min';
+      document.getElementById('transitDetailBody').textContent = cash
+        ? 'Handling cash across three rides adds ' + saved + ' minutes compared with the proposed tap and QR system.'
+        : 'The fare stays at ৳' + route.totalFare + '. Automatic splits avoid ৳' + (route.totalFare * 0.0185).toFixed(1) +
+          ' in standard cash-out fees.' + (pkg === 'bonus' ? ' Driver bonus: ৳' + (route.totalFare * 0.02).toFixed(1) + '.' : '');
     }
 
     // =================================================================
@@ -12758,28 +12811,8 @@
       document.getElementById('caKpiVal-corr').textContent = 'r = ' + d.rainCorr;
       document.getElementById('caKpiSub-corr').textContent = 'Rainfall ' + d.rainCorr + ' • Temp ' + d.tempCorr;
 
-      // Render Page 1: 12-Month Dual Chart
-      document.getElementById('caChart1Title').textContent = disKey + ': Monthly Cases vs. Rainfall';
-      var mStage = document.getElementById('climMonthChart');
-      if (mStage) {
-        var maxCases = Math.max.apply(null, d.monthlyCases) || 1;
-        var maxRain = Math.max.apply(null, d.monthlyRain) || 1;
-        mStage.innerHTML = d.monthlyCases.map(function(cVal, mIdx) {
-          var rVal = d.monthlyRain[mIdx];
-          var cHeight = Math.max(8, Math.round((cVal / maxCases) * 112));
-          var rHeight = Math.max(5, Math.round((rVal / maxRain) * 100));
-          var isAct = mIdx === WB_STATE.climalert.selectedMonth;
-          return (
-            '<div class="month-col ' + (isAct ? 'active-month' : '') + '" onclick="selectClimMonth(' + mIdx + ')" onmouseenter="previewClimMonth(' + mIdx + ')" tabindex="0" role="button" aria-label="' + MONTHS_SHORT[mIdx] + ' ' + cVal + ' cases">' +
-              '<div class="month-bar-wrap">' +
-                '<div class="m-bar-cases" style="height:' + cHeight + 'px;" title="' + MONTHS_SHORT[mIdx] + ': ' + cVal.toLocaleString() + ' cases"></div>' +
-                '<div class="m-bar-rain" style="height:' + rHeight + 'px;" title="Rainfall: ' + rVal + ' mm"></div>' +
-              '</div>' +
-              '<span class="month-lbl">' + MONTHS_SHORT[mIdx] + '</span>' +
-            '</div>'
-          );
-        }).join('');
-      }
+      if (WB_STATE.climalert.view === 'page1') drawSeason(disKey, d);
+      if (WB_STATE.climalert.view === 'page2') showGeoReading(WB_STATE.climalert.selectedGeo);
 
       // Render Page 2: Top 5 Divisions or 5 Age Cohorts
       var gStage = document.getElementById('climGeoBars');
@@ -12841,6 +12874,8 @@
       if (!d) return;
       var cVal = d.monthlyCases[mIdx];
       var rVal = d.monthlyRain[mIdx];
+      document.getElementById('rainReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + rVal + ' mm';
+      document.getElementById('caseReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + cVal.toLocaleString() + ' cases';
       document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + MONTHS_SHORT[mIdx];
       document.getElementById('climDetailBody').textContent = MONTHS_SHORT[mIdx] + ': ' + cVal.toLocaleString() + ' cases with ' + rVal + ' mm rainfall (' + d.lag.split('(')[0].trim() + ' lag).';
     }
@@ -12848,7 +12883,9 @@
     function selectClimMonth(mIdx) {
       WB_STATE.climalert.selectedMonth = mIdx;
       previewClimMonth(mIdx);
-      renderClimAlertDashboard();
+      document.querySelectorAll('#climMonthChart button').forEach(function(btn, i) {
+        btn.setAttribute('aria-pressed', i === mIdx);
+      });
     }
 
     function toggleClimGeoMode(mode) {
@@ -12861,6 +12898,10 @@
 
     function selectClimGeoBar(idx) {
       WB_STATE.climalert.selectedGeo = idx;
+      renderClimAlertDashboard();
+    }
+
+    function showGeoReading(idx) {
       var disKey = WB_STATE.climalert.disease;
       var d = CLIMALERT_DATA[disKey];
       var isDiv = WB_STATE.climalert.geoMode === 'div';
@@ -12870,12 +12911,14 @@
       var pct = ((val / total) * 100).toFixed(1);
       document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + label.toUpperCase();
       document.getElementById('climDetailBody').textContent = label + ' accounts for ' + val.toLocaleString() + ' ' + disKey + ' cases (' + pct + '% of total).';
-      renderClimAlertDashboard();
     }
 
     function setClimAlertView(pageKey, isUserClick) {
       var prevView = WB_STATE.climalert.view;
       WB_STATE.climalert.view = pageKey;
+      var dashboard = document.getElementById('dashPane-climalert');
+      dashboard.dataset.view = pageKey;
+      dashboard.classList.toggle('featured', pageKey === 'page1');
       ['page1', 'page2', 'page3'].forEach(function(p) {
         var tab = document.getElementById('caSubTab-' + p);
         var pane = document.getElementById('caViewPane-' + p);
@@ -12928,6 +12971,11 @@
         }
       ];
 
+      if (WB_STATE.climalert.view === 'page3') {
+        document.getElementById('climDetailTitle').textContent = 'Threshold simulation';
+        document.getElementById('climDetailBody').textContent = rules.filter(function(rule) { return rule.active; }).length +
+          ' of ' + rules.length + ' rules triggered at ' + rain + ' mm rainfall and ' + temp + ' °C.';
+      }
       var listEl = document.getElementById('climSimAlertsList');
       if (listEl) {
         listEl.innerHTML = rules.map(function(r) {
@@ -13140,26 +13188,7 @@
         }).join('');
       }
 
-      // Render View 2: Category Allocation & bKash Split
-      var splitEl = document.getElementById('tmBudgetSplitBars');
-      if (splitEl) {
-        splitEl.innerHTML = preset.splits.map(function(s, i) {
-          var catAmt = Math.round((totalBudget * s.pct) / 100);
-          var ppAmt = Math.round(catAmt / gSize);
-          var col = i === 0 ? 'coral' : (i === 1 ? 'yellow' : 'ivory');
-          return (
-            '<div class="ibar-row" onclick="inspectTourmateSplit(' + i + ')" tabindex="0" role="button">' +
-              '<div class="ibar-top">' +
-                '<span class="ibar-name">' + s.cat + ' (' + s.pct + '%)</span>' +
-                '<span class="ibar-score">' + catAmt.toLocaleString() + ' Tk (' + ppAmt.toLocaleString() + ' Tk/ea)</span>' +
-              '</div>' +
-              '<div class="ibar-track">' +
-                '<div class="ibar-fill ' + col + '" style="width:' + s.pct + '%;"></div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
+      drawSplit(preset, totalBudget, gSize);
 
       // Render View 3: Market Sizing
       var mktEl = document.getElementById('tmMarketBars');
@@ -13206,9 +13235,16 @@
       var b = parseInt(document.getElementById('tmBudgetSlider').value, 10) || 20000;
       WB_STATE.tourmate.groupSize = g;
       WB_STATE.tourmate.budget = b;
-      document.getElementById('tmDetailTitle').textContent = 'LIVE SPLIT // ' + g + ' TRAVELERS';
-      document.getElementById('tmDetailBody').textContent = b.toLocaleString() + ' Tk total → ' + Math.round(b / g).toLocaleString() + ' Tk per traveler via bKash/Nagad.';
+      showTripShare();
       renderTourmateDashboard();
+    }
+
+    function showTripShare() {
+      var trip = WB_STATE.tourmate;
+      document.getElementById('tmDetailTitle').textContent = 'Group split · ' + trip.groupSize + ' travelers';
+      document.getElementById('tmDetailBody').textContent = trip.budget.toLocaleString() + ' Tk total, ' +
+        Math.round(trip.budget / trip.groupSize).toLocaleString() + ' Tk per traveler via bKash/Nagad' +
+        (trip.budget % trip.groupSize ? ' (rounded).' : '.');
     }
 
     function swapTourmateSlot(slotIdx) {
@@ -13225,6 +13261,12 @@
       var p = TOURMATE_PRESETS[WB_STATE.tourmate.preset];
       var s = p.splits[idx];
       if (!s) return;
+      document.querySelectorAll('.cost-plot i').forEach(function(band) {
+        band.classList.toggle('picked', band.classList.contains('cost-' + idx));
+      });
+      document.querySelectorAll('.cost-key button').forEach(function(button, i) {
+        button.setAttribute('aria-pressed', i === idx);
+      });
       document.getElementById('tmDetailTitle').textContent = 'BUDGET LINE // ' + s.cat.toUpperCase();
       document.getElementById('tmDetailBody').textContent = s.note;
     }
@@ -13239,6 +13281,9 @@
     function setTourmateView(viewKey, isUserClick) {
       var prevView = WB_STATE.tourmate.view;
       WB_STATE.tourmate.view = viewKey;
+      var dashboard = document.getElementById('dashPane-tourmate');
+      dashboard.dataset.view = viewKey;
+      dashboard.classList.toggle('featured', viewKey === 'split');
       ['planner', 'split', 'market'].forEach(function(v) {
         var tab = document.getElementById('tmSubTab-' + v);
         var pane = document.getElementById('tmViewPane-' + v);
@@ -13250,6 +13295,8 @@
           }
         }
       });
+      if (viewKey === 'market') inspectTourmateMarket(1);
+      else showTripShare();
       renderTourmateDashboard();
       if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
     }
@@ -13341,14 +13388,7 @@
     function renderAirlineDashboard() {
       var st = WB_STATE.airline;
 
-      var cEl = document.getElementById('airClassBars');
-      if (cEl) {
-        cEl.innerHTML = AIRLINE_CLASSES.map(function(c, i) {
-          var p = airPct(c.sat, c.total);
-          return airBarRow(c.key, p.toFixed(1) + '% satisfied', p, i === 0 ? 'ivory' : (p >= 50 ? 'yellow' : ''),
-            airNum(c.sat) + ' of ' + airNum(c.total) + ' passengers', 'selectAirlineClass(' + i + ')', i === st.selectedClass);
-        }).join('');
-      }
+      drawCabins(st.selectedClass);
 
       var dEl = document.getElementById('airDriverBars');
       if (dEl) {
@@ -13404,6 +13444,9 @@
     function setAirlineView(viewKey, isUserClick) {
       var prevView = WB_STATE.airline.view;
       WB_STATE.airline.view = viewKey;
+      var dashboard = document.getElementById('dashPane-airline');
+      dashboard.dataset.view = viewKey;
+      dashboard.classList.toggle('featured', viewKey === 'class');
       ['class', 'drivers', 'segments', 'delays'].forEach(function(v) {
         var tab = document.getElementById('airSubTab-' + v);
         var pane = document.getElementById('airViewPane-' + v);
@@ -13426,8 +13469,10 @@
       var c = AIRLINE_CLASSES[idx];
       if (!c) return;
       WB_STATE.airline.selectedClass = idx;
-      setAirDetail('CABIN CLASS // ' + c.key.toUpperCase(), c.note);
-      renderAirlineDashboard();
+      setAirDetail('CABIN CLASS // ' + cabinName(c).toUpperCase(), c.note);
+      document.querySelectorAll('#airClassBars button').forEach(function(btn) {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.cabin) === idx);
+      });
     }
 
     function selectAirlineDriver(idx) {
@@ -13490,17 +13535,23 @@
     // RESET ACTIVE DASHBOARD CONTROL
     // =================================================================
     function resetActiveDashboard() {
+      document.querySelectorAll('.study-options').forEach(function(options) { options.open = false; });
+      document.querySelector('.wb-stage-body').scrollTop = 0;
       var proj = WB_STATE.activeProject;
       if (proj === 'transit') {
         WB_STATE.transit = { view: 'paradox', tierFilter: 'all', selectedConstruct: 0, simRoute: 0, simPkg: 'hybrid' };
         setTransitView('paradox', false);
         filterTransitTier('all', false);
+        setTransitSimRoute(0);
+        setTransitSimPkg('hybrid');
+        inspectTransitMetric('sat');
       } else if (proj === 'climalert') {
         WB_STATE.climalert = { view: 'page1', disease: 'Dengue', selectedMonth: 7, geoMode: 'div', selectedGeo: 0, simRain: 220, simTemp: 29.5 };
         document.getElementById('caSimRainSlider').value = 220;
         document.getElementById('caSimTempSlider').value = 29.5;
         setClimAlertView('page1', false);
         selectClimDisease('Dengue', false);
+        toggleClimGeoMode('div');
       } else if (proj === 'tourmate') {
         WB_STATE.tourmate = { view: 'planner', preset: 'cox', groupSize: 4, budget: 20000, swappedSlots: [false, false, false] };
         setTourmateView('planner', false);
@@ -13759,16 +13810,15 @@
         return;
       }
       stage.style.zoom = '1';
-      var headerEl = document.querySelector('.site-header');
-      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      if (stage.querySelector('.dashboard-pane.active.featured')) return;
+      var headerH = headerHeightPx();
       var h1 = document.getElementById('wbActiveWorkHeader');
-      var h2 = document.querySelector('.wb-topbar');
-      var chromeH = (h1 ? h1.offsetHeight : 30) + (h2 ? h2.offsetHeight : 42);
+      var chromeH = h1.offsetHeight;
       var wbH = wb.clientHeight > 200 ? wb.clientHeight : (window.innerHeight - headerH);
       var availH = wbH - chromeH - 12;
       var naturalH = stage.scrollHeight;
       if (naturalH > availH && availH > 300) {
-        var ratio = Math.max(0.74, Math.min(1, availH / naturalH));
+        var ratio = Math.max(0.9, Math.min(1, availH / naturalH));
         stage.style.zoom = ratio.toFixed(3);
       } else {
         stage.style.zoom = '1';
@@ -15443,6 +15493,7 @@
       runLandingCurtain();
       hydrateLinks();
       initStudyExhibits();
+      initStudyControls();
       renderTransitDashboard();
       renderClimAlertDashboard();
       renderTourmateDashboard();
