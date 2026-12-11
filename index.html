@@ -6129,13 +6129,6 @@
       font: 800 clamp(1.65rem, 3vw, 3.2rem)/1 var(--font-display);
       text-transform: uppercase;
     }
-    .study-prompt {
-      margin: 7px 0 0;
-      max-width: 27ch;
-      color: var(--ink);
-      font: italic 600 clamp(1.5rem, 2.75vw, 3.1rem)/1.02 var(--font-serif);
-      text-wrap: balance;
-    }
     .study-route {
       position: relative;
       display: grid;
@@ -6172,7 +6165,6 @@
       border-radius: 50%;
       background: var(--bg-ivory);
     }
-    .itinerary-route li:nth-child(2)::before,
     .transit-route .tap-leg::before {
       background: var(--plate-ink);
     }
@@ -6292,6 +6284,118 @@
       width: var(--level);
       background: var(--plate-ink);
     }
+    /* v119: all estimates use the same baseline, with a marked 20× detail. */
+    .market-exhibit {
+      --market-hatch: repeating-linear-gradient(130deg, transparent 0 4px, var(--exhibit-line) 4px 5px);
+    }
+    .study-market-scale {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 19px;
+      color: var(--ink-soft);
+      font: 600 0.67rem/1.25 var(--font-mono);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .study-market-rows {
+      margin: 8px 0 0;
+      display: grid;
+      gap: 13px;
+    }
+    .study-market-rows > div {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+    .study-market-rows dt {
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+    }
+    .study-market-rows dd {
+      margin: 0;
+      color: var(--ink);
+      font: 800 clamp(1.32rem, 2.2vw, 2.12rem)/1 var(--font-display);
+      white-space: nowrap;
+    }
+    .study-market-track {
+      position: relative;
+      display: block;
+      height: 7px;
+      background: var(--market-hatch);
+    }
+    .study-market-rows > div > .study-market-track {
+      grid-column: 1 / -1;
+      height: 7px;
+    }
+    .study-market-track::before {
+      content: "";
+      display: block;
+      width: var(--value-share);
+      height: 100%;
+      background: var(--ink-muted);
+    }
+    .study-market-target .study-market-track::before,
+    .study-market-detail .study-market-track::before {
+      background: var(--plate-ink);
+    }
+    .study-market-crop {
+      position: absolute;
+      left: 0;
+      top: -3px;
+      width: var(--crop-share);
+      height: calc(100% + 6px);
+      border: 1px solid var(--plate-ink);
+    }
+    .study-market-detail {
+      position: relative;
+      margin: 18px 0 16px;
+      padding-top: 8px;
+      border-top: 1px solid var(--exhibit-line);
+    }
+    .study-market-detail::before {
+      content: "";
+      position: absolute;
+      left: var(--crop-share);
+      bottom: 100%;
+      height: 15px;
+      border-left: 1px dashed var(--plate-ink);
+    }
+    .study-market-detail .study-market-scale { margin-top: 0; }
+    .study-market-detail .study-market-track { margin-top: 7px; height: 10px; }
+    .study-market-ticks {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      color: var(--ink-soft);
+      font: 600 0.68rem/1.2 var(--font-mono);
+    }
+    .study-market-ticks strong {
+      position: absolute;
+      left: var(--value-share);
+      translate: -50% 0;
+      color: var(--plate-ink);
+    }
+    @media (max-width: 720px) {
+      .study-market-scale { margin-top: 10px; }
+      .study-market-rows { gap: 8px; }
+      .study-market-rows dt { font-size: 0.75rem; }
+    }
+    @media (max-width: 720px) and (max-height: 660px) {
+      .market-exhibit h3 { font-size: 1.42rem; }
+      .study-market-scale { margin-top: 7px; font-size: 0.58rem; }
+      .study-market-rows { margin-top: 5px; gap: 5px; }
+      .study-market-rows dd { font-size: 1.18rem; }
+      .study-market-rows > div > .study-market-track { height: 6px; }
+      .study-market-detail { margin-block: 14px 10px; }
+      .study-market-detail::before { height: 11px; }
+      .study-market-detail .study-market-track { height: 7px; margin-top: 4px; }
+    }
     #openFileArea { scroll-snap-align: start; }
     @media (prefers-reduced-motion: no-preference) {
       .study-opening:not([hidden]) .study-route li {
@@ -6343,7 +6447,6 @@
       }
       .study-opening-title p { margin-top: 6px; font-size: 0.78rem; line-height: 1.38; }
       .study-exhibit { padding-block: 8px; }
-      .study-prompt { max-width: none; font-size: 1.3rem; }
       .study-route { margin-block: 12px 9px; }
       .study-route strong { font-size: 1.1rem; }
       .study-route li > span:last-child { font-size: 0.68rem; line-height: 1.35; }
@@ -7783,34 +7886,18 @@
 
               <section class="study-opening" data-project="tourmate" aria-labelledby="study-title-tourmate" hidden>
                 <header class="study-opening-title">
-                  <h2 id="study-title-tourmate">One prompt.<br>Three days by the sea.</h2>
-                  <p>Tourmate turns a short request into an itinerary and splits the cost among friends.</p>
+                  <h2 id="study-title-tourmate">Sizing the first year.</h2>
+                  <p>Tourmate estimated first-year bookings among urban group travelers.</p>
                 </header>
-                <figure class="study-exhibit itinerary-exhibit">
+                <figure class="study-exhibit market-exhibit" id="studyMarketExhibit">
                   <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Sample request</span>
-                    <blockquote class="study-prompt">“3 days in Cox’s Bazar · 4 friends · ৳20,000”</blockquote>
+                    <span class="study-exhibit-kicker">Group travel · Bangladesh</span>
+                    <h3>From market to bookings</h3>
                   </div>
-                  <ol class="study-route itinerary-route" aria-label="Suggested three-day itinerary">
-                    <li>
-                      <span class="study-stop-meta">Day 1</span>
-                      <strong>Laboni Beach</strong>
-                      <span>Sugondha and hotel check-in</span>
-                    </li>
-                    <li>
-                      <span class="study-stop-meta">Day 2</span>
-                      <strong>Marine Drive</strong>
-                      <span>Himchari and Inani Beach</span>
-                    </li>
-                    <li>
-                      <span class="study-stop-meta">Day 3</span>
-                      <strong>Burmese Market</strong>
-                      <span>Evening coach to Dhaka</span>
-                    </li>
-                  </ol>
+                  <div id="studyMarketPlot"></div>
                   <figcaption class="study-exhibit-result">
-                    <strong id="studyTourmateShare">৳5,000</strong>
-                    <span>Per person when four friends split the sample budget evenly.</span>
+                    <strong id="studyMarketShare">3%</strong>
+                    <span>Assumed share of the reachable online market in year one.</span>
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
@@ -8513,7 +8600,7 @@
                 <div class="viz-header">
                   <div>
                     <div class="viz-title">Bangladesh Market Funnel (TAM → SAM → SOM)</div>
-                    <div class="viz-subtitle">Grounded in local student &amp; family group travel behavior</div>
+                    <div class="viz-subtitle">The three booking estimates share a ৳0–150M scale</div>
                   </div>
                   <span class="wb-data-badge">BOTTOM-UP MARKET MODEL</span>
                 </div>
@@ -11173,13 +11260,15 @@
     // v55 READ & MEASURE: hover the chart for a crosshair readout,
     // press on one bar and drag to another to compare them
     // =================================================================
+    // Tourmate market values in millions of taka, shared by the previews and dashboard.
+    var TOURMATE_MARKET_AMOUNTS = [150, 75, 2.25];
     var MORPH_READ = [
       { kind: 'diff', names: ['Ease', 'Time', 'Disputes', 'Drivers', 'Overall'], vals: [3.60, 3.55, 3.50, 2.90, 1.57],
         fmt: function(v) { return v.toFixed(2) + ' / 5'; } },
       { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
         fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
-      { kind: 'ratio', horiz: true, names: ['TAM', 'SAM', 'Year-one target'], vals: [150, 75, 2.25],
+      { kind: 'ratio', horiz: true, names: ['TAM', 'SAM', 'Year-one target'], vals: TOURMATE_MARKET_AMOUNTS,
         fmt: function(v) { return 'BDT ' + v + 'M'; } },
       { kind: 'rdiff', names: ['Online boarding', 'Entertainment', 'Seat comfort', 'On-board service', 'Leg room', 'Cleanliness', 'Wi-Fi'],
         vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28],
@@ -12043,8 +12132,8 @@
 
       // Continue from the exhibit in the corresponding dashboard view.
       if (proj === 'tourmate') {
-        setTourmateView('planner', false);
-        selectTourmatePreset('cox', false);
+        setTourmateView('market', false);
+        inspectTourmateMarket(3);
       } else if (proj === 'transit') {
         setTransitView('sim', false);
         setTransitSimRoute(0);
@@ -12946,28 +13035,23 @@
       {
         name: 'Bangladesh Domestic Tourism Dominance (97.7% Share)',
         val: 'BDT 910.7B Total Market',
-        pct: 97.7,
-        color: 'coral',
         detail: '97.7% of Bangladesh tourism revenue comes from domestic travelers, and ~70% of trips are group or family-based rather than Western-style solo trips.'
       },
       {
         name: 'TAM — Urban Budget Group Travelers (30,000 Users)',
         val: 'BDT 150.0 Million',
-        pct: 82,
         color: 'yellow',
         detail: '30,000 urban student & young-professional travelers × 1 trip/year × BDT 5,000 conservative average spend = BDT 150M Total Addressable Market.'
       },
       {
         name: 'SAM — Digitally Reachable App & Group Segment (50%)',
         val: 'BDT 75.0 Million',
-        pct: 55,
         color: 'ivory',
         detail: '50% digital adoption rate among urban youth using smartphones and mobile wallets (bKash/Nagad) = BDT 75M Serviceable Addressable Market.'
       },
       {
         name: 'Year-1 SOM — Realistic 3% Market Capture (~450 Travelers)',
         val: 'BDT 2.25 Million',
-        pct: 32,
         color: 'coral',
         detail: '3% Year-1 share of SAM = BDT 2.25M gross bookings (~450 travelers at BDT 5,000 avg. spend) with 0 credit-risk exposure and 8–18% partner commissions.'
       }
@@ -13041,15 +13125,18 @@
       var mktEl = document.getElementById('tmMarketBars');
       if (mktEl) {
         mktEl.innerHTML = TOURMATE_MARKET_DATA.map(function(m, i) {
+          var bar = '';
+          if (i > 0) {
+            var width = TOURMATE_MARKET_AMOUNTS[i - 1] / TOURMATE_MARKET_AMOUNTS[0] * 100;
+            bar = '<div class="ibar-track"><div class="ibar-fill ' + m.color +
+              '" style="width:' + width + '%;"></div></div>';
+          }
           return (
             '<div class="ibar-row" onclick="inspectTourmateMarket(' + i + ')" tabindex="0" role="button">' +
               '<div class="ibar-top">' +
                 '<span class="ibar-name">' + m.name + '</span>' +
                 '<span class="ibar-score">' + m.val + '</span>' +
-              '</div>' +
-              '<div class="ibar-track">' +
-                '<div class="ibar-fill ' + m.color + '" style="width:' + m.pct + '%;"></div>' +
-              '</div>' +
+              '</div>' + bar +
             '</div>'
           );
         }).join('');
@@ -15267,8 +15354,36 @@
       }).join('');
       document.getElementById('studyCabinGap').innerHTML = (cabinRates[0] - cabinRates[1]).toFixed(1) + ' <small>pts</small>';
 
-      var trip = TOURMATE_PRESETS.cox;
-      document.getElementById('studyTourmateShare').textContent = '৳' + (trip.budget / trip.groupSize).toLocaleString('en-US');
+      renderStudyMarketExhibit();
+    }
+
+    function renderStudyMarketExhibit() {
+      var amounts = TOURMATE_MARKET_AMOUNTS;
+      var total = amounts[0], reachable = amounts[1], target = amounts[2];
+      var detailScale = reachable / 10;
+      var cropShare = detailScale / total * 100;
+      var detailShare = target / detailScale * 100;
+      var exhibit = document.getElementById('studyMarketExhibit');
+      var labels = ['Addressable market', 'Reachable online', 'First-year target'];
+      var money = function(value) { return '৳' + value + 'M'; };
+
+      exhibit.style.setProperty('--crop-share', cropShare + '%');
+      var rows = amounts.map(function(amount, i) {
+        var isTarget = i === 2;
+        return '<div' + (isTarget ? ' class="study-market-target"' : '') + '><dt>' + labels[i] + '</dt><dd>' + money(amount) +
+          '</dd><dd class="study-market-track" style="--value-share:' + (amount / total * 100) + '%" aria-hidden="true">' +
+          (isTarget ? '<span class="study-market-crop"></span>' : '') + '</dd></div>';
+      }).join('');
+
+      document.getElementById('studyMarketPlot').innerHTML =
+        '<div class="study-market-scale"><span>Shared scale</span><span>৳0–' + total + 'M</span></div>' +
+        '<dl class="study-market-rows">' + rows + '</dl>' +
+        '<div class="study-market-detail" style="--value-share:' + detailShare + '%">' +
+          '<div class="study-market-scale"><span>' + (total / detailScale) + '× magnified detail</span></div>' +
+          '<div class="study-market-track" aria-hidden="true"></div>' +
+          '<div class="study-market-ticks"><span>৳0</span><strong>' + money(target) + '</strong><span>' + money(detailScale) +
+          '</span></div></div>';
+      document.getElementById('studyMarketShare').textContent = (target / reachable * 100).toFixed(0) + '%';
     }
 
     // Initialize everything on DOMContentLoaded
