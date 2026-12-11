@@ -4502,20 +4502,9 @@
     html.press-intro .press-run {
       display: block;
     }
-    html.press-intro #main-content {
-      transform-origin: 50% 0;
-      transform: perspective(1500px) translateY(62vh) rotateX(60deg) scale(0.84);
-      will-change: transform;
-    }
-    html.press-intro #hero {
-      filter: url(#pressBlur);
-    }
     html.press-intro,
     html.press-intro body {
-      background: #0E0E0B;
-    }
-    html.press-intro #main-content {
-      box-shadow: 0 0 0 1px rgba(231, 212, 187, 0.1), 0 -30px 80px rgba(0, 0, 0, 0.8);
+      background: #101211;
     }
     html.press-intro .press-bar {
       opacity: 0;
@@ -4606,26 +4595,32 @@
       transform: none !important;
       animation: none !important;
     }
-    html.press-intro .hero-clean-shell {
-      clip-path: inset(0 0 var(--ink-clip, 100%) 0);
-      will-change: clip-path;
-    }
+    /* v127 (A + B): Pure GPU compositor intro — no clip-path, no rotateX tilt, no SVG blur, no <html> var storms */
     html.press-intro .hero-name-line.accent,
     html.press-intro .motto-accent {
       display: inline-block;
-      opacity: var(--red-plate-op, 0) !important;
-      transform: translate3d(var(--plate-reg-x, 4px), var(--plate-reg-y, -3px), 0) scale(var(--red-plate-scale, 1.014)) !important;
+      opacity: 0;
       transform-origin: left center;
       will-change: transform, opacity;
     }
     html.press-intro .avail-dot {
-      opacity: var(--red-plate-op, 0) !important;
+      opacity: 0;
+      will-change: opacity;
     }
-    html.press-intro #main-content {
-      transform: perspective(1600px) translateY(28vh) rotateX(22deg) scale(0.93);
-      box-shadow:
-        0 -1px 0 rgba(231, 212, 187, calc(0.22 * var(--sheet-edge-op, 1))),
-        0 -26px 64px rgba(0, 0, 0, calc(0.85 * var(--sheet-edge-op, 1)));
+    html.press-intro .pr-slot,
+    html.press-intro .pr-shade,
+    html.press-intro .pr-sheen,
+    html.press-intro .pr-roller-b {
+      display: none !important;
+    }
+    .pr-veil {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 120vh;
+      background: #101211;
+      pointer-events: none;
     }
     .pr-slot {
       position: absolute;
@@ -5115,8 +5110,9 @@
       transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.press-intro .topo-stage {
-      opacity: var(--topo-intro-op, 0);
+      opacity: 0;
       transition: none;
+      will-change: opacity;
     }
     body.work-overlay-open .topo-stage {
       opacity: 0;
@@ -5328,8 +5324,9 @@
       transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.press-intro .ribbon3d-canvas {
-      opacity: var(--ribbon-intro-op, 0);
+      opacity: 0;
       transition: none;
+      will-change: opacity;
     }
     body.work-overlay-open .ribbon3d-canvas {
       opacity: 0;
@@ -7660,7 +7657,8 @@
       height: 100%;
       pointer-events: none;
       z-index: 2;
-      opacity: var(--calib-op, 1);
+      opacity: 1;
+      will-change: opacity;
       overflow: visible;
     }
     html.press-intro .ribbon-calib {
@@ -7785,6 +7783,7 @@
         </svg>
         <span class="pr-tele-readout" id="prTeleReadout">PLATE 01 · 1.57 / 5</span>
       </div>
+      <span class="pr-veil" aria-hidden="true"></span>
     </div>
     <span class="pr-roller pr-roller-b"></span>
   </div>
@@ -10462,70 +10461,54 @@
     setMotion(!document.documentElement.classList.contains('motion-off'), false);
     updatePressBar('hero', 0);
 
-    // v126 (A + B): Shared 3D readiness & choreography bridge between press-run, WebGL2 terrain, and 3D ribbon
+    // v127 (A + B): Shared 3D readiness bridge — each 3D canvas draws 1 ready frame while hidden, then GPU-fades cleanly
     window.PRESS_3D = {
       active: document.documentElement.classList.contains('press-intro'),
       topoReady: false,
       topoFailed: false,
-      topoRise: document.documentElement.classList.contains('press-intro') ? 0 : 1,
-      topoTilting: document.documentElement.classList.contains('press-intro'),
-      ribbonMorph: document.documentElement.classList.contains('press-intro') ? 0 : 1
+      topoRise: 1,
+      topoTilting: false,
+      ribbonMorph: 1
     };
 
-    // v71/v74/v126: 3-pass press run with readiness-gated wireframe-to-3D ribbon extrusion & terrain rise.
+    // v127 (A + B): Ultra-smooth 1.15s pure-GPU press reveal (0 <html> CSS var writes, 0 SVG blur, 0 rotateX tilt, 0 clip-path)
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
       var P3 = window.PRESS_3D;
       var main = document.getElementById('main-content');
-      var heroEl = document.getElementById('hero');
       var run = document.getElementById('pressRun');
-      var blurCleared = false;
+      var topoEl = document.getElementById('topoStage');
+      var ribEl = document.getElementById('ribbon3dCanvas');
+      var calibSvg = document.getElementById('ribbonCalibSvg');
       var calibWave = document.getElementById('calibWavePath');
       var calibHarm = document.getElementById('calibHarmPath');
       var calibScan = document.getElementById('calibScanLine');
       var calibStatus = document.getElementById('calibStatusText');
-      var calibWaveLen = calibWave && calibWave.getTotalLength ? calibWave.getTotalLength() : 620;
-      var calibHarmLen = calibHarm && calibHarm.getTotalLength ? calibHarm.getTotalLength() : 580;
-      if (calibWave) {
-        calibWave.style.strokeDasharray = calibWaveLen.toFixed(1);
-        calibWave.style.strokeDashoffset = calibWaveLen.toFixed(1);
-      }
-      if (calibHarm) {
-        calibHarm.style.strokeDasharray = calibHarmLen.toFixed(1);
-        calibHarm.style.strokeDashoffset = calibHarmLen.toFixed(1);
-      }
-      var dev = document.getElementById('pressBlurDev');
-      var shade = run ? run.querySelector('.pr-shade') : null;
-      var sheen = run ? run.querySelector('.pr-sheen') : null;
-      var slot = run ? run.querySelector('.pr-slot') : null;
+      var redAccents = Array.prototype.slice.call(document.querySelectorAll('.hero-name-line.accent, .motto-accent'));
+      var availDot = document.querySelector('.avail-dot');
       var barUnit = run ? run.querySelector('.pr-bar-unit') : null;
-      var tele = run ? run.querySelector('.pr-telemetry') : null;
       var teleWave = document.getElementById('prTeleWave');
       var telePeak = document.getElementById('prTelePeak');
       var teleReadout = document.getElementById('prTeleReadout');
       var regLine = run ? run.querySelector('.pr-reg-line') : null;
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
-      var rb = run ? run.querySelector('.pr-roller-b') : null;
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
       var READOUTS = ['PLATE 01 · 1.57 / 5', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
+      var calibWaveLen = calibWave && calibWave.getTotalLength ? calibWave.getTotalLength() : 620;
+      var calibHarmLen = calibHarm && calibHarm.getTotalLength ? calibHarm.getTotalLength() : 580;
       var waveLen = teleWave && teleWave.getTotalLength ? teleWave.getTotalLength() : 1400;
       var peakLen = telePeak && telePeak.getTotalLength ? telePeak.getTotalLength() : 160;
-      if (teleWave) {
-        teleWave.style.strokeDasharray = waveLen.toFixed(1);
-        teleWave.style.strokeDashoffset = waveLen.toFixed(1);
-      }
-      if (telePeak) {
-        telePeak.style.strokeDasharray = peakLen.toFixed(1);
-        telePeak.style.strokeDashoffset = peakLen.toFixed(1);
-      }
-      var D = 1850, t0 = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 1100, locked3D = false, done = false, counterRaf = 0, lastReadIdx = -1;
+      if (calibWave) { calibWave.style.strokeDasharray = calibWaveLen.toFixed(1); calibWave.style.strokeDashoffset = calibWaveLen.toFixed(1); }
+      if (calibHarm) { calibHarm.style.strokeDasharray = calibHarmLen.toFixed(1); calibHarm.style.strokeDashoffset = calibHarmLen.toFixed(1); }
+      if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
+      if (telePeak) { telePeak.style.strokeDasharray = peakLen.toFixed(1); telePeak.style.strokeDashoffset = peakLen.toFixed(1); }
+
+      var D = 1150, t0 = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, done = false, counterRaf = 0, lastReadIdx = -1;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+
       function setFinalHeroCounters() {
-        if (counterRaf) {
-          cancelAnimationFrame(counterRaf);
-          counterRaf = 0;
-        }
+        if (counterRaf) { cancelAnimationFrame(counterRaf); counterRaf = 0; }
         counters.forEach(function(el) {
           var target = parseInt(el.getAttribute('data-count-to'), 10);
           if (!isNaN(target)) el.textContent = target.toLocaleString('en-US');
@@ -10534,28 +10517,19 @@
       function runHeroCounters() {
         if (!counters.length) return;
         var items = counters.map(function(el) {
-          var to = parseInt(el.getAttribute('data-count-to'), 10) || 0;
-          var from = parseInt(el.getAttribute('data-count-from'), 10) || 0;
-          return { el: el, from: from, to: to };
+          return { el: el, from: parseInt(el.getAttribute('data-count-from'), 10) || 0, to: parseInt(el.getAttribute('data-count-to'), 10) || 0 };
         });
-        items.forEach(function(item) {
-          item.el.textContent = item.from.toLocaleString('en-US');
-        });
-        var ct0 = 0, cDur = 650;
+        items.forEach(function(item) { item.el.textContent = item.from.toLocaleString('en-US'); });
+        var ct0 = 0, cDur = 520;
         function cFrame(now) {
           if (!ct0) ct0 = now;
           var ct = Math.min(1, (now - ct0) / cDur);
           var ce = 1 - Math.pow(1 - ct, 3);
           items.forEach(function(item) {
-            var val = Math.round(item.from + (item.to - item.from) * ce);
-            item.el.textContent = val.toLocaleString('en-US');
+            item.el.textContent = Math.round(item.from + (item.to - item.from) * ce).toLocaleString('en-US');
           });
-          if (ct < 1) {
-            counterRaf = requestAnimationFrame(cFrame);
-          } else {
-            counterRaf = 0;
-            setFinalHeroCounters();
-          }
+          if (ct < 1) counterRaf = requestAnimationFrame(cFrame);
+          else { counterRaf = 0; setFinalHeroCounters(); }
         }
         counterRaf = requestAnimationFrame(cFrame);
       }
@@ -10565,45 +10539,21 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         P3.active = false;
-        P3.topoRise = 1;
-        P3.topoTilting = false;
-        P3.ribbonMorph = 1;
         d.classList.add('press-done');
         d.classList.remove('press-intro');
-        d.style.removeProperty('--ink-clip');
-        d.style.removeProperty('--red-plate-op');
-        d.style.removeProperty('--red-plate-scale');
-        d.style.removeProperty('--sheet-edge-op');
-        d.style.removeProperty('--plate-reg-x');
-        d.style.removeProperty('--plate-reg-y');
-        d.style.removeProperty('--topo-intro-op');
-        d.style.removeProperty('--ribbon-intro-op');
-        d.style.removeProperty('--calib-op');
-        if (main) { main.style.transform = ''; main.style.willChange = ''; }
-        if (heroEl) heroEl.style.filter = '';
-        if (slot) slot.style.transform = '';
+        redAccents.forEach(function(el) { el.style.opacity = ''; el.style.transform = ''; });
+        if (availDot) availDot.style.opacity = '';
+        if (topoEl) topoEl.style.opacity = '';
+        if (ribEl) ribEl.style.opacity = '';
+        if (calibSvg) calibSvg.style.opacity = '';
         if (barUnit) { barUnit.style.transform = ''; barUnit.style.opacity = ''; }
-        if (tele) { tele.style.transform = ''; tele.style.opacity = ''; }
         if (regLine) { regLine.style.opacity = '0'; regLine.style.transform = ''; }
-        if (sheen) { sheen.style.opacity = '0'; sheen.style.transform = ''; }
-        regs.forEach(function(r) {
-          r.style.opacity = '0';
-          r.style.removeProperty('--reg-x');
-          r.style.removeProperty('--reg-y');
-        });
+        regs.forEach(function(r) { r.style.opacity = '0'; });
         if (run) run.style.display = 'none';
-        if (dev) dev.setAttribute('stdDeviation', '0 0');
         var reduced = typeof prefersReducedMotion === 'function'
           ? prefersReducedMotion()
           : (d.classList.contains('motion-off') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
-        if (!skipped && !reduced) {
-          runHeroCounters();
-        } else {
-          setFinalHeroCounters();
-        }
-        if (typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
-          renderHeroStack(0, reduced);
-        }
+        if (!skipped && !reduced) runHeroCounters(); else setFinalHeroCounters();
         if (typeof topoKick === 'function') topoKick();
         if (typeof updateScrollProgress === 'function') updateScrollProgress();
         if (typeof fitLedgerStage === 'function') requestAnimationFrame(fitLedgerStage);
@@ -10611,133 +10561,44 @@
       window.__finishPressIntro = end;
       if (!main || !run || (window.scrollY || 0) > 40) { end(true); return; }
       SKIP.forEach(function(ev) { window.addEventListener(ev, onSkip, { capture: true, passive: true }); });
+
+      var vhCached = window.innerHeight || 800;
       function frame(now, isInitPaint) {
         if (done) return;
         var t = 0;
         var gpuReady = P3.topoReady || P3.topoFailed;
         var holding = false;
         if (!isInitPaint) {
-          if (!clockStarted) {
-            clockStarted = true;
-            t0 = now;
-          }
-          var rawElapsed = now - t0 - holdTotal;
-          var rawT = rawElapsed / D;
-          // Readiness gate (Option B): hold smoothly at Pass 1 completion (t = 0.56) while WebGL2 finishes first draw (max 1.1s grace)
+          if (!clockStarted) { clockStarted = true; t0 = now; }
+          var rawT = (now - t0 - holdTotal) / D;
           if (rawT >= 0.56 && !gpuReady && holdTotal < maxHoldMs) {
             holding = true;
             if (!holdStart) holdStart = now;
             holdTotal = Math.min(maxHoldMs, now - holdStart);
             t = 0.56;
           } else {
-            if (holdStart) {
-              holdTotal = Math.min(maxHoldMs, now - holdStart);
-              holdStart = 0;
-            }
+            if (holdStart) { holdTotal = Math.min(maxHoldMs, now - holdStart); holdStart = 0; }
             t = Math.min(1, (now - t0 - holdTotal) / D);
           }
         }
-        var vh = window.innerHeight || 800;
 
-        // Sheet settle (t = 0 -> 0.58) so #main-content is 100% flat before Pass 2 ribbon extrusion measures #heroRibbonBay
-        var sT = Math.min(1, t / 0.58);
-        var eSheet = 1 - Math.pow(1 - sT, 2.8);
-        var yVh = 28 * (1 - eSheet);
-        var rot = 22 * (1 - eSheet);
-        var sc = 0.93 + 0.07 * eSheet;
-        P3.topoTilting = t < 0.58;
-        main.style.transform = t >= 0.58 ? 'none' : ('perspective(1600px) translateY(' + yVh.toFixed(2) + 'vh) rotateX(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')');
-        if (t >= 0.40) {
-          if (!blurCleared) {
-            blurCleared = true;
-            if (dev) dev.setAttribute('stdDeviation', '0 0');
-            if (heroEl) heroEl.style.filter = 'none';
-          }
-        } else if (dev) {
-          dev.setAttribute('stdDeviation', '0 ' + (4 * Math.pow(Math.max(0, 1 - t / 0.40), 2.0)).toFixed(2));
-        }
-
-        var edge = (yVh / 100) * vh;
-        if (slot) slot.style.transform = 'translateY(' + (edge - 24).toFixed(1) + 'px)';
-        if (rb) rb.style.transform = 'translateY(' + (edge - 34 - eSheet * 0.14 * vh).toFixed(1) + 'px)';
-        if (shade) shade.style.opacity = Math.max(0, 1 - t * 1.65).toFixed(3);
-
-        // Pass 1: roller sweep down sheet + cream ink reveal + live telemetry (t = 0.02 -> 0.56)
-        var p1 = Math.max(0, Math.min(1, (t - 0.02) / 0.54));
-        var e1 = p1 < 0.5 ? 2 * p1 * p1 : 1 - Math.pow(-2 * p1 + 2, 2) / 2;
-        var sweepPx = edge + e1 * (vh - edge + 36) - 18;
-        d.style.setProperty('--ink-clip', (Math.max(0, 1 - e1) * 100).toFixed(2) + '%');
+        // Pass 1 (t = 0 -> 0.56): Pure GPU roller + dark veil glide reveals Hero + calibration wireframe
+        var p1 = Math.min(1, t / 0.56);
+        var e1 = 1 - Math.pow(1 - p1, 2.4);
+        var sweepPx = -62 + e1 * (vhCached + 80);
         if (barUnit) {
-          barUnit.style.transform = 'translateY(' + sweepPx.toFixed(1) + 'px)';
-          barUnit.style.opacity = t < 0.54 ? '1' : Math.max(0, 1 - (t - 0.54) / 0.10).toFixed(3);
+          barUnit.style.transform = 'translate3d(0,' + sweepPx.toFixed(1) + 'px,0)';
+          barUnit.style.opacity = t < 0.54 ? '1' : Math.max(0, 1 - (t - 0.54) / 0.14).toFixed(3);
         }
-        if (teleWave) {
-          var wP = Math.min(1, p1 / 0.88);
-          teleWave.style.strokeDashoffset = (waveLen * (1 - wP)).toFixed(1);
-        }
-        if (telePeak) {
-          var pkP = Math.max(0, Math.min(1, (p1 - 0.18) / 0.65));
-          telePeak.style.strokeDashoffset = (peakLen * (1 - pkP)).toFixed(1);
-        }
+        if (teleWave) teleWave.style.strokeDashoffset = (waveLen * (1 - Math.min(1, p1 / 0.88))).toFixed(1);
+        if (telePeak) telePeak.style.strokeDashoffset = (peakLen * (1 - Math.max(0, Math.min(1, (p1 - 0.15) / 0.65)))).toFixed(1);
         if (teleReadout) {
           var rIdx = Math.min(READOUTS.length - 1, Math.floor(p1 * READOUTS.length));
-          if (rIdx !== lastReadIdx) {
-            lastReadIdx = rIdx;
-            teleReadout.textContent = READOUTS[rIdx];
-          }
-        }
-        if (tele) {
-          var tFold = t < 0.50 ? 0 : Math.min(1, (t - 0.50) / 0.12);
-          tele.style.transform = 'scaleY(' + (1 - 0.95 * tFold).toFixed(3) + ')';
-          tele.style.opacity = (1 - tFold).toFixed(3);
+          if (rIdx !== lastReadIdx) { lastReadIdx = rIdx; teleReadout.textContent = READOUTS[rIdx]; }
         }
 
-        // Pass 2: crimson plate stamp + registration lock-in (t = 0.56 -> 0.90)
-        var redOp = t < 0.56 ? 0 : Math.min(1, (t - 0.56) / 0.11);
-        var redSc = t < 0.56 ? 1.014 : (t < 0.72 ? 1.014 - 0.014 * (1 - Math.pow(1 - (t - 0.56) / 0.16, 3)) : 1.0);
-        d.style.setProperty('--red-plate-op', redOp.toFixed(3));
-        d.style.setProperty('--red-plate-scale', redSc.toFixed(4));
-
-        var regF = t <= 0.60 ? 1 : (t < 0.88 ? Math.pow(1 - (t - 0.60) / 0.28, 3) : 0);
-        var rx = (3.5 * regF).toFixed(2) + 'px';
-        var ry = (-2.5 * regF).toFixed(2) + 'px';
-        d.style.setProperty('--plate-reg-x', (4 * regF).toFixed(2) + 'px');
-        d.style.setProperty('--plate-reg-y', (-3 * regF).toFixed(2) + 'px');
-
-        if (regLine) {
-          if (t >= 0.56 && t <= 0.80) {
-            var rlT = (t - 0.56) / 0.24;
-            var rlScale = Math.min(1, rlT * 2.2);
-            var rlOp = Math.sin(rlT * Math.PI) * 0.85;
-            regLine.style.transform = 'scaleX(' + rlScale.toFixed(3) + ')';
-            regLine.style.opacity = Math.max(0, rlOp).toFixed(3);
-          } else {
-            regLine.style.opacity = '0';
-          }
-        }
-
-        var regOp = t < 0.44 ? 0 : (t < 0.56 ? (t - 0.44) / 0.12 : (t < 0.88 ? 1 : Math.max(0, 1 - (t - 0.88) / 0.12)));
-        regs.forEach(function(r) {
-          r.style.opacity = regOp.toFixed(3);
-          r.style.setProperty('--reg-x', rx);
-          r.style.setProperty('--reg-y', ry);
-        });
-
-        // Satin sheen across newly inked two-color sheet (t = 0.50 -> 0.92)
-        if (sheen) {
-          if (t >= 0.50 && t <= 0.92) {
-            var st = (t - 0.50) / 0.42;
-            var sy = -25 + st * 140;
-            var sOp = Math.sin(st * Math.PI) * 0.9;
-            sheen.style.transform = 'translate3d(0, ' + sy.toFixed(2) + 'vh, 0)';
-            sheen.style.opacity = Math.max(0, sOp).toFixed(3);
-          } else {
-            sheen.style.opacity = '0';
-          }
-        }
-
-        // v126 (A + B): Calibration wireframe draw (Pass 1), 3D terrain rise, and wireframe-to-3D ribbon extrusion (Pass 2)
-        var calP = Math.max(0, Math.min(1, (t - 0.05) / 0.47));
+        // Calibration wireframe draws smoothly during Pass 1
+        var calP = Math.max(0, Math.min(1, (t - 0.04) / 0.48));
         var calEase = calP < 0.5 ? 2 * calP * calP : 1 - Math.pow(-2 * calP + 2, 2) / 2;
         if (calibWave) calibWave.style.strokeDashoffset = (calibWaveLen * (1 - calEase)).toFixed(1);
         if (calibHarm) calibHarm.style.strokeDashoffset = (calibHarmLen * (1 - Math.min(1, calEase * 1.1))).toFixed(1);
@@ -10751,40 +10612,47 @@
             calibScan.setAttribute('opacity', '0');
           }
         }
-        if (!locked3D && (gpuReady && t >= 0.54)) {
+        if (!locked3D && gpuReady && t >= 0.52) {
           locked3D = true;
           if (calibStatus) calibStatus.textContent = '3D LOCKED · 4 DATASETS';
         }
 
-        // 3D WebGL2 terrain rises behind the cream press pass once first GPU frame is ready
-        if (P3.topoReady) {
-          var topoOp = Math.max(0, Math.min(1, (t - 0.10) / 0.38));
-          var riseT = Math.max(0, Math.min(1, (t - 0.12) / 0.52));
-          P3.topoRise = 1 - Math.pow(1 - riseT, 3);
-          d.style.setProperty('--topo-intro-op', topoOp.toFixed(3));
-        } else {
-          d.style.setProperty('--topo-intro-op', '0');
+        // Pass 2 (t = 0.56 -> 1.00): Pure GPU opacity + transform plum plate stamp & 3D canvas reveal (zero redraws!)
+        var p2 = Math.max(0, Math.min(1, (t - 0.56) / 0.44));
+        var e2 = 1 - Math.pow(1 - p2, 2.6);
+        var redOp = Math.min(1, p2 / 0.35);
+        var redDx = (3 * (1 - e2)).toFixed(2);
+        var redDy = (-2 * (1 - e2)).toFixed(2);
+        var redTr = 'translate3d(' + redDx + 'px,' + redDy + 'px,0)';
+        for (var ri = 0; ri < redAccents.length; ri++) {
+          redAccents[ri].style.opacity = redOp.toFixed(3);
+          redAccents[ri].style.transform = redTr;
         }
+        if (availDot) availDot.style.opacity = redOp.toFixed(3);
 
-        // Pass 2 + 3: Extrude & uncoil the 3D Sculpted Data Ribbon directly out of the calibration wireframe
-        var rT = Math.max(0, Math.min(1, (t - 0.58) / 0.36));
-        var rMorph = 1 - Math.pow(1 - rT, 3);
-        P3.ribbonMorph = rMorph;
-        var ribOp = rT <= 0 ? 0 : Math.min(1, rT / 0.22);
-        var calOp = rT <= 0 ? 1 : Math.max(0, 1 - Math.max(0, (rT - 0.08) / 0.62));
-        d.style.setProperty('--ribbon-intro-op', ribOp.toFixed(3));
-        d.style.setProperty('--calib-op', calOp.toFixed(3));
+        if (regLine) {
+          if (t >= 0.56 && t <= 0.84) {
+            var rlT = (t - 0.56) / 0.28;
+            regLine.style.transform = 'scaleX(' + Math.min(1, rlT * 2.1).toFixed(3) + ')';
+            regLine.style.opacity = (Math.sin(rlT * Math.PI) * 0.78).toFixed(3);
+          } else {
+            regLine.style.opacity = '0';
+          }
+        }
+        var regOp = t < 0.48 ? 0 : (t < 0.58 ? (t - 0.48) / 0.10 : Math.max(0, 1 - Math.max(0, (t - 0.80) / 0.20)));
+        for (var rg = 0; rg < regs.length; rg++) regs[rg].style.opacity = regOp.toFixed(3);
 
-        var edgeOp = t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.25);
-        d.style.setProperty('--sheet-edge-op', edgeOp.toFixed(3));
-        run.style.opacity = t < 0.86 ? '1' : Math.max(0, 1 - (t - 0.86) / 0.14).toFixed(3);
+        // GPU-only crossfade: wireframe fades out as pre-rendered 3D terrain & 3D ribbon breathe in cleanly
+        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - p2 / 0.65).toFixed(3);
+        if (topoEl) topoEl.style.opacity = P3.topoReady ? e2.toFixed(3) : '0';
+        if (ribEl) ribEl.style.opacity = e2.toFixed(3);
+        run.style.opacity = t < 0.82 ? '1' : Math.max(0, 1 - (t - 0.82) / 0.18).toFixed(3);
+
         if (isInitPaint) return;
         if (t < 1) requestAnimationFrame(frame); else end(false);
       }
       frame(0, true);
-      requestAnimationFrame(function() {
-        requestAnimationFrame(frame);
-      });
+      requestAnimationFrame(function() { requestAnimationFrame(frame); });
     })();
 
     // =================================================================
@@ -11258,7 +11126,7 @@
       if (!T.ok || !T.canvas) return;
       T.W = window.innerWidth || 1280;
       T.H = window.innerHeight || 800;
-      T.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      T.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       T.canvas.width = Math.max(2, Math.round(T.W * T.dpr));
       T.canvas.height = Math.max(2, Math.round(T.H * T.dpr));
       T.gl.viewport(0, 0, T.canvas.width, T.canvas.height);
@@ -11306,11 +11174,9 @@
         T.focusStr += (T.tFocusStr - T.focusStr) * 0.12;
       }
 
-      if (inPress && p3 && p3.topoTilting) {
-        T.quiet = [0, 0, 0, 0, 0];
-        T.quiet2 = T.W > 900 ? [0.52, 0.44, 0.96, 0.88, 1] : [0, 0, 0, 0, 0];
-        T.quiet3 = [0, 0, 0, 0, 0];
-      } else {
+      // v127 (A): Cache quiet-zone layout reads instead of thrashing getBoundingClientRect() every frame
+      var moved = Math.abs(dy) > 0.5 || T.dirty || !T.qFrame || (T.qFrame++ % 16 === 0);
+      if (moved) {
         topoMeasureQuiet();
         topoMeasureHorizon();
       }
@@ -11364,7 +11230,8 @@
       if (p3 && !p3.topoReady) p3.topoReady = true;
 
       T.dirty = false;
-      if (!reduced) {
+      // v127 (A+B): During press-intro, stop after the first ready frame so Pass 2 is pure GPU compositing; end() calls topoKick()
+      if (!reduced && !inPress) {
         T.raf = requestAnimationFrame(topoFrame);
       }
     }
@@ -14794,32 +14661,40 @@
       return arr[i0] * (1 - f) + arr[i0 + 1] * f;
     }
 
-    // Soft-feathered quiet-zone readability shield: ribbon weaves organically BEHIND foreground text & charts!
+    // Soft-feathered quiet-zone readability shield: cached layout reads prevent per-frame layout thrashing
+    var RIBBON_SHIELD_CACHE = { sy: -9999, w: 0, h: 0, frame: 0, boxes: [] };
     function applyRibbonQuietShield(ctx, W, H, stageT, mobile) {
-      var boxes = [];
-      function pushEl(sel, padX, padY, strength) {
-        var el = document.querySelector(sel);
-        if (!el) return;
-        var r = el.getBoundingClientRect();
-        if (r.width < 10 || r.height < 10 || r.bottom < 0 || r.top > H) return;
-        boxes.push({ x: r.left - padX, y: r.top - padY, w: r.width + padX * 2, h: r.height + padY * 2, s: strength });
-      }
+      var sy = window.scrollY || 0;
+      var boxes = RIBBON_SHIELD_CACHE.boxes;
+      if (Math.abs(sy - RIBBON_SHIELD_CACHE.sy) > 0.5 || W !== RIBBON_SHIELD_CACHE.w || H !== RIBBON_SHIELD_CACHE.h || (RIBBON_SHIELD_CACHE.frame++ % 20 === 0)) {
+        boxes = [];
+        function pushEl(sel, padX, padY, strength) {
+          var el = document.querySelector(sel);
+          if (!el) return;
+          var r = el.getBoundingClientRect();
+          if (r.width < 10 || r.height < 10 || r.bottom < 0 || r.top > H) return;
+          boxes.push({ x: r.left - padX, y: r.top - padY, w: r.width + padX * 2, h: r.height + padY * 2, s: strength });
+        }
+        // Always keep Hero headline, bio & buttons crystal sharp (NEVER mask #heroRibbonBay!)
+        pushEl('.hero-name-display', 14, 10, 0.84);
+        pushEl('.hero-bio-text', 16, 12, 0.86);
+        pushEl('.hero-actions', 12, 10, 0.84);
 
-      // Always keep Hero headline, bio & buttons crystal sharp (NEVER mask #heroRibbonBay!)
-      pushEl('.hero-name-display', 14, 10, 0.84);
-      pushEl('.hero-bio-text', 16, 12, 0.86);
-      pushEl('.hero-actions', 12, 10, 0.84);
-
-      if (stageT > 0.15) {
-        pushEl('#selected-work .sa-drum', 16, 12, 0.84);
-        pushEl('#selected-work .sa-plate', 20, 18, 0.90);
-        pushEl('#about .tool-sheet', 16, 14, 0.88);
-        pushEl('#about .tool-detail', 16, 14, 0.90);
-        pushEl('#about .edu-timeline', 14, 12, 0.86);
-        pushEl('#about .about-col p', 12, 10, 0.84);
-        pushEl('#contact-heading', 14, 12, 0.88);
-        pushEl('#contact .contact-right', 16, 10, 0.86);
-        pushEl('.site-footer', 0, 2, 0.94);
+        if (stageT > 0.15) {
+          pushEl('#selected-work .sa-drum', 16, 12, 0.84);
+          pushEl('#selected-work .sa-plate', 20, 18, 0.90);
+          pushEl('#about .tool-sheet', 16, 14, 0.88);
+          pushEl('#about .tool-detail', 16, 14, 0.90);
+          pushEl('#about .edu-timeline', 14, 12, 0.86);
+          pushEl('#about .about-col p', 12, 10, 0.84);
+          pushEl('#contact-heading', 14, 12, 0.88);
+          pushEl('#contact .contact-right', 16, 10, 0.86);
+          pushEl('.site-footer', 0, 2, 0.94);
+        }
+        RIBBON_SHIELD_CACHE.sy = sy;
+        RIBBON_SHIELD_CACHE.w = W;
+        RIBBON_SHIELD_CACHE.h = H;
+        RIBBON_SHIELD_CACHE.boxes = boxes;
       }
 
       if (!boxes.length) return;
@@ -15410,8 +15285,7 @@
       if (prefersReducedMotion()) return;
       var dt = heroStackLastT ? Math.min(0.05, (ts - heroStackLastT) / 1000) : 0.016;
       heroStackLastT = ts;
-      var inPress = document.documentElement.classList.contains('press-intro');
-      if (!inPress || (window.PRESS_3D && window.PRESS_3D.ribbonMorph > 0.005)) {
+      if (!document.documentElement.classList.contains('press-intro')) {
         renderHeroStack(dt, false);
       }
       HERO_STACK.raf = requestAnimationFrame(heroStackLoop);
