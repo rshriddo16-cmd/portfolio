@@ -5977,7 +5977,7 @@
       }
     }
 
-    /* v117: a printed comparison at the opening of each study. */
+    /* v117: type, links and project switcher for the study. */
     #workSheet .story-block-header {
       gap: 14px;
     }
@@ -5992,70 +5992,6 @@
     #workSheet .story-project-title {
       font-size: clamp(2.2rem, 3.45vw, 3.05rem);
       text-wrap: balance;
-    }
-    .study-comparison {
-      margin: 2px 0 0;
-      border-block: var(--grid-line);
-      padding: 13px 0 12px;
-    }
-    .study-comparison dl {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 16px;
-      margin: 0;
-    }
-    .study-comparison dl > div {
-      display: grid;
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-    }
-    .study-comparison dt {
-      color: var(--ink-soft);
-      font: 600 0.68rem/1.3 var(--font-mono);
-    }
-    .study-comparison dd {
-      margin: 0;
-    }
-    .study-value {
-      display: flex;
-      gap: 4px;
-      align-items: baseline;
-      margin: 5px 0 7px;
-      white-space: nowrap;
-      color: var(--ink);
-      font: 900 clamp(2.2rem, 10vw, 3.4rem)/0.93 var(--font-display);
-      font-variant-numeric: tabular-nums;
-    }
-    .study-lead .study-value {
-      color: var(--plate-ink);
-    }
-    .study-comparison .study-unit {
-      color: var(--ink-soft);
-      font: 600 0.64rem/1 var(--font-mono);
-    }
-    .study-track {
-      display: block;
-      position: relative;
-      height: 5px;
-      background: repeating-linear-gradient(125deg, transparent 0 3px, rgba(231, 212, 187, 0.22) 3px 4px);
-    }
-    .study-track::before {
-      content: "";
-      display: block;
-      height: 100%;
-      width: var(--share);
-      background: var(--ink-muted);
-    }
-    .study-lead .study-track::before {
-      background: var(--plate-ink);
-    }
-    .study-comparison figcaption {
-      margin-top: 10px;
-      color: var(--ink-soft);
-      font: italic 500 1.05rem/1.24 var(--font-serif);
-    }
-    #workSheet .story-cta-row {
-      margin-top: 0;
     }
     #workSheet .project-facts {
       margin: 0;
@@ -6106,6 +6042,315 @@
       #workSheet .story-project-title {
         font-size: clamp(1.8rem, 8.2vw, 2.65rem);
       }
+    }
+
+    /* v118: each study opens with one exhibit built from its own data. */
+    .study-opening {
+      --exhibit-line: rgba(231, 212, 187, 0.23);
+      min-height: var(--sheet-body-h);
+      display: grid;
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.36fr);
+      grid-template-rows: auto auto;
+      align-content: center;
+      align-items: start;
+      column-gap: clamp(32px, 5vw, 90px);
+      row-gap: 26px;
+      padding: clamp(32px, 5vw, 78px);
+      border-bottom: var(--grid-line);
+      background: radial-gradient(ellipse at 79% 45%, color-mix(in srgb, var(--plate-ink) 8%, transparent), transparent 66%);
+      scroll-snap-align: start;
+    }
+    .study-opening[hidden] { display: none; }
+    .study-opening-title {
+      grid-area: 1 / 1;
+      align-self: end;
+    }
+    .study-opening-title h2 {
+      margin: 0;
+      max-width: 11ch;
+      color: var(--ink);
+      font: 900 clamp(2.6rem, 5.7vw, 6.7rem)/0.9 var(--font-display);
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+    .study-opening-title p {
+      margin: 20px 0 0;
+      max-width: 31ch;
+      color: var(--ink-soft);
+      font-size: clamp(0.88rem, 1.25vw, 1.08rem);
+    }
+    .study-opening-actions {
+      grid-area: 2 / 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      align-items: center;
+    }
+    #workSheet .study-opening-actions .study-explore {
+      min-height: 43px;
+      padding: 8px 14px;
+      background: var(--plate-ink);
+      color: var(--bg-ivory);
+      border-color: var(--plate-ink);
+      border-radius: 2px;
+    }
+    #workSheet .study-opening-actions .study-explore:hover,
+    #workSheet .study-opening-actions .study-explore:focus-visible {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+    .study-opening-actions .text-link {
+      padding: 6px 0;
+      font-size: 0.8rem;
+      text-decoration-color: var(--plate-ink);
+    }
+    .study-exhibit {
+      grid-area: 1 / 2 / span 2;
+      align-self: center;
+      min-width: 0;
+      padding: 24px 0 20px;
+      margin: 0;
+      border-top: 1px solid var(--plate-ink);
+      border-bottom: 1px solid var(--exhibit-line);
+    }
+    .study-exhibit-kicker,
+    .study-stop-meta,
+    .study-chart-label {
+      display: block;
+      color: var(--plate-ink);
+      font: 600 0.68rem/1.28 var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .study-exhibit h3 {
+      margin: 4px 0 0;
+      color: var(--ink);
+      font: 800 clamp(1.65rem, 3vw, 3.2rem)/1 var(--font-display);
+      text-transform: uppercase;
+    }
+    .study-prompt {
+      margin: 7px 0 0;
+      max-width: 27ch;
+      color: var(--ink);
+      font: italic 600 clamp(1.5rem, 2.75vw, 3.1rem)/1.02 var(--font-serif);
+      text-wrap: balance;
+    }
+    .study-route {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 42px 0 24px;
+      padding: 0;
+      list-style: none;
+    }
+    .study-route::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--exhibit-line);
+    }
+    .study-route li {
+      position: relative;
+      display: grid;
+      gap: 4px;
+      align-content: start;
+      padding-top: 22px;
+    }
+    .study-route li::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 8px;
+      height: 8px;
+      border: 1px solid var(--plate-ink);
+      border-radius: 50%;
+      background: var(--bg-ivory);
+    }
+    .itinerary-route li:nth-child(2)::before,
+    .transit-route .tap-leg::before {
+      background: var(--plate-ink);
+    }
+    .study-route strong {
+      color: var(--ink);
+      font: 800 clamp(1.2rem, 2.4vw, 2.6rem)/1 var(--font-display);
+    }
+    .study-route li > span:last-child {
+      color: var(--ink-soft);
+      font-size: clamp(0.76rem, 1.12vw, 0.94rem);
+    }
+    .transit-route {
+      background: repeating-linear-gradient(90deg, var(--exhibit-line) 0 2px, transparent 2px 7px) top 4px left / 100% 1px no-repeat;
+    }
+    .transit-route::before { content: none; }
+    .transit-route .tap-leg::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 9px;
+      right: -12px;
+      height: 1px;
+      background: var(--plate-ink);
+    }
+    .study-exhibit-result {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--exhibit-line);
+    }
+    .study-exhibit-result strong {
+      color: var(--plate-ink);
+      font: 900 clamp(2.5rem, 5.8vw, 5.55rem)/0.84 var(--font-display);
+      white-space: nowrap;
+    }
+    .study-exhibit-result small {
+      font: 600 0.75rem/1 var(--font-mono);
+    }
+    .study-exhibit-result > span {
+      flex: 1 1 16ch;
+      color: var(--ink-soft);
+      max-width: 36ch;
+      font-size: 0.86rem;
+    }
+    #studyClimatePlot {
+      margin: 20px 0 18px;
+    }
+    .study-chart-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-soft);
+      margin-top: 6px;
+    }
+    .study-plot-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .study-month-bars {
+      height: clamp(48px, 9vh, 104px);
+      align-items: end;
+      border-bottom: 1px solid var(--exhibit-line);
+      background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), rgba(231, 212, 187, 0.10) calc(25% - 1px) 25%);
+    }
+    .study-month-bars i {
+      display: block;
+      width: min(60%, 48px);
+      min-height: 2px;
+      margin-inline: auto;
+      height: var(--level);
+      background: var(--ink-muted);
+    }
+    .study-month-bars .study-peak {
+      background: var(--plate-ink);
+      outline: 1px solid var(--ink);
+      outline-offset: -1px;
+    }
+    .study-months span {
+      text-align: center;
+      padding-top: 5px;
+      color: var(--ink-soft);
+      font: 600 0.6rem/1 var(--font-mono);
+    }
+    .study-cabins {
+      margin: 24px 0;
+      display: grid;
+      gap: 16px;
+    }
+    .study-cabins dt {
+      color: var(--ink-soft);
+      font: 600 0.74rem/1 var(--font-mono);
+    }
+    .study-cabins dd {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 5px 0 0;
+    }
+    .study-cabins dd > strong {
+      width: 5ch;
+      flex-shrink: 0;
+      color: var(--ink);
+      font: 900 clamp(1.65rem, 3.6vw, 3.3rem)/0.9 var(--font-display);
+    }
+    .study-seat-strip {
+      flex: 1;
+      height: 12px;
+      background: var(--exhibit-line);
+      mask-image: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
+    }
+    .study-seat-strip::before {
+      content: "";
+      display: block;
+      height: 100%;
+      width: var(--level);
+      background: var(--plate-ink);
+    }
+    #openFileArea { scroll-snap-align: start; }
+    @media (prefers-reduced-motion: no-preference) {
+      .study-opening:not([hidden]) .study-route li {
+        animation: study-stop-in 420ms both;
+      }
+      .study-opening:not([hidden]) .study-route li:nth-child(2) { animation-delay: 75ms; }
+      .study-opening:not([hidden]) .study-route li:nth-child(3) { animation-delay: 150ms; }
+      @keyframes study-stop-in {
+        from { opacity: 0; translate: 0 6px; }
+        to { opacity: 1; translate: 0 0; }
+      }
+    }
+    @media (max-width: 720px) {
+      .study-opening {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        row-gap: 16px;
+        align-content: start;
+        padding: 22px 20px;
+      }
+      .study-opening-title { grid-area: 1 / 1; }
+      .study-opening-title h2 {
+        max-width: 16ch;
+        font-size: clamp(2.12rem, 9.5vw, 3.6rem);
+      }
+      .study-opening-title p {
+        margin-top: 9px;
+        max-width: 46ch;
+      }
+      .study-exhibit {
+        grid-area: 2 / 1;
+        padding: 12px 0;
+      }
+      .study-opening-actions { grid-area: 3 / 1; }
+      .study-route { margin: 19px 0 14px; gap: 8px; }
+      .study-route li { padding-top: 16px; }
+      .transit-route .tap-leg::after { right: -8px; }
+      .study-exhibit-result { padding-top: 10px; gap: 5px 12px; }
+      .study-exhibit-result > span { font-size: 0.76rem; }
+      .study-exhibit-kicker, .study-stop-meta, .study-chart-label { font-size: 0.58rem; }
+      #studyClimatePlot { margin: 9px 0 11px; }
+      .study-cabins { margin: 13px 0; gap: 10px; }
+    }
+    @media (max-width: 720px) and (max-height: 660px) {
+      .study-opening { padding-block: 14px; row-gap: 10px; }
+      .study-opening-title h2 {
+        max-width: none;
+        font-size: clamp(1.85rem, 8.6vw, 2.8rem);
+      }
+      .study-opening-title p { margin-top: 6px; font-size: 0.78rem; line-height: 1.38; }
+      .study-exhibit { padding-block: 8px; }
+      .study-prompt { max-width: none; font-size: 1.3rem; }
+      .study-route { margin-block: 12px 9px; }
+      .study-route strong { font-size: 1.1rem; }
+      .study-route li > span:last-child { font-size: 0.68rem; line-height: 1.35; }
+      .study-exhibit-result { padding-top: 7px; }
+      .study-exhibit-result strong { font-size: 2.24rem; }
+      .study-exhibit-result > span { font-size: 0.7rem; line-height: 1.4; }
+      .study-month-bars { height: 40px; }
     }
 
     /* =================================================================
@@ -7474,6 +7719,128 @@
           </header>
 
           <div class="work-sheet-scroll" id="workSheetScroll">
+            <!-- v118: a full opening scene for each study, above the analysis and dashboard. -->
+            <div id="studyOpenings">
+              <section class="study-opening" data-project="transit" aria-labelledby="study-title-transit" hidden>
+                <header class="study-opening-title">
+                  <h2 id="study-title-transit">One commute.<br>Three fares.</h2>
+                  <p>Follow a three-leg journey across Dhaka to see where cashless travel breaks down.</p>
+                </header>
+                <figure class="study-exhibit transit-exhibit">
+                  <div class="study-exhibit-heading">
+                    <span class="study-exhibit-kicker">Sample commute</span>
+                    <h3>Mirpur 10 <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Motijheel</h3>
+                  </div>
+                  <ol class="study-route transit-route" aria-label="Three transit legs">
+                    <li>
+                      <span class="study-stop-meta">Leg 1 · Cash</span>
+                      <strong>Rickshaw</strong>
+                      <span>৳30</span>
+                    </li>
+                    <li class="tap-leg">
+                      <span class="study-stop-meta">Leg 2 · Card</span>
+                      <strong>MRT Line 6</strong>
+                      <span>৳40</span>
+                    </li>
+                    <li>
+                      <span class="study-stop-meta">Leg 3 · Cash</span>
+                      <strong>Feeder bus</strong>
+                      <span>৳20</span>
+                    </li>
+                  </ol>
+                  <figcaption class="study-exhibit-result">
+                    <strong>৳90</strong>
+                    <span>Total fare across three operators. Only the metro leg takes a card.</span>
+                  </figcaption>
+                </figure>
+                <div class="study-opening-actions">
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('transit')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
+                </div>
+              </section>
+
+              <section class="study-opening" data-project="climalert" aria-labelledby="study-title-climalert" hidden>
+                <header class="study-opening-title">
+                  <h2 id="study-title-climalert">Rain first.<br>Dengue later.</h2>
+                  <p>ClimAlert lines up monthly weather and case records to show when a warning might be useful.</p>
+                </header>
+                <figure class="study-exhibit climate-exhibit">
+                  <div class="study-exhibit-heading">
+                    <span class="study-exhibit-kicker">April–September · Bangladesh</span>
+                    <h3>The monsoon lag</h3>
+                  </div>
+                  <div id="studyClimatePlot"></div>
+                  <figcaption class="study-exhibit-result">
+                    <strong>6–8 <small>weeks</small></strong>
+                    <span>Reported lag after heavy rainfall. Dengue cases peaked at 2,890 in August.</span>
+                  </figcaption>
+                </figure>
+                <div class="study-opening-actions">
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('climalert')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
+                </div>
+              </section>
+
+              <section class="study-opening" data-project="tourmate" aria-labelledby="study-title-tourmate" hidden>
+                <header class="study-opening-title">
+                  <h2 id="study-title-tourmate">One prompt.<br>Three days by the sea.</h2>
+                  <p>Tourmate turns a short request into an itinerary and splits the cost among friends.</p>
+                </header>
+                <figure class="study-exhibit itinerary-exhibit">
+                  <div class="study-exhibit-heading">
+                    <span class="study-exhibit-kicker">Sample request</span>
+                    <blockquote class="study-prompt">“3 days in Cox’s Bazar · 4 friends · ৳20,000”</blockquote>
+                  </div>
+                  <ol class="study-route itinerary-route" aria-label="Suggested three-day itinerary">
+                    <li>
+                      <span class="study-stop-meta">Day 1</span>
+                      <strong>Laboni Beach</strong>
+                      <span>Sugondha and hotel check-in</span>
+                    </li>
+                    <li>
+                      <span class="study-stop-meta">Day 2</span>
+                      <strong>Marine Drive</strong>
+                      <span>Himchari and Inani Beach</span>
+                    </li>
+                    <li>
+                      <span class="study-stop-meta">Day 3</span>
+                      <strong>Burmese Market</strong>
+                      <span>Evening coach to Dhaka</span>
+                    </li>
+                  </ol>
+                  <figcaption class="study-exhibit-result">
+                    <strong id="studyTourmateShare">৳5,000</strong>
+                    <span>Per person when four friends split the sample budget evenly.</span>
+                  </figcaption>
+                </figure>
+                <div class="study-opening-actions">
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('tourmate')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
+                </div>
+              </section>
+
+              <section class="study-opening" data-project="airline" aria-labelledby="study-title-airline" hidden>
+                <header class="study-opening-title">
+                  <h2 id="study-title-airline">One survey.<br>Two very different cabins.</h2>
+                  <p>Look at where satisfaction changes most across 129,880 passenger survey responses.</p>
+                </header>
+                <figure class="study-exhibit cabin-exhibit">
+                  <div class="study-exhibit-heading">
+                    <span class="study-exhibit-kicker">Passenger survey</span>
+                    <h3>Who was satisfied?</h3>
+                  </div>
+                  <dl class="study-cabins" id="studyCabins"></dl>
+                  <figcaption class="study-exhibit-result">
+                    <strong id="studyCabinGap">50.6 <small>pts</small></strong>
+                    <span>Percentage point gap between Business and Economy in the survey.</span>
+                  </figcaption>
+                </figure>
+                <div class="study-opening-actions">
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="activateExploreModeFor('airline')">Explore the data <span aria-hidden="true">→</span></button>
+                  <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
+                </div>
+              </section>
+            </div>
             <!-- STICKY SCROLLYTELLING WORKSPACE -->
             <div class="scrolly-workspace" id="openFileArea">
         <!-- LEFT COLUMN: SCROLLING PROJECT NARRATIVES (Problem -> Contribution -> Key Interaction -> Insight) -->
@@ -7484,30 +7851,6 @@
             <div class="story-block-header">
               <span class="story-course-badge">2026–2027, FALL • CAPSTONE PROJECT</span>
               <h3 class="story-project-title">Multimodal Cashless Public Transit</h3>
-              <figure class="study-comparison">
-                <dl>
-                  <div class="study-lead">
-                    <dt>Overall satisfaction</dt>
-                    <dd>
-                      <span class="study-value"><span>1.57</span> <small class="study-unit">/ 5</small></span>
-                      <span class="study-track" style="--share: 31.4%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Ease of use</dt>
-                    <dd>
-                      <span class="study-value"><span>3.60</span> <small class="study-unit">/ 5</small></span>
-                      <span class="study-track" style="--share: 72%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                </dl>
-                <figcaption>Riders rated cashless payment easy, but overall satisfaction was 2.03 points lower.</figcaption>
-              </figure>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('transit')">
-                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
-                </button>
-              </div>
               <p class="story-project-summary">
                 Dhaka commuters often switch between metro, bus, CNG and rickshaw on a single trip, but only the metro takes cards. This capstone asks what it would take to pay for the whole trip without cash.
               </p>
@@ -7580,30 +7923,6 @@
             <div class="story-block-header">
               <span class="story-course-badge">2025–2026, SPRING • HEALTHCARE ANALYTICS</span>
               <h3 class="story-project-title">ClimAlert: Public Health Surveillance Dashboard</h3>
-              <figure class="study-comparison">
-                <dl>
-                  <div class="study-lead">
-                    <dt>August dengue cases</dt>
-                    <dd>
-                      <span class="study-value"><span>2,890</span></span>
-                      <span class="study-track" style="--share: 100%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>June dengue cases</dt>
-                    <dd>
-                      <span class="study-value"><span>490</span></span>
-                      <span class="study-track" style="--share: 16.96%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                </dl>
-                <figcaption>Dengue peaked in August, 6–8 weeks after heavy monsoon rainfall in the study.</figcaption>
-              </figure>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('climalert')">
-                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
-                </button>
-              </div>
               <p class="story-project-summary">
                 A 4-page Google Looker Studio dashboard that links weather (rainfall and temperature) to outbreaks of 10 diseases across Bangladesh’s 8 divisions, so health planners can see which outbreaks tend to follow which weather, and how far in advance.
               </p>
@@ -7676,30 +7995,6 @@
             <div class="story-block-header">
               <span class="story-course-badge">2025–2026, FALL • AI IN BUSINESS</span>
               <h3 class="story-project-title">Tourmate: AI-Powered Trip Planner &amp; Travel Website</h3>
-              <figure class="study-comparison">
-                <dl>
-                  <div class="study-lead">
-                    <dt>Year-one booking target</dt>
-                    <dd>
-                      <span class="study-value"><span>2.25M</span> <small class="study-unit">BDT</small></span>
-                      <span class="study-track" style="--share: 3%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Reachable online market</dt>
-                    <dd>
-                      <span class="study-value"><span>75M</span> <small class="study-unit">BDT</small></span>
-                      <span class="study-track" style="--share: 100%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                </dl>
-                <figcaption>The first-year target assumes 3% of the reachable online market.</figcaption>
-              </figure>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('tourmate')">
-                  <span>TRY THE PLANNER</span><span aria-hidden="true">→</span>
-                </button>
-              </div>
               <p class="story-project-summary">
                 A travel website my team, AI Wizards, built for a course project. You type one request in Bangla or English, such as <em>“3-day Cox’s Bazar trip, 4 people, 20,000 Tk”</em>, and it plans the whole trip: schedule, hotels, transport, food and each person’s share of the cost.
               </p>
@@ -7771,30 +8066,6 @@
             <div class="story-block-header">
               <span class="story-course-badge">2025–2026, SPRING • TEAM PROJECT</span>
               <h3 class="story-project-title">Airline Passenger Satisfaction Analysis</h3>
-              <figure class="study-comparison">
-                <dl>
-                  <div class="study-lead">
-                    <dt>Online boarding</dt>
-                    <dd>
-                      <span class="study-value"><small class="study-unit">r =</small> <span>0.50</span></span>
-                      <span class="study-track" style="--share: 50%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Cabin Wi-Fi</dt>
-                    <dd>
-                      <span class="study-value"><small class="study-unit">r =</small> <span>0.28</span></span>
-                      <span class="study-track" style="--share: 28%" aria-hidden="true"></span>
-                    </dd>
-                  </div>
-                </dl>
-                <figcaption>Online boarding had the strongest association with satisfaction among 13 services studied.</figcaption>
-              </figure>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('airline')">
-                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
-                </button>
-              </div>
               <p class="story-project-summary">
                 An exploratory analysis of an airline passenger survey: who is satisfied, which services matter most, and how loyalty, travel purpose and delays change the picture.
               </p>
@@ -8853,7 +9124,8 @@
       overlay.removeAttribute('data-closing');
       var wasOpen = !!overlay.open;
       if (OPEN_PROJECT === proj && wasOpen) {
-        if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
+        if (opts.explore) activateExploreModeFor(proj, true);
+        else if (opts.scroll !== false) scrollToOpenFileBar(opts.instant);
         return;
       }
 
@@ -8863,6 +9135,9 @@
         section.classList.add('has-open-file');
         document.body.classList.add('work-overlay-open');
 
+        document.querySelectorAll('.study-opening').forEach(function(scene) {
+          scene.hidden = scene.dataset.project !== proj;
+        });
         document.querySelectorAll('.project-story-block').forEach(function(b) {
           b.classList.toggle('is-open-file', b.getAttribute('data-project') === proj);
         });
@@ -8903,9 +9178,10 @@
         layoutStepWheel();
         if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
         if (typeof fitWorkbenchContentToScreen === 'function') fitWorkbenchContentToScreen();
+        if (opts.explore) activateExploreModeFor(proj, true);
       }
 
-      if (wasOpen && typeof canMorphCharts === 'function' && canMorphCharts()) {
+      if (wasOpen && !opts.explore && typeof canMorphCharts === 'function' && canMorphCharts()) {
         var vt = document.startViewTransition(applyProjectDOM);
         if (vt && vt.finished) {
           vt.finished.finally(function() {
@@ -11671,20 +11947,37 @@
       }
     }
 
-    function scrollWorkbenchIntoViewOnMobile() {
-      var wb = document.getElementById('stickyWorkbench');
-      if (!wb || window.innerWidth > 1120) return;
-      var behavior = prefersReducedMotion() ? 'instant' : 'smooth';
+    function scrollToStudyElement(el, instant) {
       var sc = document.getElementById('workSheetScroll');
-      if (OPEN_PROJECT && sc && sc.contains(wb)) {
-        var top = sc.scrollTop + wb.getBoundingClientRect().top - sc.getBoundingClientRect().top;
-        sc.scrollTo({ top: top, behavior: behavior });
+      if (!el || !sc.contains(el)) return;
+      var top = sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+      sc.scrollTo({ top: top, behavior: (instant || prefersReducedMotion()) ? 'instant' : 'smooth' });
+    }
+
+    function scrollToStudyContent() {
+      var block = document.getElementById('project-block-' + OPEN_PROJECT);
+      if (!block) return;
+      var title = block.querySelector('.story-project-title');
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      scrollToStudyElement(document.getElementById('openFileArea'));
+    }
+
+    function scrollWorkbenchIntoView(instant) {
+      var mobile = window.innerWidth <= 1120;
+      var wb = document.getElementById('stickyWorkbench');
+      if (OPEN_PROJECT) {
+        // On wide screens the workbench is sticky from the start of the workspace.
+        scrollToStudyElement(mobile ? wb : document.getElementById('openFileArea'), instant || mobile);
         document.getElementById('wbModeBtn').focus({ preventScroll: true });
-        return;
+      } else if (mobile) {
+        var headerEl = document.querySelector('.site-header');
+        var headerH = headerEl ? headerEl.offsetHeight : 58;
+        window.scrollTo({
+          top: window.scrollY + wb.getBoundingClientRect().top - headerH - 8,
+          behavior: prefersReducedMotion() ? 'instant' : 'smooth'
+        });
       }
-      var headerEl = document.querySelector('.site-header');
-      var headerH = headerEl ? headerEl.offsetHeight : 58;
-      window.scrollTo({ top: window.scrollY + wb.getBoundingClientRect().top - headerH - 8, behavior: behavior });
     }
 
     // Phones keep each project's dashboard closed until the reader asks for it
@@ -11731,10 +12024,15 @@
         setWorkbenchMode('explore');
       } else {
         triggerStoryStep(LAST_SYNCED_PROJ || WB_STATE.activeProject || 'transit', LAST_SYNCED_STEP || 1, false);
+        if (OPEN_PROJECT) {
+          scrollToOpenFileBar(true);
+          var button = document.querySelector('.study-opening:not([hidden]) .study-explore');
+          if (button) button.focus({ preventScroll: true });
+        }
       }
     }
 
-    function activateExploreModeFor(proj) {
+    function activateExploreModeFor(proj, instant) {
       openWorkbenchFor(proj);
       setWorkbenchMode('explore');
       LAST_SYNCED_PROJ = proj;
@@ -11742,15 +12040,27 @@
       SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 1400;
       placeWorkbenchForProject(proj);
       switchActiveProjectPane(proj, 1);
-      scrollWorkbenchIntoViewOnMobile();
+
+      // Continue from the exhibit in the corresponding dashboard view.
+      if (proj === 'tourmate') {
+        setTourmateView('planner', false);
+        selectTourmatePreset('cox', false);
+      } else if (proj === 'transit') {
+        setTransitView('sim', false);
+        setTransitSimRoute(0);
+      } else if (proj === 'climalert') {
+        setClimAlertView('page1', false);
+        selectClimDisease('Dengue', false);
+        selectClimMonth(7);
+      } else if (proj === 'airline') {
+        setAirlineView('class', false);
+      }
+      scrollWorkbenchIntoView(instant);
     }
 
     function userSelectProject(proj) {
       if (OPEN_PROJECT && OPEN_PROJECT !== proj) {
-        openProjectFile(proj, { scroll: window.innerWidth > 1120 });
-        openWorkbenchFor(proj);
-        setWorkbenchMode('explore');
-        if (window.innerWidth <= 1120) scrollWorkbenchIntoViewOnMobile();
+        openProjectFile(proj, { explore: true });
         return;
       }
       LAST_SYNCED_PROJ = proj;
@@ -11761,7 +12071,7 @@
         openWorkbenchFor(proj);
         placeWorkbenchForProject(proj);
         switchActiveProjectPane(proj, 1);
-        scrollWorkbenchIntoViewOnMobile();
+        scrollWorkbenchIntoView();
         return;
       }
       switchActiveProjectPane(proj, 1);
@@ -14922,10 +15232,50 @@
       updateHeroScrollMotion();
     }
 
+    // v118: use the dashboard figures to draw the timeline and cabin comparison.
+    function initStudyExhibits() {
+      var months = MONTHS_SHORT.slice(3, 9);
+      var dengue = CLIMALERT_DATA.Dengue;
+      var climate = document.getElementById('studyClimatePlot');
+
+      function plot(series, label, unit, scale, highlight) {
+        var values = series.slice(3, 9);
+        var description = label + ' (' + unit + '): ' + values.map(function(value, i) {
+          return months[i] + ' ' + value.toLocaleString('en-US');
+        }).join(', ');
+        var bars = values.map(function(value, i) {
+          return '<i' + (i === highlight ? ' class="study-peak"' : '') + ' style="--level:' + (value / scale * 100) + '%"></i>';
+        }).join('');
+        return '<div role="img" aria-label="' + description + '"><div class="study-chart-label" aria-hidden="true">' +
+          '<span>' + label + ' · 0–' + scale.toLocaleString('en-US') + ' ' + unit + '</span><span>' + months[highlight] + ' · ' + values[highlight].toLocaleString('en-US') +
+          '</span></div><div class="study-plot-grid study-month-bars" aria-hidden="true">' + bars + '</div></div>';
+      }
+
+      climate.innerHTML = plot(dengue.monthlyRain, 'Rainfall', 'mm', 450, 2) +
+        plot(dengue.monthlyCases, 'Dengue', 'cases', 3000, 4) +
+        '<div class="study-plot-grid study-months" aria-hidden="true">' + months.map(function(month) {
+          return '<span>' + month + '</span>';
+        }).join('') + '</div>';
+
+      var cabinRates = ['Business', 'Eco'].map(function(key) {
+        var cabin = AIRLINE_CLASSES.find(function(item) { return item.key === key; });
+        return (cabin.sat / cabin.total * 100).toFixed(1);
+      });
+      document.getElementById('studyCabins').innerHTML = cabinRates.map(function(rate, i) {
+        return '<div><dt>' + (i === 0 ? 'Business' : 'Economy') + '</dt><dd><strong>' + rate +
+          '%</strong><span class="study-seat-strip" style="--level:' + rate + '%" aria-hidden="true"></span></dd></div>';
+      }).join('');
+      document.getElementById('studyCabinGap').innerHTML = (cabinRates[0] - cabinRates[1]).toFixed(1) + ' <small>pts</small>';
+
+      var trip = TOURMATE_PRESETS.cox;
+      document.getElementById('studyTourmateShare').textContent = '৳' + (trip.budget / trip.groupSize).toLocaleString('en-US');
+    }
+
     // Initialize everything on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', function() {
       runLandingCurtain();
       hydrateLinks();
+      initStudyExhibits();
       renderTransitDashboard();
       renderClimAlertDashboard();
       renderTourmateDashboard();
