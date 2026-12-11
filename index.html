@@ -4748,20 +4748,6 @@
       opacity: 0.85;
     }
 
-    @media (max-width: 1020px) {
-      .ink-tab {
-        min-width: 0;
-        width: 26px;
-        padding: 9px 0;
-      }
-      .ink-tab span {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-      }
-    }
     @media (max-width: 640px) {
       :root {
         --pb-h: 36px;
@@ -4789,12 +4775,6 @@
       }
       .sa-kicker-title {
         white-space: nowrap;
-      }
-      .ink-tabs {
-        margin-right: 2px;
-      }
-      .ink-tab {
-        width: 22px;
       }
     }
     /* =================================================================
@@ -5902,6 +5882,101 @@
       }
     }
 
+    /* v116: named project swatches and a full-width chart on phones. */
+    @media (max-width: 1020px) {
+      #saStickyStage .ink-tab {
+        width: auto;
+        min-width: 0;
+        min-height: 34px;
+        padding: 5px 6px;
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        color: var(--ink-soft);
+        opacity: 1;
+        font-size: 0.65rem;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+        border-bottom: 1px solid transparent;
+      }
+      #saStickyStage .ink-tab i {
+        width: 7px;
+        height: 7px;
+        flex: 0 0 7px;
+        background: var(--plate-ink);
+        transform: none;
+      }
+      #saStickyStage .ink-tab.is-active {
+        color: var(--ink);
+        border-color: var(--plate-ink);
+      }
+    }
+    @media (max-width: 720px) {
+      #saStickyStage.sa-sticky-stage {
+        padding-top: 86px;
+      }
+      #saStickyStage .sa-top-bar {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 0 3px;
+      }
+      #saStickyStage .sa-controls {
+        display: contents;
+      }
+      #saStickyStage .ink-tabs {
+        grid-area: 2 / 1 / 3 / -1;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(max-content, 1fr));
+        gap: 3px;
+        margin: 0;
+      }
+      #saStickyStage .ink-tab {
+        justify-content: center;
+        min-height: 36px;
+        padding-inline: 0;
+        font-size: 0.69rem;
+      }
+      #saStickyStage #ledgerDrumCounter {
+        display: none;
+      }
+      #saStickyStage .sa-step-btn {
+        min-width: 30px;
+        min-height: 28px;
+      }
+      #selected-work .sa-plate-svg {
+        padding-block: 4px 8px;
+        margin-bottom: 8px;
+      }
+      #morphChart .mc-lbl { font-size: 10px; }
+      #morphChart .mc-lbl:has(tspan) { font-size: 8.4px; }
+      #morphChart .mc-lbl:not(.mc-lbl-hi),
+      #morphChart .mc-key, #morphChart .mc-note { fill: var(--ink-soft); }
+      #morphChart .mc-key, #morphChart .mc-note { font-size: 8.5px; }
+      #morphChart .mc-in { font-size: 13px; }
+    }
+    @media (max-width: 720px) and (max-height: 660px) {
+      #saStickyStage.sa-sticky-stage {
+        padding-block: 74px 8px;
+        gap: 6px;
+      }
+      #saStickyStage .sa-top-bar { top: 8px; }
+      #saStickyStage .sa-drum { height: 58px; }
+      #saStickyStage .sa-sub,
+      #selected-work .sa-footnote { display: none; }
+      #selected-work .sa-plate[data-plate] { padding-top: 8px; }
+      #selected-work .sa-plate-meta { margin-bottom: 6px; }
+      #selected-work .sa-plate-cap {
+        font-size: 1rem;
+        line-height: 1.22;
+        margin-bottom: 4px;
+      }
+      #selected-work .sa-plate-svg {
+        padding-block: 0 4px;
+        margin-bottom: 4px;
+      }
+    }
+
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46 -> Native <dialog> v107)
        ================================================================= */
@@ -6269,9 +6344,6 @@
       .sa-plate-svg {
         padding: 4px 0 6px;
         margin-bottom: 8px;
-      }
-      #morphChart {
-        max-height: 150px;
       }
       .sa-plate-meta {
         flex-wrap: wrap;
@@ -7159,10 +7231,10 @@
             </div>
           <div class="sa-controls">
             <div class="ink-tabs" role="group" aria-label="Project plates">
-              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="scrollToLedgerIndex(0)" aria-label="01 Transit, red plate"><i></i><span>Transit</span></button>
-              <button type="button" class="ink-tab" data-plate="climalert" onclick="scrollToLedgerIndex(1)" aria-label="02 ClimAlert, olive plate"><i></i><span>ClimAlert</span></button>
-              <button type="button" class="ink-tab" data-plate="tourmate" onclick="scrollToLedgerIndex(2)" aria-label="03 Tourmate, cream plate"><i></i><span>Tourmate</span></button>
-              <button type="button" class="ink-tab" data-plate="airline" onclick="scrollToLedgerIndex(3)" aria-label="04 Airline, blue plate"><i></i><span>Airline</span></button>
+              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="scrollToLedgerIndex(0)" aria-label="01 Transit" aria-pressed="true"><i></i><span>Transit</span></button>
+              <button type="button" class="ink-tab" data-plate="climalert" onclick="scrollToLedgerIndex(1)" aria-label="02 ClimAlert" aria-pressed="false"><i></i><span>ClimAlert</span></button>
+              <button type="button" class="ink-tab" data-plate="tourmate" onclick="scrollToLedgerIndex(2)" aria-label="03 Tourmate" aria-pressed="false"><i></i><span>Tourmate</span></button>
+              <button type="button" class="ink-tab" data-plate="airline" onclick="scrollToLedgerIndex(3)" aria-label="04 Airline" aria-pressed="false"><i></i><span>Airline</span></button>
             </div>
             <span id="ledgerDrumCounter">01 / 04</span>
             <button type="button" class="sa-step-btn" aria-label="Previous project on cylinder" onclick="stepLedgerDrum(-1)">↑</button>
@@ -10519,7 +10591,7 @@
       ['BDT 2.25M', '97.7% DOMESTIC'],
       ['r = 0.50', '+50.6 PTS']
     ];
-    var SIGHT_STATE = { key: '', tagText: '', tagW: 0, tagH: 0, dashTimer: 0 };
+    var SIGHT_STATE = { key: '', tagText: '', tagW: 0, tagH: 0, dashTimer: 0, start: null };
 
     function updateSightline(forceDraw) {
       var svg = document.getElementById('saSightline');
@@ -10528,7 +10600,10 @@
       var plate = document.getElementById('ledgerStage');
       var path = svg && svg.querySelector('.sl-path');
       if (!svg || !stage || !plate || !path || !MORPH.built) return;
-      function hide() { svg.style.opacity = '0'; }
+      function hide() {
+        SIGHT_STATE.start = null;
+        svg.style.opacity = '0';
+      }
       if (section && section.classList.contains('has-open-file')) return hide();
       var row = document.querySelector('#ledgerDrum .ledger-row.is-previewing');
       var title = row && row.querySelector('.sa-title');
@@ -10549,6 +10624,7 @@
       if (!tr.width || pr.left < tr.right + 60 || !br.width) return hide();
       var x1 = tr.right - sr.left + 16;
       var y1 = tr.top + tr.height / 2 - sr.top;
+      SIGHT_STATE.start = { x: x1, y: y1 };
       var gx = pr.left - sr.left - 22;
       var vertical = !(rd && rd.horiz);
       var ex = vertical ? br.left + br.width / 2 - sr.left : br.left - sr.left - 3;
@@ -13366,7 +13442,7 @@
       projBlend: 0,
       inkRGB: [182, 106, 124],
       toolPulse: 0, toolHoverIdx: -1,
-      quadCount: 0
+      workRest: 0, workOpacity: 1
     };
 
     var STACK_PLATES = [
@@ -13669,11 +13745,35 @@
       w[seg] = 1 - frac;
       w[seg + 1] = frac;
 
+      // The work ribbon meets the existing sightline and recedes when the chart settles.
+      var workAnchor = null;
+      if (!mobile && w[1] > 0.02 && SIGHT_STATE.start) {
+        var stage = document.getElementById('saStickyStage').getBoundingClientRect();
+        var start = SIGHT_STATE.start;
+        var anchorY = stage.top + start.y;
+        if (anchorY > yClipTop + 72 && anchorY < yClipBot - 12) {
+          workAnchor = { x: stage.left + start.x, y: anchorY };
+        }
+      }
+
+      var chartSettled = Math.abs(MORPH.cur - pIdx) < 0.045 &&
+        Math.abs(MORPH.cur - MORPH.target) < 0.045 &&
+        Math.abs(MORPH.altCur - MORPH.altTarget) < 0.045;
+      st.workRest = w[1] >= 0.95 && chartSettled ? st.workRest + dt : 0;
+      var workFade = 1 - smoothstep01((st.workRest - 0.12) / 0.55);
+      st.workOpacity += (workFade - st.workOpacity) * Math.min(1, dt * 14);
+      var meshAlpha = 1 - w[1] * (1 - (workAnchor && !isStatic ? st.workOpacity : 0));
+      if (meshAlpha < 0.005) return;
+
       // Extra dramatic fluid transit arc during scroll crossings between sections!
       var transitBell = Math.sin(frac * Math.PI);
       var ph = st.phase;
       var sp = st.spin;
       var vw = st.velWave;
+
+      var workTipX = workAnchor ? workAnchor.x : W * 0.56;
+      var workTipY = workAnchor ? workAnchor.y : H * 0.48;
+      var workHeadY = Math.max(yClipTop + 62, workTipY - Math.min(215, H * 0.24));
 
       // Sample 3D twisted ribbon mesh (N = 68 spine samples x B = 3 cross-strips = 204 depth-sorted 3D quads!)
       var N = mobile ? 46 : 68;
@@ -13682,9 +13782,9 @@
       var cx0 = W * 0.5;
       var cy0 = H * 0.5;
 
-      // Subtle camera orbit driven by cursor parallax
-      var camY = st.mx * 0.16;
-      var camX = -st.my * 0.11;
+      // Ease out the camera orbit so the ribbon tip can meet the SVG in screen space.
+      var camY = st.mx * 0.16 * (1 - w[1]);
+      var camX = -st.my * 0.11 * (1 - w[1]);
       var cCY = Math.cos(camY), sCY = Math.sin(camY);
       var cCX = Math.cos(camX), sCX = Math.sin(camX);
 
@@ -13728,13 +13828,14 @@
         var tw0 = u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65;
         var hw0 = (mobile ? 22 : 33) * taper;
 
-        // --- Stage 1 (Selected Work): Dataset-shaped sweeping 3D ribbon soaring through open upper-left sky & valley ---
+        // --- Stage 1 (Selected Work): Narrow into the title's sightline dot. ---
         var dsY = workDatasetCurve(u, st.projBlend);
-        var x1 = W * (0.04 + u * 0.62);
-        var y1 = H * (0.24 + u * 0.36) - dsY * (H * 0.14) + Math.sin(u * Math.PI * 2.2 - sp * 0.35) * (H * 0.045);
-        var z1 = Math.sin(u * Math.PI * 2.5 + sp * 0.55 + ph * 0.5) * 130;
+        var dock = smoothstep01((u - 0.60) / 0.40);
+        var x1 = W * 0.06 + (workTipX - W * 0.06) * (1 - Math.pow(1 - u, 2));
+        var y1 = workHeadY + (workTipY - workHeadY) * u * u - dsY * (H * 0.04) * (1 - dock);
+        var z1 = Math.sin(u * Math.PI * 2.5 + sp * 0.55 + ph * 0.5) * 70 * (1 - dock);
         var tw1 = u * Math.PI * 2.5 + sp * 0.80 + ph * 0.35 + dsY * 0.85;
-        var hw1 = (mobile ? 20 : 38) * taper;
+        var hw1 = 23 * taper * (1 - dock * 0.92);
 
         // --- Stage 2 (About / Toolkit): Sweeping 3D orbital crescent cradling Dhaka Globe cleanly ---
         var orbAng = -0.52 + u * Math.PI * 1.42 + ph * 0.18 + st.mx * 0.14;
@@ -13762,7 +13863,7 @@
 
         // Dynamic scroll-velocity whip wave rippling smoothly along the ribbon!
         var whip = vw * Math.sin(u * Math.PI * 2.5 - ph * 5.0);
-        py += whip * 18 + transitBell * Math.sin(u * Math.PI * 2 + sp) * 28;
+        py += whip * 18 * (1 - w[1] * dock) + transitBell * Math.sin(u * Math.PI * 2 + sp) * 28;
         pz += transitBell * Math.cos(u * Math.PI * 2 + sp) * 60;
         tw += whip * 0.55 + transitBell * 0.85 * Math.sin(u * Math.PI);
 
@@ -13825,7 +13926,6 @@
         }
       }
       quads.sort(function(a, b) { return a.z - b.z; });
-      st.quadCount = quads.length;
 
       // Studio light vectors
       var l1x = -0.42, l1y = -0.68, l1z = 0.60; // Almond key light
@@ -13838,6 +13938,7 @@
       ctx.clip();
 
       // Render back-to-front 3D lit facets!
+      ctx.globalAlpha = meshAlpha;
       for (var k = 0; k < quads.length; k++) {
         var q = quads[k];
         var a = q.p00, b = q.p10, c = q.p11, d = q.p01;
@@ -13913,6 +14014,8 @@
           ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
         }
       }
+
+      ctx.globalAlpha = 1;
 
       // Contact Stage 3: Sculpted slowly-rotating 3D faceted diamond prism right on the horizon × divider!
       if (w[3] > 0.15 && cHy > yClipTop + 20 && cHy < yClipBot - 20) {
