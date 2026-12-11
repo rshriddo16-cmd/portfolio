@@ -10461,14 +10461,16 @@
     setMotion(!document.documentElement.classList.contains('motion-off'), false);
     updatePressBar('hero', 0);
 
-    // v127 (A + B): Shared 3D readiness bridge — each 3D canvas draws 1 ready frame while hidden, then GPU-fades cleanly
+    // v128: Shared 3D intro choreography bridge — Pass 1 calibration wireframe + Pass 2 live 3D ribbon silk unfurl & crest lock-in
     window.PRESS_3D = {
       active: document.documentElement.classList.contains('press-intro'),
       topoReady: false,
       topoFailed: false,
       topoRise: 1,
       topoTilting: false,
-      ribbonMorph: 1
+      ribbonDraw: document.documentElement.classList.contains('press-intro') ? 0 : 1,
+      ribbonSweep: document.documentElement.classList.contains('press-intro') ? 0 : 1,
+      bayCache: null
     };
 
     // v127 (A + B): Ultra-smooth 1.15s pure-GPU press reveal (0 <html> CSS var writes, 0 SVG blur, 0 rotateX tilt, 0 clip-path)
@@ -10504,7 +10506,7 @@
       if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
       if (telePeak) { telePeak.style.strokeDasharray = peakLen.toFixed(1); telePeak.style.strokeDashoffset = peakLen.toFixed(1); }
 
-      var D = 1150, t0 = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, done = false, counterRaf = 0, lastReadIdx = -1;
+      var D = 1550, t0 = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, bayMeasured = false, done = false, counterRaf = 0, lastReadIdx = -1;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
       function setFinalHeroCounters() {
@@ -10539,6 +10541,9 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         P3.active = false;
+        P3.ribbonDraw = 1;
+        P3.ribbonSweep = 1;
+        P3.bayCache = null;
         d.classList.add('press-done');
         d.classList.remove('press-intro');
         redAccents.forEach(function(el) { el.style.opacity = ''; el.style.transform = ''; });
@@ -10554,6 +10559,9 @@
           ? prefersReducedMotion()
           : (d.classList.contains('motion-off') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
         if (!skipped && !reduced) runHeroCounters(); else setFinalHeroCounters();
+        if (typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
+          renderHeroStack(0, reduced);
+        }
         if (typeof topoKick === 'function') topoKick();
         if (typeof updateScrollProgress === 'function') updateScrollProgress();
         if (typeof fitLedgerStage === 'function') requestAnimationFrame(fitLedgerStage);
@@ -10571,56 +10579,56 @@
         if (!isInitPaint) {
           if (!clockStarted) { clockStarted = true; t0 = now; }
           var rawT = (now - t0 - holdTotal) / D;
-          if (rawT >= 0.56 && !gpuReady && holdTotal < maxHoldMs) {
+          if (rawT >= 0.42 && !gpuReady && holdTotal < maxHoldMs) {
             holding = true;
             if (!holdStart) holdStart = now;
             holdTotal = Math.min(maxHoldMs, now - holdStart);
-            t = 0.56;
+            t = 0.42;
           } else {
             if (holdStart) { holdTotal = Math.min(maxHoldMs, now - holdStart); holdStart = 0; }
             t = Math.min(1, (now - t0 - holdTotal) / D);
           }
         }
 
-        // Pass 1 (t = 0 -> 0.56): Pure GPU roller + dark veil glide reveals Hero + calibration wireframe
-        var p1 = Math.min(1, t / 0.56);
-        var e1 = 1 - Math.pow(1 - p1, 2.4);
+        // Pass 1 (t = 0 -> 0.42): Pure GPU roller + dark veil glide reveals Hero + calibration wireframe
+        var p1 = Math.min(1, t / 0.42);
+        var e1 = 1 - Math.pow(1 - p1, 2.35);
         var sweepPx = -62 + e1 * (vhCached + 80);
         if (barUnit) {
           barUnit.style.transform = 'translate3d(0,' + sweepPx.toFixed(1) + 'px,0)';
-          barUnit.style.opacity = t < 0.54 ? '1' : Math.max(0, 1 - (t - 0.54) / 0.14).toFixed(3);
+          barUnit.style.opacity = t < 0.40 ? '1' : Math.max(0, 1 - (t - 0.40) / 0.10).toFixed(3);
         }
         if (teleWave) teleWave.style.strokeDashoffset = (waveLen * (1 - Math.min(1, p1 / 0.88))).toFixed(1);
-        if (telePeak) telePeak.style.strokeDashoffset = (peakLen * (1 - Math.max(0, Math.min(1, (p1 - 0.15) / 0.65)))).toFixed(1);
+        if (telePeak) telePeak.style.strokeDashoffset = (peakLen * (1 - Math.max(0, Math.min(1, (p1 - 0.14) / 0.66)))).toFixed(1);
         if (teleReadout) {
           var rIdx = Math.min(READOUTS.length - 1, Math.floor(p1 * READOUTS.length));
           if (rIdx !== lastReadIdx) { lastReadIdx = rIdx; teleReadout.textContent = READOUTS[rIdx]; }
         }
 
         // Calibration wireframe draws smoothly during Pass 1
-        var calP = Math.max(0, Math.min(1, (t - 0.04) / 0.48));
+        var calP = Math.max(0, Math.min(1, (t - 0.03) / 0.37));
         var calEase = calP < 0.5 ? 2 * calP * calP : 1 - Math.pow(-2 * calP + 2, 2) / 2;
         if (calibWave) calibWave.style.strokeDashoffset = (calibWaveLen * (1 - calEase)).toFixed(1);
         if (calibHarm) calibHarm.style.strokeDashoffset = (calibHarmLen * (1 - Math.min(1, calEase * 1.1))).toFixed(1);
         if (calibScan) {
-          if (t < 0.62) {
+          if (t < 0.46) {
             var scanX = holding ? (24 + ((Math.sin(holdTotal * 0.008) * 0.5 + 0.5) * 512)) : (24 + calEase * 512);
             calibScan.setAttribute('x1', scanX.toFixed(1));
             calibScan.setAttribute('x2', scanX.toFixed(1));
-            calibScan.setAttribute('opacity', (t < 0.54 ? 0.65 : Math.max(0, 1 - (t - 0.54) / 0.08) * 0.65).toFixed(3));
+            calibScan.setAttribute('opacity', (t < 0.41 ? 0.65 : Math.max(0, 1 - (t - 0.41) / 0.05) * 0.65).toFixed(3));
           } else {
             calibScan.setAttribute('opacity', '0');
           }
         }
-        if (!locked3D && gpuReady && t >= 0.52) {
+        if (!locked3D && gpuReady && t >= 0.40) {
           locked3D = true;
           if (calibStatus) calibStatus.textContent = '3D LOCKED · 4 DATASETS';
         }
 
-        // Pass 2 (t = 0.56 -> 1.00): Pure GPU opacity + transform plum plate stamp & 3D canvas reveal (zero redraws!)
-        var p2 = Math.max(0, Math.min(1, (t - 0.56) / 0.44));
-        var e2 = 1 - Math.pow(1 - p2, 2.6);
-        var redOp = Math.min(1, p2 / 0.35);
+        // Pass 2 (t = 0.42 -> 1.00): Live 60/120fps 3D Ribbon Silk-Unfurl + Staggered Plumb-Line Crest Lock-In!
+        var p2 = Math.max(0, Math.min(1, (t - 0.42) / 0.58));
+        var e2 = 1 - Math.pow(1 - p2, 2.5);
+        var redOp = Math.min(1, p2 / 0.28);
         var redDx = (3 * (1 - e2)).toFixed(2);
         var redDy = (-2 * (1 - e2)).toFixed(2);
         var redTr = 'translate3d(' + redDx + 'px,' + redDy + 'px,0)';
@@ -10631,22 +10639,43 @@
         if (availDot) availDot.style.opacity = redOp.toFixed(3);
 
         if (regLine) {
-          if (t >= 0.56 && t <= 0.84) {
-            var rlT = (t - 0.56) / 0.28;
+          if (t >= 0.42 && t <= 0.68) {
+            var rlT = (t - 0.42) / 0.26;
             regLine.style.transform = 'scaleX(' + Math.min(1, rlT * 2.1).toFixed(3) + ')';
             regLine.style.opacity = (Math.sin(rlT * Math.PI) * 0.78).toFixed(3);
           } else {
             regLine.style.opacity = '0';
           }
         }
-        var regOp = t < 0.48 ? 0 : (t < 0.58 ? (t - 0.48) / 0.10 : Math.max(0, 1 - Math.max(0, (t - 0.80) / 0.20)));
+        var regOp = t < 0.36 ? 0 : (t < 0.45 ? (t - 0.36) / 0.09 : Math.max(0, 1 - Math.max(0, (t - 0.80) / 0.20)));
         for (var rg = 0; rg < regs.length; rg++) regs[rg].style.opacity = regOp.toFixed(3);
 
-        // GPU-only crossfade: wireframe fades out as pre-rendered 3D terrain & 3D ribbon breathe in cleanly
-        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - p2 / 0.65).toFixed(3);
-        if (topoEl) topoEl.style.opacity = P3.topoReady ? e2.toFixed(3) : '0';
-        if (ribEl) ribEl.style.opacity = e2.toFixed(3);
-        run.style.opacity = t < 0.82 ? '1' : Math.max(0, 1 - (t - 0.82) / 0.18).toFixed(3);
+        // Cache #heroRibbonBay rect ONCE at the start of Pass 2 so unfurl has ZERO layout reads per frame
+        if (p2 > 0 && !bayMeasured) {
+          bayMeasured = true;
+          var bEl = document.getElementById('heroRibbonBay');
+          if (bEl) {
+            var br = bEl.getBoundingClientRect();
+            if (br.width >= 120) P3.bayCache = { left: br.left, top: br.top, width: br.width, height: br.height };
+          }
+        }
+
+        // Drive live 3D ribbon unfurl (0 -> 1 across p2 = 0..0.80, crests lock in sequentially through p2 = 1.0)
+        var uLead = Math.min(1, p2 / 0.78);
+        P3.ribbonDraw = p2 <= 0 ? 0 : (1 - Math.pow(1 - uLead, 2.25));
+        P3.ribbonSweep = p2;
+        if (ribEl) ribEl.style.opacity = p2 <= 0 ? '0' : Math.min(1, p2 / 0.08).toFixed(3);
+        if (p2 > 0 && typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
+          renderHeroStack(0.016, false);
+        }
+
+        // Calibration wireframe dissolves cleanly as the lit 3D ribbon sweeps across it; 3D terrain breathes in behind
+        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - Math.max(0, (p2 - 0.12) / 0.56)).toFixed(3);
+        if (topoEl) {
+          var topoT = Math.max(0, Math.min(1, (p2 - 0.08) / 0.72));
+          topoEl.style.opacity = P3.topoReady ? (1 - Math.pow(1 - topoT, 2.2)).toFixed(3) : '0';
+        }
+        run.style.opacity = t < 0.84 ? '1' : Math.max(0, 1 - (t - 0.84) / 0.16).toFixed(3);
 
         if (isInitPaint) return;
         if (t < 1) requestAnimationFrame(frame); else end(false);
@@ -14888,27 +14917,40 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // Safe viewport band strictly between sticky header and bottom press bar
-      var headerEl = document.querySelector('.site-header');
-      var yClipTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
-      var pbEl = document.getElementById('pressBar');
-      var yClipBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
-      if (yClipBot <= yClipTop + 40) return;
+      // v128: Zero-layout-thrash fast path during press-intro ribbon unfurl
+      var inUnfurl = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
+      var uDraw = inUnfurl ? window.PRESS_3D.ribbonDraw : 1;
+      var uSweep = inUnfurl ? window.PRESS_3D.ribbonSweep : 1;
 
-      // Measure live architectural anchors for the 4 ribbon sculptures
-      var bayEl = document.getElementById('heroRibbonBay');
-      var bay = bayEl ? bayEl.getBoundingClientRect() : { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
-      if (bay.width < 120) bay = { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
+      var yClipTop, yClipBot, bay, gx, gy, cHy, cDivX;
+      if (inUnfurl && window.PRESS_3D.bayCache) {
+        yClipTop = 0;
+        yClipBot = H;
+        bay = window.PRESS_3D.bayCache;
+        gx = W * 0.16; gy = H * 0.62; cHy = H * 0.42; cDivX = W * 0.575;
+      } else {
+        // Safe viewport band strictly between sticky header and bottom press bar
+        var headerEl = document.querySelector('.site-header');
+        yClipTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
+        var pbEl = document.getElementById('pressBar');
+        yClipBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
+        if (yClipBot <= yClipTop + 40) return;
 
-      var globeEl = document.getElementById('dhakaGlobeCanvas');
-      var glR = globeEl ? globeEl.getBoundingClientRect() : null;
-      var gx = (glR && glR.width > 60) ? (glR.left + glR.width * 0.5) : W * 0.16;
-      var gy = (glR && glR.height > 60) ? (glR.top + glR.height * 0.5) : H * 0.62;
+        // Measure live architectural anchors for the 4 ribbon sculptures
+        var bayEl = document.getElementById('heroRibbonBay');
+        bay = bayEl ? bayEl.getBoundingClientRect() : { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
+        if (bay.width < 120) bay = { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
 
-      var cRow = document.querySelector('.contact-right .contact-row-cell');
-      var cLeftEl = document.querySelector('#contact .contact-left');
-      var cHy = (cRow && cRow.getBoundingClientRect().height > 10) ? cRow.getBoundingClientRect().top : H * 0.42;
-      var cDivX = (cLeftEl && cLeftEl.getBoundingClientRect().width > 80) ? (cLeftEl.getBoundingClientRect().right - 0.75) : W * 0.575;
+        var globeEl = document.getElementById('dhakaGlobeCanvas');
+        var glR = globeEl ? globeEl.getBoundingClientRect() : null;
+        gx = (glR && glR.width > 60) ? (glR.left + glR.width * 0.5) : W * 0.16;
+        gy = (glR && glR.height > 60) ? (glR.top + glR.height * 0.5) : H * 0.62;
+
+        var cRow = document.querySelector('.contact-right .contact-row-cell');
+        var cLeftEl = document.querySelector('#contact .contact-left');
+        cHy = (cRow && cRow.getBoundingClientRect().height > 10) ? cRow.getBoundingClientRect().top : H * 0.42;
+        cDivX = (cLeftEl && cLeftEl.getBoundingClientRect().width > 80) ? (cLeftEl.getBoundingClientRect().right - 0.75) : W * 0.575;
+      }
 
       // Blend weights across Stage 0 (Hero) -> Stage 1 (Work) -> Stage 2 (About) -> Stage 3 (Contact)
       var t = Math.max(0, Math.min(3, st.stageT));
@@ -14993,15 +15035,20 @@
         }
 
         // --- Stage 0 (Hero): Coiled double-helix 3D data wave inside #heroRibbonBay ---
-        // v126 (A+B): Uncoil smoothly from flat hairline calibration chord (m=0) into full 3D helix (m=1)
-        var introM = (document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active) ? window.PRESS_3D.ribbonMorph : 1;
+        // v128: Per-segment 3D silk-unfurl & elastic torsional bloom sweeping left-to-right from u=0 -> u=1
+        var segBloom = 1, leadPop = 0;
+        if (inUnfurl) {
+          var loc = Math.max(0, Math.min(1, (uDraw - u * 0.82) / 0.24));
+          segBloom = loc >= 1 ? 1 : (1 - Math.pow(1 - loc, 3) * Math.cos(loc * Math.PI * 1.1));
+          leadPop = Math.sin(loc * Math.PI) * 32;
+        }
         var hPadL = mobile ? 14 : 22;
         var hPadR = mobile ? 14 : 44;
         var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 110);
-        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * introM + heroUnwind * u * 70 + hoverY;
-        var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * introM;
-        var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * introM;
-        var hw0 = (mobile ? 22 : 33) * taper * (0.08 + 0.92 * introM);
+        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * segBloom + heroUnwind * u * 70 + hoverY;
+        var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * segBloom + leadPop;
+        var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * segBloom + (1 - segBloom) * 1.35;
+        var hw0 = (mobile ? 22 : 33) * taper * (0.06 + 0.94 * Math.max(0, Math.min(1.06, segBloom)));
 
         // --- Stage 1 (Selected Work): Narrow into the title's sightline dot. ---
         var dsY = workDatasetCurve(u, st.projBlend);
@@ -15088,9 +15135,10 @@
         grid[gi] = row;
       }
 
-      // Collect & depth-sort all 3D ribbon quads (painter's algorithm)
+      // Collect & depth-sort visible 3D ribbon quads (painter's algorithm; slices at uDraw during intro unfurl!)
       var quads = [];
-      for (var qi = 0; qi < N; qi++) {
+      var maxQi = inUnfurl ? Math.min(N, Math.ceil((uDraw + 0.015) * N)) : N;
+      for (var qi = 0; qi < maxQi; qi++) {
         for (var qb = 0; qb < B; qb++) {
           var p00 = grid[qi][qb];
           var p10 = grid[qi + 1][qb];
@@ -15137,9 +15185,13 @@
         var spec = Math.pow(Math.max(0, fnz * 0.72 + diff1 * 0.55), 7);
         var edgeBand = (q.qb === 0 || q.qb === B - 1) ? 1 : 0;
 
-        // Tool resonance pulse in About or hover glow in Hero
+        // Tool resonance pulse in About, hover glow in Hero, or travelling leading-edge highlight during intro unfurl
         var pulseBoost = 0;
-        if (w[0] > 0.1 && st.hoverIdx >= 0) {
+        if (inUnfurl) {
+          var dLead = (q.u - uDraw) / 0.095;
+          var tailFade = 1 - smoothstep01((uSweep - 0.72) / 0.28);
+          pulseBoost = Math.exp(-dLead * dLead) * tailFade * 0.88;
+        } else if (w[0] > 0.1 && st.hoverIdx >= 0) {
           var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
           pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
         } else if (st.toolPulse > 0.05) {
@@ -15229,48 +15281,69 @@
       }
 
       // Soft-feathered quiet shield so the 3D ribbon weaves gracefully BEHIND foreground reading text & charts!
-      applyRibbonQuietShield(ctx, W, H, st.stageT, mobile);
+      if (!inUnfurl) applyRibbonQuietShield(ctx, W, H, st.stageT, mobile);
 
-      // Hero Stage 0: Crisp interactive floating crest callouts tethered directly to the Hero 3D ribbon's 4 peaks!
-      var introTagM = (document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active) ? smoothstep01((window.PRESS_3D.ribbonMorph - 0.56) / 0.44) : 1;
-      var heroTagAlpha = w[0] * (1 - smoothstep01(sy / 180)) * introTagM;
+      // Hero Stage 0: Crisp interactive floating crest callouts — lock in sequentially 01 -> 04 as the ribbon unfurls!
+      var heroTagAlpha = w[0] * (1 - smoothstep01(sy / 180));
       if (heroTagAlpha > 0.04) {
         ctx.save();
-        ctx.globalAlpha = heroTagAlpha;
         var anyHov = st.hoverIdx >= 0;
         for (var tk = 0; tk < 4; tk++) {
           var tm = STACK_PLATES[tk];
+          var cT = inUnfurl ? Math.max(0, Math.min(1, (uSweep - (0.08 + tk * 0.16)) / 0.30)) : 1;
+          if (cT <= 0.01) continue;
+          var cEase = 1 - Math.pow(1 - cT, 3);
+          var lblAlpha = inUnfurl ? smoothstep01((cT - 0.22) / 0.55) : 1;
           var idxN = Math.round(tm.u * N);
           var ptMid = grid[idxN][Math.floor(B / 2)];
           var focK = st.crestFocus[tk];
           var above = (tk % 2 === 0);
           var tagY = above ? (bay.top + 18) : (bay.top + bay.height - 14);
           var tagX = ptMid.sx;
+          var lineEndY = above ? tagY + 16 : tagY - 21;
+          var curLineY = ptMid.sy + (lineEndY - ptMid.sy) * cEase;
+          var baseAlpha = heroTagAlpha * (anyHov && focK < 0.2 ? 0.36 : 0.96);
 
           ctx.save();
-          ctx.globalAlpha = heroTagAlpha * (anyHov && focK < 0.2 ? 0.36 : 0.96);
+          ctx.globalAlpha = baseAlpha;
 
-          // Fine vertical plumb tether from ribbon crest -> floating label (with clean gap from metric text)
+          // Expanding calibration ripple ring as each crest locks in during intro unfurl
+          if (inUnfurl && cT < 0.98) {
+            ctx.save();
+            ctx.globalAlpha = baseAlpha * (1 - cT) * 0.85;
+            ctx.strokeStyle = tm.ink;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(tagX, ptMid.sy, 3 + cEase * 14, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Fine vertical plumb tether shooting out from ribbon crest -> floating label
           ctx.strokeStyle = focK > 0.2 ? tm.ink : 'rgba(231, 212, 187, 0.28)';
           ctx.lineWidth = focK > 0.2 ? 1.15 : 0.75;
           ctx.beginPath();
           ctx.moveTo(tagX, ptMid.sy);
-          ctx.lineTo(tagX, above ? tagY + 16 : tagY - 21);
+          ctx.lineTo(tagX, curLineY);
           ctx.stroke();
 
           // Glowing crest node jewel right on the 3D ribbon
           ctx.fillStyle = tm.ink;
-          ctx.beginPath(); ctx.arc(tagX, ptMid.sy, 2.5 + focK * 1.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(tagX, ptMid.sy, (2.5 + focK * 1.5) * cEase, 0, Math.PI * 2); ctx.fill();
 
-          // Crisp minimalist editorial label
-          ctx.textAlign = 'center';
-          ctx.font = '700 8.5px "JetBrains Mono", monospace';
-          ctx.fillStyle = focK > 0.2 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.80)';
-          ctx.fillText(tm.code + ' ' + tm.name, tagX, tagY);
+          // Crisp minimalist editorial label settling into place
+          if (lblAlpha > 0.02) {
+            var yShift = inUnfurl ? ((1 - cEase) * (above ? 6 : -6)) : 0;
+            ctx.globalAlpha = baseAlpha * lblAlpha;
+            ctx.textAlign = 'center';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.fillStyle = focK > 0.2 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.80)';
+            ctx.fillText(tm.code + ' ' + tm.name, tagX, tagY + yShift);
 
-          ctx.font = '700 8px "JetBrains Mono", monospace';
-          ctx.fillStyle = tm.ink;
-          ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, above ? tagY + 10.5 : tagY - 10.5);
+            ctx.font = '700 8px "JetBrains Mono", monospace';
+            ctx.fillStyle = tm.ink;
+            ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, (above ? tagY + 10.5 : tagY - 10.5) + yShift);
+          }
           ctx.restore();
         }
         ctx.restore();
