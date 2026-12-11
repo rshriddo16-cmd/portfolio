@@ -10488,6 +10488,8 @@
           ? prefersReducedMotion()
           : (d.classList.contains('motion-off') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
         if (!skipped && !reduced) runHeroCounters(); else setFinalHeroCounters();
+        if (typeof measureRibbonLayout === 'function') measureRibbonLayout();
+        if (typeof topoMeasureSections === 'function') topoMeasureSections();
         if (typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
           renderHeroStack(0, reduced);
         }
@@ -11035,20 +11037,29 @@
       }
     }
 
-    function topoSectionWeights() {
+    var TOPO_SEC_CACHE = { valid: false, yWork: 900, yAbout: 3400, yCont: 4400, docH: 5200 };
+    function topoMeasureSections() {
       var sy = window.scrollY || 0;
-      var vh = window.innerHeight || 800;
-      var mid = sy + vh * 0.48;
       var sWork = document.getElementById('selected-work');
       var sAbout = document.getElementById('about');
       var sCont = document.getElementById('contact');
+      TOPO_SEC_CACHE.yWork = sWork ? (sWork.getBoundingClientRect().top + sy) : 900;
+      TOPO_SEC_CACHE.yAbout = sAbout ? (sAbout.getBoundingClientRect().top + sy) : 3400;
+      TOPO_SEC_CACHE.yCont = sCont ? (sCont.getBoundingClientRect().top + sy) : 4400;
+      TOPO_SEC_CACHE.docH = document.documentElement.scrollHeight || 5200;
+      TOPO_SEC_CACHE.valid = true;
+    }
+
+    function topoSectionWeights() {
+      if (!TOPO_SEC_CACHE.valid) topoMeasureSections();
+      var sy = window.scrollY || 0;
+      var vh = TOPO.H || window.innerHeight || 800;
+      var mid = sy + vh * 0.48;
       var w = [0, 0, 0, 0, 0, 0, 0];
 
-      function topOf(el) { return el ? el.getBoundingClientRect().top + sy : 0; }
-
-      var yWork0 = topOf(sWork);
-      var yAbout0 = topOf(sAbout);
-      var yCont0 = topOf(sCont);
+      var yWork0 = TOPO_SEC_CACHE.yWork;
+      var yAbout0 = TOPO_SEC_CACHE.yAbout;
+      var yCont0 = TOPO_SEC_CACHE.yCont;
 
       var mCur = (typeof MORPH !== 'undefined' && typeof MORPH.cur === 'number') ? MORPH.cur : 0;
       TOPO.morphSmooth += (mCur - TOPO.morphSmooth) * 0.16;
@@ -11057,7 +11068,7 @@
       var tWork = Math.max(0, Math.min(1, (mid - (yWork0 - vh * 0.25)) / (vh * 0.55)));
       var tAbout = Math.max(0, Math.min(1, (mid - (yAbout0 - vh * 0.25)) / (vh * 0.45)));
       var tCont = Math.max(0, Math.min(1, (mid - (yCont0 - vh * 0.05)) / (vh * 0.38)));
-      if (sy + vh >= document.documentElement.scrollHeight - 8) tCont = 1;
+      if (sy + vh >= TOPO_SEC_CACHE.docH - 8) tCont = 1;
 
       var workEnv = tWork * (1 - tAbout);
       w[0] = 1 - tWork;
@@ -11085,6 +11096,7 @@
       T.canvas.width = Math.max(2, Math.round(T.W * T.dpr));
       T.canvas.height = Math.max(2, Math.round(T.H * T.dpr));
       T.gl.viewport(0, 0, T.canvas.width, T.canvas.height);
+      topoMeasureSections();
       topoMeasureQuiet();
       T.dirty = true;
       topoKick();
@@ -11129,10 +11141,10 @@
         T.focusStr += (T.tFocusStr - T.focusStr) * 0.12;
       }
 
-      // v127–v130: Cache quiet-zone layout reads; during press-intro measure once on init only (zero layout reads while rising)
-      var moved = inPress ? (!T.qFrame) : (Math.abs(dy) > 0.5 || T.dirty || !T.qFrame || (T.qFrame++ % 16 === 0));
+      // v127–v132: Cache quiet-zone layout reads; throttle during scroll to avoid per-frame forced reflow
+      T.qFrame = (T.qFrame || 0) + 1;
+      var moved = inPress ? (T.qFrame === 1) : (T.dirty || T.qFrame === 1 || (Math.abs(dy) > 0.5 ? (T.qFrame % 4 === 0) : (T.qFrame % 24 === 0)));
       if (moved) {
-        T.qFrame = (T.qFrame || 0) + 1;
         topoMeasureQuiet();
         topoMeasureHorizon();
       }
@@ -14566,7 +14578,7 @@
       stageT: 0, targetT: 0,
       phase: 0, hoverIdx: -1,
       crestFocus: [0, 0, 0, 0],
-      prevSy: 0, spin: 0, spinVel: 0, velWave: 0,
+      prevSy: 0, smoothSy: 0, scrollVel: 0, spin: 0, spinVel: 0, velWave: 0,
       mx: 0, my: 0, tmx: 0, tmy: 0,
       plateTiltX: 0, plateTiltY: 0,
       projBlend: 0,
@@ -14599,89 +14611,178 @@
       return x * x * (3 - 2 * x);
     }
 
-    function computeSpineStageT() {
-      var H = window.innerHeight || 900;
-      var hero = document.getElementById('hero');
-      var about = document.getElementById('about');
-      var contact = document.getElementById('contact');
-      var p01 = 0, p12 = 0, p23 = 0;
-      if (hero) {
-        var hb = hero.getBoundingClientRect().bottom;
-        p01 = smoothstep01((H * 0.96 - hb) / (H * 0.68));
+    // v132: Cached DOM references + document-space layout measurements (ZERO getBoundingClientRect() thrashing while scrolling!)
+    var RIBBON_DOM = { inited: false };
+    var RIBBON_LAYOUT = {
+      valid: false, w: 0, h: 0,
+      headerH: 58, pbH: 34,
+      heroBot: 900, aboutTop: 3400, aboutBot: 4300, contactTop: 4300,
+      bay: { left: 720, docTop: 120, width: 520, height: 210 },
+      globe: { ok: false, cx: 230, docCy: 3800, r: 132, top: 3650, bot: 3950 },
+      contact: { cRowDocTop: 4650, cDivX: 760 },
+      shields: []
+    };
+    var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [] };
+
+    function ensureRibbonDom() {
+      if (RIBBON_DOM.inited) return;
+      RIBBON_DOM.inited = true;
+      RIBBON_DOM.hero = document.getElementById('hero');
+      RIBBON_DOM.about = document.getElementById('about');
+      RIBBON_DOM.contact = document.getElementById('contact');
+      RIBBON_DOM.header = document.querySelector('.site-header');
+      RIBBON_DOM.pressBar = document.getElementById('pressBar');
+      RIBBON_DOM.bay = document.getElementById('heroRibbonBay');
+      RIBBON_DOM.globe = document.getElementById('dhakaGlobeCanvas');
+      RIBBON_DOM.saStage = document.getElementById('saStickyStage');
+      RIBBON_DOM.cRow = document.querySelector('.contact-right .contact-row-cell');
+      RIBBON_DOM.cLeft = document.querySelector('#contact .contact-left');
+      RIBBON_DOM.cRight = document.querySelector('#contact .contact-right');
+      RIBBON_DOM.hId = document.querySelector('.hero-identity-col');
+      RIBBON_DOM.hCtx = document.querySelector('.hero-context-col');
+      RIBBON_DOM.hSpec = document.querySelector('.hero-spec-strip');
+      RIBBON_DOM.saPlate = document.querySelector('#selected-work .sa-plate');
+      RIBBON_DOM.aboutCols = Array.prototype.slice.call(document.querySelectorAll('#about .about-col'));
+    }
+
+    function measureRibbonLayout() {
+      ensureRibbonDom();
+      var W = HERO_STACK.w || window.innerWidth || 1280;
+      var H = HERO_STACK.h || window.innerHeight || 800;
+      var sy = window.scrollY || document.documentElement.scrollTop || 0;
+      var D = RIBBON_DOM, L = RIBBON_LAYOUT;
+
+      // Temporarily clear kinetic 3D plane transforms so document-space layout measurements are 100% resting truth
+      var savedTr = [];
+      var planeEls = [D.hId, D.hCtx, D.hSpec, D.cLeft, D.cRight].concat(D.aboutCols || []);
+      for (var pe = 0; pe < planeEls.length; pe++) {
+        var el = planeEls[pe];
+        if (el && el.style.transform) {
+          savedTr.push([el, el.style.transform]);
+          el.style.transform = '';
+        }
       }
-      if (about) {
-        var at = about.getBoundingClientRect().top;
-        p12 = smoothstep01((H * 0.92 - at) / (H * 0.64));
+
+      L.w = W; L.h = H;
+      L.headerH = D.header ? Math.round(D.header.offsetHeight || 58) : 58;
+      L.pbH = D.pressBar ? Math.round(D.pressBar.offsetHeight || 34) : 34;
+
+      if (D.hero) L.heroBot = D.hero.getBoundingClientRect().bottom + sy;
+      if (D.about) {
+        var ar = D.about.getBoundingClientRect();
+        L.aboutTop = ar.top + sy;
+        L.aboutBot = ar.bottom + sy;
       }
-      if (contact) {
-        var ct = contact.getBoundingClientRect().top;
-        p23 = smoothstep01((H * 0.90 - ct) / (H * 0.60));
+      if (D.contact) L.contactTop = D.contact.getBoundingClientRect().top + sy;
+
+      var br = D.bay ? D.bay.getBoundingClientRect() : null;
+      if (br && br.width >= 120) {
+        L.bay = { left: br.left, docTop: br.top + sy, width: br.width, height: br.height };
+      } else {
+        L.bay = { left: W * 0.56, docTop: H * 0.14, width: W * 0.40, height: 220 };
       }
+
+      var gr = D.globe ? D.globe.getBoundingClientRect() : null;
+      if (gr && gr.width > 60 && gr.height > 60) {
+        L.globe = {
+          ok: true,
+          cx: gr.left + gr.width * 0.5,
+          docCy: gr.top + sy + gr.height * 0.5,
+          r: Math.min(gr.width * 0.41, gr.height * 0.435),
+          docTop: gr.top + sy,
+          docBot: gr.bottom + sy
+        };
+      } else {
+        L.globe = { ok: false, cx: W * 0.16, docCy: L.aboutTop + 320, r: W <= 1020 ? 95 : 132, docTop: L.aboutTop + 180, docBot: L.aboutTop + 460 };
+      }
+
+      var cr = D.cRow ? D.cRow.getBoundingClientRect() : null;
+      var clr = D.cLeft ? D.cLeft.getBoundingClientRect() : null;
+      L.contact.cRowDocTop = (cr && cr.height > 10) ? (cr.top + sy) : (L.contactTop + H * 0.35);
+      L.contact.cDivX = (clr && clr.width > 80) ? (clr.right - 0.75) : W * 0.575;
+
+      // Measure quiet-shield text boxes ONCE in document space (zero per-frame getBoundingClientRect during scroll!)
+      var sh = [];
+      function addShield(sel, padX, padY, strength, minStage, sticky) {
+        var el = document.querySelector(sel);
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        if (r.width < 10 || r.height < 10) return;
+        sh.push({
+          el: sticky ? el : null,
+          x: r.left - padX, docY: r.top + sy - padY,
+          w: r.width + padX * 2, h: r.height + padY * 2,
+          s: strength, minStage: minStage, sticky: !!sticky
+        });
+      }
+      addShield('.hero-name-display', 14, 10, 0.84, 0, false);
+      addShield('.hero-bio-text', 16, 12, 0.86, 0, false);
+      addShield('.hero-actions', 12, 10, 0.84, 0, false);
+      addShield('#selected-work .sa-drum', 16, 12, 0.84, 0.15, true);
+      addShield('#selected-work .sa-plate', 20, 18, 0.90, 0.15, true);
+      addShield('#about .dhaka-globe-caption', 12, 8, 0.86, 1.15, false);
+      addShield('#about .tool-sheet', 16, 14, 0.88, 1.15, false);
+      addShield('#about .tool-detail', 16, 14, 0.90, 1.15, false);
+      addShield('#about .edu-timeline', 14, 12, 0.86, 1.15, false);
+      addShield('#about .about-col p', 12, 10, 0.84, 1.15, false);
+      addShield('#contact-heading', 14, 12, 0.88, 2.05, false);
+      addShield('#contact .contact-right', 16, 10, 0.86, 2.05, false);
+      addShield('.site-footer', 0, 2, 0.94, 2.05, false);
+      L.shields = sh;
+      L.valid = true;
+
+      for (var sr = 0; sr < savedTr.length; sr++) savedTr[sr][0].style.transform = savedTr[sr][1];
+    }
+
+    function computeSpineStageT(syVal) {
+      if (!RIBBON_LAYOUT.valid) measureRibbonLayout();
+      var L = RIBBON_LAYOUT;
+      var H = L.h || window.innerHeight || 900;
+      var sy = (typeof syVal === 'number') ? syVal : (window.scrollY || 0);
+      var hb = L.heroBot - sy;
+      var at = L.aboutTop - sy;
+      var ct = L.contactTop - sy;
+      var p01 = smoothstep01((H * 0.96 - hb) / (H * 0.68));
+      var p12 = smoothstep01((H * 0.92 - at) / (H * 0.64));
+      var p23 = smoothstep01((H * 0.90 - ct) / (H * 0.60));
       return p01 + p12 + p23;
     }
 
     // Dataset-authentic 3D height profile for Selected Work (0=Transit, 1=ClimAlert, 2=Tourmate, 3=Airline)
     function workDatasetCurve(u, pBlend) {
-      // 0: Transit — high ease (3.60) plunging sharply to low satisfaction (1.57)
       var c0 = (1 - smoothstep01((u - 0.18) / 0.58)) * 1.15 - 0.48 + Math.sin(u * Math.PI * 2.5) * 0.14;
-      // 1: ClimAlert — sharp August dengue monsoon spire (2,890)
       var d1 = (u - 0.56) / 0.17;
       var c1 = -0.35 + Math.exp(-d1 * d1) * 1.55;
-      // 2: Tourmate — three stepped market terraces (150M -> 75M -> 2.25M)
       var c2 = (u < 0.34 ? 0.55 : (u < 0.68 ? 0.08 : -0.45)) + Math.sin(u * Math.PI * 6) * 0.05;
-      // 3: Airline — sleek rising correlation wing (r = 0.50)
       var c3 = -0.50 + Math.pow(u, 1.35) * 1.28 + Math.sin(u * Math.PI * 2) * 0.12;
-
       var i0 = Math.max(0, Math.min(2, Math.floor(pBlend)));
       var f = smoothstep01(pBlend - i0);
       var arr = [c0, c1, c2, c3];
       return arr[i0] * (1 - f) + arr[i0 + 1] * f;
     }
 
-    // Soft-feathered quiet-zone readability shield: cached layout reads prevent per-frame layout thrashing
-    var RIBBON_SHIELD_CACHE = { sy: -9999, w: 0, h: 0, frame: 0, boxes: [] };
-    function applyRibbonQuietShield(ctx, W, H, stageT, mobile) {
-      var sy = window.scrollY || 0;
-      var boxes = RIBBON_SHIELD_CACHE.boxes;
-      if (Math.abs(sy - RIBBON_SHIELD_CACHE.sy) > 0.5 || W !== RIBBON_SHIELD_CACHE.w || H !== RIBBON_SHIELD_CACHE.h || (RIBBON_SHIELD_CACHE.frame++ % 20 === 0)) {
-        boxes = [];
-        function pushEl(sel, padX, padY, strength) {
-          var el = document.querySelector(sel);
-          if (!el) return;
-          var r = el.getBoundingClientRect();
-          if (r.width < 10 || r.height < 10 || r.bottom < 0 || r.top > H) return;
-          boxes.push({ x: r.left - padX, y: r.top - padY, w: r.width + padX * 2, h: r.height + padY * 2, s: strength });
-        }
-        // Always keep Hero headline, bio & buttons crystal sharp (NEVER mask #heroRibbonBay!)
-        pushEl('.hero-name-display', 14, 10, 0.84);
-        pushEl('.hero-bio-text', 16, 12, 0.86);
-        pushEl('.hero-actions', 12, 10, 0.84);
-
-        if (stageT > 0.15) {
-          pushEl('#selected-work .sa-drum', 16, 12, 0.84);
-          pushEl('#selected-work .sa-plate', 20, 18, 0.90);
-          pushEl('#about .dhaka-globe-caption', 12, 8, 0.86);
-          pushEl('#about .tool-sheet', 16, 14, 0.88);
-          pushEl('#about .tool-detail', 16, 14, 0.90);
-          pushEl('#about .edu-timeline', 14, 12, 0.86);
-          pushEl('#about .about-col p', 12, 10, 0.84);
-          pushEl('#contact-heading', 14, 12, 0.88);
-          pushEl('#contact .contact-right', 16, 10, 0.86);
-          pushEl('.site-footer', 0, 2, 0.94);
-        }
-        RIBBON_SHIELD_CACHE.sy = sy;
-        RIBBON_SHIELD_CACHE.w = W;
-        RIBBON_SHIELD_CACHE.h = H;
-        RIBBON_SHIELD_CACHE.boxes = boxes;
-      }
-
-      if (!boxes.length) return;
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
+    // v132: Zero-reflow AABB-culled quiet-zone readability shield (only draws gradients that actually overlap the ribbon!)
+    function applyRibbonQuietShield(ctx, W, H, sy, stageT, minX, maxX, minY, maxY) {
+      var boxes = RIBBON_LAYOUT.shields;
+      if (!boxes || !boxes.length) return;
+      var opened = false;
       for (var i = 0; i < boxes.length; i++) {
         var b = boxes[i];
-        var cx = b.x + b.w * 0.5;
-        var cy = b.y + b.h * 0.5;
+        if (stageT < b.minStage) continue;
+        // Skip sticky Selected Work shields once we've scrolled into About/Contact
+        if (b.sticky && (stageT < 0.25 || stageT > 1.85)) continue;
+        var bx = b.x;
+        var by = b.sticky ? Math.max(RIBBON_LAYOUT.headerH + 8, b.docY - sy) : (b.docY - sy);
+        if (by + b.h < 0 || by > H) continue;
+        // Fast AABB overlap reject against the ribbon's actual projected bounds!
+        if (bx + b.w < minX || bx > maxX || by + b.h < minY || by > maxY) continue;
+        if (!opened) {
+          opened = true;
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-out';
+        }
+        var cx = bx + b.w * 0.5;
+        var cy = by + b.h * 0.5;
         var rx = Math.max(24, b.w * 0.54);
         var ry = Math.max(20, b.h * 0.56);
         ctx.save();
@@ -14697,95 +14798,103 @@
         ctx.fill();
         ctx.restore();
       }
-      ctx.restore();
+      if (opened) ctx.restore();
     }
 
-    // Option B: Kinetic 3D Editorial Planes — the page's own editorial panels move dynamically in 3D depth on scroll!
+    // Option B: Kinetic 3D Editorial Planes — runs strictly AFTER all layout reads & canvas draws (zero forced reflow!)
     function updateKinetic3DPlanes(W, H, sy, mobile, isStatic) {
-      var st = HERO_STACK;
-      var hId = document.querySelector('.hero-identity-col');
-      var hCtx = document.querySelector('.hero-context-col');
-      var hSpec = document.querySelector('.hero-spec-strip');
-      var saPlate = document.querySelector('#selected-work .sa-plate');
-      var aboutCols = document.querySelectorAll('#about .about-col');
-      var cLeft = document.querySelector('#contact .contact-left');
-      var cRight = document.querySelector('#contact .contact-right');
+      ensureRibbonDom();
+      var st = HERO_STACK, D = RIBBON_DOM, L = RIBBON_LAYOUT;
+      var hId = D.hId, hCtx = D.hCtx, hSpec = D.hSpec, saPlate = D.saPlate;
+      var aboutCols = D.aboutCols || [], cLeft = D.cLeft, cRight = D.cRight;
 
       if (isStatic || document.documentElement.classList.contains('press-intro')) {
         [hId, hCtx, hSpec, saPlate, cLeft, cRight].forEach(function(el) {
           if (el) { el.style.transform = ''; el.style.opacity = ''; }
         });
-        aboutCols.forEach(function(col) { col.style.transform = ''; col.style.opacity = ''; });
+        for (var c0 = 0; c0 < aboutCols.length; c0++) { aboutCols[c0].style.transform = ''; aboutCols[c0].style.opacity = ''; }
         return;
       }
 
       var mScale = mobile ? 0.42 : 1.0;
 
-      // 1. Hero double folio planes: subtle mouse Z-parallax at rest, hinging back in 3D as you scroll away!
-      var heroP = smoothstep01(sy / Math.max(360, H * 0.58));
-      var hRx = heroP * 7.2 * mScale - st.my * 0.85 * (1 - heroP) * mScale;
-      var hTz = -heroP * 54 * mScale;
-      var hOp = 1 - heroP * 0.36;
-      if (hId) {
-        var idRy = (heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
-        hId.style.transform = 'translate3d(0,' + (-heroP * 14).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + idRy.toFixed(2) + 'deg)';
-        hId.style.opacity = hOp.toFixed(3);
-      }
-      if (hCtx) {
-        var ctxRy = (-heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
-        hCtx.style.transform = 'translate3d(0,' + (-heroP * 10).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + ctxRy.toFixed(2) + 'deg)';
-        hCtx.style.opacity = hOp.toFixed(3);
-      }
-      if (hSpec) {
-        var spP = smoothstep01((sy - 140) / Math.max(340, H * 0.48));
-        hSpec.style.transform = 'translate3d(0,' + (-spP * 8).toFixed(1) + 'px,' + (-spP * 28 * mScale).toFixed(1) + 'px) rotateX(' + (spP * 4.5 * mScale).toFixed(2) + 'deg)';
+      // 1. Hero double folio planes (skip writes when scrolled far past Hero)
+      if (sy < L.heroBot + 180) {
+        var heroP = smoothstep01(sy / Math.max(360, H * 0.58));
+        var hRx = heroP * 7.2 * mScale - st.my * 0.85 * (1 - heroP) * mScale;
+        var hTz = -heroP * 54 * mScale;
+        var hOp = 1 - heroP * 0.36;
+        if (hId) {
+          var idRy = (heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
+          hId.style.transform = 'translate3d(0,' + (-heroP * 14).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + idRy.toFixed(2) + 'deg)';
+          hId.style.opacity = hOp.toFixed(3);
+        }
+        if (hCtx) {
+          var ctxRy = (-heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
+          hCtx.style.transform = 'translate3d(0,' + (-heroP * 10).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + ctxRy.toFixed(2) + 'deg)';
+          hCtx.style.opacity = hOp.toFixed(3);
+        }
+        if (hSpec) {
+          var spP = smoothstep01((sy - 140) / Math.max(340, H * 0.48));
+          hSpec.style.transform = 'translate3d(0,' + (-spP * 8).toFixed(1) + 'px,' + (-spP * 28 * mScale).toFixed(1) + 'px) rotateX(' + (spP * 4.5 * mScale).toFixed(2) + 'deg)';
+        }
       }
 
-      // 2. Selected Work specimen plate: dynamic 3D momentum lean on scroll (never touches sticky parent!)
-      if (saPlate && !mobile) {
-        var targetTiltX = Math.max(-4.5, Math.min(4.5, st.spinVel * 2.6));
+      // 2. Selected Work specimen plate: silky momentum lean from smoothed scrollVel
+      if (saPlate && !mobile && st.stageT > 0.3 && st.stageT < 1.9) {
+        var targetTiltX = Math.max(-4.0, Math.min(4.0, st.scrollVel * 3.8));
         var targetTiltY = st.mx * 2.1;
         st.plateTiltX += (targetTiltX - st.plateTiltX) * 0.14;
         st.plateTiltY += (targetTiltY - st.plateTiltY) * 0.10;
         if (Math.abs(st.plateTiltX) > 0.04 || Math.abs(st.plateTiltY) > 0.04) {
           saPlate.style.transform = 'perspective(1380px) rotateX(' + st.plateTiltX.toFixed(2) + 'deg) rotateY(' + st.plateTiltY.toFixed(2) + 'deg)';
-        } else {
+        } else if (saPlate.style.transform) {
           saPlate.style.transform = '';
         }
-      } else if (saPlate) {
+      } else if (saPlate && saPlate.style.transform) {
         saPlate.style.transform = '';
       }
 
-      // 3. About 3-column staggered 3D architectural fold-in as #about glides into view!
-      var abSec = document.getElementById('about');
-      if (abSec && aboutCols.length) {
-        var ar = abSec.getBoundingClientRect();
-        var enterP = smoothstep01((H * 0.94 - ar.top) / (H * 0.58));
-        var exitP = smoothstep01((H * 0.18 - ar.bottom) / (H * 0.45));
-        aboutCols.forEach(function(col, idx) {
-          var stagger = mobile ? 0 : idx * 0.11;
-          var locIn = smoothstep01((enterP - stagger) / (1 - stagger));
-          var rxIn = (1 - locIn) * 8.5 * mScale;
-          var rxOut = -exitP * 5.2 * mScale;
-          var tz = ((1 - locIn) * -46 - exitP * 28) * mScale;
-          var ty = (1 - locIn) * 20 * mScale;
-          var ry = (1 - locIn) * (idx === 0 ? 3.0 : (idx === 2 ? -3.0 : 0)) * mScale;
-          var op = 0.45 + 0.55 * locIn - exitP * 0.25;
-          if (Math.abs(rxIn + rxOut) > 0.05 || Math.abs(tz) > 0.4) {
-            col.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateX(' + (rxIn + rxOut).toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
-            col.style.opacity = Math.max(0.4, Math.min(1, op)).toFixed(3);
-          } else {
-            col.style.transform = '';
-            col.style.opacity = '1';
+      // 3. About 3-column fold-in computed from cached document coords (zero getBoundingClientRect!)
+      // Keep col 0 (Dhaka Earth) free of perspective tilt once entering view so the circular globe & 3D orbit stay pixel-locked!
+      if (aboutCols.length) {
+        var aTop = L.aboutTop - sy;
+        var aBot = L.aboutBot - sy;
+        if (aTop < H + 120 && aBot > -120) {
+          var enterP = smoothstep01((H * 0.94 - aTop) / (H * 0.58));
+          var exitP = smoothstep01((H * 0.18 - aBot) / (H * 0.45));
+          for (var idx = 0; idx < aboutCols.length; idx++) {
+            var col = aboutCols[idx];
+            var stagger = mobile ? 0 : idx * 0.11;
+            var locIn = smoothstep01((enterP - stagger) / (1 - stagger));
+            if (idx === 0) {
+              // Gentle pure opacity/fade on Earth column so globe screen coords never warp away from the 3D orbital ring!
+              var op0 = 0.55 + 0.45 * locIn;
+              if (col.style.transform) col.style.transform = '';
+              col.style.opacity = Math.min(1, op0).toFixed(3);
+              continue;
+            }
+            var rxIn = (1 - locIn) * 8.5 * mScale;
+            var rxOut = -exitP * 5.2 * mScale;
+            var tz = ((1 - locIn) * -46 - exitP * 28) * mScale;
+            var ty = (1 - locIn) * 20 * mScale;
+            var ry = (1 - locIn) * (idx === 2 ? -3.0 : 0) * mScale;
+            var op = 0.45 + 0.55 * locIn - exitP * 0.25;
+            if (Math.abs(rxIn + rxOut) > 0.05 || Math.abs(tz) > 0.4) {
+              col.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,' + tz.toFixed(1) + 'px) rotateX(' + (rxIn + rxOut).toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+              col.style.opacity = Math.max(0.4, Math.min(1, op)).toFixed(3);
+            } else {
+              if (col.style.transform) col.style.transform = '';
+              col.style.opacity = '1';
+            }
           }
-        });
+        }
       }
 
-      // 4. Contact converging 3D split planes: headline & ledger swing cleanly into flat alignment!
-      var ctSec = document.getElementById('contact');
-      if (ctSec) {
-        var cr = ctSec.getBoundingClientRect();
-        var cIn = smoothstep01((H * 0.96 - cr.top) / (H * 0.58));
+      // 4. Contact converging 3D split planes computed from cached document coords (zero getBoundingClientRect!)
+      var cTop = L.contactTop - sy;
+      if (cTop < H + 120) {
+        var cIn = smoothstep01((H * 0.96 - cTop) / (H * 0.58));
         var rem = 1 - cIn;
         if (rem > 0.008) {
           var cTz = -rem * 42 * mScale;
@@ -14801,8 +14910,8 @@
             cRight.style.opacity = cOp.toFixed(3);
           }
         } else {
-          if (cLeft) { cLeft.style.transform = ''; cLeft.style.opacity = '1'; }
-          if (cRight) { cRight.style.transform = ''; cRight.style.opacity = '1'; }
+          if (cLeft && cLeft.style.transform) { cLeft.style.transform = ''; cLeft.style.opacity = '1'; }
+          if (cRight && cRight.style.transform) { cRight.style.transform = ''; cRight.style.opacity = '1'; }
         }
       }
     }
@@ -14814,9 +14923,9 @@
       var W = st.w, H = st.h;
       var mobile = W <= 1020;
       var sy = window.scrollY || document.documentElement.scrollTop || 0;
-      var dSy = sy - st.prevSy;
       st.prevSy = sy;
-      st.targetT = computeSpineStageT();
+      if (!RIBBON_LAYOUT.valid) measureRibbonLayout();
+      var L = RIBBON_LAYOUT, D = RIBBON_DOM;
 
       var activeProjKey = (typeof ACTIVE_LEDGER_PROJ !== 'undefined' && ACTIVE_LEDGER_PROJ) ? ACTIVE_LEDGER_PROJ : 'transit';
       var projOrder = ['transit', 'climalert', 'tourmate', 'airline'];
@@ -14824,8 +14933,11 @@
       var targetMeta = STACK_PLATES[pIdx] || STACK_PLATES[0];
 
       if (isStatic) {
+        st.smoothSy = sy;
+        st.scrollVel = 0;
+        st.targetT = computeSpineStageT(sy);
         st.stageT = st.targetT;
-        st.spin = sy * 0.008;
+        st.spin = sy * 0.004;
         st.spinVel = 0;
         st.velWave = 0;
         st.mx = 0; st.my = 0;
@@ -14839,24 +14951,42 @@
         for (var i0 = 0; i0 < 4; i0++) st.crestFocus[i0] = (i0 === st.hoverIdx) ? 1 : 0;
       } else {
         st.phase += dt;
-        // Real elastic scroll-velocity flywheel & torsional wave impulse!
-        st.spinVel += dSy * 0.0042;
-        st.spinVel *= Math.exp(-dt * 5.4);
-        if (Math.abs(st.spinVel) < 0.0004) st.spinVel = 0;
-        st.spin += dSy * 0.0055 + st.spinVel * dt * 14;
-        st.velWave += (Math.max(-2.6, Math.min(2.6, st.spinVel * 0.85)) - st.velWave) * Math.min(1, dt * 8 + 0.1);
+        // v132: Critically-damped virtual scroll melts jagged wheel ticks into liquid 60/120fps laminar motion!
+        var scrollGap = sy - st.smoothSy;
+        if (Math.abs(scrollGap) > H * 1.4) {
+          // Fast-track anchor jumps (nav clicks / scrollbar drags) so the ribbon glides straight into the target section
+          st.smoothSy = sy - (scrollGap > 0 ? 1 : -1) * H * 0.42;
+        }
+        var followK = 1 - Math.exp(-dt * 16.0);
+        var prevSmooth = st.smoothSy;
+        st.smoothSy += (sy - st.smoothSy) * followK;
+        if (Math.abs(sy - st.smoothSy) < 0.15) st.smoothSy = sy;
 
-        st.stageT += (st.targetT - st.stageT) * Math.min(1, dt * 8.5 + 0.08);
-        if (Math.abs(st.targetT - st.stageT) < 0.001) st.stageT = st.targetT;
+        var instVel = dt > 0.001 ? ((st.smoothSy - prevSmooth) / dt) : 0;
+        var normVel = Math.tanh(instVel / 1350);
+        var velK = 1 - Math.exp(-dt * 10.5);
+        st.scrollVel += (normVel - st.scrollVel) * velK;
+        if (Math.abs(st.scrollVel) < 0.0005) st.scrollVel = 0;
+        st.spinVel = st.scrollVel;
+        st.velWave = st.scrollVel;
+        st.spin += st.scrollVel * dt * 2.6;
 
-        st.projBlend += (pIdx - st.projBlend) * Math.min(1, dt * 7 + 0.08);
-        st.mx += (st.tmx - st.mx) * 0.08;
-        st.my += (st.tmy - st.my) * 0.08;
+        st.targetT = computeSpineStageT(st.smoothSy);
+        var stageK = 1 - Math.exp(-dt * 15.0);
+        st.stageT += (st.targetT - st.stageT) * stageK;
+        if (Math.abs(st.targetT - st.stageT) < 0.0008) st.stageT = st.targetT;
+
+        var damp7 = 1 - Math.exp(-dt * 7.5);
+        var damp6 = 1 - Math.exp(-dt * 6.0);
+        var damp10 = 1 - Math.exp(-dt * 10.0);
+        st.projBlend += (pIdx - st.projBlend) * damp7;
+        st.mx += (st.tmx - st.mx) * (1 - Math.exp(-dt * 5.0));
+        st.my += (st.tmy - st.my) * (1 - Math.exp(-dt * 5.0));
 
         var skKey = (st.toolHoverKey && SKILL_ORBITS[st.toolHoverKey]) ? st.toolHoverKey : st.activeSkill;
         var skOrb = SKILL_ORBITS[skKey] || SKILL_ORBITS.bi;
-        st.orbitRoll += (skOrb.roll - st.orbitRoll) * Math.min(1, dt * 5.5 + 0.06);
-        st.orbitPitch += (skOrb.pitch - st.orbitPitch) * Math.min(1, dt * 5.5 + 0.06);
+        st.orbitRoll += (skOrb.roll - st.orbitRoll) * damp6;
+        st.orbitPitch += (skOrb.pitch - st.orbitPitch) * damp6;
         if (st.orbitPulse > 0.004) {
           st.orbitPulseU = (st.orbitPulseU + dt * 1.15) % 1.0;
           st.orbitPulse *= Math.exp(-dt * 1.65);
@@ -14867,23 +14997,20 @@
         var trgb = (st.stageT < 0.55 && st.hoverIdx >= 0)
           ? STACK_PLATES[st.hoverIdx].rgb
           : ((st.stageT > 1.55 && st.stageT < 2.65) ? skOrb.rgb : (st.stageT >= 2.65 ? [182, 106, 124] : targetMeta.rgb));
-        for (var ci = 0; ci < 3; ci++) st.inkRGB[ci] += (trgb[ci] - st.inkRGB[ci]) * Math.min(1, dt * 6 + 0.06);
+        for (var ci = 0; ci < 3; ci++) st.inkRGB[ci] += (trgb[ci] - st.inkRGB[ci]) * damp6;
 
         var tPulseTarget = st.toolHoverIdx >= 0 ? 1 : 0;
-        st.toolPulse += (tPulseTarget - st.toolPulse) * Math.min(1, dt * 8 + 0.08);
+        st.toolPulse += (tPulseTarget - st.toolPulse) * damp7;
 
         for (var i1 = 0; i1 < 4; i1++) {
           var tf = (i1 === st.hoverIdx) ? 1 : 0;
-          st.crestFocus[i1] += (tf - st.crestFocus[i1]) * Math.min(1, dt * 11 + 0.10);
+          st.crestFocus[i1] += (tf - st.crestFocus[i1]) * damp10;
         }
       }
 
-      // Run Option B (Kinetic 3D Editorial Planes) in exact frame sync!
-      updateKinetic3DPlanes(W, H, sy, mobile, isStatic);
-
       ctx.clearRect(0, 0, W, H);
 
-      // v130 (A+B): Pure datum -> live 2D curve -> perspective-orbiting 3D wireframe -> studio-lit 3D ribbon
+      // v130–v132: Pure datum -> live 2D curve -> perspective-orbiting 3D ribbon
       var inMorph = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
       var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
@@ -14895,29 +15022,18 @@
         bay = window.PRESS_3D.bayCache;
         gx = W * 0.16; gy = H * 0.62; gR = 130; hasGlobe = false; cHy = H * 0.42; cDivX = W * 0.575;
       } else {
-        // Safe viewport band strictly between sticky header and bottom press bar
-        var headerEl = document.querySelector('.site-header');
-        yClipTop = (headerEl && headerEl.classList.contains('is-visible')) ? Math.round(headerEl.getBoundingClientRect().bottom) : 0;
-        var pbEl = document.getElementById('pressBar');
-        yClipBot = pbEl ? Math.round(pbEl.getBoundingClientRect().top) : (H - 36);
-        if (yClipBot <= yClipTop + 40) return;
+        // v132: Pure arithmetic from cached document-space layout (ZERO getBoundingClientRect() during scroll!)
+        yClipTop = (D.header && D.header.classList.contains('is-visible')) ? L.headerH : 0;
+        yClipBot = H - L.pbH;
+        if (yClipBot <= yClipTop + 40) { updateKinetic3DPlanes(W, H, sy, mobile, isStatic); return; }
 
-        // Measure live architectural anchors for the 4 ribbon sculptures
-        var bayEl = document.getElementById('heroRibbonBay');
-        bay = bayEl ? bayEl.getBoundingClientRect() : { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
-        if (bay.width < 120) bay = { left: W * 0.56, top: H * 0.14, width: W * 0.40, height: 220 };
-
-        var globeEl = document.getElementById('dhakaGlobeCanvas');
-        var glR = globeEl ? globeEl.getBoundingClientRect() : null;
-        hasGlobe = !!(glR && glR.width > 60 && glR.bottom > yClipTop && glR.top < yClipBot);
-        gx = (glR && glR.width > 60) ? (glR.left + glR.width * 0.5) : W * 0.16;
-        gy = (glR && glR.height > 60) ? (glR.top + glR.height * 0.5) : H * 0.62;
-        gR = (glR && glR.width > 60) ? Math.min(glR.width * 0.41, glR.height * 0.435) : (mobile ? 95 : 132);
-
-        var cRow = document.querySelector('.contact-right .contact-row-cell');
-        var cLeftEl = document.querySelector('#contact .contact-left');
-        cHy = (cRow && cRow.getBoundingClientRect().height > 10) ? cRow.getBoundingClientRect().top : H * 0.42;
-        cDivX = (cLeftEl && cLeftEl.getBoundingClientRect().width > 80) ? (cLeftEl.getBoundingClientRect().right - 0.75) : W * 0.575;
+        bay = { left: L.bay.left, top: L.bay.docTop - sy, width: L.bay.width, height: L.bay.height };
+        gx = L.globe.cx;
+        gy = L.globe.docCy - sy;
+        gR = L.globe.r;
+        hasGlobe = !!(L.globe.ok && (L.globe.docBot - sy) > yClipTop && (L.globe.docTop - sy) < yClipBot);
+        cHy = L.contact.cRowDocTop - sy;
+        cDivX = L.contact.cDivX;
       }
 
       // Blend weights across Stage 0 (Hero) -> Stage 1 (Work) -> Stage 2 (About) -> Stage 3 (Contact)
@@ -14928,25 +15044,28 @@
       w[seg] = 1 - frac;
       w[seg + 1] = frac;
 
-      // The work ribbon meets the existing sightline and recedes when the chart settles.
+      // The work ribbon meets the existing sightline with a smooth band ramp (no abrupt boolean cliff!).
       var workAnchor = null;
-      if (!mobile && w[1] > 0.02 && SIGHT_STATE.start) {
-        var stage = document.getElementById('saStickyStage').getBoundingClientRect();
+      var anchorRamp = 0;
+      if (!mobile && w[1] > 0.01 && SIGHT_STATE.start && D.saStage) {
+        var stageR = D.saStage.getBoundingClientRect();
         var start = SIGHT_STATE.start;
-        var anchorY = stage.top + start.y;
-        if (anchorY > yClipTop + 72 && anchorY < yClipBot - 12) {
-          workAnchor = { x: stage.left + start.x, y: anchorY };
+        var anchorY = stageR.top + start.y;
+        anchorRamp = smoothstep01((anchorY - (yClipTop + 44)) / 46) * smoothstep01(((yClipBot - 4) - anchorY) / 46);
+        if (anchorRamp > 0.005) {
+          workAnchor = { x: stageR.left + start.x, y: anchorY };
         }
       }
 
       var chartSettled = Math.abs(MORPH.cur - pIdx) < 0.045 &&
         Math.abs(MORPH.cur - MORPH.target) < 0.045 &&
         Math.abs(MORPH.altCur - MORPH.altTarget) < 0.045;
-      st.workRest = w[1] >= 0.95 && chartSettled ? st.workRest + dt : 0;
-      var workFade = 1 - smoothstep01((st.workRest - 0.12) / 0.55);
-      st.workOpacity += (workFade - st.workOpacity) * Math.min(1, dt * 14);
-      var meshAlpha = 1 - w[1] * (1 - (workAnchor && !isStatic ? st.workOpacity : 0));
-      if (meshAlpha < 0.005) return;
+      st.workRest = w[1] >= 0.94 && chartSettled ? st.workRest + dt : 0;
+      var workFade = (1 - smoothstep01((st.workRest - 0.14) / 0.55)) * anchorRamp;
+      var workTargetOp = (workAnchor && !isStatic) ? workFade : 0;
+      st.workOpacity += (workTargetOp - st.workOpacity) * (1 - Math.exp(-dt * 10));
+      var meshAlpha = 1 - w[1] * (1 - st.workOpacity);
+      if (meshAlpha < 0.005) { updateKinetic3DPlanes(W, H, sy, mobile, isStatic); return; }
 
       // Extra dramatic fluid transit arc during scroll crossings between sections!
       var transitBell = Math.sin(frac * Math.PI);
@@ -14998,9 +15117,33 @@
       var cOR = Math.cos(orbRoll), sOR = Math.sin(orbRoll);
       var orbSpin = -ph * 0.42 - gUserLon * 0.65 - sp * 0.32;
 
-      // Compute spine curve points, local tangent & twist at each sample u in [0..1]
-      var spinePts = new Array(N + 1);
-      var heroUnwind = smoothstep01(sy / 300);
+      // v132: Pre-allocate reusable geometry buffers once per N (zero per-frame GC churn at 60/120fps!)
+      if (RIBBON_BUF.N !== N) {
+        RIBBON_BUF.N = N;
+        RIBBON_BUF.spinePts = new Array(N + 1);
+        RIBBON_BUF.grid = new Array(N + 1);
+        for (var bi0 = 0; bi0 <= N; bi0++) {
+          RIBBON_BUF.spinePts[bi0] = { x: 0, y: 0, z: 0, tw: 0, hw: 0, u: bi0 / N };
+          var gRow = new Array(B + 1);
+          for (var bi1 = 0; bi1 <= B; bi1++) gRow[bi1] = { sx: 0, sy: 0, wx: 0, wy: 0, wz: 0, k: 1 };
+          RIBBON_BUF.grid[bi0] = gRow;
+        }
+        RIBBON_BUF.quads = new Array(N * B);
+        var qIdx0 = 0;
+        for (var qi0 = 0; qi0 < N; qi0++) {
+          for (var qb0 = 0; qb0 < B; qb0++) {
+            RIBBON_BUF.quads[qIdx0++] = {
+              p00: RIBBON_BUF.grid[qi0][qb0],
+              p10: RIBBON_BUF.grid[qi0 + 1][qb0],
+              p11: RIBBON_BUF.grid[qi0 + 1][qb0 + 1],
+              p01: RIBBON_BUF.grid[qi0][qb0 + 1],
+              z: 0, qi: qi0, qb: qb0, u: (qi0 + 0.5) / N
+            };
+          }
+        }
+      }
+      var spinePts = RIBBON_BUF.spinePts;
+      var heroUnwind = smoothstep01(st.smoothSy / 300);
 
       for (var i = 0; i <= N; i++) {
         var u = i / N;
@@ -15072,69 +15215,75 @@
         var tw = tw0 * w[0] + tw1 * w[1] + tw2 * w[2] + tw3 * w[3];
         var hw = hw0 * w[0] + hw1 * w[1] + hw2 * w[2] + hw3 * w[3];
 
-        // Dynamic scroll-velocity whip wave rippling smoothly along the ribbon!
-        var whip = vw * Math.sin(u * Math.PI * 2.5 - ph * 5.0);
-        py += whip * 18 * (1 - w[1] * dock) + transitBell * Math.sin(u * Math.PI * 2 + sp) * 28;
-        pz += transitBell * Math.cos(u * Math.PI * 2 + sp) * 60;
-        tw += whip * 0.55 + transitBell * 0.85 * Math.sin(u * Math.PI);
+        // v132: Laminar silk-drag bow replaces shaky high-frequency scroll whip — fluid silk trailing smoothly through air!
+        var dragEnv = Math.sin(u * Math.PI);
+        var freeFlow = (1 - w[2] * 0.78) * (1 - w[1] * dock);
+        py += (-vw * 26 * dragEnv) * freeFlow + transitBell * Math.sin(u * Math.PI * 1.5 + ph * 0.5) * 22;
+        pz += (Math.abs(vw) * 28 * dragEnv) * (1 - w[2] * 0.65) + transitBell * Math.cos(u * Math.PI * 1.5 + ph * 0.5) * 44;
+        tw += (vw * 0.44 * dragEnv) * freeFlow + transitBell * 0.58 * dragEnv;
 
-        spinePts[i] = { x: px, y: py, z: pz, tw: tw, hw: hw, u: u };
+        var spOut = spinePts[i];
+        spOut.x = px; spOut.y = py; spOut.z = pz; spOut.tw = tw; spOut.hw = hw; spOut.u = u;
       }
 
-      // Build 3D cross-section grid of vertices along ribbon (N+1 x B+1)
-      var grid = new Array(N + 1);
+      // Build 3D cross-section grid of vertices in-place (zero allocations) + track projected AABB for shield culling
+      var grid = RIBBON_BUF.grid;
+      var ribMinX = 1e9, ribMaxX = -1e9, ribMinY = 1e9, ribMaxY = -1e9;
       for (var gi = 0; gi <= N; gi++) {
         var cur = spinePts[gi];
-        var prv = spinePts[Math.max(0, gi - 1)];
-        var nxt = spinePts[Math.min(N, gi + 1)];
+        var prv = spinePts[gi > 0 ? gi - 1 : 0];
+        var nxt = spinePts[gi < N ? gi + 1 : N];
         var tx = nxt.x - prv.x, ty = nxt.y - prv.y, tz = nxt.z - prv.z;
         var tLen = Math.hypot(tx, ty, tz) || 1;
         tx /= tLen; ty /= tLen; tz /= tLen;
 
-        // Orthonormal frame (N1, N2) around tangent T
         var upX = 0, upY = 1, upZ = 0;
         if (Math.abs(ty) > 0.92) { upX = 1; upY = 0; }
-        // n1 = normalize(T x up)
         var n1x = ty * upZ - tz * upY;
         var n1y = tz * upX - tx * upZ;
         var n1z = tx * upY - ty * upX;
         var n1L = Math.hypot(n1x, n1y, n1z) || 1;
         n1x /= n1L; n1y /= n1L; n1z /= n1L;
-        // n2 = T x n1
         var n2x = ty * n1z - tz * n1y;
         var n2y = tz * n1x - tx * n1z;
         var n2z = tx * n1y - ty * n1x;
 
-        // Rotate ribbon width vector by local 3D twist angle cur.tw!
         var cT = Math.cos(cur.tw), sT = Math.sin(cur.tw);
         var bx = (n1x * cT + n2x * sT) * cur.hw;
         var by = (n1y * cT + n2y * sT) * cur.hw;
         var bz = (n1z * cT + n2z * sT) * cur.hw;
 
-        var row = new Array(B + 1);
+        var row = grid[gi];
         for (var bi = 0; bi <= B; bi++) {
-          var v = (bi / B) * 2 - 1; // -1 .. +1 across ribbon width
-          // Subtle cambered arch across width for sculpted 3D blade volume!
+          var v = (bi / B) * 2 - 1;
           var camber = (1 - v * v) * cur.hw * 0.16;
           var cxN = (-n1x * sT + n2x * cT) * camber;
           var cyN = (-n1y * sT + n2y * cT) * camber;
           var czN = (-n1z * sT + n2z * cT) * camber;
-          row[bi] = proj3(cur.x + bx * v + cxN, cur.y + by * v + cyN, cur.z + bz * v + czN);
+          var rx0 = (cur.x + bx * v + cxN) - cx0;
+          var ry0 = (cur.y + by * v + cyN) - cy0;
+          var rz0 = cur.z + bz * v + czN;
+          var x1 = rx0 * cCY + rz0 * sCY;
+          var z1 = -rx0 * sCY + rz0 * cCY;
+          var y2 = ry0 * cCX - z1 * sCX;
+          var z2 = ry0 * sCX + z1 * cCX;
+          var pk = fov / Math.max(240, fov - z2);
+          var sxP = cx0 + x1 * pk;
+          var syP = cy0 + y2 * pk;
+          var pt = row[bi];
+          pt.sx = sxP; pt.sy = syP; pt.wx = x1; pt.wy = y2; pt.wz = z2; pt.k = pk;
+          if (sxP < ribMinX) ribMinX = sxP;
+          if (sxP > ribMaxX) ribMaxX = sxP;
+          if (syP < ribMinY) ribMinY = syP;
+          if (syP > ribMaxY) ribMaxY = syP;
         }
-        grid[gi] = row;
       }
 
-      // Collect & depth-sort all 3D ribbon quads (unbroken continuous mesh — no mid-air slicing!)
-      var quads = [];
-      for (var qi = 0; qi < N; qi++) {
-        for (var qb = 0; qb < B; qb++) {
-          var p00 = grid[qi][qb];
-          var p10 = grid[qi + 1][qb];
-          var p11 = grid[qi + 1][qb + 1];
-          var p01 = grid[qi][qb + 1];
-          var avgZ = (p00.wz + p10.wz + p11.wz + p01.wz) * 0.25;
-          quads.push({ p00: p00, p10: p10, p11: p11, p01: p01, z: avgZ, qi: qi, qb: qb, u: (qi + 0.5) / N });
-        }
+      // Update quad Z-depths in-place & sort back-to-front (zero per-frame object allocations)
+      var quads = RIBBON_BUF.quads;
+      for (var qk = 0; qk < quads.length; qk++) {
+        var qo = quads[qk];
+        qo.z = (qo.p00.wz + qo.p10.wz + qo.p11.wz + qo.p01.wz) * 0.25;
       }
       quads.sort(function(a, b) { return a.z - b.z; });
 
@@ -15330,8 +15479,8 @@
         ctx.restore();
       }
 
-      // Soft-feathered quiet shield so the 3D ribbon weaves gracefully BEHIND foreground reading text & charts!
-      if (!inMorph) applyRibbonQuietShield(ctx, W, H, st.stageT, mobile);
+      // Soft-feathered AABB-culled quiet shield (skips completely when ribbon is clear of text!)
+      if (!inMorph) applyRibbonQuietShield(ctx, W, H, sy, st.stageT, ribMinX, ribMaxX, ribMinY, ribMaxY);
 
       // Hero Stage 0: The 4 jewel nodes sit on the exact 2D curve from m=0, then smoothly extend their plumb lines & labels!
       var heroTagAlpha = w[0] * (1 - smoothstep01(sy / 180));
@@ -15388,6 +15537,9 @@
       }
 
       ctx.restore(); // end viewport clip
+
+      // v132: Strict READ -> DRAW -> WRITE order: apply 3D plane transforms AFTER all canvas reads & draws (zero forced reflow!)
+      updateKinetic3DPlanes(W, H, sy, mobile, isStatic);
     }
 
     var heroStackLastT = 0;
@@ -15407,22 +15559,55 @@
       var bay = document.getElementById('heroRibbonBay');
       if (!cv) return;
       HERO_STACK.cv = cv;
-      HERO_STACK.prevSy = window.scrollY || document.documentElement.scrollTop || 0;
+      var initSy = window.scrollY || document.documentElement.scrollTop || 0;
+      HERO_STACK.prevSy = initSy;
+      HERO_STACK.smoothSy = initSy;
 
       function sizeRibbonCanvas() {
         var w = window.innerWidth || 1280;
         var h = window.innerHeight || 800;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var dpr = Math.min(1.5, window.devicePixelRatio || 1);
         HERO_STACK.w = w;
         HERO_STACK.h = h;
         cv.width = Math.round(w * dpr);
         cv.height = Math.round(h * dpr);
         HERO_STACK.ctx = cv.getContext('2d');
         HERO_STACK.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        measureRibbonLayout();
         renderHeroStack(0, prefersReducedMotion());
       }
 
       sizeRibbonCanvas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function() {
+          measureRibbonLayout();
+          if (typeof topoMeasureSections === 'function') topoMeasureSections();
+        });
+      }
+      if (typeof ResizeObserver === 'function') {
+        var mainEl = document.getElementById('main-content');
+        var roRaf = 0;
+        if (mainEl) {
+          new ResizeObserver(function() {
+            if (roRaf) return;
+            roRaf = requestAnimationFrame(function() {
+              roRaf = 0;
+              measureRibbonLayout();
+              if (typeof topoMeasureSections === 'function') topoMeasureSections();
+            });
+          }).observe(mainEl);
+        }
+      }
+      // Refresh cached document offsets the instant a content-visibility:auto section materializes
+      ['about', 'contact'].forEach(function(secId) {
+        var secEl = document.getElementById(secId);
+        if (secEl) {
+          secEl.addEventListener('contentvisibilityautostatechange', function() {
+            measureRibbonLayout();
+            if (typeof topoMeasureSections === 'function') topoMeasureSections();
+          });
+        }
+      });
 
       window.addEventListener('scroll', function() {
         if (prefersReducedMotion()) renderHeroStack(0, true);
