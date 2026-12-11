@@ -5977,6 +5977,137 @@
       }
     }
 
+    /* v117: a printed comparison at the opening of each study. */
+    #workSheet .story-block-header {
+      gap: 14px;
+    }
+    #workSheet .story-course-badge {
+      background: none;
+      color: var(--ink-muted);
+      padding: 0;
+      font-size: 0.61rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    #workSheet .story-project-title {
+      font-size: clamp(2.2rem, 3.45vw, 3.05rem);
+      text-wrap: balance;
+    }
+    .study-comparison {
+      margin: 2px 0 0;
+      border-block: var(--grid-line);
+      padding: 13px 0 12px;
+    }
+    .study-comparison dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 16px;
+      margin: 0;
+    }
+    .study-comparison dl > div {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+    .study-comparison dt {
+      color: var(--ink-soft);
+      font: 600 0.68rem/1.3 var(--font-mono);
+    }
+    .study-comparison dd {
+      margin: 0;
+    }
+    .study-value {
+      display: flex;
+      gap: 4px;
+      align-items: baseline;
+      margin: 5px 0 7px;
+      white-space: nowrap;
+      color: var(--ink);
+      font: 900 clamp(2.2rem, 10vw, 3.4rem)/0.93 var(--font-display);
+      font-variant-numeric: tabular-nums;
+    }
+    .study-lead .study-value {
+      color: var(--plate-ink);
+    }
+    .study-comparison .study-unit {
+      color: var(--ink-soft);
+      font: 600 0.64rem/1 var(--font-mono);
+    }
+    .study-track {
+      display: block;
+      position: relative;
+      height: 5px;
+      background: repeating-linear-gradient(125deg, transparent 0 3px, rgba(231, 212, 187, 0.22) 3px 4px);
+    }
+    .study-track::before {
+      content: "";
+      display: block;
+      height: 100%;
+      width: var(--share);
+      background: var(--ink-muted);
+    }
+    .study-lead .study-track::before {
+      background: var(--plate-ink);
+    }
+    .study-comparison figcaption {
+      margin-top: 10px;
+      color: var(--ink-soft);
+      font: italic 500 1.05rem/1.24 var(--font-serif);
+    }
+    #workSheet .story-cta-row {
+      margin-top: 0;
+    }
+    #workSheet .project-facts {
+      margin: 0;
+      border: 0;
+      background: none;
+    }
+    #workSheet .project-facts > div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 8px 0;
+      border-top: var(--grid-line);
+    }
+    #workSheet .project-facts dt {
+      padding: 0;
+      color: var(--plate-ink);
+    }
+    #workSheet .project-facts dd {
+      color: var(--ink-soft);
+    }
+    #workSheet .story-cta-links {
+      align-items: baseline;
+    }
+    @media (max-width: 1120px) {
+      #workSheet .project-story-block > .scrolly-right-track {
+        scroll-snap-align: start;
+      }
+    }
+    @media (max-width: 720px) {
+      #workSheet .work-sheet-switcher {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(max-content, 1fr));
+        gap: 2px;
+      }
+      #workSheet .work-sheet-dot {
+        justify-content: center;
+        padding-inline: 4px;
+        min-height: 31px;
+      }
+      #workSheet .ws-dot-num {
+        display: none;
+      }
+      #workSheet .project-story-block {
+        padding-top: 20px;
+      }
+      #workSheet .story-block-header {
+        gap: 12px;
+      }
+      #workSheet .story-project-title {
+        font-size: clamp(1.8rem, 8.2vw, 2.65rem);
+      }
+    }
+
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46 -> Native <dialog> v107)
        ================================================================= */
@@ -7351,11 +7482,32 @@
           <!-- ==================== PROJECT 01 NARRATIVE ==================== -->
           <article class="project-story-block" id="project-block-transit" data-project="transit">
             <div class="story-block-header">
-              <div class="story-header-top">
-                <span class="story-big-index">01</span>
-                <span class="story-course-badge">2026–2027, FALL • CAPSTONE PROJECT</span>
-              </div>
+              <span class="story-course-badge">2026–2027, FALL • CAPSTONE PROJECT</span>
               <h3 class="story-project-title">Multimodal Cashless Public Transit</h3>
+              <figure class="study-comparison">
+                <dl>
+                  <div class="study-lead">
+                    <dt>Overall satisfaction</dt>
+                    <dd>
+                      <span class="study-value"><span>1.57</span> <small class="study-unit">/ 5</small></span>
+                      <span class="study-track" style="--share: 31.4%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Ease of use</dt>
+                    <dd>
+                      <span class="study-value"><span>3.60</span> <small class="study-unit">/ 5</small></span>
+                      <span class="study-track" style="--share: 72%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                </dl>
+                <figcaption>Riders rated cashless payment easy, but overall satisfaction was 2.03 points lower.</figcaption>
+              </figure>
+              <div class="story-cta-row">
+                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('transit')">
+                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
+                </button>
+              </div>
               <p class="story-project-summary">
                 Dhaka commuters often switch between metro, bus, CNG and rickshaw on a single trip, but only the metro takes cards. This capstone asks what it would take to pay for the whole trip without cash.
               </p>
@@ -7364,14 +7516,9 @@
                 <div><dt>Tools</dt><dd>Python • Orange Data Mining • Excel • GitHub Pages</dd></div>
                 <div><dt>Result</dt><dd>Riders find cashless payment easy (3.60/5), yet overall satisfaction is only 1.57/5, because cards work on the metro and almost nowhere else.</dd></div>
               </dl>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('transit')">
-                  <span>⚡ TRY THE DASHBOARD</span>
-                </button>
-                <div class="story-cta-links">
-                  <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Read the case study &amp; data</button>
-                  <a id="extLink-transit-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the full web report ↗</a>
-                </div>
+              <div class="story-cta-links">
+                <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Read the case study &amp; data</button>
+                <a id="extLink-transit-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the full web report ↗</a>
               </div>
             </div>
 
@@ -7431,11 +7578,32 @@
           <!-- ==================== PROJECT 02 NARRATIVE ==================== -->
           <article class="project-story-block" id="project-block-climalert" data-project="climalert">
             <div class="story-block-header">
-              <div class="story-header-top">
-                <span class="story-big-index">02</span>
-                <span class="story-course-badge">2025–2026, SPRING • HEALTHCARE ANALYTICS</span>
-              </div>
+              <span class="story-course-badge">2025–2026, SPRING • HEALTHCARE ANALYTICS</span>
               <h3 class="story-project-title">ClimAlert: Public Health Surveillance Dashboard</h3>
+              <figure class="study-comparison">
+                <dl>
+                  <div class="study-lead">
+                    <dt>August dengue cases</dt>
+                    <dd>
+                      <span class="study-value"><span>2,890</span></span>
+                      <span class="study-track" style="--share: 100%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>June dengue cases</dt>
+                    <dd>
+                      <span class="study-value"><span>490</span></span>
+                      <span class="study-track" style="--share: 16.96%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                </dl>
+                <figcaption>Dengue peaked in August, 6–8 weeks after heavy monsoon rainfall in the study.</figcaption>
+              </figure>
+              <div class="story-cta-row">
+                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('climalert')">
+                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
+                </button>
+              </div>
               <p class="story-project-summary">
                 A 4-page Google Looker Studio dashboard that links weather (rainfall and temperature) to outbreaks of 10 diseases across Bangladesh’s 8 divisions, so health planners can see which outbreaks tend to follow which weather, and how far in advance.
               </p>
@@ -7444,14 +7612,9 @@
                 <div><dt>Tools</dt><dd>Google Looker Studio • Excel • Python</dd></div>
                 <div><dt>Result</dt><dd>Dengue cases rise 6–8 weeks after monthly rainfall passes 150 mm (r = +0.82), which gives an early-warning window.</dd></div>
               </dl>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('climalert')">
-                  <span>⚡ TRY THE DASHBOARD</span>
-                </button>
-                <div class="story-cta-links">
-                  <button type="button" class="text-link" onclick="openCaseStudyModal('climalert')">Read the case study &amp; data</button>
-                  <a id="extLink-climalert-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Looker Studio report ↗</a>
-                </div>
+              <div class="story-cta-links">
+                <button type="button" class="text-link" onclick="openCaseStudyModal('climalert')">Read the case study &amp; data</button>
+                <a id="extLink-climalert-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Looker Studio report ↗</a>
               </div>
             </div>
 
@@ -7511,11 +7674,32 @@
           <!-- ==================== PROJECT 03 NARRATIVE ==================== -->
           <article class="project-story-block" id="project-block-tourmate" data-project="tourmate">
             <div class="story-block-header">
-              <div class="story-header-top">
-                <span class="story-big-index">03</span>
-                <span class="story-course-badge">2025–2026, FALL • AI IN BUSINESS</span>
-              </div>
+              <span class="story-course-badge">2025–2026, FALL • AI IN BUSINESS</span>
               <h3 class="story-project-title">Tourmate: AI-Powered Trip Planner &amp; Travel Website</h3>
+              <figure class="study-comparison">
+                <dl>
+                  <div class="study-lead">
+                    <dt>Year-one booking target</dt>
+                    <dd>
+                      <span class="study-value"><span>2.25M</span> <small class="study-unit">BDT</small></span>
+                      <span class="study-track" style="--share: 3%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Reachable online market</dt>
+                    <dd>
+                      <span class="study-value"><span>75M</span> <small class="study-unit">BDT</small></span>
+                      <span class="study-track" style="--share: 100%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                </dl>
+                <figcaption>The first-year target assumes 3% of the reachable online market.</figcaption>
+              </figure>
+              <div class="story-cta-row">
+                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('tourmate')">
+                  <span>TRY THE PLANNER</span><span aria-hidden="true">→</span>
+                </button>
+              </div>
               <p class="story-project-summary">
                 A travel website my team, AI Wizards, built for a course project. You type one request in Bangla or English, such as <em>“3-day Cox’s Bazar trip, 4 people, 20,000 Tk”</em>, and it plans the whole trip: schedule, hotels, transport, food and each person’s share of the cost.
               </p>
@@ -7524,14 +7708,9 @@
                 <div><dt>Tools</dt><dd>Google AI Studio • Prompt design • Market sizing (TAM / SAM / SOM)</dd></div>
                 <div><dt>Result</dt><dd>A working prototype, plus a realistic first-year target of BDT 2.25M in bookings (about 450 travelers), replacing the AI’s inflated early estimates.</dd></div>
               </dl>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('tourmate')">
-                  <span>⚡ TRY THE PLANNER</span>
-                </button>
-                <div class="story-cta-links">
-                  <button type="button" class="text-link" onclick="openCaseStudyModal('tourmate')">Read the case study &amp; docs</button>
-                  <a id="extLink-tourmate-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the AI Studio app ↗</a>
-                </div>
+              <div class="story-cta-links">
+                <button type="button" class="text-link" onclick="openCaseStudyModal('tourmate')">Read the case study &amp; docs</button>
+                <a id="extLink-tourmate-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the AI Studio app ↗</a>
               </div>
             </div>
 
@@ -7590,27 +7769,43 @@
 
           <article class="project-story-block" id="project-block-airline" data-project="airline">
             <div class="story-block-header">
-              <div class="story-header-top">
-                <span class="story-big-index">04</span>
-                <span class="story-course-badge">2025–2026, SPRING • TEAM PROJECT</span>
-              </div>
+              <span class="story-course-badge">2025–2026, SPRING • TEAM PROJECT</span>
               <h3 class="story-project-title">Airline Passenger Satisfaction Analysis</h3>
+              <figure class="study-comparison">
+                <dl>
+                  <div class="study-lead">
+                    <dt>Online boarding</dt>
+                    <dd>
+                      <span class="study-value"><small class="study-unit">r =</small> <span>0.50</span></span>
+                      <span class="study-track" style="--share: 50%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Cabin Wi-Fi</dt>
+                    <dd>
+                      <span class="study-value"><small class="study-unit">r =</small> <span>0.28</span></span>
+                      <span class="study-track" style="--share: 28%" aria-hidden="true"></span>
+                    </dd>
+                  </div>
+                </dl>
+                <figcaption>Online boarding had the strongest association with satisfaction among 13 services studied.</figcaption>
+              </figure>
+              <div class="story-cta-row">
+                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('airline')">
+                  <span>TRY THE DASHBOARD</span><span aria-hidden="true">→</span>
+                </button>
+              </div>
               <p class="story-project-summary">
                 An exploratory analysis of an airline passenger survey: who is satisfied, which services matter most, and how loyalty, travel purpose and delays change the picture.
               </p>
               <dl class="project-facts">
                 <div><dt>What we did</dt><dd>Cleaned a 129,880-response passenger survey, grouped ages and delays into bands, measured which of 13 services track satisfaction most closely, and built a 5-page report in Google Data Studio.</dd></div>
                 <div><dt>Tools</dt><dd>Google Data Studio (Looker Studio) • Google Sheets • Calculated fields</dd></div>
-                <div><dt>Result</dt><dd>69% of Business passengers are satisfied vs. 19% in Economy, and online boarding is the strongest driver of satisfaction (r = 0.50), ahead of in-flight entertainment and seat comfort.</dd></div>
+                <div><dt>Result</dt><dd>69% of Business passengers are satisfied vs. 19% in Economy, and online boarding is the service most strongly associated with satisfaction (r = 0.50), ahead of in-flight entertainment and seat comfort.</dd></div>
               </dl>
-              <div class="story-cta-row">
-                <button type="button" class="btn-sm-brut primary" onclick="activateExploreModeFor('airline')">
-                  <span>⚡ TRY THE DASHBOARD</span>
-                </button>
-                <div class="story-cta-links">
-                  <button type="button" class="text-link" onclick="openCaseStudyModal('airline')">Read the case study &amp; data</button>
-                  <a id="extLink-airline-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Data Studio report ↗</a>
-                </div>
+              <div class="story-cta-links">
+                <button type="button" class="text-link" onclick="openCaseStudyModal('airline')">Read the case study &amp; data</button>
+                <a id="extLink-airline-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Data Studio report ↗</a>
               </div>
             </div>
 
@@ -8561,10 +8756,10 @@
     // =================================================================
     var OPEN_PROJECT = null;
     var PROJECT_FILE_NAMES = {
-      transit: '01 · Multimodal Cashless Public Transit',
-      climalert: '02 · ClimAlert: Public Health Surveillance',
-      tourmate: '03 · Tourmate: AI Trip Planner',
-      airline: '04 · Airline Passenger Satisfaction'
+      transit: 'Cashless Transit',
+      climalert: 'ClimAlert',
+      tourmate: 'Tourmate',
+      airline: 'Airline Satisfaction'
     };
 
     var WORK_OVERLAY_HIDE_TIMER = null;
@@ -11478,11 +11673,18 @@
 
     function scrollWorkbenchIntoViewOnMobile() {
       var wb = document.getElementById('stickyWorkbench');
-      if (wb && window.innerWidth <= 1120) {
-        var headerEl = document.querySelector('.site-header');
-        var headerH = headerEl ? headerEl.offsetHeight : 58;
-        window.scrollTo({ top: window.scrollY + wb.getBoundingClientRect().top - headerH - 8, behavior: 'smooth' });
+      if (!wb || window.innerWidth > 1120) return;
+      var behavior = prefersReducedMotion() ? 'instant' : 'smooth';
+      var sc = document.getElementById('workSheetScroll');
+      if (OPEN_PROJECT && sc && sc.contains(wb)) {
+        var top = sc.scrollTop + wb.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+        sc.scrollTo({ top: top, behavior: behavior });
+        document.getElementById('wbModeBtn').focus({ preventScroll: true });
+        return;
       }
+      var headerEl = document.querySelector('.site-header');
+      var headerH = headerEl ? headerEl.offsetHeight : 58;
+      window.scrollTo({ top: window.scrollY + wb.getBoundingClientRect().top - headerH - 8, behavior: behavior });
     }
 
     // Phones keep each project's dashboard closed until the reader asks for it
