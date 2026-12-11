@@ -25,7 +25,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23B66A7C'/%3E%3Ctext x='34' y='52' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='30' fill='%23E7D4BB'%3ER%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
       --bg-ivory: #101211;
@@ -48,7 +48,7 @@
       --border-w: 1.5px;
       --grid-line: 1.5px solid rgba(231, 212, 187, 0.5);
       --font-display: 'Big Shoulders Display', 'Oswald', 'Impact', 'Arial Narrow', sans-serif;
-      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
       --header-h: 58px;
@@ -7564,6 +7564,77 @@
       .season-peak.rain-peak { top: 0; }
     }
 
+    /* v124 · Replace italic serif with crisp sans/mono typography & remove stray .sa-sight line */
+    #saStickyStage .sa-sight {
+      display: none !important;
+    }
+    #saStickyStage .sa-idx {
+      font-family: var(--font-mono);
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--plate-ink, var(--coral-dark));
+      min-width: 26px;
+      align-self: flex-start;
+      margin-top: 10px;
+      opacity: 0.72;
+    }
+    #saStickyStage .sa-item.is-previewing .sa-idx,
+    #saStickyStage .sa-item.is-open .sa-idx {
+      opacity: 1;
+    }
+    #saStickyStage .sa-sub {
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 0.88rem;
+      font-weight: 400;
+      line-height: 1.4;
+      letter-spacing: 0.004em;
+      color: var(--ink-soft);
+      margin-top: 8px;
+    }
+    #selected-work .sa-plate-cap {
+      font-family: var(--font-sans);
+      font-style: normal;
+      font-size: 1.03rem;
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.008em;
+      color: var(--ink-soft);
+      padding-left: 14px;
+      border-left: 2px solid var(--plate-ink, #B66A7C);
+      max-width: 44ch;
+    }
+    #selected-work .cap-link {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: color-mix(in srgb, var(--plate-ink, #B66A7C) 68%, transparent);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 4px;
+    }
+    #selected-work .cap-link:hover,
+    #selected-work .cap-link:focus-visible,
+    #selected-work .cap-link.is-active {
+      color: var(--plate-ink, #B66A7C);
+      text-decoration-color: var(--plate-ink, #B66A7C);
+      background-color: color-mix(in srgb, var(--plate-ink, #B66A7C) 10%, transparent);
+    }
+    .work-sheet-plate {
+      font-family: var(--font-mono);
+      font-style: normal;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 720px) {
+      #saStickyStage .sa-idx { font-size: 0.64rem; margin-top: 5px; min-width: 22px; }
+      #saStickyStage .sa-sub { font-size: 0.72rem; margin-top: 4px; }
+      #selected-work .sa-plate-cap { font-size: 0.92rem; line-height: 1.44; padding-left: 11px; }
+    }
+
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10773,36 +10844,39 @@
       'uniform float uDpr;',
       'out vec4 fragColor;',
       '',
-      'float boxMask(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
+      '// v124: C-infinity Gaussian rounded-capsule mist (no sharp rectangular cutouts)',
+      'float softAura(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
       '  if (on <= 0.01) return 1.0;',
-      '  float inX = smoothstep(q.x - pad.x, q.x + 0.02, p.x) * (1.0 - smoothstep(q.z - 0.02, q.z + pad.x, p.x));',
-      '  float inY = smoothstep(q.y - pad.y, q.y + 0.02, p.y) * (1.0 - smoothstep(q.w - 0.02, q.w + pad.y, p.y));',
-      '  return mix(1.0, floorVal, inX * inY * on);',
-      '}',
-      '',
-      '// v106: full strength inside the box, soft edge only outside it (hugs one title line)',
-      'float softBox(vec2 p, vec4 q, vec2 pad, float floorVal, float on) {',
-      '  if (on <= 0.01) return 1.0;',
-      '  float inX = smoothstep(q.x - pad.x, q.x, p.x) * (1.0 - smoothstep(q.z, q.z + pad.x, p.x));',
-      '  float inY = smoothstep(q.y - pad.y, q.y, p.y) * (1.0 - smoothstep(q.w, q.w + pad.y, p.y));',
-      '  return mix(1.0, floorVal, inX * inY * on);',
+      '  vec2 c = 0.5 * (q.xy + q.zw);',
+      '  vec2 hExt = max(0.5 * (q.zw - q.xy), vec2(0.004));',
+      '  vec2 d = max(abs(p - c) - hExt, 0.0) / max(pad, vec2(0.001));',
+      '  float mask = exp(-dot(d, d) * 2.1);',
+      '  return mix(1.0, floorVal, mask * on);',
       '}',
       '',
       'void main() {',
+      '  // 0. Organic quiet auras computed first so halftone dots feather smoothly into paper',
+      '  float q1 = softAura(vScreen, uQuiet, vec2(0.065, 0.075), 0.14, uQuietOn);',
+      '  float q2 = softAura(vScreen, uQuiet2, vec2(0.075, 0.085), 0.18, uQuiet2On);',
+      '  float q3 = softAura(vScreen, uQuiet3, vec2(0.065, 0.075), 0.24, uQuiet3On);',
+      '  float qt = 1.0;',
+      '  for (int i = 0; i < 5; i++) qt *= softAura(vScreen, uTitleBox[i], vec2(0.085, 0.095), 0.06, uTitleOn[i]);',
+      '  float dotFeather = mix(0.22, 1.0, min(q1, qt));',
+      '',
       '  // 1. Razor-sharp screen-space anti-aliased crest line + opaque occluding black skirt',
       '  float fw = max(fwidth(vV), 0.0016);',
       '  float outerAA = smoothstep(1.0, 1.0 - fw * 0.95, vV);',
       '  float strokeW = mix(1.58, 0.86, vRow) * fw;',
       '  float crest = smoothstep(1.0 - strokeW * 2.1, 1.0 - strokeW * 0.35, vV) * outerAA;',
       '',
-      '  // 2. B — MEZZOTINT 45deg HALFTONE SLOPE ENGRAVING (matches v79 print bars)',
+      '  // 2. B — MEZZOTINT 45deg HALFTONE SLOPE ENGRAVING (feathers organically near text)',
       '  float cell = 3.4 * max(1.0, uDpr);',
       '  vec2 rotP = mat2(0.7071, -0.7071, 0.7071, 0.7071) * gl_FragCoord.xy;',
       '  vec2 gv = fract(rotP / cell) - 0.5;',
       '  float dotDist = length(gv);',
       '  float distBelow = max(0.0, 1.0 - vV);',
       '  float slopeBand = exp(-distBelow * mix(13.0, 24.0, vRow)) * (0.14 + 0.52 * vElev + 0.44 * vPeak + 0.42 * vFocus);',
-      '  float dotRad = clamp(slopeBand * 0.52, 0.0, 0.42);',
+      '  float dotRad = clamp(slopeBand * 0.52 * dotFeather, 0.0, 0.42);',
       '  float halftone = smoothstep(dotRad + 0.08, dotRad - 0.06, dotDist) * step(0.05, dotRad) * outerAA;',
       '  float softGlow = exp(-distBelow * mix(22.0, 36.0, vRow)) * (0.04 + 0.14 * vElev + 0.18 * vPeak + 0.22 * vFocus) * outerAA;',
       '',
@@ -10823,12 +10897,7 @@
       '  float dLamp = dot((vScreen - lampPos) * vec2(0.95, 1.25), (vScreen - lampPos) * vec2(0.95, 1.25));',
       '  float lamp = 0.42 + 0.58 * exp(-dLamp * 1.30);',
       '',
-      '  // 6. Quiet zones: protect specimen plate chart, desktop hero bio, and Toolkit table text',
-      '  float q1 = boxMask(vScreen, uQuiet, vec2(0.035, 0.045), 0.12, uQuietOn);',
-      '  float q2 = boxMask(vScreen, uQuiet2, vec2(0.04, 0.05), 0.18, uQuiet2On);',
-      '  float q3 = boxMask(vScreen, uQuiet3, vec2(0.03, 0.04), 0.24, uQuiet3On);',
-      '  float qt = 1.0;',
-      '  for (int i = 0; i < 5; i++) qt *= softBox(vScreen, uTitleBox[i], vec2(0.014, 0.022), 0.05, uTitleOn[i]);',
+      '  // 6. Vertical edge vignette',
       '  float vVig = smoothstep(0.03, 0.14, vScreen.y) * smoothstep(0.97, 0.86, vScreen.y);',
       '',
       '  // 7. Color grading locked to Dark Print Palette (#E7D4BB cream + plate ink accents)',
