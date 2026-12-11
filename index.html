@@ -226,7 +226,7 @@
 
     .header-grid {
       display: grid;
-      grid-template-columns: auto 1fr auto auto;
+      grid-template-columns: auto 1fr auto;
       height: calc(var(--header-h) - 3px);
       align-items: stretch;
     }
@@ -2978,6 +2978,10 @@
         transform: none !important;
       }
 
+      .header-grid {
+        grid-template-columns: auto 1fr;
+      }
+
       .header-coords {
         display: none;
       }
@@ -3001,7 +3005,7 @@
         height: var(--header-h);
       }
       .header-grid {
-        grid-template-columns: 1fr auto;
+        grid-template-columns: 1fr;
         grid-template-rows: 48px 39px;
         height: 87px;
       }
@@ -7647,49 +7651,7 @@
       #selected-work .sa-plate-cap { font-size: 0.92rem; line-height: 1.44; padding-left: 11px; }
     }
 
-    /* v126 (A + B) · Calibration wireframe inside #heroRibbonBay during press-intro */
-    .ribbon-calib {
-      display: none;
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 2;
-      opacity: 1;
-      will-change: opacity;
-      overflow: visible;
-    }
-    html.press-intro .ribbon-calib {
-      display: block;
-    }
-    html.press-done .ribbon-calib,
-    html.motion-off .ribbon-calib {
-      display: none !important;
-    }
-    .rc-axis { stroke: rgba(231, 212, 187, 0.16); stroke-width: 0.85; stroke-dasharray: 3 4; }
-    .rc-tick { stroke: rgba(231, 212, 187, 0.24); stroke-width: 0.85; }
-    .rc-frame { fill: none; stroke: rgba(231, 212, 187, 0.26); stroke-width: 0.9; }
-    .rc-wave { fill: none; stroke: rgba(231, 212, 187, 0.78); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
-    .rc-harm { fill: none; stroke: rgba(182, 106, 124, 0.65); stroke-width: 1.0; stroke-dasharray: 4 3; }
-    .rc-scan { stroke: rgba(182, 106, 124, 0.55); stroke-width: 1; }
-    .rc-node { fill: #101211; stroke: #B66A7C; stroke-width: 1.2; }
-    .rc-meta {
-      fill: rgba(231, 212, 187, 0.52);
-      font-family: var(--font-mono);
-      font-size: 8px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-    .rc-status { fill: #B66A7C; }
-    .rc-val {
-      fill: rgba(231, 212, 187, 0.68);
-      font-family: var(--font-mono);
-      font-size: 7.6px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-    }
+    /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
   </style>
   <script>
@@ -7732,9 +7694,6 @@
         <a href="#about" class="nav-link" data-sec="about"><span class="nav-num">03</span>TOOLKIT &amp; CV</a>
         <a href="#contact" class="nav-link" data-sec="contact"><span class="nav-num">04</span>CONTACT</a>
       </nav>
-      <button type="button" class="header-cell header-cta" onclick="downloadSuppliedCV()">
-        <span>DOWNLOAD CV ↓</span>
-      </button>
     </div>
     <div class="reading-progress-track" aria-hidden="true">
       <div class="reading-progress-bar" id="readingProgressBar"></div>
@@ -7847,14 +7806,8 @@
                 <span>/ ABOUT ME</span>
                 <span>01 / INTRO</span>
               </div>
-              <!-- v115 (A) + v126 (A+B): Frameless open sculptural bay with readiness-gated calibration wireframe & coiled 3D Data Ribbon -->
+              <!-- v115 (A) + v130 (A+B+C): Frameless open sculptural bay with pure datum-to-3D ribbon transformation -->
               <div class="hero-ribbon-bay" id="heroRibbonBay" role="group" aria-label="Interactive 3D sculpted data ribbon representing four projects; select any crest to jump to that study">
-                <svg class="ribbon-calib" id="ribbonCalibSvg" viewBox="0 0 560 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                  <path class="rc-frame" d="M 10 22 L 10 10 L 22 10 M 538 10 L 550 10 L 550 22 M 10 168 L 10 180 L 22 180 M 538 180 L 550 180 L 550 168"/>
-                  <line class="rc-axis" x1="24" y1="95" x2="536" y2="95"/>
-                  <text class="rc-meta" x="24" y="22">23.81° N · 90.41° E</text>
-                  <text class="rc-meta rc-status" id="calibStatusText" x="536" y="22" text-anchor="end">CALIBRATING 3D · 4 DATASETS</text>
-                </svg>
                 <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Jump to study."></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Jump to study."></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: 450 Year-1 group trips, BDT 2.25M. Jump to study."></button>
@@ -10451,13 +10404,14 @@
       active: document.documentElement.classList.contains('press-intro'),
       topoReady: false,
       topoFailed: false,
-      topoRise: 1,
+      topoRise: document.documentElement.classList.contains('press-intro') ? 0 : 1,
       topoTilting: false,
+      ribbonWave: document.documentElement.classList.contains('press-intro') ? 0 : 1,
       ribbonMorph: document.documentElement.classList.contains('press-intro') ? 0 : 1,
       bayCache: null
     };
 
-    // v129: Smooth 1.65s GPU launch — press sweep uncovers the exact 2D curve, which seamlessly transforms into the lit 3D ribbon
+    // v130 (A+B+C): Smooth 1.75s GPU launch — pure flat datum -> live 2D wave -> perspective-orbiting 3D ribbon + rising 3D terrain
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
@@ -10466,8 +10420,6 @@
       var run = document.getElementById('pressRun');
       var topoEl = document.getElementById('topoStage');
       var ribEl = document.getElementById('ribbon3dCanvas');
-      var calibSvg = document.getElementById('ribbonCalibSvg');
-      var calibStatus = document.getElementById('calibStatusText');
       var redAccents = Array.prototype.slice.call(document.querySelectorAll('.hero-name-line.accent, .motto-accent'));
       var availDot = document.querySelector('.avail-dot');
       var barUnit = run ? run.querySelector('.pr-bar-unit') : null;
@@ -10483,7 +10435,7 @@
       if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
       if (telePeak) { telePeak.style.strokeDasharray = peakLen.toFixed(1); telePeak.style.strokeDashoffset = peakLen.toFixed(1); }
 
-      var D = 1650, t0 = 0, lastNow = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, bayMeasured = false, done = false, counterRaf = 0, lastReadIdx = -1;
+      var D = 1750, t0 = 0, lastNow = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 750, bayMeasured = false, done = false, counterRaf = 0, lastReadIdx = -1;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
       function setFinalHeroCounters() {
@@ -10518,6 +10470,8 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         P3.active = false;
+        P3.topoRise = 1;
+        P3.ribbonWave = 1;
         P3.ribbonMorph = 1;
         P3.bayCache = null;
         d.classList.add('press-done');
@@ -10526,7 +10480,6 @@
         if (availDot) availDot.style.opacity = '';
         if (topoEl) topoEl.style.opacity = '';
         if (ribEl) ribEl.style.opacity = '';
-        if (calibSvg) calibSvg.style.opacity = '';
         if (barUnit) { barUnit.style.transform = ''; barUnit.style.opacity = ''; }
         if (regLine) { regLine.style.opacity = '0'; regLine.style.transform = ''; }
         regs.forEach(function(r) { r.style.opacity = '0'; });
@@ -10551,15 +10504,13 @@
         if (done) return;
         var t = 0;
         var gpuReady = P3.topoReady || P3.topoFailed;
-        var holding = false;
         if (!isInitPaint) {
           if (!clockStarted) { clockStarted = true; t0 = now; }
           var rawT = (now - t0 - holdTotal) / D;
-          if (rawT >= 0.42 && !gpuReady && holdTotal < maxHoldMs) {
-            holding = true;
+          if (rawT >= 0.34 && !gpuReady && holdTotal < maxHoldMs) {
             if (!holdStart) holdStart = now;
             holdTotal = Math.min(maxHoldMs, now - holdStart);
-            t = 0.42;
+            t = 0.34;
           } else {
             if (holdStart) { holdTotal = Math.min(maxHoldMs, now - holdStart); holdStart = 0; }
             t = Math.min(1, (now - t0 - holdTotal) / D);
@@ -10569,13 +10520,13 @@
         var frameDt = (!isInitPaint && lastNow) ? Math.min(0.032, Math.max(0.004, (now - lastNow) / 1000)) : 0.016;
         if (!isInitPaint) lastNow = now;
 
-        // Pass 1 (t = 0 -> 0.38): Pure GPU roller + dark veil glides down, revealing the printed 2D data curve inside the bay
-        var p1 = Math.min(1, t / 0.38);
+        // Pass 1 (t = 0 -> 0.34): GPU roller + dark veil glides down, uncovering Hero + flat datum line in the bay
+        var p1 = Math.min(1, t / 0.34);
         var e1 = 1 - Math.pow(1 - p1, 2.35);
         var sweepPx = -62 + e1 * (vhCached + 80);
         if (barUnit) {
           barUnit.style.transform = 'translate3d(0,' + sweepPx.toFixed(1) + 'px,0)';
-          barUnit.style.opacity = t < 0.36 ? '1' : Math.max(0, 1 - (t - 0.36) / 0.10).toFixed(3);
+          barUnit.style.opacity = t < 0.32 ? '1' : Math.max(0, 1 - (t - 0.32) / 0.10).toFixed(3);
         }
         if (teleWave) teleWave.style.strokeDashoffset = (waveLen * (1 - Math.min(1, p1 / 0.88))).toFixed(1);
         if (telePeak) telePeak.style.strokeDashoffset = (peakLen * (1 - Math.max(0, Math.min(1, (p1 - 0.14) / 0.66)))).toFixed(1);
@@ -10583,18 +10534,24 @@
           var rIdx = Math.min(READOUTS.length - 1, Math.floor(p1 * READOUTS.length));
           if (rIdx !== lastReadIdx) { lastReadIdx = rIdx; teleReadout.textContent = READOUTS[rIdx]; }
         }
-        if (!locked3D && gpuReady && t >= 0.36) {
-          locked3D = true;
-          if (calibStatus) calibStatus.textContent = '3D LOCKED · 4 DATASETS';
-        }
 
-        // Pass 2 (t = 0.34 -> 1.00): ONE seamless continuous transformation from 2D curve -> 3D wireframe -> studio-lit 3D ribbon!
-        var mRaw = Math.max(0, Math.min(1, (t - 0.34) / 0.66));
-        // C2-smooth quintic S-curve (zero sudden starts, zero abrupt stops)
-        var mSmooth = mRaw * mRaw * mRaw * (mRaw * (mRaw * 6 - 15) + 10);
-        P3.ribbonMorph = mSmooth;
+        // Beat 2 (t = 0.12 -> 0.46): Zero pause — flat datum immediately lifts into the live 2D data wave
+        var wRaw = Math.max(0, Math.min(1, (t - 0.12) / 0.34));
+        var wEase = 1 - Math.pow(1 - wRaw, 2.6);
+        P3.ribbonWave = wEase;
 
-        var p2 = Math.max(0, Math.min(1, (t - 0.38) / 0.62));
+        // Beat 3 (t = 0.26 -> 1.00): Immediate responsive 3D perspective orbit + wireframe bloom + lit facets (no dead zone)
+        var mRaw = Math.max(0, Math.min(1, (t - 0.26) / 0.74));
+        var mEase = mRaw < 0.5
+          ? 2 * mRaw * mRaw
+          : 1 - Math.pow(-2 * mRaw + 2, 2.6) / 2;
+        P3.ribbonMorph = mEase;
+
+        // Option C: Synchronized 3D terrain horizon lift (0 -> 1 in lockstep with the ribbon's 3D bloom)
+        var trRaw = Math.max(0, Math.min(1, (t - 0.24) / 0.72));
+        P3.topoRise = 1 - Math.pow(1 - trRaw, 2.6);
+
+        var p2 = Math.max(0, Math.min(1, (t - 0.34) / 0.66));
         var e2 = 1 - Math.pow(1 - p2, 2.5);
         var redOp = Math.min(1, p2 / 0.28);
         var redDx = (3 * (1 - e2)).toFixed(2);
@@ -10607,18 +10564,18 @@
         if (availDot) availDot.style.opacity = redOp.toFixed(3);
 
         if (regLine) {
-          if (t >= 0.38 && t <= 0.64) {
-            var rlT = (t - 0.38) / 0.26;
+          if (t >= 0.34 && t <= 0.60) {
+            var rlT = (t - 0.34) / 0.26;
             regLine.style.transform = 'scaleX(' + Math.min(1, rlT * 2.1).toFixed(3) + ')';
             regLine.style.opacity = (Math.sin(rlT * Math.PI) * 0.72).toFixed(3);
           } else {
             regLine.style.opacity = '0';
           }
         }
-        var regOp = t < 0.32 ? 0 : (t < 0.42 ? (t - 0.32) / 0.10 : Math.max(0, 1 - Math.max(0, (t - 0.78) / 0.22)));
+        var regOp = t < 0.28 ? 0 : (t < 0.38 ? (t - 0.28) / 0.10 : Math.max(0, 1 - Math.max(0, (t - 0.78) / 0.22)));
         for (var rg = 0; rg < regs.length; rg++) regs[rg].style.opacity = regOp.toFixed(3);
 
-        // Cache #heroRibbonBay rect ONCE so the entire transformation has ZERO per-frame layout reads
+        // Cache #heroRibbonBay rect ONCE so the entire launch has ZERO per-frame layout reads
         if (!bayMeasured) {
           var bEl = document.getElementById('heroRibbonBay');
           if (bEl) {
@@ -10630,19 +10587,19 @@
           }
         }
 
-        // Render the unified transforming ribbon on every frame of Pass 2 (and once at morph=0 during Pass 1)
+        // Single-rAF lockstep: render ribbon (datum -> curve -> orbiting 3D) AND rising WebGL2 terrain together!
         if (typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
-          if (mRaw > 0 || t < 0.08) {
-            renderHeroStack(mRaw > 0 ? frameDt : 0, false);
+          if (t >= 0.10 || t < 0.06) {
+            renderHeroStack(t >= 0.10 ? frameDt : 0, false);
           }
         }
-
-        // Framing reticles fade out cleanly as the ribbon becomes solid 3D; terrain breathes in smoothly underneath
-        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - Math.max(0, (mSmooth - 0.38) / 0.45)).toFixed(3);
         if (topoEl) {
-          var topoT = Math.max(0, Math.min(1, (t - 0.40) / 0.56));
-          var topoEase = topoT * topoT * (3 - 2 * topoT);
-          topoEl.style.opacity = P3.topoReady ? topoEase.toFixed(3) : '0';
+          var topoOpT = Math.max(0, Math.min(1, (t - 0.22) / 0.36));
+          var topoOpEase = topoOpT * topoOpT * (3 - 2 * topoOpT);
+          topoEl.style.opacity = P3.topoReady ? topoOpEase.toFixed(3) : '0';
+          if (P3.topoReady && topoOpT > 0 && typeof window.__renderTopoIntro === 'function') {
+            window.__renderTopoIntro(now);
+          }
         }
         run.style.opacity = t < 0.84 ? '1' : Math.max(0, 1 - (t - 0.84) / 0.16).toFixed(3);
 
@@ -11172,9 +11129,10 @@
         T.focusStr += (T.tFocusStr - T.focusStr) * 0.12;
       }
 
-      // v127 (A): Cache quiet-zone layout reads instead of thrashing getBoundingClientRect() every frame
-      var moved = Math.abs(dy) > 0.5 || T.dirty || !T.qFrame || (T.qFrame++ % 16 === 0);
+      // v127–v130: Cache quiet-zone layout reads; during press-intro measure once on init only (zero layout reads while rising)
+      var moved = inPress ? (!T.qFrame) : (Math.abs(dy) > 0.5 || T.dirty || !T.qFrame || (T.qFrame++ % 16 === 0));
       if (moved) {
+        T.qFrame = (T.qFrame || 0) + 1;
         topoMeasureQuiet();
         topoMeasureHorizon();
       }
@@ -11228,11 +11186,15 @@
       if (p3 && !p3.topoReady) p3.topoReady = true;
 
       T.dirty = false;
-      // v127 (A+B): During press-intro, stop after the first ready frame so Pass 2 is pure GPU compositing; end() calls topoKick()
+      // v130 (C): During press-intro, runPressIntro() drives synchronized frames via __renderTopoIntro; end() resumes topoKick()
       if (!reduced && !inPress) {
         T.raf = requestAnimationFrame(topoFrame);
       }
     }
+    window.__renderTopoIntro = function(now) {
+      if (!TOPO.ok || document.hidden) return;
+      topoFrame(now);
+    };
 
     function initTopoStage() {
       var T = TOPO, canvas = document.getElementById('topoStage');
@@ -14886,8 +14848,9 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // v129: Zero-layout-thrash continuous transformation (2D curve -> 3D wireframe -> studio-lit 3D ribbon)
+      // v130 (A+B): Pure datum -> live 2D curve -> perspective-orbiting 3D wireframe -> studio-lit 3D ribbon
       var inMorph = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
+      var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
 
       var yClipTop, yClipBot, bay, gx, gy, cHy, cDivX;
@@ -14966,8 +14929,10 @@
       var cy0 = H * 0.5;
 
       // Ease out the camera orbit so the ribbon tip can meet the SVG in screen space.
-      var camY = st.mx * 0.16 * (1 - w[1]);
-      var camX = -st.my * 0.11 * (1 - w[1]);
+      // v130 (A): Gentle spatial 3D perspective orbit during the datum-to-3D ribbon lift, settling smoothly to 0
+      var introOrb = inMorph ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
+      var camY = st.mx * 0.16 * (1 - w[1]) - introOrb * 0.30;
+      var camX = -st.my * 0.11 * (1 - w[1]) + introOrb * 0.24;
       var cCY = Math.cos(camY), sCY = Math.sin(camY);
       var cCX = Math.cos(camX), sCX = Math.sin(camX);
 
@@ -15003,17 +14968,18 @@
         }
 
         // --- Stage 0 (Hero): Coiled double-helix 3D data wave inside #heroRibbonBay ---
-        // v129: Continuous 1-to-1 morph from exact 2D sine curve (m=0) -> 3D wireframe -> sculpted 3D ribbon (m=1)
-        // Subtle left-to-right breeze phase offset (0.22) keeps the entire curve unbroken while flowing naturally!
-        var mLoc = 1;
+        // v130 (A): Flat datum baseline (wave=0) -> rising 2D wave (wave=1) -> perspective-orbiting 3D sculpted ribbon (morph=1)
+        var wLoc = 1, mLoc = 1;
         if (inMorph) {
-          var rawLoc = Math.max(0, Math.min(1, (morphT * 1.24 - u * 0.24)));
-          mLoc = rawLoc * rawLoc * (3 - 2 * rawLoc);
+          var rawW = Math.max(0, Math.min(1, (waveT * 1.18 - u * 0.18)));
+          wLoc = 1 - Math.pow(1 - rawW, 2.4);
+          var rawM = Math.max(0, Math.min(1, (morphT * 1.20 - u * 0.20)));
+          mLoc = rawM * rawM * (3 - 2 * rawM);
         }
         var hPadL = mobile ? 14 : 22;
         var hPadR = mobile ? 14 : 44;
         var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 110);
-        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) + heroUnwind * u * 70 + hoverY;
+        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + heroUnwind * u * 70 + hoverY;
         var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
         var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
         var hw0 = (mobile ? 22 : 33) * taper * mLoc;
@@ -15127,6 +15093,25 @@
       ctx.rect(0, yClipTop, W, yClipBot - yClipTop);
       ctx.clip();
 
+      // v130 (A+B): Subtle printed horizontal datum baseline that dissolves cleanly as the curve lifts into 3D
+      if (inMorph && morphT < 0.72) {
+        var datumAlpha = (1 - smoothstep01((morphT - 0.10) / 0.58)) * 0.20;
+        if (datumAlpha > 0.005) {
+          var dPadL = mobile ? 14 : 22;
+          var dPadR = mobile ? 14 : 44;
+          var dY = bay.top + bay.height * 0.50;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(231, 212, 187, ' + datumAlpha.toFixed(3) + ')';
+          ctx.lineWidth = 0.85;
+          ctx.setLineDash([3, 5]);
+          ctx.beginPath();
+          ctx.moveTo(bay.left + dPadL, dY);
+          ctx.lineTo(bay.left + dPadL + Math.max(120, bay.width - dPadL - dPadR), dY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
       // Render back-to-front 3D lit facets!
       ctx.globalAlpha = meshAlpha;
       for (var k = 0; k < quads.length; k++) {
@@ -15175,9 +15160,9 @@
         var rC = Math.min(246, Math.round(baseR));
         var gC = Math.min(235, Math.round(baseG));
         var bC = Math.min(220, Math.round(baseB));
-        // v129: Solidify studio-lit facets smoothly inside the expanding 3D wireframe (0 -> 1 over morphT = 0.24..0.84)
-        var solidK = inMorph ? smoothstep01((morphT * 1.22 - q.u * 0.22 - 0.22) / 0.56) : 1;
-        var wireK = inMorph ? smoothstep01((morphT * 1.22 - q.u * 0.22) / 0.35) : 1;
+        // v130 (A+B): Clear 3-beat material reveal: crisp filament -> open 3D wireframe lattice -> velvety studio-lit facets
+        var wireK = inMorph ? smoothstep01((morphT * 1.20 - q.u * 0.20) / 0.28) : 1;
+        var solidK = inMorph ? smoothstep01((morphT * 1.20 - q.u * 0.20 - 0.30) / 0.52) : 1;
         var fAlpha = (front ? 0.78 : 0.66) * (0.68 + 0.32 * Math.sin(q.u * Math.PI)) * solidK;
 
         if (fAlpha > 0.01) {
@@ -15264,7 +15249,7 @@
         var anyHov = st.hoverIdx >= 0;
         for (var tk = 0; tk < 4; tk++) {
           var tm = STACK_PLATES[tk];
-          var cT = inMorph ? smoothstep01((morphT - (0.32 + tk * 0.09)) / 0.34) : 1;
+          var cT = inMorph ? smoothstep01((morphT - (0.42 + tk * 0.08)) / 0.32) : 1;
           var idxN = Math.round(tm.u * N);
           var ptMid = grid[idxN][Math.floor(B / 2)];
           var focK = st.crestFocus[tk];
