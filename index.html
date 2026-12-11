@@ -6165,7 +6165,7 @@
       border-radius: 50%;
       background: var(--bg-ivory);
     }
-    .transit-route .tap-leg::before {
+    .transit-route[data-scenario="hybrid"] li::before {
       background: var(--plate-ink);
     }
     .study-route strong {
@@ -6180,14 +6180,8 @@
       background: repeating-linear-gradient(90deg, var(--exhibit-line) 0 2px, transparent 2px 7px) top 4px left / 100% 1px no-repeat;
     }
     .transit-route::before { content: none; }
-    .transit-route .tap-leg::after {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 9px;
-      right: -12px;
-      height: 1px;
-      background: var(--plate-ink);
+    .transit-route[data-scenario="hybrid"] {
+      background: linear-gradient(var(--plate-ink), var(--plate-ink)) top 4px left / 100% 1px no-repeat;
     }
     .study-exhibit-result {
       display: flex;
@@ -6284,117 +6278,90 @@
       width: var(--level);
       background: var(--plate-ink);
     }
-    /* v119: all estimates use the same baseline, with a marked 20× detail. */
-    .market-exhibit {
-      --market-hatch: repeating-linear-gradient(130deg, transparent 0 4px, var(--exhibit-line) 4px 5px);
+    /* v120: a single control and one live result per exhibit. */
+    .study-payment-control {
+      display: inline-block;
+      min-width: 0;
+      max-width: 100%;
+      margin: 15px 0 0;
+      padding: 3px;
+      border: 1px solid var(--exhibit-line);
     }
-    .study-market-scale {
+    .study-payment-options {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-top: 19px;
-      color: var(--ink-soft);
-      font: 600 0.67rem/1.25 var(--font-mono);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      gap: 3px;
     }
-    .study-market-rows {
-      margin: 8px 0 0;
-      display: grid;
-      gap: 13px;
-    }
-    .study-market-rows > div {
+    .study-payment-control label {
       position: relative;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: baseline;
-      gap: 4px 10px;
+      cursor: pointer;
     }
-    .study-market-rows dt {
-      color: var(--ink-soft);
-      font-size: 0.85rem;
-    }
-    .study-market-rows dd {
-      margin: 0;
-      color: var(--ink);
-      font: 800 clamp(1.32rem, 2.2vw, 2.12rem)/1 var(--font-display);
-      white-space: nowrap;
-    }
-    .study-market-track {
-      position: relative;
-      display: block;
-      height: 7px;
-      background: var(--market-hatch);
-    }
-    .study-market-rows > div > .study-market-track {
-      grid-column: 1 / -1;
-      height: 7px;
-    }
-    .study-market-track::before {
-      content: "";
-      display: block;
-      width: var(--value-share);
+    .study-payment-control input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      background: var(--ink-muted);
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
     }
-    .study-market-target .study-market-track::before,
-    .study-market-detail .study-market-track::before {
-      background: var(--plate-ink);
-    }
-    .study-market-crop {
-      position: absolute;
-      left: 0;
-      top: -3px;
-      width: var(--crop-share);
-      height: calc(100% + 6px);
-      border: 1px solid var(--plate-ink);
-    }
-    .study-market-detail {
-      position: relative;
-      margin: 18px 0 16px;
-      padding-top: 8px;
-      border-top: 1px solid var(--exhibit-line);
-    }
-    .study-market-detail::before {
-      content: "";
-      position: absolute;
-      left: var(--crop-share);
-      bottom: 100%;
-      height: 15px;
-      border-left: 1px dashed var(--plate-ink);
-    }
-    .study-market-detail .study-market-scale { margin-top: 0; }
-    .study-market-detail .study-market-track { margin-top: 7px; height: 10px; }
-    .study-market-ticks {
-      position: relative;
+    .study-payment-control label span {
       display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 4px;
+      align-items: center;
+      min-height: 36px;
+      padding: 4px 10px;
       color: var(--ink-soft);
-      font: 600 0.68rem/1.2 var(--font-mono);
+      font: 600 0.71rem/1.25 var(--font-mono);
     }
-    .study-market-ticks strong {
-      position: absolute;
-      left: var(--value-share);
-      translate: -50% 0;
+    .study-payment-control input:checked + span {
+      background: var(--plate-ink);
+      color: var(--bg-ivory);
+    }
+    .study-payment-control input:focus-visible + span,
+    .study-split-control input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+    .study-payment-control + .study-route,
+    .tourmate-split-exhibit .study-route {
+      margin-block: 22px 17px;
+    }
+    .study-split-control {
+      padding-bottom: 16px;
+    }
+    .study-split-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      color: var(--ink-soft);
+      font: 600 0.71rem/1.25 var(--font-mono);
+    }
+    .study-split-label strong,
+    .study-split-label label span {
       color: var(--plate-ink);
+      font-weight: 700;
     }
-    @media (max-width: 720px) {
-      .study-market-scale { margin-top: 10px; }
-      .study-market-rows { gap: 8px; }
-      .study-market-rows dt { font-size: 0.75rem; }
+    .study-split-control input {
+      display: block;
+      width: 100%;
+      min-height: 28px;
+      margin: 4px 0 6px;
+      accent-color: var(--plate-ink);
+      cursor: pointer;
+    }
+    .study-split-parts {
+      height: 6px;
+      background: repeating-linear-gradient(90deg, var(--plate-ink) 0 calc(var(--part-size, 25%) - 2px),
+        transparent calc(var(--part-size, 25%) - 2px) var(--part-size, 25%));
     }
     @media (max-width: 720px) and (max-height: 660px) {
-      .market-exhibit h3 { font-size: 1.42rem; }
-      .study-market-scale { margin-top: 7px; font-size: 0.58rem; }
-      .study-market-rows { margin-top: 5px; gap: 5px; }
-      .study-market-rows dd { font-size: 1.18rem; }
-      .study-market-rows > div > .study-market-track { height: 6px; }
-      .study-market-detail { margin-block: 14px 10px; }
-      .study-market-detail::before { height: 11px; }
-      .study-market-detail .study-market-track { height: 7px; margin-top: 4px; }
+      .study-payment-control { margin-top: 8px; }
+      .study-payment-control label span { min-height: 32px; }
+      .study-payment-control + .study-route,
+      .tourmate-split-exhibit .study-route { margin-block: 12px 9px; }
+      .study-split-control { padding-bottom: 8px; }
+      .study-split-control input { margin-bottom: 3px; }
     }
     #openFileArea { scroll-snap-align: start; }
     @media (prefers-reduced-motion: no-preference) {
@@ -6432,7 +6399,6 @@
       .study-opening-actions { grid-area: 3 / 1; }
       .study-route { margin: 19px 0 14px; gap: 8px; }
       .study-route li { padding-top: 16px; }
-      .transit-route .tap-leg::after { right: -8px; }
       .study-exhibit-result { padding-top: 10px; gap: 5px 12px; }
       .study-exhibit-result > span { font-size: 0.76rem; }
       .study-exhibit-kicker, .study-stop-meta, .study-chart-label { font-size: 0.58rem; }
@@ -7827,21 +7793,28 @@
               <section class="study-opening" data-project="transit" aria-labelledby="study-title-transit" hidden>
                 <header class="study-opening-title">
                   <h2 id="study-title-transit">One commute.<br>Three fares.</h2>
-                  <p>Follow a three-leg journey across Dhaka to see where cashless travel breaks down.</p>
+                  <p>Try both ways to pay on the same Dhaka commute and compare the estimated payment delay.</p>
                 </header>
                 <figure class="study-exhibit transit-exhibit">
                   <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Sample commute</span>
+                    <span class="study-exhibit-kicker">Fare payment simulation</span>
                     <h3>Mirpur 10 <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Motijheel</h3>
                   </div>
-                  <ol class="study-route transit-route" aria-label="Three transit legs">
+                  <fieldset class="study-payment-control" id="studyTransitPayment">
+                    <legend class="visually-hidden">Payment scenario</legend>
+                    <div class="study-payment-options">
+                      <label><input type="radio" name="studyTransitScenario" value="cash" checked><span>Cash</span></label>
+                      <label><input type="radio" name="studyTransitScenario" value="hybrid"><span>Proposed cashless</span></label>
+                    </div>
+                  </fieldset>
+                  <ol class="study-route transit-route" id="studyTransitRoute" data-scenario="cash" aria-label="Three transit legs">
                     <li>
                       <span class="study-stop-meta">Leg 1 · Cash</span>
                       <strong>Rickshaw</strong>
                       <span>৳30</span>
                     </li>
-                    <li class="tap-leg">
-                      <span class="study-stop-meta">Leg 2 · Card</span>
+                    <li>
+                      <span class="study-stop-meta">Leg 2 · Cash</span>
                       <strong>MRT Line 6</strong>
                       <span>৳40</span>
                     </li>
@@ -7851,9 +7824,9 @@
                       <span>৳20</span>
                     </li>
                   </ol>
-                  <figcaption class="study-exhibit-result">
-                    <strong>৳90</strong>
-                    <span>Total fare across three operators. Only the metro leg takes a card.</span>
+                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
+                    <strong><span id="studyTransitDelay">4.5</span> <small>min</small></strong>
+                    <span id="studyTransitDelayNote">Estimated payment delay. The total fare stays at ৳90.</span>
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
@@ -7886,18 +7859,30 @@
 
               <section class="study-opening" data-project="tourmate" aria-labelledby="study-title-tourmate" hidden>
                 <header class="study-opening-title">
-                  <h2 id="study-title-tourmate">Sizing the first year.</h2>
-                  <p>Tourmate estimated first-year bookings among urban group travelers.</p>
+                  <h2 id="study-title-tourmate">One trip.<br>Split the cost.</h2>
+                  <p>See what each friend pays when you divide the same trip budget among more or fewer travelers.</p>
                 </header>
-                <figure class="study-exhibit market-exhibit" id="studyMarketExhibit">
+                <figure class="study-exhibit tourmate-split-exhibit">
                   <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Group travel · Bangladesh</span>
-                    <h3>From market to bookings</h3>
+                    <span class="study-exhibit-kicker">Sample itinerary · 3 days</span>
+                    <h3>Cox’s Bazar</h3>
                   </div>
-                  <div id="studyMarketPlot"></div>
-                  <figcaption class="study-exhibit-result">
-                    <strong id="studyMarketShare">3%</strong>
-                    <span>Assumed share of the reachable online market in year one.</span>
+                  <ol class="study-route" aria-label="Suggested three-day itinerary">
+                    <li><span class="study-stop-meta">Day 1</span><strong>Laboni Beach</strong></li>
+                    <li><span class="study-stop-meta">Day 2</span><strong>Marine Drive</strong></li>
+                    <li><span class="study-stop-meta">Day 3</span><strong>Burmese Market</strong></li>
+                  </ol>
+                  <div class="study-split-control">
+                    <div class="study-split-label">
+                      <label for="studyTourmateGroup">Travelers <span id="studyTourmateGroupCount" aria-hidden="true">4</span></label>
+                      <span>Fixed budget <strong id="studyTourmateBudget">৳20,000</strong></span>
+                    </div>
+                    <input type="range" id="studyTourmateGroup" min="2" max="10" step="1" value="4">
+                    <div class="study-split-parts" id="studyTourmateParts" aria-hidden="true"></div>
+                  </div>
+                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
+                    <strong id="studyTourmateShare">৳5,000</strong>
+                    <span id="studyTourmateShareNote">Per traveler with an even split.</span>
                   </figcaption>
                 </figure>
                 <div class="study-opening-actions">
@@ -12132,11 +12117,14 @@
 
       // Continue from the exhibit in the corresponding dashboard view.
       if (proj === 'tourmate') {
-        setTourmateView('market', false);
-        inspectTourmateMarket(3);
+        setTourmateView('split', false);
+        selectTourmatePreset('cox', false);
+        document.getElementById('tmGroupSlider').value = document.getElementById('studyTourmateGroup').value;
+        updateTourmateCustomSliders();
       } else if (proj === 'transit') {
         setTransitView('sim', false);
         setTransitSimRoute(0);
+        setTransitSimPkg(studyTransitScenario());
       } else if (proj === 'climalert') {
         setClimAlertView('page1', false);
         selectClimDisease('Dengue', false);
@@ -15354,36 +15342,48 @@
       }).join('');
       document.getElementById('studyCabinGap').innerHTML = (cabinRates[0] - cabinRates[1]).toFixed(1) + ' <small>pts</small>';
 
-      renderStudyMarketExhibit();
+      var group = document.getElementById('studyTourmateGroup');
+      group.addEventListener('input', renderTourmateStudySplit);
+      document.getElementById('studyTransitPayment').addEventListener('change', renderTransitStudyScenario);
+      renderTourmateStudySplit();
+      renderTransitStudyScenario();
     }
 
-    function renderStudyMarketExhibit() {
-      var amounts = TOURMATE_MARKET_AMOUNTS;
-      var total = amounts[0], reachable = amounts[1], target = amounts[2];
-      var detailScale = reachable / 10;
-      var cropShare = detailScale / total * 100;
-      var detailShare = target / detailScale * 100;
-      var exhibit = document.getElementById('studyMarketExhibit');
-      var labels = ['Addressable market', 'Reachable online', 'First-year target'];
-      var money = function(value) { return '৳' + value + 'M'; };
+    function studyTransitScenario() {
+      return document.querySelector('[name="studyTransitScenario"]:checked').value;
+    }
 
-      exhibit.style.setProperty('--crop-share', cropShare + '%');
-      var rows = amounts.map(function(amount, i) {
-        var isTarget = i === 2;
-        return '<div' + (isTarget ? ' class="study-market-target"' : '') + '><dt>' + labels[i] + '</dt><dd>' + money(amount) +
-          '</dd><dd class="study-market-track" style="--value-share:' + (amount / total * 100) + '%" aria-hidden="true">' +
-          (isTarget ? '<span class="study-market-crop"></span>' : '') + '</dd></div>';
-      }).join('');
+    function renderTransitStudyScenario() {
+      var route = TRANSIT_SIM_ROUTES[0];
+      var scenario = studyTransitScenario();
+      var isCash = scenario === 'cash';
+      var el = document.getElementById('studyTransitRoute');
+      var methods = isCash ? ['Cash', 'Cash', 'Cash'] : ['QR', 'Tap', 'Card'];
+      el.dataset.scenario = scenario;
+      el.querySelectorAll('.study-stop-meta').forEach(function(label, i) {
+        label.textContent = 'Leg ' + (i + 1) + ' · ' + methods[i];
+      });
+      document.getElementById('studyTransitDelay').textContent = (isCash ? route.cashDelayMin : route.hybridDelayMin).toFixed(1);
+      var fare = ' Fare stays at ৳' + route.totalFare + '.';
+      document.getElementById('studyTransitDelayNote').textContent = (isCash
+        ? 'Estimated payment delay in this simulation.'
+        : 'Estimated payment delay, ' + (route.cashDelayMin - route.hybridDelayMin).toFixed(1) + ' min less than cash.') + fare;
+    }
 
-      document.getElementById('studyMarketPlot').innerHTML =
-        '<div class="study-market-scale"><span>Shared scale</span><span>৳0–' + total + 'M</span></div>' +
-        '<dl class="study-market-rows">' + rows + '</dl>' +
-        '<div class="study-market-detail" style="--value-share:' + detailShare + '%">' +
-          '<div class="study-market-scale"><span>' + (total / detailScale) + '× magnified detail</span></div>' +
-          '<div class="study-market-track" aria-hidden="true"></div>' +
-          '<div class="study-market-ticks"><span>৳0</span><strong>' + money(target) + '</strong><span>' + money(detailScale) +
-          '</span></div></div>';
-      document.getElementById('studyMarketShare').textContent = (target / reachable * 100).toFixed(0) + '%';
+    function renderTourmateStudySplit() {
+      var group = document.getElementById('studyTourmateGroup');
+      var size = group.valueAsNumber;
+      var budget = TOURMATE_PRESETS.cox.budget;
+      var share = Math.round(budget / size);
+      var wasRounded = budget % size !== 0;
+      group.setAttribute('aria-valuetext', size + ' travelers');
+      document.getElementById('studyTourmateGroupCount').textContent = size;
+      document.getElementById('studyTourmateBudget').textContent = '৳' + budget.toLocaleString('en-US');
+      document.getElementById('studyTourmateParts').style.setProperty('--part-size', (100 / size) + '%');
+      document.getElementById('studyTourmateShare').textContent = (wasRounded ? '≈' : '') + '৳' + share.toLocaleString('en-US');
+      document.getElementById('studyTourmateShareNote').textContent = wasRounded
+        ? 'Per traveler, rounded to the nearest taka.'
+        : 'Per traveler with an even split.';
     }
 
     // Initialize everything on DOMContentLoaded
