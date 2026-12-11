@@ -7495,6 +7495,75 @@
     html.expanding-study::view-transition-new(study-value) { animation: none; }
     @keyframes study-arrive { from { opacity: 0; } to { opacity: 1; } }
 
+    /* v123 · Editorial chart annotations (Option D) */
+    .chart-editorial {
+      border-left: 2px solid var(--plate-ink);
+      padding: 2px 0 2px 14px;
+      margin: 2px 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 68ch;
+    }
+    .chart-editorial p { margin: 0; text-wrap: pretty; }
+    .chart-editorial .ed-claim {
+      font: 500 .94rem/1.42 var(--font-sans);
+      color: var(--ink);
+    }
+    .chart-editorial .ed-claim strong {
+      font-weight: 700;
+      color: var(--plate-ink);
+    }
+    #workSheet[data-plate="tourmate"] .chart-editorial .ed-claim {
+      color: var(--ink-soft);
+    }
+    #workSheet[data-plate="tourmate"] .chart-editorial .ed-claim strong {
+      color: #F3E9DB;
+    }
+    .chart-editorial .ed-note {
+      font: 400 .83rem/1.48 var(--font-sans);
+      color: var(--ink-soft);
+    }
+    .chart-editorial.compact {
+      padding: 1px 0 1px 12px;
+      gap: 2px;
+      margin: 0;
+    }
+    .chart-editorial.compact .ed-claim { font-size: .87rem; line-height: 1.38; }
+    .chart-editorial.compact .ed-note { font-size: .79rem; line-height: 1.44; }
+    #stickyWorkbench.story-mode .dash-viz-card > .chart-editorial {
+      margin-block: 0;
+    }
+    .delay-scale .delay-saved {
+      color: var(--plate-ink);
+      font-weight: 600;
+    }
+    .season-peak.from-right {
+      left: calc(var(--peak) + 8.33%);
+      right: 0;
+      width: auto;
+      flex-direction: row-reverse;
+    }
+    .season-peak.rain-peak {
+      top: 0;
+      line-height: 1;
+      color: var(--ink-soft);
+    }
+    .season-peak.rain-peak::after {
+      border-top-color: var(--yellow);
+    }
+    @media (max-width: 720px) {
+      .chart-editorial { padding-left: 11px; gap: 3px; }
+      .chart-editorial .ed-claim { font-size: .83rem; line-height: 1.34; }
+      .chart-editorial .ed-note { font-size: .75rem; line-height: 1.38; }
+      .chart-editorial.compact .ed-claim { font-size: .80rem; }
+      .chart-editorial.compact .ed-note { font-size: .73rem; }
+      #stickyWorkbench .cost-plot { min-height: 100px; }
+      .delay-scale > div:first-child { flex-wrap: wrap; row-gap: 3px; }
+      .delay-scale .delay-saved { order: -1; flex: 1 0 100%; }
+      .season-peak.rain-peak { top: 0; }
+    }
+
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -8312,6 +8381,8 @@
                   <span class="wb-data-badge">SURVEY DATA (N=150 &amp; N=87)</span>
                 </div>
 
+                <div class="chart-editorial compact" id="trParadoxEditorial"></div>
+
                 <div class="interactive-bar-list" id="transitConstructBars">
                   <!-- Populated dynamically via JS -->
                 </div>
@@ -8326,6 +8397,8 @@
                   </div>
                   <span class="wb-data-badge">PROPOSED PAYMENT PLAN</span>
                 </div>
+
+                <div class="chart-editorial compact" id="trTiersEditorial"></div>
 
                 <div class="interactive-bar-list" id="transitTierBars">
                   <!-- Populated dynamically via JS -->
@@ -8440,6 +8513,8 @@
                   </div>
                 </div>
 
+                <div class="chart-editorial compact" id="caGeoEditorial"></div>
+
                 <div class="interactive-bar-list" id="climGeoBars">
                   <!-- Populated dynamically via JS -->
                 </div>
@@ -8454,6 +8529,8 @@
                   </div>
                   <span class="wb-data-badge" style="border-color:var(--yellow);color:var(--yellow);">SIMPLIFIED ALERT RULES</span>
                 </div>
+
+                <div class="chart-editorial compact" id="caSimEditorial"></div>
 
                 <div class="sim-slider-grid">
                   <div class="sim-control-box">
@@ -8547,6 +8624,8 @@
                   <span class="wb-data-badge" style="border-color:var(--coral);color:var(--coral);">INTERACTIVE PLANNER</span>
                 </div>
 
+                <div class="chart-editorial compact" id="tmPlannerEditorial"></div>
+
                 <!-- Live Group Size & Budget Sliders -->
                 <div class="sim-slider-grid">
                   <div class="sim-control-box">
@@ -8593,6 +8672,8 @@
                   </div>
                   <span class="wb-data-badge">BOTTOM-UP MARKET MODEL</span>
                 </div>
+
+                <div class="chart-editorial compact" id="tmMarketEditorial"></div>
 
                 <div class="interactive-bar-list" id="tmMarketBars">
                   <!-- Populated dynamically via JS -->
@@ -8660,6 +8741,7 @@
                     <button type="button" class="filter-pill" id="airSort-score" onclick="setAirlineDriverSort('score')">By Score</button>
                   </div>
                 </div>
+                <div class="chart-editorial compact" id="airDriversEditorial"></div>
                 <div class="interactive-bar-list" id="airDriverBars"></div>
               </div>
 
@@ -8675,6 +8757,7 @@
                     <button type="button" class="filter-pill" id="airSeg-age" onclick="setAirlineSegment('age')">Age Group</button>
                   </div>
                 </div>
+                <div class="chart-editorial compact" id="airSegEditorial"></div>
                 <div class="interactive-bar-list" id="airSegBars"></div>
               </div>
 
@@ -8686,6 +8769,7 @@
                   </div>
                   <span class="wb-data-badge">REPORT PAGE 4</span>
                 </div>
+                <div class="chart-editorial compact" id="airDelaysEditorial"></div>
                 <div class="sim-slider-grid">
                   <div class="sim-control-box">
                     <div class="sim-control-top">
@@ -12167,6 +12251,50 @@
       </div>`;
     }
 
+    // v123: Editorial chart annotations written in the analyst's own voice.
+    function editorialInner(claim, note) {
+      return `<p class="ed-claim">${claim}</p><p class="ed-note">${note}</p>`;
+    }
+
+    function editorialMarkup(claim, note, id) {
+      return `<div class="chart-editorial"${id ? ' id="' + id + '"' : ''}>${editorialInner(claim, note)}</div>`;
+    }
+
+    function setEditorial(id, claim, note) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = editorialInner(claim, note);
+    }
+
+    function climSeasonEditorial(name, d, maxCases, peakIdx) {
+      var peakMonth = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][peakIdx];
+      var notes = {
+        Dengue: [
+          '<strong>6–8 weeks of lead time.</strong> Heavy monsoon rain (>150 mm) precedes the ' + peakMonth + ' peak of ' + airNum(maxCases) + ' cases (r = ' + d.rainCorr + ').',
+          'That window is long enough to pre-position hospital beds and larvicide in Dhaka before wards fill — shifting surveillance from reactive counting to early action.'
+        ],
+        Pneumonia: [
+          '<strong>Winter cold drives the opposite curve.</strong> Cases climb to ' + airNum(maxCases) + ' in ' + peakMonth + ' as temperatures fall below 20°C (r = ' + d.tempCorr + ').',
+          'With a ' + d.cfr + ' fatality rate concentrated in young children and seniors, cold-snap alerts give district pediatric wards 1–3 weeks to stock respiratory care.'
+        ],
+        Diarrhea: [
+          '<strong>' + d.annualCases + ' annual cases — the heaviest volume burden.</strong> Outbreaks follow heat and monsoon flooding within just 1–2 weeks.',
+          'Because the lag is short, waiting for clinic reports is too late — ORS and clean-water stockpiles need to trigger as soon as rainfall crosses 100 mm in summer heat.'
+        ],
+        Cholera: [
+          '<strong>Floodwaters set a 2–4 week countdown.</strong> Cases track heavy rainfall closely (r = ' + d.rainCorr + '), peaking at ' + airNum(maxCases) + ' in ' + peakMonth + '.',
+          'Concentrating water-purification response in coastal Chittagong, Khulna, and Barisal right after 300 mm flood events targets high-risk belts before transmission spreads.'
+        ],
+        Nipah: [
+          '<strong>Only ' + d.annualCases + ' cases a year, but ' + d.cfr + ' fatal.</strong> Every outbreak clusters in winter cold snaps below 20°C (r = ' + d.tempCorr + ').',
+          'Rare does not mean low priority — tightly scoped advisories against raw date-palm sap in Rajshahi and Rangpur prevent nearly all deaths at minimal cost.'
+        ]
+      };
+      return notes[name] || [
+        '<strong>' + peakMonth + ' peaks at ' + airNum(maxCases) + ' cases.</strong> Weather correlation sits at r = ' + d.rainCorr + ' with rainfall.',
+        'Pairing weather thresholds with divisional records turns retrospective counts into an actionable early-warning calendar.'
+      ];
+    }
+
     function drawSeason(name, d) {
       var maxCases = Math.max.apply(null, d.monthlyCases);
       var maxRain = Math.max.apply(null, d.monthlyRain);
@@ -12182,16 +12310,22 @@
         </button>`;
       }).join('');
       var peak = d.monthlyCases.indexOf(maxCases);
-      var peakLabel = name === 'Dengue'
-        ? '<span class="season-peak" aria-hidden="true" style="--peak:' + (peak / 12 * 100) + '%">' +
-          MONTHS_SHORT[peak] + ' peak · ' + airNum(maxCases) + '</span>'
+      var rainPeak = d.monthlyRain.indexOf(maxRain);
+      var peakPos = peak < 4 ? ' from-right' : '';
+      var peakLabel = '<span class="season-peak' + peakPos + '" aria-hidden="true" style="--peak:' + (peak / 12 * 100) + '%">' +
+        MONTHS_SHORT[peak] + ' peak · ' + airNum(maxCases) + '</span>';
+      var rainLabel = parseFloat(d.rainCorr) > 0.5
+        ? '<span class="season-peak rain-peak" aria-hidden="true" style="--peak:' + (rainPeak / 12 * 100) + '%">' +
+          MONTHS_SHORT[rainPeak] + ' rain · ' + maxRain + ' mm</span>'
         : '';
       var label = name === 'Dengue' ? 'Reported lag after heavy rain' : 'Reported weather lag';
+      var ed = climSeasonEditorial(name, d, maxCases, peak);
       document.getElementById('climMonthChart').innerHTML =
         featureLead('Bangladesh · Monthly records', name + ' & rainfall', lag.replace(' weeks', ' <small>weeks</small>'), label) +
         `<div class="season-label"><span>Rainfall · 0–${maxRain} mm</span><span id="rainReading"></span></div>
-         <div class="season-plot feature-plot" onmouseleave="previewClimMonth(WB_STATE.climalert.selectedMonth)">${columns}${peakLabel}</div>
-         <div class="season-label"><span>Cases · 0–${airNum(maxCases)}</span><span id="caseReading"></span></div>`;
+         <div class="season-plot feature-plot" onmouseleave="previewClimMonth(WB_STATE.climalert.selectedMonth)">${columns}${rainLabel}${peakLabel}</div>
+         <div class="season-label"><span>Cases · 0–${airNum(maxCases)}</span><span id="caseReading"></span></div>` +
+        editorialMarkup(ed[0], ed[1]);
       previewClimMonth(WB_STATE.climalert.selectedMonth);
     }
 
@@ -12219,14 +12353,40 @@
         return `<i class="cost-${i}" style="height:${s.pct}%"></i>`;
       }).join('');
       var share = (total % size ? '≈' : '') + taka(total / size);
+      var topIdx = 0;
+      preset.splits.forEach(function(s, i) { if (s.pct > preset.splits[topIdx].pct) topIdx = i; });
+      var topName = labels[topIdx].toLowerCase();
+      var edClaim = '<strong>' + share + ' each — with ' + preset.splits[topIdx].pct + '% going to ' + topName + '.</strong> Splitting fixed group costs across ' + size + ' travelers is what keeps a 3-day trip within reach.';
+      var edNote = 'Generic travel AI assumes a solo traveler with a credit card; in Bangladesh, ~70% of domestic trips are groups splitting fixed stays and transport over bKash or Nagad.';
       document.getElementById('tmBudgetSplitBars').innerHTML =
         featureLead('Group budget · ' + taka(total), preset.title.split(' (')[0], share, 'Each · ' + size + ' travelers') +
         `<div class="cost-plot feature-plot" aria-hidden="true">${('<div>' + column + '</div>').repeat(size)}</div>
-         <div class="cost-key">${amounts}</div>`;
+         <div class="cost-key">${amounts}</div>` +
+        editorialMarkup(edClaim, edNote);
     }
 
     function cabinName(c) {
       return c.key === 'Eco' ? 'Economy' : c.key === 'Eco Plus' ? 'Economy Plus' : c.key;
+    }
+
+    function airlineCabinEditorial(selected) {
+      var bizRate = parseFloat(airPct(AIRLINE_CLASSES[1].sat, AIRLINE_CLASSES[1].total).toFixed(1));
+      var ecoPlusRate = parseFloat(airPct(AIRLINE_CLASSES[2].sat, AIRLINE_CLASSES[2].total).toFixed(1));
+      var ecoRate = parseFloat(airPct(AIRLINE_CLASSES[3].sat, AIRLINE_CLASSES[3].total).toFixed(1));
+      var gapPts = (bizRate - ecoRate).toFixed(1);
+      var ecoShare = airPct(AIRLINE_CLASSES[3].total, AIRLINE_CLASSES[0].total).toFixed(1);
+      if (selected === 2) {
+        var lift = (ecoPlusRate - ecoRate).toFixed(1);
+        var cliff = (bizRate - ecoPlusRate).toFixed(1);
+        return [
+          '<strong>Only ' + lift + ' percentage points above Economy.</strong> Economy Plus sits at ' + ecoPlusRate.toFixed(1) + '% satisfaction despite the higher fare.',
+          'With a ' + cliff + '-point cliff still separating Economy Plus from Business (' + bizRate.toFixed(1) + '%), the middle tier delivers weak perceived value for the upgrade.'
+        ];
+      }
+      return [
+        '<strong>' + gapPts + ' percentage points.</strong> That’s the satisfaction gap between Business (' + bizRate.toFixed(1) + '%) and Economy (' + ecoRate.toFixed(1) + '%) passengers.',
+        'Economy makes up ' + ecoShare + '% of all ' + airNum(AIRLINE_CLASSES[0].total) + ' surveyed flyers yet barely 1 in 5 leaves satisfied — improving Economy boarding and cabin basics protects far more volume than polishing Business.'
+      ];
     }
 
     function drawCabins(selected) {
@@ -12241,10 +12401,12 @@
         </button>`;
       }
       var gap = document.getElementById('studyCabinGap').innerHTML;
+      var ed = airlineCabinEditorial(selected);
       document.getElementById('airClassBars').innerHTML =
         featureLead('Passenger survey · ' + airNum(AIRLINE_CLASSES[0].total), 'Cabin satisfaction', gap, 'Business vs. Economy') +
         `<div class="cabin-pair feature-plot">${cabin(1)}${cabin(3)}</div>
-         <div class="cabin-context">${cabin(2)}${cabin(0)}</div>`;
+         <div class="cabin-context">${cabin(2)}${cabin(0)}</div>` +
+        editorialMarkup(ed[0], ed[1], 'airCabinEditorial');
     }
 
     function activateExploreModeFor(proj, instant) {
@@ -12525,6 +12687,58 @@
         }).join('');
       }
 
+      // v123: Editorial annotations for Survey and Tiers views
+      var tf = WB_STATE.transit.tierFilter;
+      var paradoxNotes = {
+        all: [
+          '<strong>A 2.03-point gap between ease and satisfaction.</strong> Riders rate digital pay 3.60/5 for ease, yet overall satisfaction sits at 1.57/5.',
+          'The data disproves the “digital literacy” excuse — dissatisfaction comes from cards stopping at the metro gate while buses and rickshaws still demand cash.'
+        ],
+        tier1: [
+          '<strong>Ease and speed move together on MRT-6 (r = +0.697).</strong> Riders score ease at 3.60/5 and time saved at 3.55/5.',
+          'Metro rail proves Dhaka commuters embrace tap-to-pay immediately when the hardware works — the problem begins at the feeder transfer.'
+        ],
+        tier2: [
+          '<strong>Digital fares cut daily change disputes (3.50/5).</strong> Surveyed bus workers recognize the friction of paper ticketing.',
+          'Adding handheld card and QR readers to buses addresses both boarding speed and the 15–25% cash ticket leakage operators face today.'
+        ],
+        tier3: [
+          '<strong>Driver collection ease drops to 2.90/5.</strong> The 18.5 Tk per 1,000 Tk cash-out fee eats directly into daily earnings.',
+          'CNG adoption stalls unless digital fares settle directly into nightly owner rent (“Jama”) instead of forcing drivers to pay cash-out fees.'
+        ],
+        tier4: [
+          '<strong>Last-mile rickshaws anchor the 1.57/5 bottleneck.</strong> Commuters cannot go cashless if the first and last legs require small bills.',
+          'A zero-fee QR sticker with voice or SMS confirmation works on keypad phones without squeezing rickshaw pullers’ margins.'
+        ]
+      };
+      var pNote = paradoxNotes[tf] || paradoxNotes.all;
+      setEditorial('trParadoxEditorial', pNote[0], pNote[1]);
+
+      var tierNotes = {
+        all: [
+          '<strong>One piece of hardware cannot fit all four tiers.</strong> Dhaka transit spans 0.5-second metro gates to keypad-phone rickshaws.',
+          'Matching payment hardware to each tier — tap cards on trunk lines, free QR stickers on last-mile feeders — keeps rollout viable for both operators and riders.'
+        ],
+        tier1: [
+          '<strong>Tier 1 already runs at ~0.5 seconds per tap.</strong> MRT Line 6 is the high-throughput backbone.',
+          'The investment priority here is clearinghouse integration with feeder buses and rickshaws, not replacing metro gates.'
+        ],
+        tier2: [
+          '<strong>City buses lose 15–25% of revenue to cash leakage.</strong> Handheld readers process riders in ~2.5 seconds.',
+          'Closing cash leakage gives bus operators a clear commercial reason to adopt digital fares alongside commuters.'
+        ],
+        tier3: [
+          '<strong>Nightly cash “Jama” blocks CNG drivers from going digital.</strong> Auto-splitting garage rent solves the root objection.',
+          'When owner rent clears automatically per trip, drivers stop needing paper bills at the end of a shift.'
+        ],
+        tier4: [
+          '<strong>Last-mile adoption depends on zero driver fees.</strong> Keypad phones and 1.85% cash-out fees rule out standard POS terminals.',
+          'Printed QR stickers paired with instant SMS or voice alerts remove both the hardware cost and the literacy barrier.'
+        ]
+      };
+      var tNote = tierNotes[tf] || tierNotes.all;
+      setEditorial('trTiersEditorial', tNote[0], tNote[1]);
+
       // Render View C: Clearinghouse Simulator
       renderTransitSimulator();
       if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
@@ -12635,13 +12849,28 @@
         return `<li><span>৳${leg.fare}</span><strong>${mode}</strong><span>${split}</span></li>`;
       }).join('');
       var corridor = route.name.split(' (')[0];
+      var feeSaved = (route.totalFare * 0.0185).toFixed(1);
+      var bonusAmt = (route.totalFare * 0.02).toFixed(1);
+      var simClaim, simNote;
+      if (cash) {
+        simClaim = '<strong>' + saved + ' minutes lost to fare friction.</strong> Paying cash across three separate legs slows every transfer on this ৳' + route.totalFare + ' commute.';
+        simNote = 'Commuters already rate digital pay easy (3.60/5) — the bottleneck isn’t user adoption, it’s that cards stop working the moment you step off the metro.';
+      } else if (pkg === 'bonus') {
+        simClaim = '<strong>৳' + bonusAmt + ' driver incentive on a ৳' + route.totalFare + ' trip.</strong> Covering the 1.85% cash-out cost flips the operator math while saving ' + saved + ' minutes.';
+        simNote = 'A 2% digital bonus offsets cash-out leakage without raising rider fares — turning reluctant drivers into the fastest adoption channel.';
+      } else {
+        simClaim = '<strong>Same ৳' + route.totalFare + ' fare, ' + saved + ' minutes faster.</strong> Auto-splitting owner rent avoids ৳' + feeSaved + ' in standard cash-out fees on this trip.';
+        simNote = 'Cashless transit fails in Dhaka if it ignores drivers: clearing nightly garage rent (“Jama”) automatically removes their biggest reason to demand paper cash.';
+      }
+      var deltaBadge = cash ? '+' + saved + ' min in cash' : '−' + saved + ' min saved';
       container.innerHTML = featureLead('Fare simulation · ৳' + route.totalFare, corridor,
         delay.toFixed(1) + ' <small>min</small>', 'Payment delay') +
         `<ol class="study-route route-legs feature-plot" aria-label="Fare by leg">${stops}</ol>
          <div class="delay-scale">
-           <div><span>Tap + QR · ${route.hybridDelayMin} min</span><span>Cash · ${route.cashDelayMin} min</span></div>
+           <div><span>Tap + QR · ${route.hybridDelayMin} min</span><span class="delay-saved">${deltaBadge}</span><span>Cash · ${route.cashDelayMin} min</span></div>
            <div class="delay-line" aria-hidden="true" style="--delay:${delay / route.cashDelayMin * 100}%;--tap:${route.hybridDelayMin / route.cashDelayMin * 100}%"></div>
-         </div>`;
+         </div>` +
+        editorialMarkup(simClaim, simNote);
       if (WB_STATE.transit.view !== 'sim') return;
       document.getElementById('transitDetailTitle').textContent = 'Estimated difference · ' + saved + ' min';
       document.getElementById('transitDetailBody').textContent = cash
@@ -12831,6 +13060,28 @@
           rows = rows.slice(0, 5);
         }
 
+        var sortedAll = vals.map(function(v, idx) {
+          return { label: labels[idx], val: v, idx: idx };
+        }).sort(function(a, b) { return b.val - a.val; });
+        var top1 = sortedAll[0];
+        var top2 = sortedAll[1];
+        var top1Pct = ((top1.val / total) * 100).toFixed(1);
+        var top2Pct = (((top1.val + top2.val) / total) * 100).toFixed(1);
+        if (isDiv) {
+          var concentrated = (top1.val / total) >= 0.4;
+          var geoClaim = '<strong>' + top1.label + ' alone accounts for ' + top1Pct + '% of ' + disKey.toLowerCase() + ' cases.</strong> ' + top1.val.toLocaleString() + ' of ' + total.toLocaleString() + ' annual cases sit in the top division.';
+          var geoNote = concentrated
+            ? 'Spreading prevention budgets evenly across all 8 divisions dilutes impact — focusing on ' + top1.label + ' and ' + top2.label + ' covers ' + top2Pct + '% of the national caseload.'
+            : 'Unlike Dhaka-heavy dengue, ' + disKey.toLowerCase() + ' spreads across divisions (' + top1.label + ' and ' + top2.label + ' together are ' + top2Pct + '%), requiring district-wide readiness rather than a single-city campaign.';
+          setEditorial('caGeoEditorial', geoClaim, geoNote);
+        } else {
+          var ageClaim = '<strong>' + top1.label + ' carries ' + top1Pct + '% of national ' + disKey.toLowerCase() + ' cases.</strong> Together with ' + top2.label + ', two brackets account for ' + top2Pct + '% of the burden.';
+          var ageNote = top1.label === 'Age 15–44'
+            ? 'Because working-age adults bear the largest share, outreach needs workplace, transit, and university reach — not just pediatric clinics.'
+            : 'High concentration in ' + top1.label.toLowerCase() + ' and ' + top2.label.toLowerCase() + ' points health planners directly toward targeted pediatric and geriatric ward capacity.';
+          setEditorial('caGeoEditorial', ageClaim, ageNote);
+        }
+
         gStage.innerHTML = rows.map(function(item, rankIdx) {
           var sharePct = ((item.val / total) * 100).toFixed(1);
           var barW = Math.max(6, Math.round((item.val / maxV) * 100));
@@ -12971,9 +13222,24 @@
         }
       ];
 
+      var activeRules = rules.filter(function(rule) { return rule.active; });
+      if (activeRules.length === 0) {
+        setEditorial(
+          'caSimEditorial',
+          '<strong>Zero outbreak thresholds crossed at ' + rain + ' mm and ' + temp.toFixed(1) + '°C.</strong> Weather sits in the baseline monitoring band.',
+          'Routine surveillance continues without emergency spend — reserving surge budgets for the specific rainfall and cold-snap cutoffs that precede outbreaks.'
+        );
+      } else {
+        var names = activeRules.map(function(r) { return r.name.split(' (')[0]; }).join(' & ');
+        setEditorial(
+          'caSimEditorial',
+          '<strong>' + activeRules.length + ' of ' + rules.length + ' alert rules triggered: ' + names + '.</strong>',
+          'Weather correlations do not prove causation on their own, but clear rainfall and temperature cutoffs give district teams an operational go/no-go trigger weeks ahead of peak admissions.'
+        );
+      }
       if (WB_STATE.climalert.view === 'page3') {
         document.getElementById('climDetailTitle').textContent = 'Threshold simulation';
-        document.getElementById('climDetailBody').textContent = rules.filter(function(rule) { return rule.active; }).length +
+        document.getElementById('climDetailBody').textContent = activeRules.length +
           ' of ' + rules.length + ' rules triggered at ' + rain + ' mm rainfall and ' + temp + ' °C.';
       }
       var listEl = document.getElementById('climSimAlertsList');
@@ -13165,6 +13431,20 @@
       if (bSlider) bSlider.value = totalBudget;
       document.getElementById('tmGroupSizeVal').textContent = gSize + ' People';
       document.getElementById('tmBudgetVal').textContent = totalBudget.toLocaleString() + ' Tk';
+
+      // v123: Editorial annotations for Planner and Market views
+      var swappedCount = WB_STATE.tourmate.swappedSlots.filter(Boolean).length;
+      var shortDest = preset.title.split(' (')[0];
+      setEditorial(
+        'tmPlannerEditorial',
+        '<strong>One prompt replaces hours of group chat.</strong> ' + shortDest + ' priced at ' + perPerson.toLocaleString() + ' Tk per person across ' + gSize + ' travelers' + (swappedCount ? ' (' + swappedCount + ' day' + (swappedCount > 1 ? 's' : '') + ' customized).' : '.'),
+        'Hidden peak-season markups and scattered coordination kill group trips before booking — locking verified stops and transparent splits upfront builds trust at the moment of decision.'
+      );
+      setEditorial(
+        'tmMarketEditorial',
+        '<strong>BDT 2.25M is just 3% of the reachable market.</strong> We threw out the AI’s inflated forecast and built this funnel from the bottom up.',
+        'Domestic travelers already generate 97.7% of Bangladesh’s tourism spend — hitting the year-one target takes roughly 450 travelers at BDT 5,000 each, with zero credit-risk exposure.'
+      );
 
       // Render View 1: Itinerary Cards
       var cardsEl = document.getElementById('tmItineraryCards');
@@ -13390,6 +13670,48 @@
 
       drawCabins(st.selectedClass);
 
+      // v123: Editorial annotations for Drivers, Groups, and Delays views
+      if (st.driverSort === 'score') {
+        setEditorial(
+          'airDriversEditorial',
+          '<strong>Lowest score isn’t highest priority.</strong> In-flight Wi-Fi rates worst (2.73/5), yet tracks satisfaction far less closely (r = 0.28) than online boarding.',
+          'Ranking by average rating alone misallocates budget — pairing score with correlation separates loud complaints from fixes that actually move overall satisfaction.'
+        );
+      } else {
+        setEditorial(
+          'airDriversEditorial',
+          '<strong>Online boarding leads all 13 services (r = 0.50).</strong> It outranks seat comfort (0.35), food (0.23), and gate location (0.00).',
+          'Improving digital boarding is a software investment, not a fleet retrofit — it is the strongest association in the survey and far cheaper to fix than cabin hardware.'
+        );
+      }
+      var segNotes = {
+        loyalty: [
+          '<strong>Loyal flyers are twice as likely to be satisfied (47.8% vs. 24.0%).</strong> Yet over half of loyal customers still leave unsatisfied.',
+          'Satisfaction and loyalty reinforce each other here — proving that even the core frequent-flyer base still has major retention upside.'
+        ],
+        travel: [
+          '<strong>Only 10.1% of personal travelers are satisfied.</strong> Business-purpose flyers are nearly six times as satisfied (58.4%).',
+          'Leisure flyers make up 30.9% of all respondents — a guided mobile check-in and boarding flow for infrequent flyers directly targets the airline’s weakest segment.'
+        ],
+        age: [
+          '<strong>Satisfaction peaks in mid-career (57.7% for ages 40–59).</strong> Under-25s (27.7%) and seniors 60+ (27.1%) trail by 30 points.',
+          'The age curve mirrors business-travel concentration — younger and older flyers disproportionately fly Economy for personal trips, compounding the cabin and onboarding gaps.'
+        ]
+      };
+      var sNote = segNotes[st.segment] || segNotes.loyalty;
+      setEditorial('airSegEditorial', sNote[0], sNote[1]);
+
+      var haulTrends = {
+        'Business': 'rises from 61% on short flights to 77% on long haul',
+        'Eco': 'slides from 20% on short flights to 16% on long haul',
+        'Eco Plus': 'stays flat near 22–26% across every distance'
+      };
+      setEditorial(
+        'airDelaysEditorial',
+        '<strong>Satisfaction drops 9 points after 45 minutes — then flattens.</strong> It falls from ~45% on time to ~36%, while ' + st.haulClass + ' satisfaction ' + haulTrends[st.haulClass] + '.',
+        'Once a delay crosses 45 minutes, the frustration is already priced in — proactive communication before that threshold, plus better long-haul Economy comfort, prevents the steepest drop.'
+      );
+
       var dEl = document.getElementById('airDriverBars');
       if (dEl) {
         var order = AIRLINE_DRIVERS.map(function(d, i) { return i; });
@@ -13470,6 +13792,8 @@
       if (!c) return;
       WB_STATE.airline.selectedClass = idx;
       setAirDetail('CABIN CLASS // ' + cabinName(c).toUpperCase(), c.note);
+      var ed = airlineCabinEditorial(idx);
+      setEditorial('airCabinEditorial', ed[0], ed[1]);
       document.querySelectorAll('#airClassBars button').forEach(function(btn) {
         btn.setAttribute('aria-pressed', Number(btn.dataset.cabin) === idx);
       });
