@@ -5324,9 +5324,8 @@
       transition: opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
     html.press-intro .ribbon3d-canvas {
-      opacity: 0;
+      opacity: 1;
       transition: none;
-      will-change: opacity;
     }
     body.work-overlay-open .ribbon3d-canvas {
       opacity: 0;
@@ -7853,23 +7852,8 @@
                 <svg class="ribbon-calib" id="ribbonCalibSvg" viewBox="0 0 560 190" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
                   <path class="rc-frame" d="M 10 22 L 10 10 L 22 10 M 538 10 L 550 10 L 550 22 M 10 168 L 10 180 L 22 180 M 538 180 L 550 180 L 550 168"/>
                   <line class="rc-axis" x1="24" y1="95" x2="536" y2="95"/>
-                  <line class="rc-tick" x1="88" y1="88" x2="88" y2="102"/>
-                  <line class="rc-tick" x1="214" y1="88" x2="214" y2="102"/>
-                  <line class="rc-tick" x1="340" y1="88" x2="340" y2="102"/>
-                  <line class="rc-tick" x1="466" y1="88" x2="466" y2="102"/>
-                  <line class="rc-scan" id="calibScanLine" x1="24" y1="24" x2="24" y2="166" opacity="0"/>
-                  <path class="rc-harm" id="calibHarmPath" d="M 24 95 C 76 132, 134 132, 186 95 C 238 58, 296 58, 348 95 C 400 132, 468 124, 536 95"/>
-                  <path class="rc-wave" id="calibWavePath" d="M 24 95 C 52 134, 72 136, 88 124 C 128 94, 174 52, 214 58 C 258 64, 298 134, 340 128 C 386 121, 428 56, 466 64 C 494 70, 516 84, 536 95"/>
-                  <circle class="rc-node" cx="88" cy="124" r="3"/>
-                  <circle class="rc-node" cx="214" cy="58" r="3"/>
-                  <circle class="rc-node" cx="340" cy="128" r="3"/>
-                  <circle class="rc-node" cx="466" cy="64" r="3"/>
                   <text class="rc-meta" x="24" y="22">23.81° N · 90.41° E</text>
                   <text class="rc-meta rc-status" id="calibStatusText" x="536" y="22" text-anchor="end">CALIBRATING 3D · 4 DATASETS</text>
-                  <text class="rc-val" x="88" y="152" text-anchor="middle">01 · 1.57/5</text>
-                  <text class="rc-val" x="214" y="42" text-anchor="middle">02 · 2,890</text>
-                  <text class="rc-val" x="340" y="154" text-anchor="middle">03 · 2.25M</text>
-                  <text class="rc-val" x="466" y="46" text-anchor="middle">04 · r=0.50</text>
                 </svg>
                 <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Jump to study."></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Jump to study."></button>
@@ -10461,19 +10445,19 @@
     setMotion(!document.documentElement.classList.contains('motion-off'), false);
     updatePressBar('hero', 0);
 
-    // v128: Shared 3D intro choreography bridge — Pass 1 calibration wireframe + Pass 2 live 3D ribbon silk unfurl & crest lock-in
+    // v129: Unified 1-to-1 smooth transformation bridge:
+    //       Pass 1 prints the exact 2D ribbon spine line -> Pass 2 smoothly inflates it into 3D wireframe -> fills with studio-lit 3D facets
     window.PRESS_3D = {
       active: document.documentElement.classList.contains('press-intro'),
       topoReady: false,
       topoFailed: false,
       topoRise: 1,
       topoTilting: false,
-      ribbonDraw: document.documentElement.classList.contains('press-intro') ? 0 : 1,
-      ribbonSweep: document.documentElement.classList.contains('press-intro') ? 0 : 1,
+      ribbonMorph: document.documentElement.classList.contains('press-intro') ? 0 : 1,
       bayCache: null
     };
 
-    // v127 (A + B): Ultra-smooth 1.15s pure-GPU press reveal (0 <html> CSS var writes, 0 SVG blur, 0 rotateX tilt, 0 clip-path)
+    // v129: Smooth 1.65s GPU launch — press sweep uncovers the exact 2D curve, which seamlessly transforms into the lit 3D ribbon
     (function runPressIntro() {
       var d = document.documentElement;
       if (!d.classList.contains('press-intro')) return;
@@ -10483,9 +10467,6 @@
       var topoEl = document.getElementById('topoStage');
       var ribEl = document.getElementById('ribbon3dCanvas');
       var calibSvg = document.getElementById('ribbonCalibSvg');
-      var calibWave = document.getElementById('calibWavePath');
-      var calibHarm = document.getElementById('calibHarmPath');
-      var calibScan = document.getElementById('calibScanLine');
       var calibStatus = document.getElementById('calibStatusText');
       var redAccents = Array.prototype.slice.call(document.querySelectorAll('.hero-name-line.accent, .motto-accent'));
       var availDot = document.querySelector('.avail-dot');
@@ -10497,16 +10478,12 @@
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
       var READOUTS = ['PLATE 01 · 1.57 / 5', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
-      var calibWaveLen = calibWave && calibWave.getTotalLength ? calibWave.getTotalLength() : 620;
-      var calibHarmLen = calibHarm && calibHarm.getTotalLength ? calibHarm.getTotalLength() : 580;
       var waveLen = teleWave && teleWave.getTotalLength ? teleWave.getTotalLength() : 1400;
       var peakLen = telePeak && telePeak.getTotalLength ? telePeak.getTotalLength() : 160;
-      if (calibWave) { calibWave.style.strokeDasharray = calibWaveLen.toFixed(1); calibWave.style.strokeDashoffset = calibWaveLen.toFixed(1); }
-      if (calibHarm) { calibHarm.style.strokeDasharray = calibHarmLen.toFixed(1); calibHarm.style.strokeDashoffset = calibHarmLen.toFixed(1); }
       if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
       if (telePeak) { telePeak.style.strokeDasharray = peakLen.toFixed(1); telePeak.style.strokeDashoffset = peakLen.toFixed(1); }
 
-      var D = 1550, t0 = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, bayMeasured = false, done = false, counterRaf = 0, lastReadIdx = -1;
+      var D = 1650, t0 = 0, lastNow = 0, clockStarted = false, holdStart = 0, holdTotal = 0, maxHoldMs = 800, locked3D = false, bayMeasured = false, done = false, counterRaf = 0, lastReadIdx = -1;
       var SKIP = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
 
       function setFinalHeroCounters() {
@@ -10541,8 +10518,7 @@
         done = true;
         SKIP.forEach(function(ev) { window.removeEventListener(ev, onSkip, true); });
         P3.active = false;
-        P3.ribbonDraw = 1;
-        P3.ribbonSweep = 1;
+        P3.ribbonMorph = 1;
         P3.bayCache = null;
         d.classList.add('press-done');
         d.classList.remove('press-intro');
@@ -10590,13 +10566,16 @@
           }
         }
 
-        // Pass 1 (t = 0 -> 0.42): Pure GPU roller + dark veil glide reveals Hero + calibration wireframe
-        var p1 = Math.min(1, t / 0.42);
+        var frameDt = (!isInitPaint && lastNow) ? Math.min(0.032, Math.max(0.004, (now - lastNow) / 1000)) : 0.016;
+        if (!isInitPaint) lastNow = now;
+
+        // Pass 1 (t = 0 -> 0.38): Pure GPU roller + dark veil glides down, revealing the printed 2D data curve inside the bay
+        var p1 = Math.min(1, t / 0.38);
         var e1 = 1 - Math.pow(1 - p1, 2.35);
         var sweepPx = -62 + e1 * (vhCached + 80);
         if (barUnit) {
           barUnit.style.transform = 'translate3d(0,' + sweepPx.toFixed(1) + 'px,0)';
-          barUnit.style.opacity = t < 0.40 ? '1' : Math.max(0, 1 - (t - 0.40) / 0.10).toFixed(3);
+          barUnit.style.opacity = t < 0.36 ? '1' : Math.max(0, 1 - (t - 0.36) / 0.10).toFixed(3);
         }
         if (teleWave) teleWave.style.strokeDashoffset = (waveLen * (1 - Math.min(1, p1 / 0.88))).toFixed(1);
         if (telePeak) telePeak.style.strokeDashoffset = (peakLen * (1 - Math.max(0, Math.min(1, (p1 - 0.14) / 0.66)))).toFixed(1);
@@ -10604,29 +10583,18 @@
           var rIdx = Math.min(READOUTS.length - 1, Math.floor(p1 * READOUTS.length));
           if (rIdx !== lastReadIdx) { lastReadIdx = rIdx; teleReadout.textContent = READOUTS[rIdx]; }
         }
-
-        // Calibration wireframe draws smoothly during Pass 1
-        var calP = Math.max(0, Math.min(1, (t - 0.03) / 0.37));
-        var calEase = calP < 0.5 ? 2 * calP * calP : 1 - Math.pow(-2 * calP + 2, 2) / 2;
-        if (calibWave) calibWave.style.strokeDashoffset = (calibWaveLen * (1 - calEase)).toFixed(1);
-        if (calibHarm) calibHarm.style.strokeDashoffset = (calibHarmLen * (1 - Math.min(1, calEase * 1.1))).toFixed(1);
-        if (calibScan) {
-          if (t < 0.46) {
-            var scanX = holding ? (24 + ((Math.sin(holdTotal * 0.008) * 0.5 + 0.5) * 512)) : (24 + calEase * 512);
-            calibScan.setAttribute('x1', scanX.toFixed(1));
-            calibScan.setAttribute('x2', scanX.toFixed(1));
-            calibScan.setAttribute('opacity', (t < 0.41 ? 0.65 : Math.max(0, 1 - (t - 0.41) / 0.05) * 0.65).toFixed(3));
-          } else {
-            calibScan.setAttribute('opacity', '0');
-          }
-        }
-        if (!locked3D && gpuReady && t >= 0.40) {
+        if (!locked3D && gpuReady && t >= 0.36) {
           locked3D = true;
           if (calibStatus) calibStatus.textContent = '3D LOCKED · 4 DATASETS';
         }
 
-        // Pass 2 (t = 0.42 -> 1.00): Live 60/120fps 3D Ribbon Silk-Unfurl + Staggered Plumb-Line Crest Lock-In!
-        var p2 = Math.max(0, Math.min(1, (t - 0.42) / 0.58));
+        // Pass 2 (t = 0.34 -> 1.00): ONE seamless continuous transformation from 2D curve -> 3D wireframe -> studio-lit 3D ribbon!
+        var mRaw = Math.max(0, Math.min(1, (t - 0.34) / 0.66));
+        // C2-smooth quintic S-curve (zero sudden starts, zero abrupt stops)
+        var mSmooth = mRaw * mRaw * mRaw * (mRaw * (mRaw * 6 - 15) + 10);
+        P3.ribbonMorph = mSmooth;
+
+        var p2 = Math.max(0, Math.min(1, (t - 0.38) / 0.62));
         var e2 = 1 - Math.pow(1 - p2, 2.5);
         var redOp = Math.min(1, p2 / 0.28);
         var redDx = (3 * (1 - e2)).toFixed(2);
@@ -10639,41 +10607,42 @@
         if (availDot) availDot.style.opacity = redOp.toFixed(3);
 
         if (regLine) {
-          if (t >= 0.42 && t <= 0.68) {
-            var rlT = (t - 0.42) / 0.26;
+          if (t >= 0.38 && t <= 0.64) {
+            var rlT = (t - 0.38) / 0.26;
             regLine.style.transform = 'scaleX(' + Math.min(1, rlT * 2.1).toFixed(3) + ')';
-            regLine.style.opacity = (Math.sin(rlT * Math.PI) * 0.78).toFixed(3);
+            regLine.style.opacity = (Math.sin(rlT * Math.PI) * 0.72).toFixed(3);
           } else {
             regLine.style.opacity = '0';
           }
         }
-        var regOp = t < 0.36 ? 0 : (t < 0.45 ? (t - 0.36) / 0.09 : Math.max(0, 1 - Math.max(0, (t - 0.80) / 0.20)));
+        var regOp = t < 0.32 ? 0 : (t < 0.42 ? (t - 0.32) / 0.10 : Math.max(0, 1 - Math.max(0, (t - 0.78) / 0.22)));
         for (var rg = 0; rg < regs.length; rg++) regs[rg].style.opacity = regOp.toFixed(3);
 
-        // Cache #heroRibbonBay rect ONCE at the start of Pass 2 so unfurl has ZERO layout reads per frame
-        if (p2 > 0 && !bayMeasured) {
-          bayMeasured = true;
+        // Cache #heroRibbonBay rect ONCE so the entire transformation has ZERO per-frame layout reads
+        if (!bayMeasured) {
           var bEl = document.getElementById('heroRibbonBay');
           if (bEl) {
             var br = bEl.getBoundingClientRect();
-            if (br.width >= 120) P3.bayCache = { left: br.left, top: br.top, width: br.width, height: br.height };
+            if (br.width >= 120) {
+              P3.bayCache = { left: br.left, top: br.top, width: br.width, height: br.height };
+              bayMeasured = true;
+            }
           }
         }
 
-        // Drive live 3D ribbon unfurl (0 -> 1 across p2 = 0..0.80, crests lock in sequentially through p2 = 1.0)
-        var uLead = Math.min(1, p2 / 0.78);
-        P3.ribbonDraw = p2 <= 0 ? 0 : (1 - Math.pow(1 - uLead, 2.25));
-        P3.ribbonSweep = p2;
-        if (ribEl) ribEl.style.opacity = p2 <= 0 ? '0' : Math.min(1, p2 / 0.08).toFixed(3);
-        if (p2 > 0 && typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
-          renderHeroStack(0.016, false);
+        // Render the unified transforming ribbon on every frame of Pass 2 (and once at morph=0 during Pass 1)
+        if (typeof renderHeroStack === 'function' && typeof HERO_STACK !== 'undefined' && HERO_STACK.ctx) {
+          if (mRaw > 0 || t < 0.08) {
+            renderHeroStack(mRaw > 0 ? frameDt : 0, false);
+          }
         }
 
-        // Calibration wireframe dissolves cleanly as the lit 3D ribbon sweeps across it; 3D terrain breathes in behind
-        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - Math.max(0, (p2 - 0.12) / 0.56)).toFixed(3);
+        // Framing reticles fade out cleanly as the ribbon becomes solid 3D; terrain breathes in smoothly underneath
+        if (calibSvg) calibSvg.style.opacity = Math.max(0, 1 - Math.max(0, (mSmooth - 0.38) / 0.45)).toFixed(3);
         if (topoEl) {
-          var topoT = Math.max(0, Math.min(1, (p2 - 0.08) / 0.72));
-          topoEl.style.opacity = P3.topoReady ? (1 - Math.pow(1 - topoT, 2.2)).toFixed(3) : '0';
+          var topoT = Math.max(0, Math.min(1, (t - 0.40) / 0.56));
+          var topoEase = topoT * topoT * (3 - 2 * topoT);
+          topoEl.style.opacity = P3.topoReady ? topoEase.toFixed(3) : '0';
         }
         run.style.opacity = t < 0.84 ? '1' : Math.max(0, 1 - (t - 0.84) / 0.16).toFixed(3);
 
@@ -14917,13 +14886,12 @@
 
       ctx.clearRect(0, 0, W, H);
 
-      // v128: Zero-layout-thrash fast path during press-intro ribbon unfurl
-      var inUnfurl = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
-      var uDraw = inUnfurl ? window.PRESS_3D.ribbonDraw : 1;
-      var uSweep = inUnfurl ? window.PRESS_3D.ribbonSweep : 1;
+      // v129: Zero-layout-thrash continuous transformation (2D curve -> 3D wireframe -> studio-lit 3D ribbon)
+      var inMorph = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
+      var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
 
       var yClipTop, yClipBot, bay, gx, gy, cHy, cDivX;
-      if (inUnfurl && window.PRESS_3D.bayCache) {
+      if (inMorph && window.PRESS_3D.bayCache) {
         yClipTop = 0;
         yClipBot = H;
         bay = window.PRESS_3D.bayCache;
@@ -15035,20 +15003,20 @@
         }
 
         // --- Stage 0 (Hero): Coiled double-helix 3D data wave inside #heroRibbonBay ---
-        // v128: Per-segment 3D silk-unfurl & elastic torsional bloom sweeping left-to-right from u=0 -> u=1
-        var segBloom = 1, leadPop = 0;
-        if (inUnfurl) {
-          var loc = Math.max(0, Math.min(1, (uDraw - u * 0.82) / 0.24));
-          segBloom = loc >= 1 ? 1 : (1 - Math.pow(1 - loc, 3) * Math.cos(loc * Math.PI * 1.1));
-          leadPop = Math.sin(loc * Math.PI) * 32;
+        // v129: Continuous 1-to-1 morph from exact 2D sine curve (m=0) -> 3D wireframe -> sculpted 3D ribbon (m=1)
+        // Subtle left-to-right breeze phase offset (0.22) keeps the entire curve unbroken while flowing naturally!
+        var mLoc = 1;
+        if (inMorph) {
+          var rawLoc = Math.max(0, Math.min(1, (morphT * 1.24 - u * 0.24)));
+          mLoc = rawLoc * rawLoc * (3 - 2 * rawLoc);
         }
         var hPadL = mobile ? 14 : 22;
         var hPadR = mobile ? 14 : 44;
         var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 110);
-        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * segBloom + heroUnwind * u * 70 + hoverY;
-        var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * segBloom + leadPop;
-        var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * segBloom + (1 - segBloom) * 1.35;
-        var hw0 = (mobile ? 22 : 33) * taper * (0.06 + 0.94 * Math.max(0, Math.min(1.06, segBloom)));
+        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) + heroUnwind * u * 70 + hoverY;
+        var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
+        var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
+        var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
         // --- Stage 1 (Selected Work): Narrow into the title's sightline dot. ---
         var dsY = workDatasetCurve(u, st.projBlend);
@@ -15135,10 +15103,9 @@
         grid[gi] = row;
       }
 
-      // Collect & depth-sort visible 3D ribbon quads (painter's algorithm; slices at uDraw during intro unfurl!)
+      // Collect & depth-sort all 3D ribbon quads (unbroken continuous mesh — no mid-air slicing!)
       var quads = [];
-      var maxQi = inUnfurl ? Math.min(N, Math.ceil((uDraw + 0.015) * N)) : N;
-      for (var qi = 0; qi < maxQi; qi++) {
+      for (var qi = 0; qi < N; qi++) {
         for (var qb = 0; qb < B; qb++) {
           var p00 = grid[qi][qb];
           var p10 = grid[qi + 1][qb];
@@ -15185,12 +15152,11 @@
         var spec = Math.pow(Math.max(0, fnz * 0.72 + diff1 * 0.55), 7);
         var edgeBand = (q.qb === 0 || q.qb === B - 1) ? 1 : 0;
 
-        // Tool resonance pulse in About, hover glow in Hero, or travelling leading-edge highlight during intro unfurl
+        // Tool resonance pulse in About, hover glow in Hero, or soft solidification sheen during morph
         var pulseBoost = 0;
-        if (inUnfurl) {
-          var dLead = (q.u - uDraw) / 0.095;
-          var tailFade = 1 - smoothstep01((uSweep - 0.72) / 0.28);
-          pulseBoost = Math.exp(-dLead * dLead) * tailFade * 0.88;
+        if (inMorph) {
+          var dSheen = (q.u - morphT) / 0.18;
+          pulseBoost = Math.exp(-dSheen * dSheen) * Math.sin(morphT * Math.PI) * 0.45;
         } else if (w[0] > 0.1 && st.hoverIdx >= 0) {
           var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
           pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
@@ -15209,35 +15175,43 @@
         var rC = Math.min(246, Math.round(baseR));
         var gC = Math.min(235, Math.round(baseG));
         var bC = Math.min(220, Math.round(baseB));
-        var fAlpha = (front ? 0.78 : 0.66) * (0.68 + 0.32 * Math.sin(q.u * Math.PI));
+        // v129: Solidify studio-lit facets smoothly inside the expanding 3D wireframe (0 -> 1 over morphT = 0.24..0.84)
+        var solidK = inMorph ? smoothstep01((morphT * 1.22 - q.u * 0.22 - 0.22) / 0.56) : 1;
+        var wireK = inMorph ? smoothstep01((morphT * 1.22 - q.u * 0.22) / 0.35) : 1;
+        var fAlpha = (front ? 0.78 : 0.66) * (0.68 + 0.32 * Math.sin(q.u * Math.PI)) * solidK;
 
-        ctx.beginPath();
-        ctx.moveTo(a.sx, a.sy);
-        ctx.lineTo(b.sx, b.sy);
-        ctx.lineTo(c.sx, c.sy);
-        ctx.lineTo(d.sx, d.sy);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + fAlpha.toFixed(2) + ')';
-        ctx.fill();
+        if (fAlpha > 0.01) {
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.lineTo(c.sx, c.sy);
+          ctx.lineTo(d.sx, d.sy);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(' + rC + ',' + gC + ',' + bC + ',' + fAlpha.toFixed(2) + ')';
+          ctx.fill();
+        }
 
-        // Crisp longitudinal contour rib every quad + transverse latitude rib every 4th step
-        if (q.qi % 4 === 0) {
-          ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.10 + diff1 * 0.18).toFixed(2) + ')';
+        // Transverse latitude ribs appear as the wireframe inflates into 3D
+        if (q.qi % 4 === 0 && wireK > 0.05) {
+          var ribA = (0.10 + diff1 * 0.18 + (1 - solidK) * 0.16) * wireK;
+          ctx.strokeStyle = 'rgba(231, 212, 187, ' + ribA.toFixed(2) + ')';
           ctx.lineWidth = 0.65;
           ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(d.sx, d.sy); ctx.stroke();
         }
         if (edgeBand) {
           var eA = (q.qb === 0) ? a : d;
           var eB = (q.qb === 0) ? b : c;
+          var eBoost = inMorph ? (1 - solidK) * 0.22 : 0;
           ctx.strokeStyle = q.qb === 0
-            ? ('rgba(243, 233, 219, ' + (0.34 + diff1 * 0.48 + pulseBoost * 0.3).toFixed(2) + ')')
-            : ('rgba(' + Math.round(ir) + ',' + Math.round(ig) + ',' + Math.round(ib) + ',' + (0.44 + diff2 * 0.46 + pulseBoost * 0.3).toFixed(2) + ')');
-          ctx.lineWidth = 1.25 + pulseBoost * 0.7;
+            ? ('rgba(243, 233, 219, ' + Math.min(0.95, 0.34 + diff1 * 0.48 + pulseBoost * 0.3 + eBoost).toFixed(2) + ')')
+            : ('rgba(' + Math.round(ir) + ',' + Math.round(ig) + ',' + Math.round(ib) + ',' + Math.min(0.95, 0.44 + diff2 * 0.46 + pulseBoost * 0.3 + eBoost).toFixed(2) + ')');
+          ctx.lineWidth = 1.25 + pulseBoost * 0.5;
           ctx.beginPath(); ctx.moveTo(eA.sx, eA.sy); ctx.lineTo(eB.sx, eB.sy); ctx.stroke();
         } else {
-          // Center data meridian filament
-          ctx.strokeStyle = 'rgba(231, 212, 187, ' + (0.14 + spec * 0.32).toFixed(2) + ')';
-          ctx.lineWidth = 0.65;
+          // Center data meridian filament (forms the crisp 2D curve at morphT = 0!)
+          var merA = inMorph ? (0.68 - solidK * 0.42 + spec * 0.24) : (0.14 + spec * 0.32);
+          ctx.strokeStyle = 'rgba(231, 212, 187, ' + merA.toFixed(2) + ')';
+          ctx.lineWidth = inMorph ? (1.15 - solidK * 0.5) : 0.65;
           ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
         }
       }
@@ -15281,19 +15255,16 @@
       }
 
       // Soft-feathered quiet shield so the 3D ribbon weaves gracefully BEHIND foreground reading text & charts!
-      if (!inUnfurl) applyRibbonQuietShield(ctx, W, H, st.stageT, mobile);
+      if (!inMorph) applyRibbonQuietShield(ctx, W, H, st.stageT, mobile);
 
-      // Hero Stage 0: Crisp interactive floating crest callouts — lock in sequentially 01 -> 04 as the ribbon unfurls!
+      // Hero Stage 0: The 4 jewel nodes sit on the exact 2D curve from m=0, then smoothly extend their plumb lines & labels!
       var heroTagAlpha = w[0] * (1 - smoothstep01(sy / 180));
       if (heroTagAlpha > 0.04) {
         ctx.save();
         var anyHov = st.hoverIdx >= 0;
         for (var tk = 0; tk < 4; tk++) {
           var tm = STACK_PLATES[tk];
-          var cT = inUnfurl ? Math.max(0, Math.min(1, (uSweep - (0.08 + tk * 0.16)) / 0.30)) : 1;
-          if (cT <= 0.01) continue;
-          var cEase = 1 - Math.pow(1 - cT, 3);
-          var lblAlpha = inUnfurl ? smoothstep01((cT - 0.22) / 0.55) : 1;
+          var cT = inMorph ? smoothstep01((morphT - (0.32 + tk * 0.09)) / 0.34) : 1;
           var idxN = Math.round(tm.u * N);
           var ptMid = grid[idxN][Math.floor(B / 2)];
           var focK = st.crestFocus[tk];
@@ -15301,39 +15272,30 @@
           var tagY = above ? (bay.top + 18) : (bay.top + bay.height - 14);
           var tagX = ptMid.sx;
           var lineEndY = above ? tagY + 16 : tagY - 21;
-          var curLineY = ptMid.sy + (lineEndY - ptMid.sy) * cEase;
+          var curLineY = ptMid.sy + (lineEndY - ptMid.sy) * cT;
           var baseAlpha = heroTagAlpha * (anyHov && focK < 0.2 ? 0.36 : 0.96);
 
           ctx.save();
           ctx.globalAlpha = baseAlpha;
 
-          // Expanding calibration ripple ring as each crest locks in during intro unfurl
-          if (inUnfurl && cT < 0.98) {
-            ctx.save();
-            ctx.globalAlpha = baseAlpha * (1 - cT) * 0.85;
-            ctx.strokeStyle = tm.ink;
-            ctx.lineWidth = 1.1;
+          // Fine vertical plumb tether smoothly extending out from the jewel node
+          if (cT > 0.01) {
+            ctx.strokeStyle = focK > 0.2 ? tm.ink : 'rgba(231, 212, 187, 0.28)';
+            ctx.lineWidth = focK > 0.2 ? 1.15 : 0.75;
             ctx.beginPath();
-            ctx.arc(tagX, ptMid.sy, 3 + cEase * 14, 0, Math.PI * 2);
+            ctx.moveTo(tagX, ptMid.sy);
+            ctx.lineTo(tagX, curLineY);
             ctx.stroke();
-            ctx.restore();
           }
 
-          // Fine vertical plumb tether shooting out from ribbon crest -> floating label
-          ctx.strokeStyle = focK > 0.2 ? tm.ink : 'rgba(231, 212, 187, 0.28)';
-          ctx.lineWidth = focK > 0.2 ? 1.15 : 0.75;
-          ctx.beginPath();
-          ctx.moveTo(tagX, ptMid.sy);
-          ctx.lineTo(tagX, curLineY);
-          ctx.stroke();
-
-          // Glowing crest node jewel right on the 3D ribbon
+          // Jewel node sits right on the 2D line at m=0 and stays anchored throughout the 3D transformation
           ctx.fillStyle = tm.ink;
-          ctx.beginPath(); ctx.arc(tagX, ptMid.sy, (2.5 + focK * 1.5) * cEase, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(tagX, ptMid.sy, 2.5 + focK * 1.5, 0, Math.PI * 2); ctx.fill();
 
-          // Crisp minimalist editorial label settling into place
+          // Crisp minimalist editorial label gliding smoothly into place
+          var lblAlpha = inMorph ? smoothstep01((cT - 0.18) / 0.65) : 1;
           if (lblAlpha > 0.02) {
-            var yShift = inUnfurl ? ((1 - cEase) * (above ? 6 : -6)) : 0;
+            var yShift = inMorph ? ((1 - cT) * (above ? 5 : -5)) : 0;
             ctx.globalAlpha = baseAlpha * lblAlpha;
             ctx.textAlign = 'center';
             ctx.font = '700 8.5px "JetBrains Mono", monospace';
