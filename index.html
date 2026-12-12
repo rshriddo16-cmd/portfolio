@@ -8228,6 +8228,113 @@
       --lg-tint-base: rgba(16, 18, 17, 0.34);
     }
 
+    /* ---- v143 (A): glass magnifier on the plate chart ---- */
+    .mc-loupe { pointer-events: none; }
+    .mc-probe.no-tag .mc-loupe { display: none; }
+    .mc-loupe-bg { fill: #1C1D19; fill-opacity: 0.94; }
+    .mc-loupe-rim { fill: none; stroke: url(#mcLoupeRim); stroke-width: 1.1; }
+    .mc-loupe-inner { fill: none; stroke: rgba(0, 0, 0, 0.45); stroke-width: 1.6; }
+    .mc-loupe-tint { fill: var(--plate-ink, #B66A7C); fill-opacity: 0.07; }
+
+    /* ---- v143 (B): sliders with a glass bead knob ---- */
+    input[type="range"] {
+      --lg-ink: var(--plate-ink, #B66A7C);
+      --lg-p: 0.5;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      height: 30px;
+      min-height: 30px;
+      cursor: pointer;
+      accent-color: auto;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--lg-ink) 0 calc(14px + (100% - 28px) * var(--lg-p)),
+                  rgba(231, 212, 187, 0.14) calc(14px + (100% - 28px) * var(--lg-p)));
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55), inset 0 0 0 0.5px rgba(231, 212, 187, 0.16);
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px; border-radius: 999px;
+      background: rgba(231, 212, 187, 0.14);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.55);
+    }
+    input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--lg-ink); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px; height: 18px;
+      margin-top: -6px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #FFFAF2, #E2CFB6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.85), inset 0 -1px 1px rgba(0, 0, 0, 0.12);
+      transition: transform 0.38s var(--lg-spring), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px; height: 18px; border: 0; border-radius: 999px;
+      background: linear-gradient(180deg, #FFFAF2, #E2CFB6);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0.5px rgba(255, 255, 255, 0.85);
+      transition: transform 0.38s var(--lg-spring), background 0.2s ease, box-shadow 0.2s ease;
+    }
+    /* While dragging, the knob turns to clear glass and swells over the track. */
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.4, 1.35);
+      background: linear-gradient(180deg, rgba(255, 250, 242, 0.22), rgba(255, 250, 242, 0.04));
+      box-shadow: inset 0 1px 0.5px rgba(255, 252, 246, 0.75), inset 0 -1px 1px rgba(0, 0, 0, 0.3),
+                  inset 0 0 0 0.6px rgba(255, 250, 242, 0.55), 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"]:active::-moz-range-thumb {
+      transform: scale(1.4, 1.35);
+      background: linear-gradient(180deg, rgba(255, 250, 242, 0.22), rgba(255, 250, 242, 0.04));
+      box-shadow: inset 0 1px 0.5px rgba(255, 252, 246, 0.75), inset 0 0 0 0.6px rgba(255, 250, 242, 0.55), 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    input[type="range"]:focus-visible { outline: none; }
+    input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--lg-ink), 0 2px 6px rgba(0, 0, 0, 0.5); }
+    input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--lg-ink), 0 2px 6px rgba(0, 0, 0, 0.5); }
+    .study-split-control input { margin: 2px 0 6px !important; }
+
+    /* ---- v143 (B): glass segmented controls (Transit payment, plate view switch) ---- */
+    .study-payment-control,
+    #ledgerViewSwitch {
+      --lg-x: 50%;
+      --lg-y: -40%;
+      border: 0 !important;
+      border-radius: 999px !important;
+      padding: 4px !important;
+      background:
+        radial-gradient(180px circle at var(--lg-x) var(--lg-y), rgba(255, 246, 230, 0.13), transparent 70%),
+        linear-gradient(180deg, rgba(231, 212, 187, 0.075), rgba(231, 212, 187, 0.015) 55%, rgba(231, 212, 187, 0.04)),
+        rgba(16, 18, 17, 0.46) !important;
+      box-shadow: var(--lg-rim), var(--lg-drop) !important;
+    }
+    .study-payment-options { position: relative; gap: 2px !important; }
+    .study-payment-control .lg-thumb { top: 0; bottom: 0; }
+    .study-payment-control label span {
+      border-radius: 999px;
+      padding: 4px 16px !important;
+      background: transparent !important;
+      color: var(--ink-muted) !important;
+      transition: color 0.2s ease;
+    }
+    .study-payment-control input:checked + span { color: var(--ink) !important; }
+    .study-payment-control input:focus-visible + span { outline: 2px solid var(--plate-ink); outline-offset: 1px; }
+    #ledgerViewSwitch {
+      position: relative;
+      gap: 2px !important;
+      -webkit-backdrop-filter: blur(14px) saturate(1.5);
+      backdrop-filter: blur(14px) saturate(1.5);
+    }
+    #ledgerViewSwitch .sa-view-sep { display: none; }
+    #ledgerViewSwitch .sa-view-btn {
+      border: 0 !important;
+      border-radius: 999px;
+      padding: 7px 14px !important;
+      color: var(--ink-muted);
+    }
+    #ledgerViewSwitch .sa-view-btn.is-active { color: var(--ink); }
+    #ledgerViewSwitch .sa-view-btn:focus-visible { outline: 2px solid var(--plate-ink, #B66A7C); outline-offset: 1px; }
+
     /* Motion off: the glass stays, nothing slides. */
     html.motion-off .lg-thumb,
     html.motion-off .lg-knob { transition: none !important; }
@@ -11939,8 +12046,8 @@
     // ribbon behind each control bend at its rim like light through glass.
     // =================================================================
     var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
-    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill';
-    var LG_GLOW_SEL = '.btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill, #ledgerViewSwitch';
+    var LG_GLOW_SEL = '.study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
           var a = null;
@@ -11949,7 +12056,9 @@
         }, tint: function() { return '#B66A7C'; } },
       { sel: '#saStickyStage .ink-tabs', item: '.ink-tab', active: function(g) { return g.querySelector('.ink-tab.is-active'); } },
       { sel: '#workSheet .work-sheet-switcher', item: '.work-sheet-dot', active: function(g) { return g.querySelector('.work-sheet-dot.is-active'); } },
-      { sel: '#stickyWorkbench .dash-view-tabs', item: '.dash-subtab', active: function(g) { return g.querySelector('.dash-subtab.active'); } }
+      { sel: '#stickyWorkbench .dash-view-tabs', item: '.dash-subtab', active: function(g) { return g.querySelector('.dash-subtab.active'); } },
+      { sel: '#ledgerViewSwitch', item: '.sa-view-btn', active: function(g) { return g.querySelector('.sa-view-btn.is-active'); } },
+      { sel: '.study-payment-options', item: 'label', active: function(g) { var i = g.querySelector('input:checked'); return i ? i.closest('label') : null; } }
     ];
 
     function lgIsChromium() {
@@ -12088,7 +12197,8 @@
           g.insertBefore(th, g.firstChild);
           var G = { el: g, def: def, thumb: th, last: null, prevLeft: null };
           LG.groups.push(G);
-          new MutationObserver(lgSchedule).observe(g, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current'] });
+          new MutationObserver(lgSchedule).observe(g, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current', 'aria-selected'] });
+          g.addEventListener('change', lgSchedule);
         });
       });
 
@@ -12140,8 +12250,95 @@
         if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--lg-x'); t.style.removeProperty('--lg-y'); }
       }, { passive: true });
 
+      lgInitRanges();
+      lgInitLoupe();
       lgSchedule();
       setTimeout(lgSchedule, 400);
+    }
+    // v143 (A): glass magnifier on the plate chart. A live vector copy of the chart
+    // (<use> of its own groups) scaled 2.2× around the pointer, clipped to a glass disc.
+    var LOUPE = { on: false, g: null, clip: null, zoom: null, R: 24, Z: 2.2 };
+    function lgInitLoupe(tries) {
+      tries = tries || 0;
+      if (typeof PROBE === 'undefined' || !PROBE.built || !MORPH.built) {
+        if (tries < 40) setTimeout(function() { lgInitLoupe(tries + 1); }, 250);
+        return;
+      }
+      if (LOUPE.on) return;
+      var svg = PROBE.svg, NS = 'http://www.w3.org/2000/svg';
+      function mk(tag, attrs, parent) {
+        var e = document.createElementNS(NS, tag);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      var defs = svg.querySelector('defs');
+      defs.insertAdjacentHTML('beforeend',
+        '<clipPath id="mcLoupeClip"><circle id="mcLoupeClipC" r="' + LOUPE.R + '"/></clipPath>' +
+        '<linearGradient id="mcLoupeRim" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#FFF8EC" stop-opacity="0.75"/><stop offset="0.45" stop-color="#FFF8EC" stop-opacity="0.12"/>' +
+          '<stop offset="1" stop-color="#FFF8EC" stop-opacity="0.38"/></linearGradient>' +
+        '<radialGradient id="mcLoupeShade"><stop offset="0.78" stop-color="#000" stop-opacity="0.55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="mcLoupeSpec" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFAF2" stop-opacity="0.32"/><stop offset="1" stop-color="#FFFAF2" stop-opacity="0"/></radialGradient>');
+      // ids so the loupe can reuse the chart's own groups
+      var parts = [];
+      if (MORPH.tracks[0]) { MORPH.tracks[0].parentNode.id = 'mcTracksG'; parts.push('mcTracksG'); }
+      if (MORPH.bars[0]) { MORPH.bars[0].parentNode.id = 'mcBarsG'; parts.push('mcBarsG'); }
+      if (MORPH.line) { MORPH.line.id = 'mcLineP'; parts.push('mcLineP'); }
+      MORPH.layers.forEach(function(l, i) { l.id = 'mcLayer' + i; parts.push(l.id); });
+      MORPH.altLayers.forEach(function(l, i) { l.id = 'mcAltLayer' + i; parts.push(l.id); });
+
+      var g = mk('g', { 'class': 'mc-loupe', 'aria-hidden': 'true' });
+      LOUPE.shade = mk('circle', { r: LOUPE.R + 4, fill: 'url(#mcLoupeShade)' }, g);
+      LOUPE.bg = mk('circle', { 'class': 'mc-loupe-bg', r: LOUPE.R }, g);
+      var clipped = mk('g', { 'clip-path': 'url(#mcLoupeClip)' }, g);
+      LOUPE.zoom = mk('g', {}, clipped);
+      parts.forEach(function(id) { mk('use', { href: '#' + id }, LOUPE.zoom); });
+      LOUPE.tint = mk('circle', { 'class': 'mc-loupe-tint', r: LOUPE.R }, g);
+      LOUPE.inner = mk('circle', { 'class': 'mc-loupe-inner', r: LOUPE.R - 1.2 }, g);
+      LOUPE.rim = mk('circle', { 'class': 'mc-loupe-rim', r: LOUPE.R }, g);
+      LOUPE.spec = mk('ellipse', { rx: LOUPE.R * 0.55, ry: LOUPE.R * 0.26, fill: 'url(#mcLoupeSpec)' }, g);
+      PROBE.g.insertBefore(g, PROBE.tagBg);
+      LOUPE.g = g;
+      LOUPE.clip = document.getElementById('mcLoupeClipC');
+      LOUPE.on = true;
+
+      svg.addEventListener('pointermove', function(e) {
+        if (e.pointerType === 'touch') return;
+        var p = chartPoint(svg, e), R = LOUPE.R, Z = LOUPE.Z;
+        var cx = Math.max(R + 1, Math.min(300 - R - 1, p.x));
+        var cy = Math.max(R + 1, Math.min(180 - R - 1, p.y));
+        [LOUPE.shade, LOUPE.bg, LOUPE.tint, LOUPE.inner, LOUPE.rim, LOUPE.clip].forEach(function(c) {
+          c.setAttribute('cx', cx.toFixed(1)); c.setAttribute('cy', cy.toFixed(1));
+        });
+        LOUPE.shade.setAttribute('cy', (cy + 2.5).toFixed(1));
+        LOUPE.spec.setAttribute('cx', (cx - R * 0.12).toFixed(1));
+        LOUPE.spec.setAttribute('cy', (cy - R * 0.62).toFixed(1));
+        LOUPE.zoom.setAttribute('transform', 'translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + Z + ') translate(' + (-cx).toFixed(1) + ' ' + (-cy).toFixed(1) + ')');
+      });
+    }
+
+    // v143 (B): slider fill follows the knob, including values set from code.
+    function lgRangeFill(el) {
+      var min = parseFloat(el.min) || 0, max = parseFloat(el.max);
+      if (isNaN(max)) max = 100;
+      var v = parseFloat(el.value);
+      var p = max > min ? (v - min) / (max - min) : 0;
+      el.style.setProperty('--lg-p', Math.max(0, Math.min(1, p)).toFixed(4));
+    }
+    function lgInitRanges() {
+      document.querySelectorAll('input[type="range"]').forEach(lgRangeFill);
+      document.addEventListener('input', function(e) { if (e.target && e.target.type === 'range') lgRangeFill(e.target); }, true);
+      try {
+        ['value', 'valueAsNumber'].forEach(function(prop) {
+          var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, prop);
+          if (!d || !d.set) return;
+          Object.defineProperty(HTMLInputElement.prototype, prop, {
+            configurable: true, enumerable: d.enumerable, get: d.get,
+            set: function(v) { d.set.call(this, v); if (this.type === 'range') lgRangeFill(this); }
+          });
+        });
+      } catch (e) {}
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLiquidGlass);
     else initLiquidGlass();
