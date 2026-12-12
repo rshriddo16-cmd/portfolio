@@ -8570,6 +8570,18 @@
       pointer-events: none;
     }
     html.press-intro .me-stage { opacity: 0; }
+    .me-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .me-stage.is-direct .me-canvas { display: none; }
+    .me-stage.is-direct .me-video {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 1;
+      filter: url(#meKey);
+      -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent);
+      mask-image: linear-gradient(to bottom, #000 90%, transparent);
+    }
+    .me-stage.is-direct.is-still .me-video { opacity: 0; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9828,6 +9840,13 @@
           <div class="me-stage" id="meStage">
             <canvas class="me-canvas" id="meCanvas" role="img" aria-label="Animated 3D character of Reshad walking to a desk, sitting down and typing on a laptop"></canvas>
             <img class="me-still" id="meStill" src="assets/reshad-at-work-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <svg class="me-defs" width="0" height="0" aria-hidden="true" focusable="false">
+              <filter id="meKey" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+                <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  16 -6.4 -9.6 0 2.72" result="k"/>
+                <feMorphology in="k" operator="erode" radius="1" result="kc"/>
+                <feComposite in="k" in2="kc" operator="in"/>
+              </filter>
+            </svg>
             <video class="me-video" id="meVideo" src="assets/reshad-at-work.mp4" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
           </div>
         </div>
@@ -12648,7 +12667,7 @@
     // on the last frame; rewinds once it has left the screen so it plays again next time.
     // Motion Off, reduced motion, no WebGL or blocked autoplay show a pre-keyed still of the last frame.
     // =================================================================
-    var ME = { gl: null, raf: 0, played: false, still: false, drawn: false };
+    var ME = { gl: null, raf: 0, played: false, still: false, drawn: false, direct: false };
     var ME_VS = 'attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
     var ME_FS = [
       'precision mediump float;',
@@ -12699,9 +12718,8 @@
       gl.bindTexture(gl.TEXTURE_2D, ME.tex);
       try {
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
-      } catch (e) { // e.g. a backup opened from disk (file:// counts as cross-origin): show the still
-        ME.gl = null;
-        meUseStill(true);
+      } catch (e) { // e.g. a backup opened from disk (file:// counts as cross-origin): let the video show itself
+        meUseDirect();
         return;
       }
       gl.uniform2f(ME.uPx, 1 / v.videoWidth, 1 / v.videoHeight);
@@ -12712,7 +12730,7 @@
     }
     function meLoop() {
       var v = ME.v;
-      if (!v || v.paused || v.ended) { ME.raf = 0; meDraw(); return; }
+      if (!v || v.paused || v.ended || ME.direct) { ME.raf = 0; meDraw(); return; }
       meDraw();
       if (v.requestVideoFrameCallback) ME.raf = v.requestVideoFrameCallback(meLoop);
       else ME.raf = requestAnimationFrame(meLoop);
@@ -12726,31 +12744,21 @@
       if (p && p.catch) p.catch(function() { meUseStill(true); }); // autoplay blocked (e.g. Low Power Mode)
       if (!ME.raf) meLoop();
     }
-    (function initMe() {
-      var stage = document.getElementById('meStage');
-      if (!stage) return;
-      ME.stage = stage;
-      ME.cv = document.getElementById('meCanvas');
-      ME.v = document.getElementById('meVideo');
-      var still = document.getElementById('meStill');
-      // backups opened from the parent folder look one level down for the assets
-      [ME.v, still].forEach(function(el) {
-        if (!el) return;
-        el.addEventListener('error', function retry() {
-          el.removeEventListener('error', retry);
-          var src = el.getAttribute('src');
-          if (src && src.indexOf('assets/') === 0 && location.protocol === 'file:') { el.src = 'github-publish/' + src; if (el.load) el.load(); }
-        });
-      });
-      var gl = null;
-      try { gl = ME.cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
-      if (!gl) { meUseStill(true); return; }
+    // The shader can't read the video when the page is opened from disk (file:// counts as another
+    // origin) or without WebGL: then the <video> itself is shown, keyed by the SVG filter #meKey
+    // (linear chroma key in feColorMatrix + a 1px choke), which the browser applies without reading pixels.
+    function meUseDirect() {
+      ME.gl = null;
+      ME.direct = true;
+      if (ME.stage) ME.stage.classList.add('is-direct', 'is-ready');
+    }
+    function meSetupGL(gl) {
       function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
       var prog = gl.createProgram();
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, ME_VS));
       gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, ME_FS));
       gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { meUseStill(true); return; }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
       gl.useProgram(prog);
       var buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -12765,8 +12773,38 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       ME.uPx = gl.getUniformLocation(prog, 'px');
-      ME.gl = gl;
-      ME.cv.addEventListener('webglcontextlost', function(e) { e.preventDefault(); ME.gl = null; meUseStill(true); });
+      return true;
+    }
+    (function initMe() {
+      var stage = document.getElementById('meStage');
+      if (!stage) return;
+      ME.stage = stage;
+      ME.cv = document.getElementById('meCanvas');
+      ME.v = document.getElementById('meVideo');
+      var still = document.getElementById('meStill');
+      // backups (Reshad_Hriddo_Portfolio_vNN.html) opened from the parent folder find the assets one level down
+      if (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0) {
+        [ME.v, still].forEach(function(el) {
+          var src = el && el.getAttribute('src');
+          if (src && src.indexOf('assets/') === 0) el.setAttribute('src', 'github-publish/' + src);
+        });
+      }
+      [ME.v, still].forEach(function(el) {
+        if (!el) return;
+        el.addEventListener('error', function retry() {
+          el.removeEventListener('error', retry);
+          var src = el.getAttribute('src');
+          if (src && src.indexOf('assets/') === 0 && location.protocol === 'file:') { el.src = 'github-publish/' + src; if (el.load) el.load(); }
+        });
+      });
+      var gl = null;
+      try { gl = ME.cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
+      if (gl && meSetupGL(gl)) {
+        ME.gl = gl;
+        ME.cv.addEventListener('webglcontextlost', function(e) { e.preventDefault(); meUseDirect(); });
+      } else {
+        meUseDirect();
+      }
 
       var v = ME.v;
       ['loadeddata', 'seeked', 'ended', 'pause'].forEach(function(ev) { v.addEventListener(ev, meDraw); });
@@ -12774,7 +12812,7 @@
       if ('ResizeObserver' in window) new ResizeObserver(meSize).observe(ME.cv);
       else window.addEventListener('resize', meSize);
 
-      function motionNow() { meUseStill(prefersReducedMotion() || ME.gl === null); }
+      function motionNow() { meUseStill(prefersReducedMotion()); }
       motionNow();
       new MutationObserver(function() {
         var was = ME.still;
