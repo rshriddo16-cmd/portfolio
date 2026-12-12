@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta name="theme-color" content="#101211" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23101211'/%3E%3Crect x='14' y='14' width='16' height='16' fill='%23B66A7C'/%3E%3Ctext x='34' y='52' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='30' fill='%23E7D4BB'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23101211'/%3E%3Cg transform='translate(7 14)' fill-rule='evenodd'%3E%3Cpath fill='%23E7D4BB' d='M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z'/%3E%3Cpath fill='%23B66A7C' transform='translate(60 0)' d='M0 0H18V40H36V0H54V100H36V58H18V100H0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
@@ -6284,6 +6284,45 @@
       background: var(--plate-ink);
       color: var(--bg-ivory);
     }
+
+    /* ====================================================================
+       v137 PRESSED WORDMARK + RH MONOGRAM (A + C)
+       ==================================================================== */
+    .header-brand { gap: 12px; }
+    .header-brand .brand-mono { display: block; height: 22px; width: auto; flex: none; }
+    .brand-mono .m-r, .pb-mono .m-r, .rh-flight-layer .m-r { fill: var(--ink); }
+    .brand-mono .m-h, .pb-mono .m-h, .rh-flight-layer .m-h { fill: var(--coral); }
+    .header-brand .brand-name {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+    html.rh-flight .header-brand .brand-mono { visibility: hidden; }
+    .rh-flight-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 1001;
+    }
+    .rh-flight-layer path { visibility: hidden; }
+    .rh-flight-layer path.is-on { visibility: visible; }
+    html.press-intro .rh-flight-layer { display: none; }
+    .pb-name { gap: 9px; }
+    .pb-mono { display: block; height: 12px; width: auto; flex: none; }
+    @media (max-width: 760px) {
+      .header-brand .brand-mono { height: 20px; }
+    }
+    @media (forced-colors: active), print {
+      .rh-flight-layer { display: none; }
+      html.rh-flight .header-brand .brand-mono { visibility: visible; }
+    }
+
     /* =================================================================
        ARCHIVAL EXHIBITION OVERLAY WINDOW (v46 -> Native <dialog> v107)
        ================================================================= */
@@ -7725,8 +7764,8 @@
   <header class="site-header">
     <div class="header-grid">
       <a href="#hero" class="header-cell header-brand" aria-label="Reshad Hriddo Home">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>RESHAD HRIDDO</span>
+        <svg class="brand-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><path class="m-h" transform="translate(60 0)" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></svg>
+        <span class="brand-name">Reshad Hriddo</span>
       </a>
       <div class="header-cell header-coords">
         <span>Dhaka, Bangladesh</span>
@@ -7790,8 +7829,14 @@
   </div>
 
   <!-- v71: status bar along the foot of the page -->
+  <!-- v137: the R and H that leave the hero wordmark and become the header monogram -->
+  <svg class="rh-flight-layer" id="rhFlight" aria-hidden="true" focusable="false">
+    <path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/>
+    <path class="m-h" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/>
+  </svg>
+
   <div class="press-bar" id="pressBar">
-    <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><span class="pb-sq" aria-hidden="true"></span>Reshad Hriddo</button>
+    <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><svg class="pb-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><path class="m-h" transform="translate(60 0)" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></svg></button>
     <div class="pb-cell pb-page">
       <span class="pb-pg" id="pbPage">Page 01</span>
       <span class="pb-sec" id="pbSec">Intro</span>
@@ -10428,6 +10473,7 @@
         renderMorph(MORPH.cur);
       }
       if (typeof kickPrintSculptures === 'function') kickPrintSculptures();
+      if (typeof RH_FLIGHT !== 'undefined' && RH_FLIGHT) rhFlightKick();
     }
     function toggleMotion() {
       setMotion(document.documentElement.classList.contains('motion-off'), true);
@@ -14695,32 +14741,105 @@
     var WORDMARK_WIDTH = 337;
     var WORDMARK_HEIGHT = 100;
     var WORDMARK_PATHS;
+    var WORDMARK_GLYPHS = {
+      R: 'M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z',
+      E: 'M0 0H46V17H18V40H42V57H18V83H46V100H0Z',
+      S: 'M0 24C0 8 10 0 25 0H28C44 0 51 9 51 24V32H34V25C34 19 31 16 26 16C21 16 18 19 18 24V29C18 34 21 37 26 40L37 46C47 52 52 59 52 71V76C52 92 42 100 27 100H25C9 100 0 91 0 75V68H18V75C18 81 21 84 27 84C32 84 35 81 35 76V72C35 67 33 64 27 61L14 53C5 48 0 40 0 30Z',
+      H: 'M0 0H18V40H36V0H54V100H36V58H18V100H0Z',
+      A: 'M1 100L17 0H40L55 100H38L35 78H21L18 100Z M23 62H33L28 21Z',
+      D: 'M0 0H24C43 0 53 12 53 31V69C53 88 43 100 24 100H0Z M18 17V83H23C31 83 35 79 35 69V31C35 21 31 17 23 17Z',
+      I: 'M0 0H18V100H0Z',
+      // The right edge of the first D follows the inset on the second D.
+      d: 'M0 0H23C42 0 52 10 52 30V38L58 44V57L52 63V70C52 90 42 100 23 100H0Z M18 17V83H22C30 83 34 79 34 70V30C34 21 30 17 22 17Z',
+      j: 'M0 0H27C46 0 56 12 56 31V69C56 88 46 100 27 100H0V65L6 59V42L0 36Z M22 17V83H26C34 83 38 79 38 69V31C38 21 34 17 26 17Z',
+      O: 'M0 29C0 10 11 0 29 0H34C52 0 63 10 63 29V34L56 40L63 43V71C63 90 52 100 34 100H29C11 100 0 90 0 71Z M18 30V70C18 79 23 83 31.5 83C40 83 45 79 45 70V30C45 21 40 17 31.5 17C23 17 18 21 18 30Z'
+    };
+    var WORDMARK_LAYOUT = [
+      [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]],
+      [['H', 0], ['R', 60], ['I', 120], ['d', 145], ['j', 202], ['O', 264]]
+    ];
+    // v137: each line also keeps its outline without the first letter, for the R and H that fly to the header.
+    var WORDMARK_PARTS = [];
+    var WM = {
+      canvases: [], colors: [], dpr: 1, raf: 0, last: 0,
+      ink: ['#B66A7C', '#E7D4BB'],
+      inkClear: ['rgba(182,106,124,0)', 'rgba(231,212,187,0)'],
+      lines: [0, 1].map(function() { return { pts: [], depth: 0, hover: false, down: false, hideFirst: false }; })
+    };
+    var WM_HOLD = 650, WM_FADE = 800, WM_INK_R = 25, WM_MAXPTS = 32;
 
     function makeWordmarkPaths() {
-      var glyphs = {
-        R: 'M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z',
-        E: 'M0 0H46V17H18V40H42V57H18V83H46V100H0Z',
-        S: 'M0 24C0 8 10 0 25 0H28C44 0 51 9 51 24V32H34V25C34 19 31 16 26 16C21 16 18 19 18 24V29C18 34 21 37 26 40L37 46C47 52 52 59 52 71V76C52 92 42 100 27 100H25C9 100 0 91 0 75V68H18V75C18 81 21 84 27 84C32 84 35 81 35 76V72C35 67 33 64 27 61L14 53C5 48 0 40 0 30Z',
-        H: 'M0 0H18V40H36V0H54V100H36V58H18V100H0Z',
-        A: 'M1 100L17 0H40L55 100H38L35 78H21L18 100Z M23 62H33L28 21Z',
-        D: 'M0 0H24C43 0 53 12 53 31V69C53 88 43 100 24 100H0Z M18 17V83H23C31 83 35 79 35 69V31C35 21 31 17 23 17Z',
-        I: 'M0 0H18V100H0Z',
-        // The right edge of the first D follows the inset on the second D.
-        d: 'M0 0H23C42 0 52 10 52 30V38L58 44V57L52 63V70C52 90 42 100 23 100H0Z M18 17V83H22C30 83 34 79 34 70V30C34 21 30 17 22 17Z',
-        j: 'M0 0H27C46 0 56 12 56 31V69C56 88 46 100 27 100H0V65L6 59V42L0 36Z M22 17V83H26C34 83 38 79 38 69V31C38 21 34 17 26 17Z',
-        O: 'M0 29C0 10 11 0 29 0H34C52 0 63 10 63 29V34L56 40L63 43V71C63 90 52 100 34 100H29C11 100 0 90 0 71Z M18 30V70C18 79 23 83 31.5 83C40 83 45 79 45 70V30C45 21 40 17 31.5 17C23 17 18 21 18 30Z'
-      };
-      return [
-        [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]],
-        [['H', 0], ['R', 60], ['I', 120], ['d', 145], ['j', 202], ['O', 264]]
-      ].map(function(line, index) {
-        var outline = new Path2D();
+      WORDMARK_PARTS = [];
+      return WORDMARK_LAYOUT.map(function(line, index) {
+        var outline = new Path2D(), rest = new Path2D();
         var scale = index === 0 ? WORDMARK_WIDTH / 342 : 1;
-        line.forEach(function(glyph) {
-          outline.addPath(new Path2D(glyphs[glyph[0]]), new DOMMatrix([scale, 0, 0, 1, glyph[1] * scale, 0]));
+        line.forEach(function(glyph, gi) {
+          var shape = new Path2D(WORDMARK_GLYPHS[glyph[0]]);
+          var at = new DOMMatrix([scale, 0, 0, 1, glyph[1] * scale, 0]);
+          outline.addPath(shape, at);
+          if (gi > 0) rest.addPath(shape, at);
         });
+        WORDMARK_PARTS.push({ rest: rest, xScale: scale });
         return outline;
       });
+    }
+
+    function wordmarkLinePath(i) {
+      var st = WM.lines[i];
+      return st && st.hideFirst && WORDMARK_PARTS[i] ? WORDMARK_PARTS[i].rest : WORDMARK_PATHS[i];
+    }
+
+    // v137 (A): paint one line: ink, roller blots clipped to the letters, and a pressed-in inner shadow.
+    function paintWordmarkLine(i, now) {
+      var canvas = WM.canvases[i];
+      if (!canvas || !canvas.width || !WORDMARK_PATHS) return;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      var st = WM.lines[i], path = wordmarkLinePath(i), dpr = WM.dpr;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
+      ctx.fillStyle = WM.colors[i] || '#E7D4BB';
+      ctx.fill(path, 'evenodd');
+      if (!st.pts.length && st.depth < 0.004) return;
+
+      ctx.save();
+      ctx.clip(path, 'evenodd');
+      now = now || performance.now();
+      for (var k = 0; k < st.pts.length; k++) {
+        var pt = st.pts[k], age = now - pt.t;
+        var a = age < WM_HOLD ? 1 : Math.max(0, 1 - (age - WM_HOLD) / WM_FADE);
+        if (a <= 0) continue;
+        var r = WM_INK_R * (0.5 + 0.5 * Math.min(1, age / 140));
+        var g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+        ctx.globalAlpha = a;
+        g.addColorStop(0, WM.ink[i]);
+        g.addColorStop(0.7, WM.ink[i]);
+        g.addColorStop(1, WM.inkClear[i]);
+        ctx.fillStyle = g;
+        ctx.fillRect(pt.x - r, pt.y - r, r * 2, r * 2);
+      }
+      ctx.globalAlpha = 1;
+      if (st.depth > 0.004) {
+        var depth = st.depth, cover = new Path2D();
+        cover.rect(-80, -80, WORDMARK_WIDTH + 160, WORDMARK_HEIGHT + 160);
+        cover.addPath(path);
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.05 * Math.min(1.8, depth)).toFixed(3) + ')';
+        ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        // The paper around the letters casts its edge onto the sunken ink.
+        ctx.shadowColor = 'rgba(6, 6, 5, ' + Math.min(0.78, 0.46 * depth).toFixed(3) + ')';
+        ctx.shadowBlur = (1.6 + 1.6 * depth) * dpr;
+        ctx.shadowOffsetX = 0.5 * depth * dpr;
+        ctx.shadowOffsetY = 1.6 * depth * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.shadowColor = 'rgba(255, 244, 226, ' + Math.min(0.2, 0.11 * depth).toFixed(3) + ')';
+        ctx.shadowBlur = 0.8 * dpr;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = -0.9 * depth * dpr;
+        ctx.fill(cover, 'evenodd');
+      }
+      ctx.restore();
     }
 
     function measureWordmark(title, sy) {
@@ -14729,29 +14848,167 @@
 
       var lines = title.querySelectorAll('canvas');
       var boxes = [];
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      WM.dpr = dpr;
       for (var i = 0; i < lines.length; i++) {
         var canvas = lines[i];
-        var ctx = canvas.getContext('2d');
-        if (!ctx) return null;
+        if (!canvas.getContext('2d')) return null;
         var bounds = canvas.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return null;
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
         canvas.width = Math.ceil(bounds.width * dpr);
         canvas.height = Math.ceil(bounds.height * dpr);
-        ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
-        ctx.fillStyle = getComputedStyle(canvas).color;
-        ctx.fill(WORDMARK_PATHS[i], 'evenodd');
+        WM.canvases[i] = canvas;
+        WM.colors[i] = getComputedStyle(canvas).color;
+        paintWordmarkLine(i);
         boxes.push({ x: bounds.left, y: bounds.top + sy, w: bounds.width, h: bounds.height });
       }
       title.classList.add('wordmark-ready');
       return boxes;
     }
 
+    function wmKick() {
+      if (!WM.raf) { WM.last = 0; WM.raf = requestAnimationFrame(wmTick); }
+    }
+    function wmTick() {
+      WM.raf = 0;
+      var now = performance.now(), busy = false;
+      var m = WM.last ? Math.min(6, (now - WM.last) / 16.67) : 1;
+      WM.last = now;
+      var still = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+      for (var i = 0; i < WM.lines.length; i++) {
+        var st = WM.lines[i];
+        var target = st.hover ? (st.down ? 1.8 : 1) : 0;
+        if (still) st.depth = target;
+        else st.depth += (target - st.depth) * (1 - Math.pow(1 - 0.24, m));
+        if (Math.abs(target - st.depth) < 0.004) st.depth = target; else busy = true;
+        st.pts = st.pts.filter(function(pt) { return now - pt.t < WM_HOLD + WM_FADE; });
+        if (st.pts.length) busy = true;
+        paintWordmarkLine(i, now);
+      }
+      if (busy) WM.raf = requestAnimationFrame(wmTick); else WM.last = 0;
+    }
+
+    // v137 (A): hovering a line presses it into the paper; the pointer rolls the other plate's ink over it.
+    (function initWordmarkPress() {
+      var title = document.getElementById('hero-title');
+      if (!title || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+      var lines = title.querySelectorAll('.hero-name-line');
+      Array.prototype.forEach.call(lines, function(line, i) {
+        var st = WM.lines[i];
+        if (!st) return;
+        function blocked(e) {
+          return e.pointerType === 'touch' || document.documentElement.classList.contains('press-intro');
+        }
+        line.addEventListener('pointermove', function(e) {
+          if (blocked(e)) return;
+          st.hover = true;
+          if (!(typeof prefersReducedMotion === 'function' && prefersReducedMotion())) {
+            var canvas = WM.canvases[i];
+            var r = canvas ? canvas.getBoundingClientRect() : null;
+            if (r && r.width && r.height) {
+              var x = (e.clientX - r.left) / r.width * WORDMARK_WIDTH;
+              var y = (e.clientY - r.top) / r.height * WORDMARK_HEIGHT;
+              var now = performance.now(), last = st.pts[st.pts.length - 1];
+              if (!last || Math.hypot(x - last.x, y - last.y) > WM_INK_R * 0.3) {
+                st.pts.push({ x: x, y: y, t: now });
+                if (st.pts.length > WM_MAXPTS) st.pts.shift();
+              } else {
+                last.t = now;
+              }
+            }
+          }
+          wmKick();
+        });
+        line.addEventListener('pointerleave', function() { st.hover = false; st.down = false; wmKick(); });
+        line.addEventListener('pointerdown', function(e) { if (blocked(e)) return; st.down = true; wmKick(); });
+        line.addEventListener('pointerup', function() { st.down = false; wmKick(); });
+        line.addEventListener('pointercancel', function() { st.down = false; wmKick(); });
+      });
+    })();
+
+    // v137 (C): the R of RESHAD and the H of HRIDDO leave the wordmark and dock as the header monogram.
+    var RH_FLIGHT = { svg: null, paths: [], header: null, slot: null, raf: 0, docked: false, heroGone: false, live: false };
+
+    function rhFlightMeasure() {
+      var F = RH_FLIGHT;
+      F.svg = F.svg || document.getElementById('rhFlight');
+      F.header = F.header || document.querySelector('.site-header');
+      var mark = document.querySelector('.header-brand .brand-mono');
+      if (!F.svg || !F.header || !mark) { F.slot = null; return; }
+      if (!F.paths.length) F.paths = [F.svg.querySelector('.m-r'), F.svg.querySelector('.m-h')];
+      var r = mark.getBoundingClientRect(), hr = F.header.getBoundingClientRect();
+      F.slot = r.height ? { x: r.left, y: r.top - hr.top, k: r.height / WORDMARK_HEIGHT } : null;
+      rhFlightUpdate();
+    }
+
+    function rhSetHidden(i, hide) {
+      var st = WM.lines[i];
+      if (!st || st.hideFirst === hide) return;
+      st.hideFirst = hide;
+      paintWordmarkLine(i);
+    }
+
+    function rhUpdateHeader() {
+      var F = RH_FLIGHT;
+      if (!F.header) F.header = document.querySelector('.site-header');
+      if (!F.header) return;
+      var show = F.heroGone || F.docked;
+      if (F.header.classList.contains('is-visible') !== show) F.header.classList.toggle('is-visible', show);
+    }
+
+    function rhFlightUpdate() {
+      var F = RH_FLIGHT;
+      F.raf = 0;
+      var words = RIBBON_LAYOUT.wordmark, T = F.slot, root = document.documentElement;
+      if (!words || words.length < 2 || !T || !WORDMARK_PARTS.length || !F.paths.length) {
+        F.docked = false;
+        rhUpdateHeader();
+        return;
+      }
+      var sy = window.scrollY || root.scrollTop || 0;
+      var H = window.innerHeight || 800;
+      var live = !root.classList.contains('press-intro') &&
+        !(typeof prefersReducedMotion === 'function' && prefersReducedMotion());
+      // The letter scrolls with the page until this line, then eases into the header slot.
+      // The catch line sits a third of the run below the slot, so the letter leaves at page speed.
+      var baseRun = Math.max(180, H * 0.34);
+      var docked = true;
+      for (var i = 0; i < 2; i++) {
+        var b = words[i], path = F.paths[i];
+        // A letter that starts high on the page catches where it sits, so nothing moves before the first scroll.
+        var catchY = Math.max(T.y + 20, Math.min(T.y + baseRun / 3, b.y));
+        var run = 3 * (catchY - T.y);
+        var u = b.h / WORDMARK_HEIGHT, ax = b.w / WORDMARK_WIDTH * WORDMARK_PARTS[i].xScale;
+        var p = Math.max(0, Math.min(1, (catchY - (b.y - sy)) / run));
+        if (p < 1) docked = false;
+        if (!live || p <= 0) {
+          path.classList.remove('is-on');
+          rhSetHidden(i, false);
+          continue;
+        }
+        var e = 1 - Math.pow(1 - p, 3);
+        var tx = T.x + (i ? 60 * T.k : 0);
+        var sx = ax + (T.k - ax) * e, sY = u + (T.k - u) * e;
+        var x = b.x + (tx - b.x) * e, y = catchY + (T.y - catchY) * e;
+        path.setAttribute('transform', 'matrix(' + sx.toFixed(4) + ' 0 0 ' + sY.toFixed(4) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+        path.classList.add('is-on');
+        rhSetHidden(i, true);
+      }
+      if (F.live !== live) { F.live = live; root.classList.toggle('rh-flight', live); }
+      F.docked = docked;
+      rhUpdateHeader();
+    }
+
+    function rhFlightKick() {
+      if (!RH_FLIGHT.raf) RH_FLIGHT.raf = requestAnimationFrame(rhFlightUpdate);
+    }
+    window.addEventListener('scroll', rhFlightKick, { passive: true });
+
     function addWordmarkOutlines(boxes, sy) {
       var path = new Path2D();
       for (var i = 0; i < boxes.length; i++) {
         var b = boxes[i];
-        path.addPath(WORDMARK_PATHS[i], new DOMMatrix([b.w / WORDMARK_WIDTH, 0, 0, b.h / WORDMARK_HEIGHT, b.x, b.y - sy]));
+        path.addPath(wordmarkLinePath(i), new DOMMatrix([b.w / WORDMARK_WIDTH, 0, 0, b.h / WORDMARK_HEIGHT, b.x, b.y - sy]));
       }
       return path;
     }
@@ -14927,6 +15184,7 @@
         });
       }
       L.wordmark = measureWordmark(D.wordmark, sy);
+      if (typeof rhFlightMeasure === 'function') rhFlightMeasure();
       addShield('.hero-motto-block', 4, 6, 0.92, 0, false);
       addShield('.hero-bio-text', 16, 12, 0.86, 0, false);
       addShield('.hero-actions', 12, 10, 0.84, 0, false);
@@ -16479,7 +16737,8 @@
         if (siteHeader && heroEl) {
           var heroObserver = new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
-              siteHeader.classList.toggle('is-visible', !entry.isIntersecting);
+              RH_FLIGHT.heroGone = !entry.isIntersecting;
+              rhUpdateHeader();
             });
           }, { rootMargin: '-80px 0px 0px 0px', threshold: 0 });
           heroObserver.observe(heroEl);
