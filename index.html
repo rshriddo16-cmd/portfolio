@@ -8535,37 +8535,35 @@
       text-underline-offset: 5px !important;
     }
 
-    /* ==================================================================
-       v152 RESHAD AT WORK (About me): pre-keyed native transparent video
-       (HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge;
-       zero live chroma-key shaders, zero SVG filters, works over file:// & https://)
-       ================================================================== */
+    /* About portrait. The opaque film and column share the same carbon background. */
+    .about-three-col {
+      position: relative;
+      z-index: 5;
+    }
+    .about-portrait {
+      background-color: #101211;
+    }
     .me-stage {
       position: relative;
-      /* the frame's outer 12% (left) and 2% (right) are always empty backdrop: let them run past the
-         column so the character itself spans the full column width */
-      width: calc(100% / 0.86);
-      margin-left: calc(-12% / 0.86);
-      margin-top: auto;
-      aspect-ratio: 16 / 9;
-      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 576 / 540;
+      margin: 0 auto;
+      flex: none;
     }
     .me-video, .me-still {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
       object-fit: contain;
-      background: transparent;
       pointer-events: none;
     }
-    .me-video { opacity: 0; transition: opacity 0.45s ease; }
-    .me-stage.is-ready .me-video { opacity: 1; }
-    .me-still { opacity: 0; transition: opacity 0.4s ease; }
-    .me-stage.is-still .me-still { opacity: 1; }
-    .me-stage.is-still .me-video { opacity: 0; }
-    html.press-intro .me-stage { opacity: 0; }
+    .me-video { visibility: hidden; }
+    .me-stage.is-ready .me-video { visibility: visible; }
+    .me-stage.is-ready .me-still { visibility: hidden; }
+    .me-stage.is-still .me-still { visibility: visible; }
+    .me-stage.is-still .me-video { visibility: hidden; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9813,16 +9811,16 @@
 
       <div class="about-three-col">
         <!-- Column 1: About Me -->
-        <div class="about-col">
+        <div class="about-col about-portrait">
           <h3 class="col-heading">
             <span>ABOUT ME</span>
           </h3>
           <p style="font-size:0.98rem;line-height:1.65;color:var(--ink-soft);">
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
-          <!-- v152: Reshad at work (pre-keyed native transparent video: HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge) -->
+          <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <div class="me-stage" id="meStage">
-            <img class="me-still" id="meStill" src="assets/reshad-at-work-still.webp?v=155" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <img class="me-still" id="meStill" src="assets/about-laptop-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
             <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated Reshad sitting cross-legged, opening a laptop and typing"></video>
           </div>
         </div>
@@ -11785,6 +11783,7 @@
       'uniform float uQuiet2On;',
       'uniform vec4 uQuiet3;',
       'uniform float uQuiet3On;',
+      'uniform vec4 uPortrait;',
       'uniform vec4 uTitleBox[5];',
       'uniform float uTitleOn[5];',
       'uniform float uToolkit;',
@@ -11804,6 +11803,7 @@
       '}',
       '',
       'void main() {',
+      '  if (all(greaterThanEqual(vScreen, uPortrait.xy)) && all(lessThan(vScreen, uPortrait.zw))) discard;',
       '  // 0. Organic quiet auras computed first so halftone dots feather smoothly into paper',
       '  float q1 = softAura(vScreen, uQuiet, vec2(0.065, 0.075), 0.14, uQuietOn);',
       '  float q2 = softAura(vScreen, uQuiet2, vec2(0.075, 0.085), 0.18, uQuiet2On);',
@@ -11977,6 +11977,8 @@
       var sWork = document.getElementById('selected-work');
       var sAbout = document.getElementById('about');
       var sCont = document.getElementById('contact');
+      var portrait = document.querySelector('.about-portrait').getBoundingClientRect();
+      TOPO_SEC_CACHE.portrait = { left: portrait.left, right: portrait.right, top: portrait.top + sy, bottom: portrait.bottom + sy };
       TOPO_SEC_CACHE.yWork = sWork ? (sWork.getBoundingClientRect().top + sy) : 900;
       TOPO_SEC_CACHE.yAbout = sAbout ? (sAbout.getBoundingClientRect().top + sy) : 3400;
       TOPO_SEC_CACHE.yCont = sCont ? (sCont.getBoundingClientRect().top + sy) : 4400;
@@ -12112,6 +12114,10 @@
       gl.uniform1f(T.u.horizonOn, T.horizonOn);
       gl.uniform1f(T.u.introRise, (inPress && p3) ? p3.topoRise : 1.0);
       gl.uniform3f(T.u.accent, ac[0], ac[1], ac[2]);
+      var portrait = TOPO_SEC_CACHE.portrait;
+      var portraitScroll = window.scrollY || 0;
+      gl.uniform4f(T.u.portrait, portrait.left / T.W, (portrait.top - portraitScroll) / T.H,
+        portrait.right / T.W, (portrait.bottom - portraitScroll) / T.H);
       gl.uniform4f(T.u.quiet, T.quiet[0], T.quiet[1], T.quiet[2], T.quiet[3]);
       gl.uniform1f(T.u.quietOn, T.quiet[4] * st.workEnv);
       gl.uniform4f(T.u.quiet2, T.quiet2[0], T.quiet2[1], T.quiet2[2], T.quiet2[3]);
@@ -12226,6 +12232,7 @@
         quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
         quiet3: gl.getUniformLocation(prog, 'uQuiet3'),
         quiet3On: gl.getUniformLocation(prog, 'uQuiet3On'),
+        portrait: gl.getUniformLocation(prog, 'uPortrait'),
         titleBox: gl.getUniformLocation(prog, 'uTitleBox'),
         titleOn: gl.getUniformLocation(prog, 'uTitleOn'),
         toolkit: gl.getUniformLocation(prog, 'uToolkit'),
@@ -12636,7 +12643,7 @@
     })();
 
     // =================================================================
-    // About animation. Both video encodings and the reduced-motion still have baked-in transparency.
+    // About portrait with an opaque carbon background.
     // Play once on entry, hold the last frame, and rewind when the stage leaves the viewport.
     var ME = { stage: null, v: null, played: false, still: false, inView: false };
     function meUseStill(on) {
@@ -12674,11 +12681,7 @@
         still.setAttribute('src', prefix + still.getAttribute('src'));
       }
 
-      // Embedded Apple WebKit can decode VP9 while discarding its transparency.
-      // Its user agent can omit Safari, including when the page opens in an app.
-      var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
-      var videoFile = appleWebKit ? 'assets/reshad-at-work.mov' : 'assets/reshad-at-work.webm';
-      v.src = prefix + videoFile + '?v=155';
+      v.src = prefix + 'assets/about-laptop.mp4';
 
       function markReady() {
         if (ME.stage) ME.stage.classList.add('is-ready');
@@ -16834,7 +16837,7 @@
       }
 
       // 3. About 3-column fold-in computed from cached document coords (zero getBoundingClientRect!)
-      // Keep col 0 (Dhaka Earth) free of perspective tilt once entering view so the circular globe & 3D orbit stay pixel-locked!
+      // Apply the fold to the expertise and education columns.
       if (aboutCols.length) {
         var aTop = L.aboutTop - sy;
         var aBot = L.aboutBot - sy;
@@ -16845,13 +16848,7 @@
             var col = aboutCols[idx];
             var stagger = mobile ? 0 : idx * 0.11;
             var locIn = smoothstep01((enterP - stagger) / (1 - stagger));
-            if (idx === 0) {
-              // Gentle pure opacity/fade on Earth column so globe screen coords never warp away from the 3D orbital ring!
-              var op0 = 0.55 + 0.45 * locIn;
-              if (col.style.transform) col.style.transform = '';
-              col.style.opacity = Math.min(1, op0).toFixed(3);
-              continue;
-            }
+            if (idx === 0) continue; // The portrait stays fully opaque and upright.
             var rxIn = (1 - locIn) * 8.5 * mScale;
             var rxOut = -exitP * 5.2 * mScale;
             var tz = ((1 - locIn) * -46 - exitP * 28) * mScale;
@@ -18270,7 +18267,7 @@
         { selector: '.project-index-row', mode: 'right', stagger: 90 },
         { selector: '.story-block-header', mode: 'up', stagger: 0 },
         { selector: '.narrative-step-card', mode: 'up', stagger: 70 },
-        { selector: '.about-col', mode: 'up', stagger: 110 },
+        { selector: '.about-col:not(.about-portrait)', mode: 'up', stagger: 110 },
         { selector: '.tool-row', mode: 'right', stagger: 60 },
         { selector: '.edu-item', mode: 'up', stagger: 90 },
         { selector: '.contact-left > *', mode: 'left', stagger: 90 },
