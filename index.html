@@ -9822,7 +9822,7 @@
           </p>
           <!-- v152: Reshad at work (pre-keyed native transparent video: HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge) -->
           <div class="me-stage" id="meStage">
-            <img class="me-still" id="meStill" src="assets/reshad-at-work-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <img class="me-still" id="meStill" src="assets/reshad-at-work-still.webp?v=154" alt="" aria-hidden="true" decoding="async" loading="lazy">
             <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated 3D character of Reshad walking to a desk, sitting down and typing on a laptop"></video>
           </div>
         </div>
@@ -12636,14 +12636,8 @@
     })();
 
     // =================================================================
-    // v150: RESHAD AT WORK (About me). A 3D character video: walks to the desk, sits and types.
-    // The light-blue studio backdrop is keyed out live in a small WebGL shader (chroma distance from
-    // the backdrop's constant blue tint, rim-light choke on the edge band, backdrop un-mixing and
-    // despill, soft fade at the bottom edge). Plays once when About me scrolls into view and holds
-    // on the last frame; rewinds once it has left the screen so it plays again next time.
-    // Motion Off, reduced motion, no WebGL or blocked autoplay show a pre-keyed still of the last frame.
-    // =================================================================
-    // v152: Native pre-keyed transparent video (HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge)
+    // About animation. Both video encodings and the reduced-motion still have baked-in transparency.
+    // Play once on entry, hold the last frame, and rewind when the stage leaves the viewport.
     var ME = { stage: null, v: null, played: false, still: false, inView: false };
     function meUseStill(on) {
       ME.still = !!on;
@@ -12680,13 +12674,11 @@
         still.setAttribute('src', prefix + still.getAttribute('src'));
       }
 
-      // Pick the native alpha-capable format per engine:
-      // Safari / WebKit -> HEVC with Alpha (.mov); Chrome / Edge / Firefox / Android -> VP9 with Alpha (.webm)
-      // (Avoid letting macOS Chrome pick .mov via hvc1 because Chrome decodes HEVC without its alpha channel.)
-      var ua = navigator.userAgent || '';
-      var isSafari = /^((?!chrome|chromium|crios|fxios|android|edg|opr).)*safari/i.test(ua);
-      var videoFile = isSafari ? 'assets/reshad-at-work.mov' : 'assets/reshad-at-work.webm';
-      v.src = prefix + videoFile;
+      // Embedded Apple WebKit can decode VP9 while discarding its transparency.
+      // Its user agent can omit Safari, including when the page opens in an app.
+      var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
+      var videoFile = appleWebKit ? 'assets/reshad-at-work.mov' : 'assets/reshad-at-work.webm';
+      v.src = prefix + videoFile + '?v=154';
 
       function markReady() {
         if (ME.stage) ME.stage.classList.add('is-ready');
