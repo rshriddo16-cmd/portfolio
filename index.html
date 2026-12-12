@@ -10645,21 +10645,41 @@
       [0.36, 0.43, 0.50, 0.28, 0.21, 0.55, 0.59]                            // 3 Airline (Boarding..Wi-Fi)
     ];
 
+    // v135 (B): Normalized ribbon spine positions [0.08..0.92] matching each Selected Work chart bar/caption
+    var RIBBON_SLOT_U = [
+      [0.12, 0.31, 0.50, 0.69, 0.88],
+      [0.08, 0.16, 0.23, 0.31, 0.39, 0.46, 0.54, 0.62, 0.69, 0.77, 0.85, 0.92],
+      [0.18, 0.50, 0.82],
+      [0.12, 0.25, 0.37, 0.50, 0.63, 0.75, 0.88]
+    ];
+
     function topoSetFocus(projIdx, slotOrMark) {
       if (projIdx === null || projIdx === undefined || slotOrMark === null || slotOrMark === undefined) {
         TOPO.tFocusStr = 0;
+        if (typeof HERO_STACK !== 'undefined' && HERO_STACK) HERO_STACK.tChartStr = 0;
         topoKick();
         return;
       }
-      var u = null;
+      var u = null, ru = null;
       if (slotOrMark === 'rain') {
         u = 0.28;
+        ru = 0.44;
       } else if (TOPO_SLOT_U[projIdx] && typeof TOPO_SLOT_U[projIdx][slotOrMark] === 'number') {
         u = TOPO_SLOT_U[projIdx][slotOrMark];
+        if (RIBBON_SLOT_U[projIdx] && typeof RIBBON_SLOT_U[projIdx][slotOrMark] === 'number') {
+          ru = RIBBON_SLOT_U[projIdx][slotOrMark];
+        }
       }
       if (u !== null) {
         TOPO.tFocusU = u;
         TOPO.tFocusStr = 1.0;
+        if (typeof HERO_STACK !== 'undefined' && HERO_STACK && ru !== null) {
+          if (Math.abs(HERO_STACK.tChartU - ru) > 0.02 || HERO_STACK.tChartStr < 0.2) {
+            HERO_STACK.chartRipple = 1.0;
+          }
+          HERO_STACK.tChartU = ru;
+          HERO_STACK.tChartStr = 1.0;
+        }
         topoKick();
       }
     }
@@ -14593,6 +14613,9 @@
       activeSkill: 'bi', toolHoverKey: null,
       orbitRoll: -0.41, orbitPitch: 0.42,
       orbitPulse: 0, orbitPulseU: 0,
+      lastProjIdx: 0, flipProg: 0, flipDir: 1, flipBaseTw: 0,
+      flipFromRGB: [182, 106, 124], flipToRGB: [182, 106, 124],
+      chartFocusU: 0.5, tChartU: 0.5, chartFocusStr: 0, tChartStr: 0, chartRipple: 0,
       workRest: 0, workOpacity: 1
     };
 
@@ -15000,6 +15023,34 @@
         var damp6 = 1 - Math.exp(-dt * 6.0);
         var damp10 = 1 - Math.exp(-dt * 10.0);
         st.projBlend += (pIdx - st.projBlend) * damp7;
+
+        // v135 (B): Trigger a 180-degree travelling torsional flip wave whenever Selected Work changes project!
+        if (pIdx !== st.lastProjIdx) {
+          if (st.stageT > 0.45 && st.stageT < 1.75) {
+            st.flipFromRGB = (STACK_PLATES[st.lastProjIdx] || STACK_PLATES[0]).rgb.slice();
+            st.flipToRGB = targetMeta.rgb.slice();
+            st.flipDir = pIdx > st.lastProjIdx ? 1 : -1;
+            if (st.flipProg > 0) {
+              // Commit any in-flight partial flip cleanly before starting the new flip
+              st.flipBaseTw += Math.PI * st.flipDir;
+            }
+            st.flipProg = 0.001;
+          }
+          st.lastProjIdx = pIdx;
+        }
+        if (st.flipProg > 0) {
+          st.flipProg += dt / 0.82;
+          if (st.flipProg >= 1) {
+            st.flipBaseTw += Math.PI * st.flipDir;
+            st.flipProg = 0;
+          }
+        }
+        // Smooth chart-bar hover focus & damped acoustic ripple on the 3D waveform
+        st.chartFocusU += (st.tChartU - st.chartFocusU) * damp10;
+        st.chartFocusStr += (st.tChartStr - st.chartFocusStr) * damp7;
+        if (st.chartRipple > 0.004) st.chartRipple *= Math.exp(-dt * 3.8);
+        else st.chartRipple = 0;
+
         st.mx += (st.tmx - st.mx) * (1 - Math.exp(-dt * 5.0));
         st.my += (st.tmy - st.my) * (1 - Math.exp(-dt * 5.0));
 
@@ -15222,71 +15273,119 @@
         var dsY = workDatasetCurve(u, st.projBlend);
         var px, py, pz, tw, hw;
 
+        // v135 (B): Selected Work 180-deg travelling project-flip wave & live chart-hover crest resonance
+        var flipLocalTw = st.flipBaseTw;
+        var flipArcLift = 0;
+        if (st.flipProg > 0 && w[1] > 0.15) {
+          var uFlip = st.flipDir > 0 ? u : (1 - u);
+          var fFlip = smoothstep01(st.flipProg * 1.48 - uFlip * 0.48);
+          flipLocalTw += fFlip * Math.PI * st.flipDir;
+          flipArcLift = Math.sin(fFlip * Math.PI) * w[1];
+        }
+        var chLiftY = 0, chLiftZ = 0, chTw = 0;
+        if (w[1] > 0.2 && (st.chartFocusStr > 0.01 || st.chartRipple > 0.01)) {
+          var dCh = u - st.chartFocusU;
+          var chBell = Math.exp(-(dCh * dCh) / (0.11 * 0.11)) * st.chartFocusStr * w[1];
+          var ripWave = st.chartRipple > 0.01
+            ? Math.sin(Math.abs(dCh) * 26 - ph * 11) * Math.exp(-Math.abs(dCh) * 4.5) * st.chartRipple * w[1]
+            : 0;
+          chLiftY = -chBell * (mobile ? 8 : 15) + ripWave * 7;
+          chLiftZ = chBell * 46 + ripWave * 14;
+          chTw = chBell * 0.42 + ripWave * 0.28;
+        }
+
         if (seg === 0) {
-          // --- Stage 0 (Hero) -> Stage 1 (Left-Column 3D Dataset Waveform): Smooth continuous diagonal glide (never fades!) ---
-          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 60);
+          // --- Stage 0 (Hero) -> Stage 1 (Work Dataset Waveform): v135 (A) Calligraphic phase-delayed S-dive & aerodynamic banking! ---
+          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 54);
           var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
           var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
           var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
           var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
-          // Stage 1: Sleek 3D Data-Waveform sculpted from the active Selected Work dataset in the open dark bay below .sa-drum!
           var x1 = workLeft + u * workSpan;
-          var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6);
-          var z1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26;
-          var tw1 = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65;
+          var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6) + chLiftY - flipArcLift * 14;
+          var z1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26 + chLiftZ + flipArcLift * 44;
+          var tw1 = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65 + flipLocalTw + chTw;
           var hw1 = (mobile ? 8.5 : 17.5) * taper;
 
-          px = x0 * w[0] + x1 * w[1];
-          py = y0 * w[0] + y1 * w[1];
-          pz = z0 * w[0] + z1 * w[1];
-          tw = tw0 * w[0] + tw1 * w[1];
-          hw = hw0 * w[0] + hw1 * w[1];
+          // Leading left tip (u=0) dives first while body & tail follow with graceful calligraphic S-banking!
+          var fLead = smoothstep01(frac * 1.36 - u * 0.36);
+          var diveBell = Math.sin(fLead * Math.PI);
+          var sArcX = diveBell * (-56 + u * 112) * (mobile ? 0.35 : 0.72);
+          var sArcY = -diveBell * (48 * Math.sin(u * Math.PI) - 22 * Math.cos(u * Math.PI)) * (mobile ? 0.4 : 1.0);
+          var sArcZ = diveBell * 112 * Math.sin(u * Math.PI * 1.25);
+          var sBankTw = diveBell * 1.38 * (1 - u * 0.35);
+
+          px = x0 * (1 - fLead) + x1 * fLead + sArcX;
+          py = y0 * (1 - fLead) + y1 * fLead + sArcY;
+          pz = z0 * (1 - fLead) + z1 * fLead + sArcZ;
+          tw = tw0 * (1 - fLead) + tw1 * fLead + sBankTw;
+          hw = hw0 * (1 - fLead) + hw1 * fLead;
         } else if (seg === 1) {
-          // --- Stage 1 (Work Dataset Waveform) -> Stage 2 (Dhaka Earth Orbit): Two wings curl smoothly around the rising Earth! (v134 B) ---
-          var angC = (u - 0.5) * curlSweep + orbSpinWrapped * curlSpin;
+          // --- Stage 1 (Work Dataset Waveform) -> Stage 2 (Dhaka Earth Orbit): Wing-led calligraphic embrace around the rising Earth! ---
+          var wingLead = Math.abs(u - 0.5) * 2; // outer tips (0 & 1) lead slightly so silk arms embrace the planet first
+          var fCurlLoc = smoothstep01(frac * 1.22 - (1 - wingLead) * 0.22);
+          var swLoc = Math.PI * 1.94 * Math.pow(fCurlLoc, 1.35);
+          var lenLoc = workSpan * (1 - fCurlLoc) + (baseOrbRad * Math.PI * 1.94) * fCurlLoc;
+          var rLoc = swLoc > 0.002 ? (lenLoc / swLoc) : 0;
+          var spLoc = smoothstep01((fCurlLoc - 0.48) / 0.52);
+          var angC = (u - 0.5) * swLoc + orbSpinWrapped * spLoc;
           var cLocX, cLocZ;
-          if (curlSweep > 0.002) {
-            cLocX = Math.sin(angC) * curlR;
-            cLocZ = (Math.cos(angC) - 1) * curlR + baseOrbRad * curlCurv;
+          if (swLoc > 0.002) {
+            cLocX = Math.sin(angC) * rLoc;
+            cLocZ = (Math.cos(angC) - 1) * rLoc + baseOrbRad * fCurlLoc;
           } else {
-            cLocX = (u - 0.5) * curlLen;
+            cLocX = (u - 0.5) * lenLoc;
             cLocZ = 0;
           }
-          var yWave1 = -dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6);
-          var zWave1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26;
-          var cLocY = yWave1 * (1 - curlCurv) + Math.sin(angC * 2.0 + ph * 1.1) * (gR * 0.042) * curlCurv;
-          var cYP = cLocY * cCP - cLocZ * sCP;
-          var cZP = cLocY * sCP + cLocZ * cCP;
-          px = curlAx + (cLocX * cCR - cYP * sCR);
-          py = curlAy + (cLocX * sCR + cYP * cCR);
-          pz = cZP + zWave1 * (1 - curlCurv);
-          var twWork = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65;
+          var yWave1 = -dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6) + chLiftY - flipArcLift * 14;
+          var zWave1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26 + chLiftZ + flipArcLift * 44;
+          var cLocY = yWave1 * (1 - fCurlLoc) + Math.sin(angC * 2.0 + ph * 1.1) * (gR * 0.042) * fCurlLoc;
+          var cP = orbPitch * fCurlLoc, cR = orbRoll * fCurlLoc;
+          var cYP = cLocY * Math.cos(cP) - cLocZ * Math.sin(cP);
+          var cZP = cLocY * Math.sin(cP) + cLocZ * Math.cos(cP);
+          var axLoc = workMidX * (1 - fCurlLoc) + gx * fCurlLoc;
+          var ayLoc = workBayY * (1 - fCurlLoc) + (gyClamped * (1 - fCurlLoc) + gy * fCurlLoc) * fCurlLoc;
+          var embBell = Math.sin(fCurlLoc * Math.PI);
+          px = axLoc + (cLocX * Math.cos(cR) - cYP * Math.sin(cR));
+          py = ayLoc + (cLocX * Math.sin(cR) + cYP * Math.cos(cR)) - embBell * 12 * (1 - wingLead);
+          pz = cZP + zWave1 * (1 - fCurlLoc) + embBell * 34 * wingLead;
+          var twWork = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65 + flipLocalTw + chTw;
           var twOrb1 = angC + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
-          tw = twWork * (1 - curlCurv) + twOrb1 * curlCurv;
-          hw = ((mobile ? 8.5 : 17.5) * (1 - curlCurv) + (mobile ? 10.5 : 15.5) * curlCurv) * taper;
+          tw = twWork * (1 - fCurlLoc) + twOrb1 * fCurlLoc + embBell * 0.65 * wingLead;
+          hw = ((mobile ? 8.5 : 17.5) * (1 - fCurlLoc) + (mobile ? 10.5 : 15.5) * fCurlLoc) * taper;
         } else {
-          // --- Stage 2 (Dhaka Earth Orbit) -> Stage 3 (Contact Horizon): Singularity-free tangential unspooling! (v133 B) ---
-          var angU = (u - 0.5) * unspoolSweep + orbSpinWrapped * unspoolSpin;
+          // --- Stage 2 (Dhaka Earth Orbit) -> Stage 3 (Contact Horizon): Outer-wing-led tangential unspooling with silky torsional roll! ---
+          var wingOut = Math.abs(u - 0.5) * 2;
+          var fUnLoc = smoothstep01(unspoolF * 1.22 - (1 - wingOut) * 0.22);
+          var uSw = Math.PI * 1.94 * Math.pow(1 - fUnLoc, 1.45);
+          var uLen = (baseOrbRad * Math.PI * 1.94) * (1 - fUnLoc) + (W * 0.92) * fUnLoc;
+          var uR = uSw > 0.002 ? (uLen / uSw) : 0;
+          var uSp = 1 - smoothstep01(fUnLoc / 0.42);
+          var angU = (u - 0.5) * uSw + orbSpinWrapped * uSp;
           var locX, locZ;
-          if (unspoolSweep > 0.002) {
-            locX = Math.sin(angU) * unspoolR;
-            locZ = (Math.cos(angU) - 1) * unspoolR + baseOrbRad * (1 - unspoolCurv);
+          if (uSw > 0.002) {
+            locX = Math.sin(angU) * uR;
+            locZ = (Math.cos(angU) - 1) * uR + baseOrbRad * (1 - fUnLoc);
           } else {
-            locX = (u - 0.5) * unspoolLen;
+            locX = (u - 0.5) * uLen;
             locZ = 0;
           }
-          var locY = Math.sin(angU * 2.0 + ph * 1.1) * (gR * 0.042) * (1 - unspoolCurv)
-            + Math.sin(u * Math.PI * 2 + ph * 0.7) * 3.5 * unspoolCurv;
-          var uYP = locY * cUP - locZ * sUP;
-          var uZP = locY * sUP + locZ * cUP;
-          px = unspoolAx + (locX * cUR - uYP * sUR);
-          py = unspoolAy + (locX * sUR + uYP * cUR);
-          pz = uZP + Math.sin(u * Math.PI) * 38 * unspoolCurv;
+          var locY = Math.sin(angU * 2.0 + ph * 1.1) * (gR * 0.042) * (1 - fUnLoc)
+            + Math.sin(u * Math.PI * 2 + ph * 0.7) * 3.5 * fUnLoc;
+          var uP = orbPitch * (1 - fUnLoc), uRl = orbRoll * (1 - fUnLoc);
+          var uYP = locY * Math.cos(uP) - locZ * Math.sin(uP);
+          var uZP = locY * Math.sin(uP) + locZ * Math.cos(uP);
+          var axU = gx * (1 - fUnLoc) + (W * 0.5) * fUnLoc;
+          var ayU = gy * (1 - fUnLoc) + cHy * fUnLoc + Math.sin(fUnLoc * Math.PI) * 28;
+          var unBell = Math.sin(fUnLoc * Math.PI);
+          px = axU + (locX * Math.cos(uRl) - uYP * Math.sin(uRl));
+          py = ayU + (locX * Math.sin(uRl) + uYP * Math.cos(uRl));
+          pz = uZP + Math.sin(u * Math.PI) * 38 * fUnLoc + unBell * 28 * wingOut;
           var twOrb = angU + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
           var twCont = 0.22 + Math.sin(u * Math.PI + ph * 0.55) * 0.18;
-          tw = twOrb * (1 - unspoolCurv) + twCont * unspoolCurv;
-          hw = ((mobile ? 10.5 : 15.5) * (1 - unspoolCurv) + (mobile ? 7 : 12.5) * unspoolCurv) * taper;
+          tw = twOrb * (1 - fUnLoc) + twCont * fUnLoc + unBell * 0.82 * wingOut;
+          hw = ((mobile ? 10.5 : 15.5) * (1 - fUnLoc) + (mobile ? 7 : 12.5) * fUnLoc) * taper;
         }
 
         // v134: Gentle laminar silk-drag bow (calm and fluid across every transition)
@@ -15442,14 +15541,27 @@
         var spec = Math.pow(Math.max(0, fnz * 0.72 + diff1 * 0.55), 7);
         var edgeBand = (q.qb === 0 || q.qb === B - 1) ? 1 : 0;
 
-        // Tool resonance pulse in About, hover glow in Hero, or soft solidification sheen during morph
+        // v135 (B): Per-quad ink splits live across the 180-deg travelling flip wave (revealing the incoming project's ink!)
+        var qIr = ir, qIg = ig, qIb = ib;
         var pulseBoost = 0;
+        if (st.flipProg > 0 && w[1] > 0.15) {
+          var qUF = st.flipDir > 0 ? q.u : (1 - q.u);
+          var qFlipK = smoothstep01(st.flipProg * 1.48 - qUF * 0.48);
+          qIr = st.flipFromRGB[0] * (1 - qFlipK) + st.flipToRGB[0] * qFlipK;
+          qIg = st.flipFromRGB[1] * (1 - qFlipK) + st.flipToRGB[1] * qFlipK;
+          qIb = st.flipFromRGB[2] * (1 - qFlipK) + st.flipToRGB[2] * qFlipK;
+          pulseBoost = Math.max(pulseBoost, Math.sin(qFlipK * Math.PI) * 0.72 * w[1]);
+        }
         if (inMorph) {
           var dSheen = (q.u - morphT) / 0.18;
           pulseBoost = Math.exp(-dSheen * dSheen) * Math.sin(morphT * Math.PI) * 0.45;
         } else if (w[0] > 0.1 && st.hoverIdx >= 0) {
           var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
           pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
+        } else if (w[1] > 0.2 && (st.chartFocusStr > 0.01 || st.chartRipple > 0.01)) {
+          var dcu = (q.u - st.chartFocusU) / 0.11;
+          var chGlow = Math.exp(-dcu * dcu) * st.chartFocusStr * 0.78 * w[1];
+          pulseBoost = Math.min(1.0, pulseBoost + chGlow + st.chartRipple * 0.20 * w[1]);
         } else if (w[2] > 0.12 && (st.orbitPulse > 0.02 || st.toolPulse > 0.05)) {
           var duP = Math.abs(q.u - st.orbitPulseU);
           if (duP > 0.5) duP = 1 - duP;
@@ -15464,12 +15576,12 @@
           : 1;
 
         // Velvet-carbon front vs deep Plum-obsidian back face shading!
-        var baseR = (front ? (22 + diff1 * 56 + diff2 * (ir * 0.30) + spec * 150 + pulseBoost * ir * 0.45)
-                           : (24 + diff1 * 20 + diff2 * (ir * 0.42) + spec * 75  + pulseBoost * ir * 0.40)) * limbShade;
-        var baseG = (front ? (22 + diff1 * 48 + diff2 * (ig * 0.26) + spec * 136 + pulseBoost * ig * 0.40)
-                           : (17 + diff1 * 14 + diff2 * (ig * 0.26) + spec * 52  + pulseBoost * ig * 0.30)) * limbShade;
-        var baseB = (front ? (19 + diff1 * 38 + diff2 * (ib * 0.28) + spec * 116 + pulseBoost * ib * 0.42)
-                           : (20 + diff1 * 15 + diff2 * (ib * 0.34) + spec * 60  + pulseBoost * ib * 0.38)) * limbShade;
+        var baseR = (front ? (22 + diff1 * 56 + diff2 * (qIr * 0.30) + spec * 150 + pulseBoost * qIr * 0.48)
+                           : (24 + diff1 * 20 + diff2 * (qIr * 0.42) + spec * 75  + pulseBoost * qIr * 0.44)) * limbShade;
+        var baseG = (front ? (22 + diff1 * 48 + diff2 * (qIg * 0.26) + spec * 136 + pulseBoost * qIg * 0.42)
+                           : (17 + diff1 * 14 + diff2 * (qIg * 0.26) + spec * 52  + pulseBoost * qIg * 0.34)) * limbShade;
+        var baseB = (front ? (19 + diff1 * 38 + diff2 * (qIb * 0.28) + spec * 116 + pulseBoost * qIb * 0.44)
+                           : (20 + diff1 * 15 + diff2 * (qIb * 0.34) + spec * 60  + pulseBoost * qIb * 0.40)) * limbShade;
 
         var rC = Math.min(246, Math.round(baseR));
         var gC = Math.min(235, Math.round(baseG));
@@ -15503,7 +15615,7 @@
           var eBoost = inMorph ? (1 - solidK) * 0.22 : 0;
           ctx.strokeStyle = q.qb === 0
             ? ('rgba(243, 233, 219, ' + Math.min(0.95, 0.34 + diff1 * 0.48 + pulseBoost * 0.3 + eBoost).toFixed(2) + ')')
-            : ('rgba(' + Math.round(ir) + ',' + Math.round(ig) + ',' + Math.round(ib) + ',' + Math.min(0.95, 0.44 + diff2 * 0.46 + pulseBoost * 0.3 + eBoost).toFixed(2) + ')');
+            : ('rgba(' + Math.round(qIr) + ',' + Math.round(qIg) + ',' + Math.round(qIb) + ',' + Math.min(0.95, 0.44 + diff2 * 0.46 + pulseBoost * 0.3 + eBoost).toFixed(2) + ')');
           ctx.lineWidth = 1.25 + pulseBoost * 0.5;
           ctx.beginPath(); ctx.moveTo(eA.sx, eA.sy); ctx.lineTo(eB.sx, eB.sy); ctx.stroke();
         } else {
@@ -15517,6 +15629,26 @@
 
       if (!earthMasked && earthCenterP) applyEarthOcclusion();
       ctx.globalAlpha = 1;
+
+      // v135 (B): Subtle resonant jewel beacon on the Selected Work 3D waveform synced to hovered chart bars & captions
+      if (w[1] > 0.25 && st.chartFocusStr > 0.04) {
+        var cIdx = Math.max(0, Math.min(N, Math.round(st.chartFocusU * N)));
+        var cPt = grid[cIdx][Math.floor(B / 2)];
+        var cA = w[1] * st.chartFocusStr;
+        ctx.save();
+        ctx.globalAlpha = cA * 0.48;
+        ctx.strokeStyle = 'rgb(' + Math.round(ir) + ',' + Math.round(ig) + ',' + Math.round(ib) + ')';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(cPt.sx, cPt.sy, 6.5 + st.chartRipple * 9, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = cA * 0.95;
+        ctx.fillStyle = '#F3E9DB';
+        ctx.beginPath();
+        ctx.arc(cPt.sx, cPt.sy, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       // Contact Stage 3: Sculpted slowly-rotating 3D faceted diamond prism right on the horizon × divider!
       if (w[3] > 0.15 && cHy > yClipTop + 20 && cHy < yClipBot - 20) {
