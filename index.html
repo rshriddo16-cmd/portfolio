@@ -8141,6 +8141,93 @@
       #stickyWorkbench .dash-view-tabs .dash-subtab { flex: 1 1 auto; padding: 0 8px !important; min-height: 38px !important; }
     }
 
+    /* ---- v142: action buttons (.btn-brut / .btn-sm-brut) in the same glass ----
+       Secondary = clear glass. Primary = "prominent" glass tinted with its ink
+       (Almond in the hero, plum elsewhere, the study ink inside a project). */
+    .btn-brut,
+    .btn-sm-brut,
+    .li-copy-btn,
+    .li-open-pill {
+      --lg-x: 50%;
+      --lg-y: -40%;
+      --lg-tint-base: rgba(16, 18, 17, 0.46);
+      position: relative;
+      border: 0 !important;
+      border-radius: 999px !important;
+      color: var(--ink) !important;
+      background:
+        radial-gradient(200px circle at var(--lg-x) var(--lg-y), rgba(255, 246, 230, 0.13), transparent 70%),
+        linear-gradient(180deg, rgba(231, 212, 187, 0.075), rgba(231, 212, 187, 0.015) 55%, rgba(231, 212, 187, 0.04)),
+        var(--lg-tint-base) !important;
+      box-shadow: var(--lg-rim), var(--lg-drop) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(1.5);
+      backdrop-filter: blur(14px) saturate(1.5);
+      transform: none !important;
+      transition: transform 0.38s var(--lg-spring), box-shadow 0.25s ease, color 0.2s ease !important;
+    }
+    .btn-brut { padding: 13px 24px !important; min-height: 46px; }
+    .btn-sm-brut { padding: 8px 16px !important; min-height: 34px; }
+    .btn-brut.primary,
+    .btn-sm-brut.primary,
+    .li-open-pill {
+      --lg-prom: #B66A7C;
+      color: #F3E9DB !important;
+      background:
+        radial-gradient(200px circle at var(--lg-x) var(--lg-y), rgba(255, 250, 242, 0.30), transparent 70%),
+        linear-gradient(180deg, rgba(255, 250, 242, 0.30), rgba(255, 250, 242, 0.04) 52%, rgba(0, 0, 0, 0.08)),
+        color-mix(in srgb, var(--lg-prom) 78%, transparent) !important;
+      box-shadow: inset 0 1px 0.5px rgba(255, 252, 246, 0.65),
+                  inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+                  inset 0 0 0 0.5px rgba(255, 250, 242, 0.35),
+                  0 10px 26px -12px color-mix(in srgb, var(--lg-prom) 55%, rgba(0, 0, 0, 0.7)),
+                  0 1px 2px rgba(0, 0, 0, 0.25) !important;
+    }
+    .hero-actions .btn-brut.primary,
+    #contact .btn-brut.primary { --lg-prom: #E7D4BB; color: #101211 !important; }
+    .hero-actions .btn-brut.primary,
+    #contact .btn-brut.primary {
+      background:
+        radial-gradient(200px circle at var(--lg-x) var(--lg-y), rgba(255, 252, 246, 0.40), transparent 70%),
+        linear-gradient(180deg, rgba(255, 252, 246, 0.34), rgba(255, 252, 246, 0.04) 52%, rgba(0, 0, 0, 0.06)),
+        color-mix(in srgb, #E7D4BB 88%, transparent) !important;
+    }
+    /* LinkedIn row: COPY in clear glass, CONNECT in glass tinted with the row's slate ink. */
+    .li-open-pill { --lg-prom: #5E7B90; }
+    .li-open-pill, .li-open-pill * { color: #F3E9DB !important; }
+    .li-copy-btn { padding: 0 14px !important; min-height: 32px; }
+    .li-open-pill { padding: 0 16px !important; min-height: 32px; }
+    .contact-li-row:hover .li-open-pill, .contact-li-row:focus-visible .li-open-pill { color: #F3E9DB !important; }
+    /* Header brand: only the RH mark, in a glass circle. */
+    .site-header .header-brand {
+      width: 42px;
+      height: 42px !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      justify-content: center;
+      border-radius: 50% !important;
+    }
+    .site-header .header-brand .brand-name { display: none; }
+    .site-header .header-brand .brand-mono { height: 19px; }
+    @media (max-width: 720px) {
+      .site-header .header-brand { width: 38px; height: 38px !important; }
+      .site-header .header-brand .brand-mono { height: 17px; }
+    }
+    #workSheet .btn-sm-brut.primary { --lg-prom: var(--plate-ink); color: #101211 !important; }
+    #workSheet .study-opening-actions .study-explore { border-radius: 999px !important; padding: 8px 20px !important; }
+    :is(.btn-brut, .btn-sm-brut, .li-copy-btn):hover {
+      box-shadow: var(--lg-rim), inset 0 0 0 1px rgba(255, 248, 236, 0.16), inset 0 0 18px rgba(255, 246, 230, 0.07), var(--lg-drop) !important;
+    }
+    :is(.btn-brut, .btn-sm-brut).primary:hover {
+      box-shadow: inset 0 1px 0.5px rgba(255, 252, 246, 0.8), inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+                  inset 0 0 0 1px rgba(255, 250, 242, 0.45), inset 0 0 22px rgba(255, 252, 246, 0.22),
+                  0 12px 30px -12px color-mix(in srgb, var(--lg-prom) 70%, rgba(0, 0, 0, 0.7)) !important;
+    }
+    :is(.btn-brut, .btn-sm-brut, .li-copy-btn):active { transform: scale(1.05) !important; }
+    :is(.btn-brut, .btn-sm-brut):focus-visible { outline: 2px solid var(--plate-ink, var(--coral)) !important; outline-offset: 3px; }
+    html.lg-lens :is(.hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut):not(.primary) {
+      --lg-tint-base: rgba(16, 18, 17, 0.34);
+    }
+
     /* Motion off: the glass stays, nothing slides. */
     html.motion-off .lg-thumb,
     html.motion-off .lg-knob { transition: none !important; }
@@ -11852,8 +11939,8 @@
     // ribbon behind each control bend at its rim like light through glass.
     // =================================================================
     var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
-    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close';
-    var LG_GLOW_SEL = '.header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill';
+    var LG_GLOW_SEL = '.btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
           var a = null;
