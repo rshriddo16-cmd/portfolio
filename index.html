@@ -7770,6 +7770,380 @@
       .wordmark-ready .wordmark-text { opacity: 1; }
     }
 
+
+    /* =================================================================
+       v141 LIQUID GLASS CONTROLS (B + C)
+       Glass only on the controls that float above the page: header brand
+       and nav, Selected Work plate tabs and arrows, the Motion switch, the
+       project window switcher and close, and the dashboard tabs and keys.
+       Content links stay quiet print links. In Chromium the glass bends
+       the 3D landscape and ribbon behind it (initLiquidGlass builds one
+       SVG lens per control size); elsewhere it is a clean frosted blur.
+       ================================================================= */
+    :root {
+      --lg-tint-base: rgba(16, 18, 17, 0.46);
+      --lg-rim: inset 0 1px 0.5px rgba(255, 248, 236, 0.30),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.38),
+                inset 1px 0 0.5px rgba(255, 248, 236, 0.08),
+                inset -1px 0 0.5px rgba(255, 248, 236, 0.05),
+                inset 0 0 0 0.5px rgba(231, 212, 187, 0.20);
+      --lg-drop: 0 10px 26px -12px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.25);
+      --lg-spring: cubic-bezier(0.34, 1.42, 0.64, 1);
+    }
+    .lg-sr {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      overflow: hidden; clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    /* The hidden toast slid down over the status bar and swallowed clicks on the Motion switch. */
+    .toast-msg:not(.show) { pointer-events: none; }
+    .lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+    /* ---- the material ---- */
+    .header-brand,
+    .header-nav,
+    .ink-tabs,
+    .sa-step-btn,
+    .work-sheet-switcher,
+    .work-sheet-close,
+    #stickyWorkbench .dash-view-tabs,
+    .wb-mode-btn,
+    .wb-reset-btn,
+    .filter-pill,
+    .study-options > summary {
+      --lg-x: 50%;
+      --lg-y: -40%;
+      position: relative;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background:
+        radial-gradient(180px circle at var(--lg-x) var(--lg-y), rgba(255, 246, 230, 0.13), transparent 70%),
+        linear-gradient(180deg, rgba(231, 212, 187, 0.075), rgba(231, 212, 187, 0.015) 55%, rgba(231, 212, 187, 0.04)),
+        var(--lg-tint-base) !important;
+      box-shadow: var(--lg-rim), var(--lg-drop) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(1.5);
+      backdrop-filter: blur(14px) saturate(1.5);
+      transition: transform 0.38s var(--lg-spring), box-shadow 0.25s ease, color 0.2s ease, background-color 0.2s ease !important;
+    }
+    /* Controls on the opaque dashboard panels: same glass, no backdrop work (nothing behind to bend). */
+    #stickyWorkbench .dash-view-tabs,
+    .wb-mode-btn,
+    .wb-reset-btn,
+    .filter-pill,
+    .study-options > summary {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      --lg-tint-base: rgba(231, 212, 187, 0.035);
+      box-shadow: var(--lg-rim), 0 4px 12px -6px rgba(0, 0, 0, 0.5) !important;
+    }
+    /* Chromium: a real lens. JS sets the per-size url(#lg-…) filter inline. */
+    html.lg-lens :is(.header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .lg-knob) {
+      --lg-tint-base: rgba(16, 18, 17, 0.34);
+    }
+
+    /* Liquid press: the glass swells slightly and catches more light. */
+    :is(.header-brand, .sa-step-btn, .work-sheet-close, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary):active {
+      transform: scale(1.06);
+      box-shadow: var(--lg-rim), inset 0 0 14px rgba(255, 246, 230, 0.10), var(--lg-drop) !important;
+    }
+    :is(.header-brand, .sa-step-btn, .work-sheet-close, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary):focus-visible,
+    :is(.nav-link, .ink-tab, .work-sheet-dot, .dash-subtab, .pb-motion):focus-visible {
+      outline: 2px solid var(--plate-ink, var(--coral)) !important;
+      outline-offset: 2px;
+    }
+
+    /* ---- sliding selection pill inside a glass group ---- */
+    .lg-thumb {
+      position: absolute;
+      top: 4px; bottom: 4px; left: 4px; right: auto;
+      width: 0;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 236, 0.16), rgba(255, 248, 236, 0.04)),
+        color-mix(in srgb, var(--lg-tint, #B66A7C) 30%, rgba(231, 212, 187, 0.06));
+      box-shadow: inset 0 1px 0.5px rgba(255, 248, 236, 0.36),
+                  inset 0 -1px 1px rgba(0, 0, 0, 0.30),
+                  inset 0 0 0 0.5px color-mix(in srgb, var(--lg-tint, #B66A7C) 60%, transparent),
+                  0 2px 8px -2px rgba(0, 0, 0, 0.45);
+      transition: left 0.46s var(--lg-spring), right 0.46s var(--lg-spring), top 0.3s ease, bottom 0.3s ease,
+                  transform 0.3s var(--lg-spring), opacity 0.2s ease, background-color 0.3s ease;
+    }
+    .lg-thumb.is-on { opacity: 1; }
+    .lg-group:active .lg-thumb { transform: scale(1.05, 1.12); }
+    .lg-group > :not(.lg-thumb) { position: relative; z-index: 1; }
+
+    /* ---- header: transparent bar with a soft scroll-edge, two floating capsules ---- */
+    .site-header {
+      background: transparent !important;
+      border-bottom: 0 !important;
+      will-change: transform;
+    }
+    .site-header::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -18px 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(16, 18, 17, 0.72) 0%, rgba(16, 18, 17, 0.38) 55%, rgba(16, 18, 17, 0) 100%);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+      mask-image: linear-gradient(180deg, #000 45%, transparent);
+    }
+    .site-header .header-grid {
+      height: var(--header-h);
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      column-gap: 10px;
+      padding: 0 14px;
+    }
+    .site-header .header-cell { border-right: 0; }
+    .site-header .header-brand {
+      height: 40px;
+      padding: 0 16px 0 13px;
+    }
+    .site-header .header-coords {
+      padding: 0 6px;
+      font-size: 0.66rem;
+      color: var(--ink-muted);
+    }
+    .site-header .header-nav {
+      justify-self: end;
+      height: 40px;
+      padding: 4px;
+      gap: 2px;
+      align-items: stretch;
+    }
+    .site-header .nav-link {
+      border-left: 0 !important;
+      border-radius: 999px;
+      padding: 0 15px;
+      background: transparent !important;
+      color: var(--ink-soft);
+      transition: color 0.2s ease;
+    }
+    .site-header .nav-link:hover { color: var(--ink); }
+    .site-header .nav-link:is(:target-current, .active) {
+      background: transparent !important;
+      color: var(--ink);
+    }
+    .site-header .nav-link:is(:target-current, .active) .nav-num { color: var(--coral); }
+    .site-header .reading-progress-track {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: transparent;
+    }
+    @media (max-width: 720px) {
+      .site-header .header-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 42px 40px;
+        row-gap: 2px;
+        padding: 3px 10px;
+        align-content: center;
+      }
+      .site-header .header-brand { height: 36px; justify-self: start; font-size: 1.2rem; }
+      .site-header .header-nav {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: stretch;
+        justify-content: flex-start;
+        height: 38px;
+        border-top: 0;
+      }
+      .site-header .nav-link { padding: 0 12px; }
+    }
+    @media (max-width: 480px) {
+      .site-header .nav-link { padding: 0 8px; }
+    }
+
+    /* ---- Selected Work: plate tabs + arrows ---- */
+    #saStickyStage .sa-controls { align-items: center; }
+    #saStickyStage .ink-tabs {
+      align-items: stretch;
+      gap: 2px;
+      padding: 4px;
+      margin-right: 10px;
+      height: 38px;
+    }
+    #saStickyStage .ink-tab {
+      flex-direction: row !important;
+      align-items: center !important;
+      gap: 7px !important;
+      min-width: 0 !important;
+      width: auto !important;
+      min-height: 0 !important;
+      padding: 0 13px !important;
+      border: 0 !important;
+      border-radius: 999px;
+      opacity: 1 !important;
+      color: var(--ink-muted);
+      font-size: 0.6rem !important;
+      letter-spacing: 0.06em !important;
+      text-transform: uppercase !important;
+      white-space: nowrap;
+    }
+    #saStickyStage .ink-tab:hover { color: var(--ink-soft); }
+    #saStickyStage .ink-tab.is-active { color: var(--ink) !important; }
+    #saStickyStage .ink-tab i {
+      width: 7px !important;
+      height: 7px !important;
+      flex: 0 0 7px !important;
+      border-radius: 50%;
+      background: var(--plate-ink) !important;
+      transform: none !important;
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.4);
+    }
+    #saStickyStage .sa-step-btn {
+      width: 34px;
+      height: 34px;
+      min-width: 34px !important;
+      padding: 0 !important;
+      margin-left: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-soft);
+    }
+    #saStickyStage .sa-step-btn:hover { color: var(--coral); }
+    @media (max-width: 720px) {
+      #saStickyStage .ink-tabs {
+        height: 40px;
+        margin: 4px 0 0 !important;
+      }
+      #saStickyStage .ink-tab {
+        justify-content: center !important;
+        padding: 0 4px !important;
+        font-size: 0.64rem !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+      }
+      #saStickyStage .sa-step-btn { width: 32px; height: 32px; min-width: 32px !important; min-height: 32px !important; }
+    }
+
+    /* ---- status bar Motion switch: a glass knob over a plum track ---- */
+    .press-bar .pb-motion { gap: 9px; }
+    .lg-switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(231, 212, 187, 0.14);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 0 0 0.5px rgba(231, 212, 187, 0.18);
+      transition: background-color 0.3s ease;
+      flex: none;
+    }
+    .pb-motion[aria-pressed="true"] .lg-switch { background: #B66A7C; }
+    .lg-knob {
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 20px; height: 14px;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 250, 242, 0.95), rgba(231, 212, 187, 0.86)) ;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0.5px rgba(255, 255, 255, 0.6);
+      transition: transform 0.42s var(--lg-spring), background 0.22s ease, box-shadow 0.22s ease;
+    }
+    .pb-motion[aria-pressed="true"] .lg-knob { transform: translateX(8px); }
+    /* Pressed: the knob turns to clear glass and swells, bending the track under it. */
+    .pb-motion:active:not(:disabled) .lg-knob {
+      background: rgba(255, 248, 236, 0.10);
+      box-shadow: inset 0 1px 0.5px rgba(255, 248, 236, 0.55), inset 0 -1px 1px rgba(0, 0, 0, 0.3),
+                  inset 0 0 0 0.5px rgba(255, 248, 236, 0.4), 0 2px 6px rgba(0, 0, 0, 0.4);
+      transform: scale(1.35, 1.3);
+    }
+    .pb-motion[aria-pressed="true"]:active:not(:disabled) .lg-knob { transform: translateX(8px) scale(1.35, 1.3); }
+    .pb-motion:disabled .lg-switch { opacity: 0.5; }
+
+    /* ---- project window: switcher capsule + round close ---- */
+    #workSheet .work-sheet-switcher {
+      gap: 2px;
+      padding: 4px;
+      height: 40px;
+      align-items: stretch;
+    }
+    #workSheet .work-sheet-dot {
+      border: 0 !important;
+      border-radius: 999px;
+      padding: 0 13px !important;
+      min-height: 0 !important;
+      align-items: center !important;
+      background: transparent !important;
+    }
+    #workSheet .work-sheet-dot::before { display: none !important; }
+    #workSheet .work-sheet-dot.is-active { color: var(--ink) !important; }
+    #workSheet .work-sheet-dot.is-active .ws-dot-num { color: var(--plate-ink); }
+    #workSheet .work-sheet-close {
+      width: 40px !important;
+      height: 40px !important;
+      color: var(--ink) !important;
+    }
+    #workSheet .work-sheet-close:is(:hover, :focus-visible) {
+      color: var(--plate-ink) !important;
+    }
+    @media (max-width: 1020px) {
+      #workSheet .work-sheet-switcher {
+        width: 100%;
+        margin: 2px 0 8px;
+        border-top: 0;
+      }
+    }
+    @media (max-width: 720px) {
+      #workSheet .work-sheet-switcher { display: grid; height: 42px; }
+      #workSheet .work-sheet-dot { justify-content: center; padding: 0 4px !important; }
+    }
+
+    /* ---- dashboard: view tabs capsule, keys and filters ---- */
+    #stickyWorkbench .dash-view-tabs {
+      gap: 2px !important;
+      padding: 4px;
+      align-items: stretch;
+    }
+    #stickyWorkbench .dash-view-tabs .dash-subtab {
+      min-height: 34px !important;
+      padding: 0 15px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: transparent !important;
+      color: var(--ink-muted);
+    }
+    #stickyWorkbench .dash-view-tabs .dash-subtab:hover { color: var(--ink-soft); }
+    #stickyWorkbench .dash-view-tabs .dash-subtab.active { color: var(--ink) !important; }
+    #workSheet :is(.wb-mode-btn, .wb-reset-btn):is(:hover, :focus-visible) { color: var(--plate-ink) !important; }
+    .wb-mode-btn, .wb-reset-btn { color: var(--ink) !important; padding: 0 16px !important; min-height: 34px; display: inline-flex; align-items: center; }
+    .filter-pill { color: var(--ink-soft) !important; }
+    .filter-pill:hover { color: var(--ink) !important; }
+    .filter-pill.active,
+    #workSheet .filter-pill.active {
+      color: var(--ink) !important;
+      background:
+        linear-gradient(180deg, rgba(255, 248, 236, 0.14), rgba(255, 248, 236, 0.03)),
+        color-mix(in srgb, var(--plate-ink, #B66A7C) 30%, rgba(231, 212, 187, 0.05)) !important;
+      box-shadow: var(--lg-rim), inset 0 0 0 0.5px color-mix(in srgb, var(--plate-ink, #B66A7C) 70%, transparent),
+                  0 4px 12px -6px rgba(0, 0, 0, 0.5) !important;
+    }
+    .study-options > summary {
+      display: inline-flex;
+      align-items: center;
+      min-height: 32px;
+      padding: 0 14px !important;
+      margin: 6px 0;
+      list-style: none;
+    }
+    .study-options > summary::-webkit-details-marker { display: none; }
+    @media (max-width: 720px) {
+      #stickyWorkbench .dash-view-tabs { width: 100%; justify-content: stretch !important; }
+      #stickyWorkbench .dash-view-tabs .dash-subtab { flex: 1 1 auto; padding: 0 8px !important; min-height: 38px !important; }
+    }
+
+    /* Motion off: the glass stays, nothing slides. */
+    html.motion-off .lg-thumb,
+    html.motion-off .lg-knob { transition: none !important; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -7876,7 +8250,7 @@
       <span class="pb-ticks pb-fill"></span>
       <span class="pb-needle"></span>
     </div>
-    <button type="button" class="pb-cell pb-motion" id="pbMotion" aria-pressed="true" onclick="toggleMotion()">Motion <b id="pbMotionState">On</b></button>
+    <button type="button" class="pb-cell pb-motion" id="pbMotion" aria-pressed="true" onclick="toggleMotion()">Motion <span class="lg-switch" aria-hidden="true"><span class="lg-knob"></span></span><b id="pbMotionState" class="lg-sr">On</b></button>
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
@@ -11469,6 +11843,221 @@
     } else {
       initTopoStage();
     }
+
+    // =================================================================
+    // v141: LIQUID GLASS CONTROLS (B + C)
+    // Sliding selection pills inside glass groups, a pointer-lit specular,
+    // and (Chromium only) a real refracting lens: one SVG displacement map
+    // per control size, used as backdrop-filter, so the 3D landscape and
+    // ribbon behind each control bend at its rim like light through glass.
+    // =================================================================
+    var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
+    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close';
+    var LG_GLOW_SEL = '.header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_GROUPS = [
+      { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
+          var a = null;
+          try { a = g.querySelector('.nav-link:target-current'); } catch (e) {}
+          return a || g.querySelector('.nav-link.active') || g.querySelector('.nav-link[aria-current="true"]');
+        }, tint: function() { return '#B66A7C'; } },
+      { sel: '#saStickyStage .ink-tabs', item: '.ink-tab', active: function(g) { return g.querySelector('.ink-tab.is-active'); } },
+      { sel: '#workSheet .work-sheet-switcher', item: '.work-sheet-dot', active: function(g) { return g.querySelector('.work-sheet-dot.is-active'); } },
+      { sel: '#stickyWorkbench .dash-view-tabs', item: '.dash-subtab', active: function(g) { return g.querySelector('.dash-subtab.active'); } }
+    ];
+
+    function lgIsChromium() {
+      try {
+        var b = navigator.userAgentData && navigator.userAgentData.brands;
+        if (b && b.some(function(x) { return /Chromium/i.test(x.brand); })) return true;
+      } catch (e) {}
+      return !!window.chrome && /Chrome\/\d+/.test(navigator.userAgent);
+    }
+
+    // Displacement map for a rounded rect: neutral in the middle, a convex bevel at the rim
+    // that samples inward, so whatever is behind the glass bends and compresses at its edge.
+    function lgLensMap(w, h, r) {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var ctx = c.getContext('2d');
+      var img = ctx.createImageData(w, h), d = img.data;
+      var hw = w / 2, hh = h / 2;
+      r = Math.min(r, hw, hh);
+      var bevel = Math.max(4, Math.min(16, Math.min(hw, hh) * 0.85));
+      for (var y = 0; y < h; y++) {
+        for (var x = 0; x < w; x++) {
+          var px = x + 0.5 - hw, py = y + 0.5 - hh;
+          var qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+          var ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+          var sdf = Math.sqrt(ox * ox + oy * oy) + Math.min(Math.max(qx, qy), 0) - r;
+          var depth = -sdf, nx = 0, ny = 0, m = 0;
+          if (depth < bevel) {
+            if (qx > 0 && qy > 0) {
+              var l = Math.sqrt(qx * qx + qy * qy) || 1;
+              nx = qx / l; ny = qy / l;
+            } else if (qx > qy) { nx = 1; } else { ny = 1; }
+            nx *= px < 0 ? -1 : 1; ny *= py < 0 ? -1 : 1;
+            var t = Math.min(1, Math.max(0, 1 - depth / bevel));
+            m = 1 - Math.sqrt(Math.max(0, 1 - t * t)); // slope of a circular bevel
+          }
+          var i = (y * w + x) * 4;
+          d[i] = Math.round(127.5 - nx * m * 127);
+          d[i + 1] = Math.round(127.5 - ny * m * 127);
+          d[i + 2] = 128; d[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return c.toDataURL('image/png');
+    }
+
+    function lgFilterFor(w, h, r) {
+      var key = 'lg-' + w + 'x' + h + 'r' + r;
+      if (LG.filters[key]) return key;
+      var NS = 'http://www.w3.org/2000/svg';
+      var f = document.createElementNS(NS, 'filter');
+      f.setAttribute('id', key);
+      f.setAttribute('x', '0'); f.setAttribute('y', '0');
+      f.setAttribute('width', w); f.setAttribute('height', h);
+      f.setAttribute('filterUnits', 'userSpaceOnUse');
+      f.setAttribute('primitiveUnits', 'userSpaceOnUse');
+      f.setAttribute('color-interpolation-filters', 'sRGB');
+      var blur = document.createElementNS(NS, 'feGaussianBlur');
+      blur.setAttribute('in', 'SourceGraphic');
+      blur.setAttribute('stdDeviation', h <= 20 ? '0.6' : '2.2');
+      blur.setAttribute('edgeMode', 'duplicate');
+      blur.setAttribute('result', 'frost');
+      var im = document.createElementNS(NS, 'feImage');
+      im.setAttribute('href', lgLensMap(w, h, r));
+      im.setAttribute('x', '0'); im.setAttribute('y', '0');
+      im.setAttribute('width', w); im.setAttribute('height', h);
+      im.setAttribute('preserveAspectRatio', 'none');
+      im.setAttribute('result', 'map');
+      var dm = document.createElementNS(NS, 'feDisplacementMap');
+      dm.setAttribute('in', 'frost'); dm.setAttribute('in2', 'map');
+      dm.setAttribute('scale', String(Math.round(Math.min(28, Math.max(10, h * 0.62)))));
+      dm.setAttribute('xChannelSelector', 'R'); dm.setAttribute('yChannelSelector', 'G');
+      dm.setAttribute('result', 'bent');
+      var cm = document.createElementNS(NS, 'feColorMatrix');
+      cm.setAttribute('in', 'bent'); cm.setAttribute('type', 'saturate'); cm.setAttribute('values', '1.45');
+      f.appendChild(blur); f.appendChild(im); f.appendChild(dm); f.appendChild(cm);
+      LG.defs.appendChild(f);
+      LG.filters[key] = true;
+      return key;
+    }
+
+    function lgApplyLens(el) {
+      var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+      if (w < 8 || h < 8) return;
+      var cs = getComputedStyle(el);
+      var r = Math.round(Math.min(parseFloat(cs.borderTopLeftRadius) || h / 2, h / 2));
+      var key = lgFilterFor(w, h, r);
+      if (el.__lgKey === key) return;
+      el.__lgKey = key;
+      el.style.setProperty('backdrop-filter', 'url(#' + key + ')');
+      el.style.setProperty('-webkit-backdrop-filter', 'url(#' + key + ')');
+    }
+
+    // Selection pill: the leading edge moves first and the trailing edge follows, so it stretches like a drop.
+    function lgSyncGroup(G) {
+      var g = G.el, a = G.def.active(g), th = G.thumb;
+      if (!a || !a.offsetWidth) { th.classList.remove('is-on'); G.last = null; return; }
+      var W = Math.max(g.scrollWidth, g.clientWidth);
+      var left = a.offsetLeft, right = W - (a.offsetLeft + a.offsetWidth);
+      var top = a.offsetTop, bottom = g.clientHeight - (a.offsetTop + a.offsetHeight);
+      var sig = left + '|' + right + '|' + top + '|' + bottom;
+      if (G.last === sig) return;
+      var prev = G.prevLeft;
+      if (prev != null && th.classList.contains('is-on')) {
+        var goingRight = left > prev;
+        th.style.transitionDuration = goingRight ? '0.52s, 0.30s, 0.3s, 0.3s, 0.3s, 0.2s, 0.3s' : '0.30s, 0.52s, 0.3s, 0.3s, 0.3s, 0.2s, 0.3s';
+      }
+      th.style.left = left + 'px';
+      th.style.right = right + 'px';
+      th.style.width = 'auto';
+      th.style.top = top + 'px';
+      th.style.bottom = bottom + 'px';
+      var tint = G.def.tint ? G.def.tint() : (getComputedStyle(a).getPropertyValue('--plate-ink') || '').trim();
+      if (tint) th.style.setProperty('--lg-tint', tint);
+      th.classList.add('is-on');
+      G.prevLeft = left;
+      G.last = sig;
+    }
+    function lgSyncAll() {
+      LG.raf = 0;
+      for (var i = 0; i < LG.groups.length; i++) lgSyncGroup(LG.groups[i]);
+    }
+    function lgSchedule() { if (!LG.raf) LG.raf = requestAnimationFrame(lgSyncAll); }
+
+    function initLiquidGlass() {
+      if (LG.on) return;
+      LG.on = true;
+      document.documentElement.classList.add('lg-on');
+
+      LG_GROUPS.forEach(function(def) {
+        document.querySelectorAll(def.sel).forEach(function(g) {
+          g.classList.add('lg-group');
+          var th = document.createElement('span');
+          th.className = 'lg-thumb';
+          th.setAttribute('aria-hidden', 'true');
+          g.insertBefore(th, g.firstChild);
+          var G = { el: g, def: def, thumb: th, last: null, prevLeft: null };
+          LG.groups.push(G);
+          new MutationObserver(lgSchedule).observe(g, { subtree: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-current'] });
+        });
+      });
+
+      LG.lens = lgIsChromium() && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#a)'));
+      if (LG.lens) {
+        document.documentElement.classList.add('lg-lens');
+        var NS = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(NS, 'svg');
+        svg.setAttribute('class', 'lg-defs');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        LG.defs = document.createElementNS(NS, 'defs');
+        svg.appendChild(LG.defs);
+        document.body.appendChild(svg);
+        LG.lensEls = Array.prototype.slice.call(document.querySelectorAll(LG_LENS_SEL));
+        LG.lensEls.forEach(lgApplyLens);
+      }
+
+      if ('ResizeObserver' in window) {
+        LG.ro = new ResizeObserver(function(entries) {
+          entries.forEach(function(en) { if (LG.lens && en.target.__lgLens) lgApplyLens(en.target); });
+          lgSchedule();
+        });
+        LG.lensEls.forEach(function(el) { el.__lgLens = true; LG.ro.observe(el); });
+        LG.groups.forEach(function(G) { if (!G.el.__lgLens) LG.ro.observe(G.el); G.el.querySelectorAll(G.def.item).forEach(function(it) { LG.ro.observe(it); }); });
+      }
+      window.addEventListener('resize', lgSchedule, { passive: true });
+      window.addEventListener('scroll', lgSchedule, { passive: true }); // nav selection follows :target-current
+      document.addEventListener('scrollend', lgSchedule, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { LG.lensEls.forEach(function(el) { if (LG.lens) lgApplyLens(el); }); lgSchedule(); });
+
+      // Pointer-lit specular: the highlight on the glass follows a fine pointer.
+      var glowRaf = 0, glowEv = null;
+      document.addEventListener('pointermove', function(e) {
+        if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        glowEv = e;
+        if (glowRaf) return;
+        glowRaf = requestAnimationFrame(function() {
+          glowRaf = 0;
+          var t = glowEv && glowEv.target && glowEv.target.closest ? glowEv.target.closest(LG_GLOW_SEL) : null;
+          if (!t) return;
+          var b = t.getBoundingClientRect();
+          t.style.setProperty('--lg-x', (glowEv.clientX - b.left).toFixed(0) + 'px');
+          t.style.setProperty('--lg-y', (glowEv.clientY - b.top - b.height * 0.9).toFixed(0) + 'px');
+        });
+      }, { passive: true });
+      document.addEventListener('pointerout', function(e) {
+        var t = e.target && e.target.closest ? e.target.closest(LG_GLOW_SEL) : null;
+        if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--lg-x'); t.style.removeProperty('--lg-y'); }
+      }, { passive: true });
+
+      lgSchedule();
+      setTimeout(lgSchedule, 400);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initLiquidGlass);
+    else initLiquidGlass();
 
     // v52 + v90: plate-tinted drafting sightline with live datum callout + draw-in
     var SIGHT_TAGS = [
@@ -15859,7 +16448,8 @@
 
       ctx.save();
       ctx.beginPath();
-      ctx.rect(0, yClipTop, W, yClipBot - yClipTop);
+      // v141: with the glass header the ribbon may pass under it (the soft scroll edge dims it)
+      ctx.rect(0, (typeof LG !== 'undefined' && LG.on) ? 0 : yClipTop, W, yClipBot - ((typeof LG !== 'undefined' && LG.on) ? 0 : yClipTop));
       ctx.clip();
 
       // v130 (A+B): Subtle printed horizontal datum baseline that dissolves cleanly as the curve lifts into 3D
