@@ -15756,77 +15756,16 @@
       wmKick();
     }
 
-    // v144 (A): the 23.5-deg blade as a sliver of clear glass. Inside it the solid letters are redrawn
-    // slightly magnified, with a narrow refraction band at each edge (letters sampled from further in),
-    // and the sliver catches light along both edges. No texture: the ink stays flat on both sides.
-    function wmGlassBlade(ctx, path, cx, halfW, fill, k, alpha) {
-      if (halfW < 0.6) return;
-      var slant = WORDMARK_SLANT, top = -4, bot = WORDMARK_HEIGHT + 4, mid = WORDMARK_HEIGHT / 2;
-      function band(x0, x1) {
-        ctx.beginPath();
-        ctx.moveTo(x0 + slant * 0.5, top); ctx.lineTo(x1 + slant * 0.5, top);
-        ctx.lineTo(x1 - slant * 0.5, bot); ctx.lineTo(x0 - slant * 0.5, bot);
-        ctx.closePath();
-      }
-      function letters(shift, kk) {
-        ctx.save();
-        ctx.translate(cx + shift, mid); ctx.scale(kk, 1 + (kk - 1) * 0.35); ctx.translate(-cx, -mid);
-        ctx.fillStyle = fill;
-        ctx.fill(path, 'evenodd');
-        ctx.restore();
-      }
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      band(cx - halfW, cx + halfW);
-      ctx.clip();
-      ctx.clearRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
-      // glass body: a faint warm tint so the sliver reads between the letters too
-      var body = ctx.createLinearGradient(cx - halfW, 0, cx + halfW, 0);
-      body.addColorStop(0, 'rgba(255, 248, 236, 0.10)');
-      body.addColorStop(0.5, 'rgba(255, 248, 236, 0.03)');
-      body.addColorStop(1, 'rgba(255, 248, 236, 0.08)');
-      ctx.fillStyle = body;
-      ctx.fillRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
-      letters(0, k);
-      // refraction bands at the rims
-      var e = Math.min(5.5, halfW * 0.32);
-      [-1, 1].forEach(function(sd) {
-        ctx.save();
-        if (sd < 0) band(cx - halfW, cx - halfW + e); else band(cx + halfW - e, cx + halfW);
-        ctx.clip();
-        ctx.clearRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
-        ctx.fillStyle = 'rgba(255, 248, 236, 0.06)';
-        ctx.fillRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
-        letters(sd * 3.4, k * 0.86);
-        ctx.restore();
-      });
-      ctx.restore();
-      // light along both edges, brighter at the top like a lit glass edge
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      var g = ctx.createLinearGradient(0, top, 0, bot);
-      g.addColorStop(0, 'rgba(255, 250, 242, 0.85)');
-      g.addColorStop(0.55, 'rgba(255, 250, 242, 0.18)');
-      g.addColorStop(1, 'rgba(255, 250, 242, 0.45)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 0.9;
-      [cx - halfW, cx + halfW].forEach(function(x) {
-        ctx.beginPath(); ctx.moveTo(x + slant * 0.5, top); ctx.lineTo(x - slant * 0.5, bot); ctx.stroke();
-      });
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.lineWidth = 0.7;
-      [cx - halfW + 1.1, cx + halfW - 1.1].forEach(function(x) {
-        ctx.beginPath(); ctx.moveTo(x + slant * 0.5, top); ctx.lineTo(x - slant * 0.5, bot); ctx.stroke();
-      });
-      ctx.restore();
-    }
-
     // Paint one wordmark line: 100% pure flat solid ink, crisp 23.5-deg diagonal study blade (HRIDDO),
     // razor-sharp 23.5-deg pointer inversion slice + pressed-into-paper debossed bevel on direct hover.
     function paintWordmarkLine(i) {
+      paintWordmarkLineBase(i);
+      wmApplyWater(i);
+    }
+    function paintWordmarkLineBase(i) {
       var canvas = WM.canvases[i];
       if (!canvas || !canvas.width || !WORDMARK_PATHS) return;
-      var ctx = canvas.getContext('2d');
+      var ctx = canvas.getContext('2d', { willReadFrequently: true });
       if (!ctx) return;
       var st = WM.lines[i], path = WORDMARK_PATHS[i], cover = WORDMARK_COVERS[i], dpr = WM.dpr;
       var slant = WORDMARK_SLANT;
@@ -15880,20 +15819,156 @@
         ctx.fill(cover, 'evenodd');
       }
       ctx.restore();
-
-      // v144 (A): glass slivers drawn over the whole line height (outside the letter clip)
-      if (hasStudy) {
-        var sp = smoothstep01(WM.studySweep);
-        var sEdge = (WORDMARK_WIDTH + slant) * (1 - sp) - slant * 0.5;
-        var sEnv = Math.sin(Math.min(1, Math.max(0, sp)) * Math.PI);
-        if (sEnv > 0.03) wmGlassBlade(ctx, path, sEdge, 11 * Math.sqrt(sEnv), WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0], 1.14, Math.min(1, sEnv * 1.6));
-      }
-      if (hasBlade) {
-        var hm = smoothstep01(st.hMix);
-        var baseFill = (i === 1 && WM.studySweep > 0.5) ? (WM_STUDY_INKS[WM.lastStudyIdx] || WM.colors[i]) : (WM.colors[i] || '#E7D4BB');
-        wmGlassBlade(ctx, path, st.bx, (24 + (st.down ? 6 : 0)) * hm, baseFill, st.down ? 1.24 : 1.16, hm);
-      }
     }
+
+    // =================================================================
+    // v145: WATER RIPPLES ON THE NAME (pointer ripples, flat ink bent as if seen through water)
+    // A small height-field wave simulation per line (one cell = 6 device px). Only runs while
+    // there are ripples; each frame the painted line is resampled through the ripple slopes,
+    // so the ink stays one flat colour and the crisp letters return once the water settles.
+    // =================================================================
+    var WATER = { CELL: 6, DAMP: 0.979, K: 0.32, lines: [null, null], raf: 0, last: 0, acc: 0 };
+    function wmWaterLine(i) {
+      var canvas = WM.canvases[i];
+      if (!canvas || !canvas.width) return null;
+      var gw = Math.ceil(canvas.width / WATER.CELL) + 2, gh = Math.ceil(canvas.height / WATER.CELL) + 2;
+      var L = WATER.lines[i];
+      if (!L || L.gw !== gw || L.gh !== gh || L.cw !== canvas.width || L.ch !== canvas.height) {
+        L = WATER.lines[i] = { gw: gw, gh: gh, cw: canvas.width, ch: canvas.height,
+          a: new Float32Array(gw * gh), b: new Float32Array(gw * gh),
+          sx: new Float32Array(gw * gh), sy: new Float32Array(gw * gh),
+          out: null, active: false, peak: 0 };
+      }
+      return L;
+    }
+    // Drop at a point given in wordmark units (0..337 × 0..100)
+    function wmDrop(i, ux, uy, strength) {
+      if (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) return;
+      var L = wmWaterLine(i);
+      if (!L) return;
+      var cx = ux / WORDMARK_WIDTH * L.cw / WATER.CELL + 1, cy = uy / WORDMARK_HEIGHT * L.ch / WATER.CELL + 1;
+      var R = 5.5, amp = 70 * strength;
+      for (var y = Math.max(1, Math.floor(cy - R)); y <= Math.min(L.gh - 2, Math.ceil(cy + R)); y++) {
+        for (var x = Math.max(1, Math.floor(cx - R)); x <= Math.min(L.gw - 2, Math.ceil(cx + R)); x++) {
+          var d = Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+          if (d < R) L.a[y * L.gw + x] += amp * 0.5 * (1 + Math.cos(Math.PI * d / R));
+        }
+      }
+      L.active = true;
+      if (!WATER.raf) { WATER.last = 0; WATER.raf = requestAnimationFrame(wmWaterTick); }
+    }
+    function wmWaterStep(L) {
+      var gw = L.gw, gh = L.gh, a = L.a, b = L.b, damp = WATER.DAMP, peak = 0;
+      for (var y = 1; y < gh - 1; y++) {
+        var row = y * gw;
+        for (var x = 1; x < gw - 1; x++) {
+          var k = row + x;
+          var v = (a[k - 1] + a[k + 1] + a[k - gw] + a[k + gw]) * 0.5 - b[k];
+          v *= damp;
+          b[k] = v;
+          if (v > peak) peak = v; else if (-v > peak) peak = -v;
+        }
+      }
+      L.a = b; L.b = a;
+      L.peak = peak;
+    }
+    function wmWaterTick(now) {
+      WATER.raf = 0;
+      var dt = WATER.last ? Math.min(64, now - WATER.last) : 16.7;
+      WATER.last = now;
+      WATER.acc += dt;
+      var steps = 0;
+      while (WATER.acc >= 8.33 && steps < 6) { WATER.acc -= 8.33; steps++; } // 120 Hz sim, frame-rate independent
+      if (WM.studyIdx >= 0 && WM.studySweep > 0.02 && WM.studySweep < 0.98) {
+        var sp = smoothstep01(WM.studySweep);
+        var edge = (WORDMARK_WIDTH + WORDMARK_SLANT) * (1 - sp) - WORDMARK_SLANT * 0.5;
+        [18, 50, 82].forEach(function(y) { wmDrop(1, edge + WORDMARK_SLANT * (0.5 - y / 100), y, 0.22); });
+      }
+      var any = false;
+      for (var i = 0; i < WATER.lines.length; i++) {
+        var L = WATER.lines[i];
+        if (!L || !L.active) continue;
+        for (var s = 0; s < steps; s++) wmWaterStep(L);
+        if (L.peak < 2.2) {
+          L.active = false;
+          L.a.fill(0); L.b.fill(0);
+          paintWordmarkLineBase(i); // crisp, still ink again
+        } else {
+          any = true;
+          paintWordmarkLine(i);
+        }
+      }
+      if (any) WATER.raf = requestAnimationFrame(wmWaterTick);
+      else { WATER.last = 0; WATER.acc = 0; }
+    }
+    // Resample the painted line through the ripple slopes (nearest pixel, so the ink stays flat).
+    function wmApplyWater(i) {
+      if (typeof WATER === 'undefined' || !WATER) return;
+      var L = WATER.lines[i];
+      if (!L || !L.active) return;
+      var canvas = WM.canvases[i];
+      if (!canvas || canvas.width !== L.cw || canvas.height !== L.ch) return;
+      var ctx = canvas.getContext('2d', { willReadFrequently: true });
+      var cw = L.cw, ch = L.ch, gw = L.gw, gh = L.gh, a = L.a, sxA = L.sx, syA = L.sy, K = WATER.K, C = WATER.CELL;
+      sxA.fill(0); syA.fill(0);
+      for (var gy = 2; gy < gh - 2; gy++) {
+        for (var gx = 2; gx < gw - 2; gx++) {
+          var k = gy * gw + gx;
+          // Sobel-style slope over two cells, averaged across the neighbouring rows/columns
+          sxA[k] = ((a[k - 2] - a[k + 2]) * 2 + (a[k - 2 - gw] - a[k + 2 - gw]) + (a[k - 2 + gw] - a[k + 2 + gw])) * 0.125 * K;
+          syA[k] = ((a[k - 2 * gw] - a[k + 2 * gw]) * 2 + (a[k - 2 * gw - 1] - a[k + 2 * gw - 1]) + (a[k - 2 * gw + 1] - a[k + 2 * gw + 1])) * 0.125 * K;
+        }
+      }
+      var src = ctx.getImageData(0, 0, cw, ch);
+      if (!L.out || L.out.width !== cw || L.out.height !== ch) L.out = ctx.createImageData(cw, ch);
+      var s32 = new Uint32Array(src.data.buffer), o32 = new Uint32Array(L.out.data.buffer);
+      var inv = 1 / C;
+      for (var y = 0; y < ch; y++) {
+        var fy = y * inv + 1, iy = fy | 0, ty = fy - iy;
+        if (iy >= gh - 1) { iy = gh - 2; ty = 1; }
+        var r0 = iy * gw, r1 = r0 + gw, row = y * cw;
+        for (var x = 0; x < cw; x++) {
+          var fx = x * inv + 1, ix = fx | 0, tx = fx - ix;
+          var k00 = r0 + ix, k10 = k00 + 1, k01 = r1 + ix, k11 = k01 + 1;
+          var dx = (sxA[k00] * (1 - tx) + sxA[k10] * tx) * (1 - ty) + (sxA[k01] * (1 - tx) + sxA[k11] * tx) * ty;
+          var dy = (syA[k00] * (1 - tx) + syA[k10] * tx) * (1 - ty) + (syA[k01] * (1 - tx) + syA[k11] * tx) * ty;
+          var sx = (x + dx + 0.5) | 0, sy = (y + dy + 0.5) | 0;
+          if (sx < 0) sx = 0; else if (sx >= cw) sx = cw - 1;
+          if (sy < 0) sy = 0; else if (sy >= ch) sy = ch - 1;
+          o32[row + x] = s32[sy * cw + sx];
+        }
+      }
+      ctx.putImageData(L.out, 0, 0);
+    }
+    // Pointer: moving trails ripples, a press drops a bigger one; touch: a tap makes one ripple.
+    (function initWordmarkWater() {
+      var title = document.getElementById('hero-title');
+      if (!title) return;
+      var lines = title.querySelectorAll('.hero-name-line');
+      Array.prototype.forEach.call(lines, function(line, i) {
+        var last = null;
+        function unitPoint(e) {
+          var c = WM.canvases[i], r = c ? c.getBoundingClientRect() : null;
+          if (!r || !r.width) return null;
+          return { x: (e.clientX - r.left) / r.width * WORDMARK_WIDTH, y: (e.clientY - r.top) / r.height * WORDMARK_HEIGHT };
+        }
+        function blocked() { return document.documentElement.classList.contains('press-intro'); }
+        line.addEventListener('pointermove', function(e) {
+          if (e.pointerType === 'touch' || blocked()) return;
+          var p = unitPoint(e);
+          if (!p) return;
+          if (!last) { last = p; wmDrop(i, p.x, p.y, 0.7); return; }
+          var d = Math.hypot(p.x - last.x, p.y - last.y);
+          if (d > 9) { wmDrop(i, p.x, p.y, Math.min(1.0, 0.35 + d / 30)); last = p; }
+        });
+        line.addEventListener('pointerleave', function() { last = null; });
+        line.addEventListener('pointerdown', function(e) {
+          if (blocked()) return;
+          var p = unitPoint(e);
+          if (p) wmDrop(i, p.x, p.y, e.pointerType === 'touch' ? 1.8 : 2.2);
+        });
+      });
+    })();
 
     function measureWordmark(title, sy) {
       if (!title || typeof Path2D !== 'function' || typeof DOMMatrix !== 'function') return null;
@@ -15907,7 +15982,7 @@
       WM.studySegEl = document.getElementById('wmStudySeg');
       for (var i = 0; i < lines.length; i++) {
         var canvas = lines[i];
-        if (!canvas.getContext('2d')) return null;
+        if (!canvas.getContext('2d', { willReadFrequently: true })) return null;
         var bounds = canvas.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return null;
         canvas.width = Math.ceil(bounds.width * dpr);
