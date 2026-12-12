@@ -7748,6 +7748,7 @@
       aspect-ratio: 337 / 100;
     }
     html.press-intro .hero-name-line.accent { display: block; }
+    #hero-title .hero-name-line.accent { color: var(--ink); } /* v147: one-colour name */
     .hero-name-line canvas {
       position: absolute;
       inset: 0;
@@ -15760,7 +15761,7 @@
     var WM_STUDY_INKS = [
       '#CD8093', // 01 TRANSIT (Plum Wine velvet lift)
       '#B0A083', // 02 CLIMALERT (Sandalwood)
-      '#E7D4BB', // 03 TOURMATE (Almond Light)
+      '#FFF4E2', // 03 TOURMATE (Almond lifted to paper white so it shows on the Almond glass name)
       '#A0A385'  // 04 AIRLINE (Green Velvet Sage)
     ];
     var WM = {
@@ -15835,8 +15836,10 @@
       // landscape show through), lit from above with a sheen, a 23.5-deg streak, inner rim light and
       // shade, a bright outer rim and a soft shadow on the page. Water ripples resample all of it.
       var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT;
-      var baseInk = (i === 1 && WM.prevStudyHex) ? WM.prevStudyHex : (WM.colors[i] || '#E7D4BB');
-      var glassA = i === 1 ? 0.56 : 0.42;
+      // v147: one colour for the whole name: Almond glass on both lines (a crest hover still tints HRIDDO)
+      var baseInk = (i === 1 && WM.prevStudyHex) ? WM.prevStudyHex : '#E7D4BB';
+      var glassA = 0.5;
+      var studyA = 0.66; // the study tint reads a little stronger than the resting glass
       var hasStudy = (i === 1 && WM.studySweep > 0.002);
       var hasDepth = (st.depth > 0.004);
 
@@ -15875,7 +15878,7 @@
         ctx.closePath();
         ctx.clip();
         ctx.clearRect(-10, -10, W_ + 80, H_ + 20);
-        ctx.globalAlpha = glassA;
+        ctx.globalAlpha = studyA;
         ctx.fillStyle = WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0];
         ctx.fillRect(-10, -10, W_ + 80, H_ + 20);
         ctx.restore();
