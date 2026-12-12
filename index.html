@@ -8373,6 +8373,63 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
     }
 
+    /* ---- v146: the Selected Work cylinder titles are Liquid Glass letters ---- */
+    #ledgerDrum .sa-title:not(.sa-ink) {
+      --lg-x: 30%;
+      --lg-y: -60%;
+      color: transparent !important;
+      -webkit-text-fill-color: transparent;
+      background-color: transparent !important;
+      background-image:
+        radial-gradient(260px circle at var(--lg-x) var(--lg-y), rgba(255, 252, 246, 0.28), transparent 70%),
+        linear-gradient(113.5deg, transparent 22%, rgba(255, 252, 246, 0.16) 26%, transparent 30%),
+        linear-gradient(180deg, rgba(255, 251, 244, 0.30) 0%, rgba(255, 251, 244, 0.08) 22%, rgba(255, 251, 244, 0) 55%, rgba(255, 251, 244, 0.12) 100%),
+        linear-gradient(rgba(231, 212, 187, 0.12), rgba(231, 212, 187, 0.12)) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-stroke: 1px rgba(255, 248, 236, 0.30) !important;
+      text-shadow: none !important;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+    }
+    #ledgerDrum .is-previewing .sa-title:not(.sa-ink),
+    #ledgerDrum .is-open .sa-title:not(.sa-ink) {
+      background-image:
+        radial-gradient(320px circle at var(--lg-x) var(--lg-y), rgba(255, 252, 246, 0.42), transparent 70%),
+        linear-gradient(113.5deg, transparent 18%, rgba(255, 252, 246, 0.30) 23%, transparent 28%),
+        linear-gradient(180deg, rgba(255, 251, 244, 0.62) 0%, rgba(255, 251, 244, 0.18) 20%, rgba(255, 251, 244, 0.04) 52%, rgba(255, 251, 244, 0.26) 100%),
+        linear-gradient(rgba(231, 212, 187, 0.40), rgba(231, 212, 187, 0.40)) !important;
+      -webkit-text-stroke: 1.3px rgba(255, 249, 238, 0.88) !important;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 1px rgba(255, 248, 236, 0.25));
+    }
+    #ledgerDrum .is-peeking .sa-title:not(.sa-ink) {
+      background-image:
+        linear-gradient(180deg, rgba(255, 240, 244, 0.40) 0%, rgba(255, 240, 244, 0.06) 40%, rgba(255, 240, 244, 0.16) 100%),
+        linear-gradient(rgba(182, 106, 124, 0.45), rgba(182, 106, 124, 0.45)) !important;
+      -webkit-text-stroke: 1.2px rgba(214, 150, 166, 0.9) !important;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      /* hovering keeps the glass; the press still sinks it, and the rim catches more light */
+      #ledgerDrum .ledger-row:hover .sa-title:not(.sa-ink) { -webkit-text-stroke-color: rgba(255, 250, 242, 0.55) !important; }
+      #ledgerDrum .ledger-row.is-previewing:hover .sa-title:not(.sa-ink) { -webkit-text-stroke-color: #FFF8EC !important; }
+    }
+    /* the ink roller now rolls plum-tinted glass over the titles, not solid ink */
+    #ledgerDrum .sa-title.sa-ink {
+      color: transparent !important;
+      -webkit-text-fill-color: transparent;
+      background-color: transparent !important;
+      background-image:
+        linear-gradient(113.5deg, transparent 18%, rgba(255, 244, 248, 0.26) 23%, transparent 28%),
+        linear-gradient(180deg, rgba(255, 240, 244, 0.55) 0%, rgba(255, 240, 244, 0.14) 22%, rgba(255, 240, 244, 0.02) 52%, rgba(255, 240, 244, 0.22) 100%),
+        linear-gradient(rgba(182, 106, 124, 0.62), rgba(182, 106, 124, 0.62)) !important;
+      -webkit-background-clip: text !important;
+      background-clip: text !important;
+      -webkit-text-stroke: 1.3px rgba(232, 172, 188, 0.95) !important;
+      text-shadow: none !important;
+    }
+    @media (forced-colors: active) {
+      #ledgerDrum .sa-title:not(.sa-ink) { -webkit-text-fill-color: CanvasText; background-image: none !important; }
+    }
+
     /* Motion off: the glass stays, nothing slides. */
     html.motion-off .lg-thumb,
     html.motion-off .lg-knob { transition: none !important; }
@@ -12085,7 +12142,7 @@
     // =================================================================
     var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
     var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill, #ledgerViewSwitch';
-    var LG_GLOW_SEL = '.modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_GLOW_SEL = '#ledgerDrum .sa-title:not(.sa-ink), .modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
           var a = null;
@@ -15774,51 +15831,120 @@
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
 
-      // 1. Base pure solid plate fill (zero texture, zero noise)
-      ctx.fillStyle = (i === 1 && WM.prevStudyHex) ? WM.prevStudyHex : (WM.colors[i] || '#E7D4BB');
-      ctx.fill(path, 'evenodd');
-
+      // v146: the letters are Liquid Glass. The plate ink becomes a translucent tint (the page and
+      // landscape show through), lit from above with a sheen, a 23.5-deg streak, inner rim light and
+      // shade, a bright outer rim and a soft shadow on the page. Water ripples resample all of it.
+      var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT;
+      var baseInk = (i === 1 && WM.prevStudyHex) ? WM.prevStudyHex : (WM.colors[i] || '#E7D4BB');
+      var glassA = i === 1 ? 0.56 : 0.42;
       var hasStudy = (i === 1 && WM.studySweep > 0.002);
-      var hasBlade = (st.hMix > 0.004);
       var hasDepth = (st.depth > 0.004);
-      if (!hasStudy && !hasBlade && !hasDepth) return;
+
+      // 0. soft shadow on the page, outside the letters only
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = 10 * dpr;
+      ctx.shadowOffsetY = 6 * dpr;
+      ctx.fillStyle = '#000';
+      ctx.fill(path, 'evenodd');
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fill(path, 'evenodd');
+      ctx.restore();
 
       ctx.save();
       ctx.clip(path, 'evenodd');
 
-      // 2. Study-Linked 23.5-deg diagonal solid-ink print blade sweeping right-to-left across HRIDDO
+      // 1. tinted glass body
+      ctx.globalAlpha = glassA;
+      ctx.fillStyle = baseInk;
+      ctx.fillRect(-10, -10, W_ + 20, H_ + 20);
+      ctx.globalAlpha = 1;
+
+      // 2. study sweep: the swept part of HRIDDO turns to glass tinted with the study's ink
       if (hasStudy) {
         var p = smoothstep01(WM.studySweep);
-        var edgeX = (WORDMARK_WIDTH + slant) * (1 - p) - slant * 0.5;
+        var edgeX = (W_ + slant) * (1 - p) - slant * 0.5;
+        ctx.save();
         ctx.beginPath();
         ctx.moveTo(edgeX + slant * 0.5, -2);
-        ctx.lineTo(WORDMARK_WIDTH + 60, -2);
-        ctx.lineTo(WORDMARK_WIDTH + 60, WORDMARK_HEIGHT + 2);
-        ctx.lineTo(edgeX - slant * 0.5, WORDMARK_HEIGHT + 2);
+        ctx.lineTo(W_ + 60, -2);
+        ctx.lineTo(W_ + 60, H_ + 2);
+        ctx.lineTo(edgeX - slant * 0.5, H_ + 2);
         ctx.closePath();
+        ctx.clip();
+        ctx.clearRect(-10, -10, W_ + 80, H_ + 20);
+        ctx.globalAlpha = glassA;
         ctx.fillStyle = WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0];
-        ctx.fill();
+        ctx.fillRect(-10, -10, W_ + 80, H_ + 20);
+        ctx.restore();
+      }
 
+      // 3. light: sheen from above, brighter refraction band at the foot
+      var sheen = ctx.createLinearGradient(0, 0, 0, H_);
+      sheen.addColorStop(0, 'rgba(255, 251, 244, 0.46)');
+      sheen.addColorStop(0.16, 'rgba(255, 251, 244, 0.16)');
+      sheen.addColorStop(0.5, 'rgba(255, 251, 244, 0.02)');
+      sheen.addColorStop(0.86, 'rgba(255, 251, 244, 0.06)');
+      sheen.addColorStop(1, 'rgba(255, 251, 244, 0.22)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(-10, -10, W_ + 20, H_ + 20);
+      // a 23.5-deg highlight streak across the glass
+      var sx0 = W_ * (i === 1 ? 0.30 : 0.18);
+      var streak = ctx.createLinearGradient(sx0 - 14, 0, sx0 + 14, 0);
+      streak.addColorStop(0, 'rgba(255, 252, 246, 0)');
+      streak.addColorStop(0.5, 'rgba(255, 252, 246, 0.20)');
+      streak.addColorStop(1, 'rgba(255, 252, 246, 0)');
+      ctx.save();
+      ctx.transform(1, 0, -slant / H_, 1, slant * 0.5, 0);
+      ctx.fillStyle = streak;
+      ctx.fillRect(sx0 - 14, -10, 28, H_ + 20);
+      ctx.restore();
+      // inner rim: light along the upper-left inside edges, shade along the lower-right
+      if (cover) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 250, 240, 0.85)';
+        ctx.shadowBlur = 1.6 * dpr;
+        ctx.shadowOffsetX = 1.0 * dpr;
+        ctx.shadowOffsetY = 1.5 * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.restore();
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 2.6 * dpr;
+        ctx.shadowOffsetX = -0.8 * dpr;
+        ctx.shadowOffsetY = -1.8 * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.restore();
       }
 
       // 4. Tactile pressed-into-paper inner shadow on direct hover
       if (hasDepth && cover) {
         var depth = st.depth;
         ctx.fillStyle = 'rgba(0,0,0,' + (0.045 * Math.min(1.8, depth)).toFixed(3) + ')';
-        ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        ctx.fillRect(0, 0, W_, H_);
         ctx.shadowColor = 'rgba(6, 6, 5, ' + Math.min(0.76, 0.44 * depth).toFixed(3) + ')';
         ctx.shadowBlur = (1.5 + 1.5 * depth) * dpr;
         ctx.shadowOffsetX = 0.45 * depth * dpr;
         ctx.shadowOffsetY = 1.5 * depth * dpr;
         ctx.fillStyle = '#000';
         ctx.fill(cover, 'evenodd');
-        ctx.shadowColor = 'rgba(255, 244, 226, ' + Math.min(0.20, 0.11 * depth).toFixed(3) + ')';
-        ctx.shadowBlur = 0.8 * dpr;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = -0.85 * depth * dpr;
-        ctx.fill(cover, 'evenodd');
+        ctx.shadowColor = 'rgba(0, 0, 0, 0)';
       }
       ctx.restore();
+
+      // 5. bright outer rim, strongest at the top like a lit glass edge
+      var rim = ctx.createLinearGradient(0, 0, 0, H_);
+      rim.addColorStop(0, 'rgba(255, 251, 244, 0.95)');
+      rim.addColorStop(0.5, 'rgba(255, 251, 244, 0.38)');
+      rim.addColorStop(1, 'rgba(255, 251, 244, 0.62)');
+      ctx.strokeStyle = rim;
+      ctx.lineWidth = 0.75;
+      ctx.lineJoin = 'round';
+      ctx.stroke(path);
     }
 
     // =================================================================
