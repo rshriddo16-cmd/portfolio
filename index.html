@@ -8536,7 +8536,9 @@
     }
 
     /* ==================================================================
-       v150 RESHAD AT WORK (About me): the 3D character video replaces the Dhaka globe
+       v152 RESHAD AT WORK (About me): pre-keyed native transparent video
+       (HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge;
+       zero live chroma-key shaders, zero SVG filters, works over file:// & https://)
        ================================================================== */
     .me-stage {
       position: relative;
@@ -8548,40 +8550,22 @@
       aspect-ratio: 16 / 9;
       transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .me-canvas, .me-still {
+    .me-video, .me-still {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       display: block;
-    }
-    .me-canvas { opacity: 0; transition: opacity 0.5s ease; }
-    .me-stage.is-ready .me-canvas { opacity: 1; }
-    .me-still { object-fit: contain; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; }
-    .me-stage.is-still .me-still { opacity: 1; }
-    .me-stage.is-still .me-canvas { opacity: 0; }
-    .me-video {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 4px;
-      height: 4px;
-      opacity: 0.01; /* kept "visible" so browsers keep decoding frames for the canvas */
+      object-fit: contain;
+      background: transparent;
       pointer-events: none;
     }
+    .me-video { opacity: 0; transition: opacity 0.45s ease; }
+    .me-stage.is-ready .me-video { opacity: 1; }
+    .me-still { opacity: 0; transition: opacity 0.4s ease; }
+    .me-stage.is-still .me-still { opacity: 1; }
+    .me-stage.is-still .me-video { opacity: 0; }
     html.press-intro .me-stage { opacity: 0; }
-    .me-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-    .me-stage.is-direct .me-canvas { display: none; }
-    .me-stage.is-direct .me-video {
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 1;
-      filter: url(#meKey);
-      -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent);
-      mask-image: linear-gradient(to bottom, #000 90%, transparent);
-    }
-    .me-stage.is-direct.is-still .me-video { opacity: 0; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9836,18 +9820,10 @@
           <p style="font-size:0.98rem;line-height:1.65;color:var(--ink-soft);">
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
-          <!-- v150: Reshad at work (3D character video; backdrop keyed out live; replaces the v97 Dhaka globe) -->
+          <!-- v152: Reshad at work (pre-keyed native transparent video: HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge) -->
           <div class="me-stage" id="meStage">
-            <canvas class="me-canvas" id="meCanvas" role="img" aria-label="Animated 3D character of Reshad walking to a desk, sitting down and typing on a laptop"></canvas>
             <img class="me-still" id="meStill" src="assets/reshad-at-work-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
-            <svg class="me-defs" width="0" height="0" aria-hidden="true" focusable="false">
-              <filter id="meKey" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-                <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  16 -6.4 -9.6 0 2.72" result="k"/>
-                <feMorphology in="k" operator="erode" radius="1" result="kc"/>
-                <feComposite in="k" in2="kc" operator="in"/>
-              </filter>
-            </svg>
-            <video class="me-video" id="meVideo" src="assets/reshad-at-work.mp4" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
+            <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated 3D character of Reshad walking to a desk, sitting down and typing on a laptop"></video>
           </div>
         </div>
 
@@ -12667,150 +12643,57 @@
     // on the last frame; rewinds once it has left the screen so it plays again next time.
     // Motion Off, reduced motion, no WebGL or blocked autoplay show a pre-keyed still of the last frame.
     // =================================================================
-    var ME = { gl: null, raf: 0, played: false, still: false, drawn: false, direct: false };
-    var ME_VS = 'attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); gl_Position = vec4(p, 0.0, 1.0); }';
-    var ME_FS = [
-      'precision mediump float;',
-      'uniform sampler2D t; uniform vec2 px; varying vec2 uv;',
-      'const vec2 K = vec2(0.2196, 0.1647);',
-      'const vec3 BG = vec3(0.70, 0.87, 0.92);',
-      'float dist(vec3 c){ return length(vec2(c.b - c.r, c.g - c.r) - K); }',
-      'float keyA(vec2 q){ return smoothstep(0.05, 0.11, dist(texture2D(t, q).rgb)); }',
-      'void main(){',
-      '  vec3 c = texture2D(t, uv).rgb;',
-      '  float a = smoothstep(0.05, 0.11, dist(c));',
-      '  if (a < 0.002) { gl_FragColor = vec4(0.0); return; }',
-      '  float n0 = keyA(uv + vec2(-2.0, 0.0) * px), n1 = keyA(uv + vec2(2.0, 0.0) * px);',
-      '  float n2 = keyA(uv + vec2(0.0, -2.0) * px), n3 = keyA(uv + vec2(0.0, 2.0) * px);',
-      '  float n4 = keyA(uv + vec2(-1.0, -1.0) * px), n5 = keyA(uv + vec2(1.0, 1.0) * px);',
-      '  float n6 = keyA(uv + vec2(-1.0, 1.0) * px), n7 = keyA(uv + vec2(1.0, -1.0) * px);',
-      '  float mn = min(min(min(n0, n1), min(n2, n3)), min(min(n4, n5), min(n6, n7)));',
-      '  if (mn < 0.5) {',
-      '    float L = dot(c, vec3(0.3, 0.59, 0.11));',
-      '    float pa = smoothstep(0.05, 0.11, dist(c) - 0.10 * smoothstep(0.55, 0.80, L) * smoothstep(0.0, 0.06, c.b - c.r));',
-      '    float n = (n0 + n1 + n2 + n3 + n4 + n5 + n6 + n7) / 8.0;',
-      '    a = min(pa, n * n * (3.0 - 2.0 * n));',
-      '  }',
-      '  if (a < 0.999) c = clamp((c - (1.0 - a) * BG) / max(a, 0.002), 0.0, 1.0);',
-      '  c.b = min(c.b, max(c.r, c.g) + 0.02);',
-      '  c.g = min(c.g, max(c.r, c.b) + 0.02);',
-      '  a *= smoothstep(0.0, 0.10, 1.0 - uv.y);',
-      '  gl_FragColor = vec4(c * a, a);',
-      '}'
-    ].join('\n');
+    // v152: Native pre-keyed transparent video (HEVC+Alpha .mov for Safari, VP9+Alpha .webm for Chrome/Firefox/Edge)
+    var ME = { stage: null, v: null, played: false, still: false, inView: false };
     function meUseStill(on) {
       ME.still = !!on;
       if (ME.stage) ME.stage.classList.toggle('is-still', ME.still);
       if (ME.still && ME.v && !ME.v.paused) ME.v.pause();
     }
-    function meSize() {
-      if (!ME.gl || !ME.cv) return;
-      var dpr = Math.min(1.5, window.devicePixelRatio || 1);
-      var w = Math.max(2, Math.round((ME.cv.clientWidth || 320) * dpr));
-      var h = Math.max(2, Math.round((ME.cv.clientHeight || 180) * dpr));
-      if (ME.cv.width !== w || ME.cv.height !== h) { ME.cv.width = w; ME.cv.height = h; }
-      ME.gl.viewport(0, 0, w, h);
-      meDraw();
-    }
-    function meDraw() {
-      var gl = ME.gl, v = ME.v;
-      if (!gl || !v || v.readyState < 2 || !v.videoWidth) return;
-      gl.bindTexture(gl.TEXTURE_2D, ME.tex);
-      try {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
-      } catch (e) { // e.g. a backup opened from disk (file:// counts as cross-origin): let the video show itself
-        meUseDirect();
-        return;
-      }
-      gl.uniform2f(ME.uPx, 1 / v.videoWidth, 1 / v.videoHeight);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!ME.drawn) { ME.drawn = true; ME.stage.classList.add('is-ready'); }
-    }
-    function meLoop() {
-      var v = ME.v;
-      if (!v || v.paused || v.ended || ME.direct) { ME.raf = 0; meDraw(); return; }
-      meDraw();
-      if (v.requestVideoFrameCallback) ME.raf = v.requestVideoFrameCallback(meLoop);
-      else ME.raf = requestAnimationFrame(meLoop);
-    }
     function mePlay() {
       var v = ME.v;
       if (!v || ME.still) return;
       ME.played = true;
-      try { v.currentTime = 0; } catch (e) {}
+      if (v.preload !== 'auto') v.preload = 'auto';
+      try { if (v.readyState >= 1) v.currentTime = 0; } catch (e) {}
       var p = v.play();
-      if (p && p.catch) p.catch(function() { meUseStill(true); }); // autoplay blocked (e.g. Low Power Mode)
-      if (!ME.raf) meLoop();
-    }
-    // The shader can't read the video when the page is opened from disk (file:// counts as another
-    // origin) or without WebGL: then the <video> itself is shown, keyed by the SVG filter #meKey
-    // (linear chroma key in feColorMatrix + a 1px choke), which the browser applies without reading pixels.
-    function meUseDirect() {
-      ME.gl = null;
-      ME.direct = true;
-      if (ME.stage) ME.stage.classList.add('is-direct', 'is-ready');
-    }
-    function meSetupGL(gl) {
-      function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
-      var prog = gl.createProgram();
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, ME_VS));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, ME_FS));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-      gl.useProgram(prog);
-      var buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      var loc = gl.getAttribLocation(prog, 'p');
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      ME.tex = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, ME.tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      ME.uPx = gl.getUniformLocation(prog, 'px');
-      return true;
+      if (p && p.catch) {
+        p.catch(function(err) {
+          // Only fall back to still on genuine autoplay block, never on transient load/pause AbortError
+          if (err && err.name === 'NotAllowedError') meUseStill(true);
+        });
+      }
     }
     (function initMe() {
       var stage = document.getElementById('meStage');
       if (!stage) return;
       ME.stage = stage;
-      ME.cv = document.getElementById('meCanvas');
-      ME.v = document.getElementById('meVideo');
+      var v = document.getElementById('meVideo');
       var still = document.getElementById('meStill');
-      // backups (Reshad_Hriddo_Portfolio_vNN.html) opened from the parent folder find the assets one level down
-      if (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0) {
-        [ME.v, still].forEach(function(el) {
-          var src = el && el.getAttribute('src');
-          if (src && src.indexOf('assets/') === 0) el.setAttribute('src', 'github-publish/' + src);
-        });
-      }
-      [ME.v, still].forEach(function(el) {
-        if (!el) return;
-        el.addEventListener('error', function retry() {
-          el.removeEventListener('error', retry);
-          var src = el.getAttribute('src');
-          if (src && src.indexOf('assets/') === 0 && location.protocol === 'file:') { el.src = 'github-publish/' + src; if (el.load) el.load(); }
-        });
-      });
-      var gl = null;
-      try { gl = ME.cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
-      if (gl && meSetupGL(gl)) {
-        ME.gl = gl;
-        ME.cv.addEventListener('webglcontextlost', function(e) { e.preventDefault(); meUseDirect(); });
-      } else {
-        meUseDirect();
+      ME.v = v;
+      if (!v) return;
+
+      // Backups (Reshad_Hriddo_Portfolio_vNN.html) opened from disk live one folder above github-publish/
+      var prefix = (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0)
+        ? 'github-publish/' : '';
+      if (prefix && still && still.getAttribute('src') && still.getAttribute('src').indexOf('assets/') === 0) {
+        still.setAttribute('src', prefix + still.getAttribute('src'));
       }
 
-      var v = ME.v;
-      ['loadeddata', 'seeked', 'ended', 'pause'].forEach(function(ev) { v.addEventListener(ev, meDraw); });
-      meSize();
-      if ('ResizeObserver' in window) new ResizeObserver(meSize).observe(ME.cv);
-      else window.addEventListener('resize', meSize);
+      // Pick the native alpha-capable format per engine:
+      // Safari / WebKit -> HEVC with Alpha (.mov); Chrome / Edge / Firefox / Android -> VP9 with Alpha (.webm)
+      // (Avoid letting macOS Chrome pick .mov via hvc1 because Chrome decodes HEVC without its alpha channel.)
+      var ua = navigator.userAgent || '';
+      var isSafari = /^((?!chrome|chromium|crios|fxios|android|edg|opr).)*safari/i.test(ua);
+      var videoFile = isSafari ? 'assets/reshad-at-work.mov' : 'assets/reshad-at-work.webm';
+      v.src = prefix + videoFile;
+
+      function markReady() {
+        if (ME.stage) ME.stage.classList.add('is-ready');
+      }
+      v.addEventListener('loadeddata', markReady);
+      v.addEventListener('playing', markReady);
+      v.addEventListener('error', function() { meUseStill(true); });
 
       function motionNow() { meUseStill(prefersReducedMotion()); }
       motionNow();
@@ -12821,9 +12704,12 @@
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
       if ('IntersectionObserver' in window) {
-        // start loading a little before it arrives, play once 40% of it is on screen
+        // Preload as About me approaches; play once when >= 40% visible, hold on final frame
         new IntersectionObserver(function(en) {
-          if (en[0].isIntersecting && v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+          if (en[0].isIntersecting && v.preload !== 'auto') {
+            v.preload = 'auto';
+            if (!ME.played && v.readyState === 0) v.load();
+          }
         }, { rootMargin: '900px 0px' }).observe(stage);
         new IntersectionObserver(function(en) {
           var e = en[0];
