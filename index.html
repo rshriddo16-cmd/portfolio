@@ -9818,7 +9818,7 @@
           </p>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <div class="me-stage" id="meStage">
-            <img class="me-still" id="meStill" src="assets/about-laptop-alpha-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <img class="me-still" id="meStill" src="assets/about-laptop-alpha-still.webp?v=158" alt="" aria-hidden="true" decoding="async" loading="lazy">
             <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated Reshad sitting cross-legged, opening a laptop and typing"></video>
           </div>
         </div>
@@ -12632,7 +12632,7 @@
     })();
 
     // =================================================================
-    // About portrait: pre-keyed transparent video (v157), no background box.
+    // About portrait: pre-keyed transparent video (v157; v158 rebuilt the matte at 864×810 with smooth edges), no background box.
     // Play once on entry, hold the last frame, and rewind when the stage leaves the viewport.
     var ME = { stage: null, v: null, played: false, still: false, inView: false };
     function meUseStill(on) {
@@ -12672,7 +12672,7 @@
 
       // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
       var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
-      v.src = prefix + (appleWebKit ? 'assets/about-laptop-alpha.mov' : 'assets/about-laptop-alpha.webm');
+      v.src = prefix + (appleWebKit ? 'assets/about-laptop-alpha.mov' : 'assets/about-laptop-alpha.webm') + '?v=158';
 
       function markReady() {
         if (ME.stage) ME.stage.classList.add('is-ready');
