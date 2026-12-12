@@ -8335,6 +8335,44 @@
     #ledgerViewSwitch .sa-view-btn.is-active { color: var(--ink); }
     #ledgerViewSwitch .sa-view-btn:focus-visible { outline: 2px solid var(--plate-ink, #B66A7C); outline-offset: 1px; }
 
+    /* ---- v144 (E): toast, CV pop-up close, sightline tag in glass ---- */
+    .toast-msg {
+      border: 0 !important;
+      border-radius: 999px !important;
+      padding: 11px 20px !important;
+      color: var(--ink) !important;
+      background:
+        linear-gradient(180deg, rgba(231, 212, 187, 0.10), rgba(231, 212, 187, 0.02) 55%, rgba(231, 212, 187, 0.05)),
+        rgba(16, 18, 17, 0.55) !important;
+      box-shadow: var(--lg-rim), 0 14px 34px -12px rgba(0, 0, 0, 0.7) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(1.5);
+      backdrop-filter: blur(16px) saturate(1.5);
+      transform: translateY(14px) scale(0.92) !important;
+      transition: transform 0.42s var(--lg-spring), opacity 0.2s ease !important;
+    }
+    .toast-msg.show { transform: none !important; }
+    .modal-close-btn {
+      border: 0 !important;
+      border-radius: 999px !important;
+      padding: 0 16px !important;
+      min-height: 34px;
+      color: var(--ink) !important;
+      background:
+        linear-gradient(180deg, rgba(231, 212, 187, 0.075), rgba(231, 212, 187, 0.015) 55%, rgba(231, 212, 187, 0.04)),
+        rgba(16, 18, 17, 0.46) !important;
+      box-shadow: var(--lg-rim), var(--lg-drop) !important;
+      transition: transform 0.38s var(--lg-spring), color 0.2s ease !important;
+    }
+    .modal-close-btn:hover { color: var(--coral) !important; }
+    .modal-close-btn:active { transform: scale(1.06) !important; }
+    .sa-sightline .sl-tag-bg {
+      fill: rgba(22, 23, 20, 0.86);
+      stroke: rgba(255, 248, 236, 0.30);
+      stroke-opacity: 1;
+      stroke-width: 0.7;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+    }
+
     /* Motion off: the glass stays, nothing slides. */
     html.motion-off .lg-thumb,
     html.motion-off .lg-knob { transition: none !important; }
@@ -12047,7 +12085,7 @@
     // =================================================================
     var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
     var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill, #ledgerViewSwitch';
-    var LG_GLOW_SEL = '.study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_GLOW_SEL = '.modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
           var a = null;
@@ -12426,6 +12464,7 @@
           bg.setAttribute('y', (ty - SIGHT_STATE.tagH + 0.5).toFixed(1));
           bg.setAttribute('width', bw.toFixed(1));
           bg.setAttribute('height', bh.toFixed(1));
+          bg.setAttribute('rx', (bh / 2).toFixed(1)); // v144: glass pill
         } else {
           tagG.style.display = 'none';
         }
@@ -15717,6 +15756,71 @@
       wmKick();
     }
 
+    // v144 (A): the 23.5-deg blade as a sliver of clear glass. Inside it the solid letters are redrawn
+    // slightly magnified, with a narrow refraction band at each edge (letters sampled from further in),
+    // and the sliver catches light along both edges. No texture: the ink stays flat on both sides.
+    function wmGlassBlade(ctx, path, cx, halfW, fill, k, alpha) {
+      if (halfW < 0.6) return;
+      var slant = WORDMARK_SLANT, top = -4, bot = WORDMARK_HEIGHT + 4, mid = WORDMARK_HEIGHT / 2;
+      function band(x0, x1) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + slant * 0.5, top); ctx.lineTo(x1 + slant * 0.5, top);
+        ctx.lineTo(x1 - slant * 0.5, bot); ctx.lineTo(x0 - slant * 0.5, bot);
+        ctx.closePath();
+      }
+      function letters(shift, kk) {
+        ctx.save();
+        ctx.translate(cx + shift, mid); ctx.scale(kk, 1 + (kk - 1) * 0.35); ctx.translate(-cx, -mid);
+        ctx.fillStyle = fill;
+        ctx.fill(path, 'evenodd');
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      band(cx - halfW, cx + halfW);
+      ctx.clip();
+      ctx.clearRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
+      // glass body: a faint warm tint so the sliver reads between the letters too
+      var body = ctx.createLinearGradient(cx - halfW, 0, cx + halfW, 0);
+      body.addColorStop(0, 'rgba(255, 248, 236, 0.10)');
+      body.addColorStop(0.5, 'rgba(255, 248, 236, 0.03)');
+      body.addColorStop(1, 'rgba(255, 248, 236, 0.08)');
+      ctx.fillStyle = body;
+      ctx.fillRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
+      letters(0, k);
+      // refraction bands at the rims
+      var e = Math.min(5.5, halfW * 0.32);
+      [-1, 1].forEach(function(sd) {
+        ctx.save();
+        if (sd < 0) band(cx - halfW, cx - halfW + e); else band(cx + halfW - e, cx + halfW);
+        ctx.clip();
+        ctx.clearRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
+        ctx.fillStyle = 'rgba(255, 248, 236, 0.06)';
+        ctx.fillRect(-120, -20, WORDMARK_WIDTH + 240, WORDMARK_HEIGHT + 40);
+        letters(sd * 3.4, k * 0.86);
+        ctx.restore();
+      });
+      ctx.restore();
+      // light along both edges, brighter at the top like a lit glass edge
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      var g = ctx.createLinearGradient(0, top, 0, bot);
+      g.addColorStop(0, 'rgba(255, 250, 242, 0.85)');
+      g.addColorStop(0.55, 'rgba(255, 250, 242, 0.18)');
+      g.addColorStop(1, 'rgba(255, 250, 242, 0.45)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 0.9;
+      [cx - halfW, cx + halfW].forEach(function(x) {
+        ctx.beginPath(); ctx.moveTo(x + slant * 0.5, top); ctx.lineTo(x - slant * 0.5, bot); ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.lineWidth = 0.7;
+      [cx - halfW + 1.1, cx + halfW - 1.1].forEach(function(x) {
+        ctx.beginPath(); ctx.moveTo(x + slant * 0.5, top); ctx.lineTo(x - slant * 0.5, bot); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
     // Paint one wordmark line: 100% pure flat solid ink, crisp 23.5-deg diagonal study blade (HRIDDO),
     // razor-sharp 23.5-deg pointer inversion slice + pressed-into-paper debossed bevel on direct hover.
     function paintWordmarkLine(i) {
@@ -15756,30 +15860,6 @@
         ctx.fillStyle = WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0];
         ctx.fill();
 
-        // Crisp hairline cut-edge gleaming cleanly along the moving 23.5-deg print blade
-        if (p > 0.02 && p < 0.98) {
-          var edgeAlpha = Math.sin(p * Math.PI) * 0.42;
-          ctx.strokeStyle = 'rgba(243, 233, 219, ' + edgeAlpha.toFixed(3) + ')';
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(edgeX + slant * 0.5, -2);
-          ctx.lineTo(edgeX - slant * 0.5, WORDMARK_HEIGHT + 2);
-          ctx.stroke();
-        }
-      }
-
-      // 3. Direct-hover razor-sharp 23.5-deg solid Almond <-> Plum Wine inversion slice
-      if (hasBlade) {
-        var halfW = (28 + (st.down ? 10 : 0)) * smoothstep01(st.hMix);
-        var cx = st.bx;
-        ctx.beginPath();
-        ctx.moveTo(cx - halfW + slant * 0.5, -2);
-        ctx.lineTo(cx + halfW + slant * 0.5, -2);
-        ctx.lineTo(cx + halfW - slant * 0.5, WORDMARK_HEIGHT + 2);
-        ctx.lineTo(cx - halfW - slant * 0.5, WORDMARK_HEIGHT + 2);
-        ctx.closePath();
-        ctx.fillStyle = WM.ink[i];
-        ctx.fill();
       }
 
       // 4. Tactile pressed-into-paper inner shadow on direct hover
@@ -15800,6 +15880,19 @@
         ctx.fill(cover, 'evenodd');
       }
       ctx.restore();
+
+      // v144 (A): glass slivers drawn over the whole line height (outside the letter clip)
+      if (hasStudy) {
+        var sp = smoothstep01(WM.studySweep);
+        var sEdge = (WORDMARK_WIDTH + slant) * (1 - sp) - slant * 0.5;
+        var sEnv = Math.sin(Math.min(1, Math.max(0, sp)) * Math.PI);
+        if (sEnv > 0.03) wmGlassBlade(ctx, path, sEdge, 11 * Math.sqrt(sEnv), WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0], 1.14, Math.min(1, sEnv * 1.6));
+      }
+      if (hasBlade) {
+        var hm = smoothstep01(st.hMix);
+        var baseFill = (i === 1 && WM.studySweep > 0.5) ? (WM_STUDY_INKS[WM.lastStudyIdx] || WM.colors[i]) : (WM.colors[i] || '#E7D4BB');
+        wmGlassBlade(ctx, path, st.bx, (24 + (st.down ? 6 : 0)) * hm, baseFill, st.down ? 1.24 : 1.16, hm);
+      }
     }
 
     function measureWordmark(title, sy) {
