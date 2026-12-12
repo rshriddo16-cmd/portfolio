@@ -8535,8 +8535,9 @@
       text-underline-offset: 5px !important;
     }
 
-    /* v157 About portrait: true transparent video (HEVC+Alpha .mov for Apple WebKit, VP9+Alpha .webm elsewhere).
-       No box behind it; the columns sit above the landscape so the lines pass behind the character. */
+    /* v159 About portrait: six transparent key poses (owner's cut-out images), aligned to one scale and floor line.
+       Standing -> crouch -> sitting with the laptop -> opening it -> typing, with short cross-dissolves while the
+       framing eases in from the full standing figure to the seated one. Nothing clips, so there is never a box edge. */
     .about-three-col {
       position: relative;
       z-index: 5;
@@ -8544,24 +8545,41 @@
     .me-stage {
       position: relative;
       width: 100%;
-      max-width: 640px;
-      aspect-ratio: 576 / 540;
+      max-width: 460px;
+      aspect-ratio: 793 / 1042;
       margin: 0 auto;
       flex: none;
+      overflow: visible;
     }
-    .me-video, .me-still {
+    .me-cam {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
+      transform-origin: 0 0;
+      transform: translate(6.622%, 31.2307%) scale(0.6647);
+      transition: transform 2.4s cubic-bezier(0.45, 0, 0.15, 1);
       pointer-events: none;
     }
-    .me-video { visibility: hidden; }
-    .me-stage.is-ready .me-video { visibility: visible; }
-    .me-stage.is-ready .me-still { visibility: hidden; }
-    .me-stage.is-still .me-still { visibility: visible; }
-    .me-stage.is-still .me-video { visibility: hidden; }
+    .me-stage.is-close .me-cam { transform: none; }
+    .me-pose {
+      position: absolute;
+      left: -9.9622%;
+      top: -25.7198%;
+      width: 150.5675%;
+      height: auto;
+      max-width: none;
+      opacity: 0;
+      transition: opacity 0.26s ease 0.1s;
+      pointer-events: none;
+      user-select: none;
+    }
+    .me-pose.is-on { opacity: 1; transition-delay: 0s; }
+    .me-stage.no-anim .me-cam,
+    .me-stage.no-anim .me-pose,
+    .me-stage.is-still .me-cam,
+    .me-stage.is-still .me-pose { transition: none !important; }
+    .me-stage.is-still .me-cam { transform: none; }
+    .me-stage.is-still .me-pose { opacity: 0; }
+    .me-stage.is-still .me-pose[data-i="5"] { opacity: 1; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9817,9 +9835,16 @@
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
-          <div class="me-stage" id="meStage">
-            <img class="me-still" id="meStill" src="assets/about-laptop-alpha-still.webp?v=158" alt="" aria-hidden="true" decoding="async" loading="lazy">
-            <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated Reshad sitting cross-legged, opening a laptop and typing"></video>
+          <!-- v159: six transparent key poses, played once as a short sequence when About me comes into view -->
+          <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop, sitting cross-legged and starting to type">
+            <div class="me-cam" aria-hidden="true">
+              <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
+              <img class="me-pose" data-i="1" data-src="assets/about-pose-1.webp?v=159" alt="" decoding="async" draggable="false">
+              <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
+              <img class="me-pose" data-i="3" data-src="assets/about-pose-3.webp?v=159" alt="" decoding="async" draggable="false">
+              <img class="me-pose" data-i="4" data-src="assets/about-pose-4.webp?v=159" alt="" decoding="async" draggable="false">
+              <img class="me-pose" data-i="5" data-src="assets/about-pose-5.webp?v=159" alt="" decoding="async" draggable="false">
+            </div>
           </div>
         </div>
 
@@ -11537,6 +11562,7 @@
       quiet: [0, 0, 0, 0, 0],
       quiet2: [0, 0, 0, 0, 0],
       quiet3: [0, 0, 0, 0, 0],
+      quiet4: [0, 0, 0, 0, 0],
       titleBox: new Float32Array(20), titleOn: new Float32Array(5),
       horizonY: 0, horizonOn: 0,
       dirty: true
@@ -11781,6 +11807,8 @@
       'uniform float uQuiet2On;',
       'uniform vec4 uQuiet3;',
       'uniform float uQuiet3On;',
+      'uniform vec4 uQuiet4;',
+      'uniform float uQuiet4On;',
       'uniform vec4 uTitleBox[5];',
       'uniform float uTitleOn[5];',
       'uniform float uToolkit;',
@@ -11804,9 +11832,11 @@
       '  float q1 = softAura(vScreen, uQuiet, vec2(0.065, 0.075), 0.14, uQuietOn);',
       '  float q2 = softAura(vScreen, uQuiet2, vec2(0.075, 0.085), 0.18, uQuiet2On);',
       '  float q3 = softAura(vScreen, uQuiet3, vec2(0.065, 0.075), 0.24, uQuiet3On);',
+      '  // v159: About portrait. Lines fade out softly around the character (no hard box)',
+      '  float q4 = softAura(vScreen, uQuiet4, vec2(0.035, 0.045), 0.0, uQuiet4On);',
       '  float qt = 1.0;',
       '  for (int i = 0; i < 5; i++) qt *= softAura(vScreen, uTitleBox[i], vec2(0.085, 0.095), 0.06, uTitleOn[i]);',
-      '  float dotFeather = mix(0.22, 1.0, min(q1, qt));',
+      '  float dotFeather = mix(0.22, 1.0, min(min(q1, qt), q4));',
       '',
       '  // 1. Razor-sharp screen-space anti-aliased crest line + opaque occluding black skirt',
       '  float fw = max(fwidth(vV), 0.0016);',
@@ -11853,7 +11883,7 @@
       '  vec3 dotCol = mix(vec3(0.42, 0.38, 0.33), accentBright * 0.80, hiMix);',
       '',
       '  float crestBoost = 0.50 + 0.54 * vElev + 0.48 * vPeak + 0.65 * vFocus + 0.34 * vPulse;',
-      '  float vis = depthFade * lamp * q1 * q2 * q3 * qt * vVig * mix(1.0, 0.54, uToolkit) * mix(1.0, 0.56, uCompact);',
+      '  float vis = depthFade * lamp * q1 * q2 * q3 * q4 * qt * vVig * mix(1.0, 0.54, uToolkit) * mix(1.0, 0.56, uCompact);',
       '  vec3 col = (lineCol * crest * crestBoost',
       '            + dotCol * halftone * 0.62',
       '            + dotCol * softGlow',
@@ -11920,6 +11950,7 @@
         TOPO.quiet2 = topoMeasureRect(bioEl);
       }
       TOPO.quiet3 = topoMeasureRect(document.querySelector('.tool-sheet'));
+      TOPO.quiet4 = topoMeasureRect(document.getElementById('meStage'));
       topoMeasureTitles();
     }
 
@@ -12114,6 +12145,8 @@
       gl.uniform1f(T.u.quiet2On, T.W > 720 ? T.quiet2[4] * w[0] : 0.0);
       gl.uniform4f(T.u.quiet3, T.quiet3[0], T.quiet3[1], T.quiet3[2], T.quiet3[3]);
       gl.uniform1f(T.u.quiet3On, T.quiet3[4] * w[5]);
+      gl.uniform4f(T.u.quiet4, T.quiet4[0], T.quiet4[1], T.quiet4[2], T.quiet4[3]);
+      gl.uniform1f(T.u.quiet4On, T.quiet4[4]);
       var tOn = T.titleOn, tScaled = T.titleOnScaled || (T.titleOnScaled = new Float32Array(5));
       for (var ti = 0; ti < 5; ti++) tScaled[ti] = tOn[ti] * st.workEnv;
       gl.uniform4fv(T.u.titleBox, T.titleBox);
@@ -12222,6 +12255,8 @@
         quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
         quiet3: gl.getUniformLocation(prog, 'uQuiet3'),
         quiet3On: gl.getUniformLocation(prog, 'uQuiet3On'),
+        quiet4: gl.getUniformLocation(prog, 'uQuiet4'),
+        quiet4On: gl.getUniformLocation(prog, 'uQuiet4On'),
         titleBox: gl.getUniformLocation(prog, 'uTitleBox'),
         titleOn: gl.getUniformLocation(prog, 'uTitleOn'),
         toolkit: gl.getUniformLocation(prog, 'uToolkit'),
@@ -12632,84 +12667,80 @@
     })();
 
     // =================================================================
-    // About portrait: pre-keyed transparent video (v157; v158 rebuilt the matte at 864×810 with smooth edges), no background box.
-    // Play once on entry, hold the last frame, and rewind when the stage leaves the viewport.
-    var ME = { stage: null, v: null, played: false, still: false, inView: false };
-    function meUseStill(on) {
-      ME.still = !!on;
-      if (ME.stage) ME.stage.classList.toggle('is-still', ME.still);
-      if (ME.still && ME.v && !ME.v.paused) ME.v.pause();
+    // About portrait (v159): six transparent key poses. Play once when the stage is 40% visible, hold the typing
+    // pose, and rewind when the stage leaves the viewport. Motion Off / reduced motion shows the typing pose only.
+    var ME = { stage: null, poses: [], played: false, still: false, inView: false, timers: [], loaded: null, prefix: '' };
+    var ME_STEPS = [[900, 1], [1750, 2], [2550, 3], [3300, 4], [4050, 5]];
+    function meClear() { ME.timers.forEach(clearTimeout); ME.timers = []; }
+    function meLoad() {
+      if (ME.loaded) return ME.loaded;
+      ME.poses.forEach(function(img) { if (!img.getAttribute('src')) img.src = ME.prefix + img.getAttribute('data-src'); });
+      ME.loaded = Promise.all(ME.poses.map(function(img) {
+        return img.decode ? img.decode().catch(function() {}) : Promise.resolve();
+      }));
+      return ME.loaded;
+    }
+    function meShow(i) { ME.poses.forEach(function(p, k) { p.classList.toggle('is-on', k === i); }); }
+    function meReset() {
+      meClear();
+      ME.played = false;
+      if (!ME.stage) return;
+      ME.stage.classList.add('no-anim');
+      ME.stage.classList.remove('is-close');
+      meShow(0);
+      void ME.stage.offsetWidth;
+      ME.stage.classList.remove('no-anim');
     }
     function mePlay() {
-      var v = ME.v;
-      if (!v || ME.still) return;
+      if (!ME.stage || ME.still || ME.played) return;
       ME.played = true;
-      if (v.preload !== 'auto') v.preload = 'auto';
-      try { if (v.readyState >= 1) v.currentTime = 0; } catch (e) {}
-      var p = v.play();
-      if (p && p.catch) {
-        p.catch(function(err) {
-          // Only fall back to still on genuine autoplay block, never on transient load/pause AbortError
-          if (err && err.name === 'NotAllowedError') meUseStill(true);
+      meLoad().then(function() {
+        if (!ME.played || ME.still) return;
+        meShow(0);
+        ME_STEPS.forEach(function(st) {
+          ME.timers.push(setTimeout(function() {
+            meShow(st[1]);
+            if (st[1] === 1) ME.stage.classList.add('is-close');
+          }, st[0]));
         });
-      }
+      });
+    }
+    function meUseStill(on) {
+      ME.still = !!on;
+      if (!ME.stage) return;
+      ME.stage.classList.toggle('is-still', ME.still);
+      if (ME.still) { meClear(); ME.played = false; meLoad(); }
+      else meReset();
     }
     (function initMe() {
       var stage = document.getElementById('meStage');
       if (!stage) return;
       ME.stage = stage;
-      var v = document.getElementById('meVideo');
-      var still = document.getElementById('meStill');
-      ME.v = v;
-      if (!v) return;
-
+      ME.poses = Array.prototype.slice.call(stage.querySelectorAll('.me-pose'));
       // Backups (Reshad_Hriddo_Portfolio_vNN.html) opened from disk live one folder above github-publish/
-      var prefix = (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0)
-        ? 'github-publish/' : '';
-      if (prefix && still && still.getAttribute('src') && still.getAttribute('src').indexOf('assets/') === 0) {
-        still.setAttribute('src', prefix + still.getAttribute('src'));
-      }
-
-      // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
-      var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
-      v.src = prefix + (appleWebKit ? 'assets/about-laptop-alpha.mov' : 'assets/about-laptop-alpha.webm') + '?v=158';
-
-      function markReady() {
-        if (ME.stage) ME.stage.classList.add('is-ready');
-      }
-      v.addEventListener('loadeddata', markReady);
-      v.addEventListener('playing', markReady);
-      v.addEventListener('error', function() { meUseStill(true); });
+      ME.prefix = (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0) ? 'github-publish/' : '';
 
       function motionNow() { meUseStill(prefersReducedMotion()); }
       motionNow();
       new MutationObserver(function() {
         var was = ME.still;
-        motionNow();
-        if (was && !ME.still && ME.inView) mePlay();
+        if (was !== prefersReducedMotion()) motionNow();
+        // Also starts the sequence when the press-run intro ends with the stage already in view.
+        if (!ME.still && ME.inView && !ME.played && !document.documentElement.classList.contains('press-intro')) mePlay();
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
       if ('IntersectionObserver' in window) {
-        // Preload as About me approaches; play once when >= 40% visible, hold on final frame
         new IntersectionObserver(function(en) {
-          if (en[0].isIntersecting && v.preload !== 'auto') {
-            v.preload = 'auto';
-            if (!ME.played && v.readyState === 0) v.load();
-          }
+          if (en[0].isIntersecting) meLoad();
         }, { rootMargin: '900px 0px' }).observe(stage);
         new IntersectionObserver(function(en) {
           var e = en[0];
           ME.inView = e.intersectionRatio >= 0.4;
           if (ME.inView && !ME.played && !ME.still && !document.documentElement.classList.contains('press-intro')) mePlay();
-          if (!e.isIntersecting && ME.played) {
-            ME.played = false;
-            if (!v.paused) v.pause();
-            try { v.currentTime = 0; } catch (er) {}
-          }
+          if (!e.isIntersecting && ME.played) meReset();
         }, { threshold: [0, 0.4] }).observe(stage);
       } else {
-        v.preload = 'auto'; v.load();
-        v.addEventListener('canplay', function once() { v.removeEventListener('canplay', once); mePlay(); });
+        meLoad().then(mePlay);
       }
     })();
 
