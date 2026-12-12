@@ -8535,9 +8535,9 @@
       text-underline-offset: 5px !important;
     }
 
-    /* v159 About portrait: six transparent key poses (owner's cut-out images), aligned to one scale and floor line.
-       Standing -> crouch -> sitting with the laptop -> opening it -> typing, with short cross-dissolves while the
-       framing eases in from the full standing figure to the seated one. Nothing clips, so there is never a box edge. */
+    /* v160 About portrait: a transparent video of the move (AI in-betweens from the owner's own key poses:
+       standing -> crouch -> pick up the laptop -> sit), then one slow dissolve into the owner's sharp typing pose.
+       The framing eases in from the full figure to the seated one. Nothing clips, so there is never a box edge. */
     .about-three-col {
       position: relative;
       z-index: 5;
@@ -8555,29 +8555,30 @@
       position: absolute;
       inset: 0;
       transform-origin: 0 0;
-      transform: translate(6.622%, 31.2307%) scale(0.6647);
+      transform: translate(11.6008%, 35.2343%) scale(0.6251);
       transition: transform 2.4s cubic-bezier(0.45, 0, 0.15, 1);
       pointer-events: none;
     }
     .me-stage.is-close .me-cam { transform: none; }
-    .me-pose {
+    .me-move, .me-pose {
       position: absolute;
-      left: -9.9622%;
-      top: -25.7198%;
-      width: 150.5675%;
       height: auto;
       max-width: none;
       opacity: 0;
-      transition: opacity 0.26s ease 0.1s;
       pointer-events: none;
       user-select: none;
     }
-    .me-pose.is-on { opacity: 1; transition-delay: 0s; }
+    .me-move { left: -20.5193%; top: -36.6138%; width: 164.6194%; }
+    .me-pose { left: -9.9622%; top: -25.7198%; width: 150.5675%; transition: opacity 0.7s ease 0.3s; }
+    .me-pose.is-on { transition: opacity 0.9s ease; }
+    .me-move.is-on, .me-pose.is-on { opacity: 1; }
+    .me-snap { transition: none !important; }
     .me-stage.no-anim .me-cam,
     .me-stage.no-anim .me-pose,
     .me-stage.is-still .me-cam,
     .me-stage.is-still .me-pose { transition: none !important; }
     .me-stage.is-still .me-cam { transform: none; }
+    .me-stage.is-still .me-move,
     .me-stage.is-still .me-pose { opacity: 0; }
     .me-stage.is-still .me-pose[data-i="5"] { opacity: 1; }
   </style>
@@ -9835,14 +9836,12 @@
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
-          <!-- v159: six transparent key poses, played once as a short sequence when About me comes into view -->
+          <!-- v160: transparent video of the move, then the owner's typing pose -->
           <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop, sitting cross-legged and starting to type">
             <div class="me-cam" aria-hidden="true">
+              <video class="me-move" id="meMove" muted playsinline preload="none" disablepictureinpicture></video>
               <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
-              <img class="me-pose" data-i="1" data-src="assets/about-pose-1.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
-              <img class="me-pose" data-i="3" data-src="assets/about-pose-3.webp?v=159" alt="" decoding="async" draggable="false">
-              <img class="me-pose" data-i="4" data-src="assets/about-pose-4.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="5" data-src="assets/about-pose-5.webp?v=159" alt="" decoding="async" draggable="false">
             </div>
           </div>
@@ -12667,65 +12666,106 @@
     })();
 
     // =================================================================
-    // About portrait (v159): six transparent key poses. Play once when the stage is 40% visible, hold the typing
-    // pose, and rewind when the stage leaves the viewport. Motion Off / reduced motion shows the typing pose only.
-    var ME = { stage: null, poses: [], played: false, still: false, inView: false, timers: [], loaded: null, prefix: '' };
-    var ME_STEPS = [[900, 1], [1750, 2], [2550, 3], [3300, 4], [4050, 5]];
+    // About portrait (v160): the video plays once when the stage is 40% visible (and the press-run intro is over),
+    // swaps invisibly to the matching sitting picture, then dissolves into the typing pose and holds it.
+    // Rewinds when the stage leaves the viewport. Motion Off / reduced motion shows the typing pose only.
+    var ME = { stage: null, v: null, pose: {}, played: false, still: false, inView: false, timers: [], loaded: null, prefix: '', rate: 1.2, run: 0 };
+    var ME_CLOSE_AT = 7.0; // seconds of video: he is seated, so the framing can ease in
     function meClear() { ME.timers.forEach(clearTimeout); ME.timers = []; }
-    function meLoad() {
-      if (ME.loaded) return ME.loaded;
-      ME.poses.forEach(function(img) { if (!img.getAttribute('src')) img.src = ME.prefix + img.getAttribute('data-src'); });
-      ME.loaded = Promise.all(ME.poses.map(function(img) {
-        return img.decode ? img.decode().catch(function() {}) : Promise.resolve();
-      }));
-      return ME.loaded;
+    function meSet(el, on, snap) {
+      if (!el) return;
+      if (snap) el.classList.add('me-snap');
+      el.classList.toggle('is-on', !!on);
+      if (snap) { void el.offsetWidth; el.classList.remove('me-snap'); }
     }
-    function meShow(i) { ME.poses.forEach(function(p, k) { p.classList.toggle('is-on', k === i); }); }
+    function meLoad() {
+      if (ME.loaded) return;
+      ME.loaded = true;
+      Object.keys(ME.pose).forEach(function(k) {
+        var img = ME.pose[k];
+        if (!img.getAttribute('src')) img.src = ME.prefix + img.getAttribute('data-src');
+      });
+      if (ME.v) {
+        // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
+        var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
+        ME.v.src = ME.prefix + (appleWebKit ? 'assets/about-move.mov' : 'assets/about-move.webm') + '?v=160';
+        ME.v.preload = 'auto';
+      }
+    }
     function meReset() {
       meClear();
       ME.played = false;
+      ME.run++;
       if (!ME.stage) return;
+      if (ME.v) { try { ME.v.pause(); if (ME.v.readyState >= 1) ME.v.currentTime = 0; } catch (e) {} }
       ME.stage.classList.add('no-anim');
       ME.stage.classList.remove('is-close');
-      meShow(0);
+      meSet(ME.v, false, true);
+      meSet(ME.pose[0], true, true);
+      meSet(ME.pose[2], false, true);
+      meSet(ME.pose[5], false, true);
       void ME.stage.offsetWidth;
       ME.stage.classList.remove('no-anim');
+    }
+    function meFinish() {
+      // the last video frame and the sitting picture match, so this swap is invisible
+      meSet(ME.pose[2], true, true);
+      meSet(ME.v, false, true);
+      ME.stage.classList.add('is-close');
+      ME.timers.push(setTimeout(function() { meSet(ME.pose[5], true); meSet(ME.pose[2], false); }, 120));
     }
     function mePlay() {
       if (!ME.stage || ME.still || ME.played) return;
       ME.played = true;
-      meLoad().then(function() {
-        if (!ME.played || ME.still) return;
-        meShow(0);
-        ME_STEPS.forEach(function(st) {
-          ME.timers.push(setTimeout(function() {
-            meShow(st[1]);
-            if (st[1] === 1) ME.stage.classList.add('is-close');
-          }, st[0]));
-        });
+      meLoad();
+      var v = ME.v;
+      if (!v) { meFinish(); return; }
+      var run = ME.run;
+      v.playbackRate = ME.rate;
+      try { if (v.readyState >= 1) v.currentTime = 0; } catch (e) {}
+      function shown() {
+        if (run !== ME.run) return;
+        meSet(v, true, true);
+        meSet(ME.pose[0], false, true);
+        var wait = Math.max(0, (ME_CLOSE_AT - v.currentTime) / ME.rate * 1000);
+        ME.timers.push(setTimeout(function() { if (run === ME.run) ME.stage.classList.add('is-close'); }, wait));
+      }
+      v.addEventListener('playing', function once() {
+        v.removeEventListener('playing', once);
+        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(shown); else shown();
+      });
+      var p = v.play();
+      if (p && p.catch) p.catch(function(err) {
+        if (run !== ME.run) return;
+        if (err && err.name === 'NotAllowedError') meFinish();
       });
     }
     function meUseStill(on) {
       ME.still = !!on;
       if (!ME.stage) return;
       ME.stage.classList.toggle('is-still', ME.still);
-      if (ME.still) { meClear(); ME.played = false; meLoad(); }
+      if (ME.still) { meClear(); ME.run++; ME.played = false; if (ME.v && !ME.v.paused) ME.v.pause(); meLoad(); }
       else meReset();
     }
     (function initMe() {
       var stage = document.getElementById('meStage');
       if (!stage) return;
       ME.stage = stage;
-      ME.poses = Array.prototype.slice.call(stage.querySelectorAll('.me-pose'));
+      ME.v = document.getElementById('meMove');
+      Array.prototype.forEach.call(stage.querySelectorAll('.me-pose'), function(img) { ME.pose[img.getAttribute('data-i')] = img; });
       // Backups (Reshad_Hriddo_Portfolio_vNN.html) opened from disk live one folder above github-publish/
       ME.prefix = (location.protocol === 'file:' && location.pathname.indexOf('/github-publish/') < 0) ? 'github-publish/' : '';
+      if (ME.v) {
+        ME.v.addEventListener('ended', function() { if (ME.played) meFinish(); });
+        ME.v.addEventListener('error', function() { if (ME.played) meFinish(); });
+      }
 
       function motionNow() { meUseStill(prefersReducedMotion()); }
       motionNow();
       new MutationObserver(function() {
         var was = ME.still;
         if (was !== prefersReducedMotion()) motionNow();
-        // Also starts the sequence when the press-run intro ends with the stage already in view.
+        // Also starts the animation when the press-run intro ends with the stage already in view.
         if (!ME.still && ME.inView && !ME.played && !document.documentElement.classList.contains('press-intro')) mePlay();
       }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
@@ -12740,7 +12780,7 @@
           if (!e.isIntersecting && ME.played) meReset();
         }, { threshold: [0, 0.4] }).observe(stage);
       } else {
-        meLoad().then(mePlay);
+        mePlay();
       }
     })();
 
