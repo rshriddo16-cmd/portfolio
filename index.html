@@ -14624,6 +14624,7 @@
       headerH: 58, pbH: 34,
       heroBot: 900, aboutTop: 3400, aboutBot: 4300, contactTop: 4300,
       bay: { left: 720, docTop: 120, width: 520, height: 210 },
+      workBay: { left: 56, width: 470, botY: 750 },
       globe: { ok: false, cx: 230, docCy: 3800, r: 132, top: 3650, bot: 3950 },
       contact: { cRowDocTop: 4650, cDivX: 760 },
       shields: []
@@ -14641,6 +14642,7 @@
       RIBBON_DOM.bay = document.getElementById('heroRibbonBay');
       RIBBON_DOM.globe = document.getElementById('dhakaGlobeCanvas');
       RIBBON_DOM.saStage = document.getElementById('saStickyStage');
+      RIBBON_DOM.saDrum = document.querySelector('#saStickyStage .sa-drum');
       RIBBON_DOM.cRow = document.querySelector('.contact-right .contact-row-cell');
       RIBBON_DOM.cLeft = document.querySelector('#contact .contact-left');
       RIBBON_DOM.cRight = document.querySelector('#contact .contact-right');
@@ -14686,6 +14688,17 @@
         L.bay = { left: br.left, docTop: br.top + sy, width: br.width, height: br.height };
       } else {
         L.bay = { left: W * 0.56, docTop: H * 0.14, width: W * 0.40, height: 220 };
+      }
+
+      var dr = D.saDrum ? D.saDrum.getBoundingClientRect() : null;
+      if (dr && dr.width > 120) {
+        L.workBay = {
+          left: Math.max(24, dr.left + 8),
+          width: Math.min(480, Math.max(220, dr.width * 0.84)),
+          botY: Math.min(H - L.pbH - 54, Math.max(L.headerH + 140, dr.bottom + 54))
+        };
+      } else {
+        L.workBay = { left: W * 0.05, width: Math.min(470, W * 0.36), botY: H - L.pbH - 76 };
       }
 
       var gr = D.globe ? D.globe.getBoundingClientRect() : null;
@@ -14746,10 +14759,10 @@
       var H = L.h || window.innerHeight || 900;
       var sy = (typeof syVal === 'number') ? syVal : (window.scrollY || 0);
       var hb = L.heroBot - sy;
-      // v133 (A): Hero -> Work glides smoothly as Hero lifts; About transition waits until Dhaka Earth actually enters viewport; Contact unspools once Contact claims lower frame
-      var p01 = smoothstep01((H * 0.98 - hb) / (H * 0.64));
+      // v134 (Option B): Continuous unbroken ribbon — Hero bay -> Selected Work left waveform bay -> curls onto rising Dhaka Earth -> tangentially unspools to Contact
+      var p01 = smoothstep01((H * 0.96 - hb) / (H * 0.68));
       var gyLive = L.globe.ok ? (L.globe.docCy - sy) : (L.aboutTop - sy + H * 0.42);
-      var p12 = smoothstep01((H * 1.06 - gyLive) / (H * 0.44));
+      var p12 = smoothstep01((H * 1.12 - gyLive) / (H * 0.50));
       var ct = L.contactTop - sy;
       var p23 = smoothstep01((H * 0.78 - ct) / (H * 0.50));
       return p01 + p12 + p23;
@@ -15051,45 +15064,32 @@
       w[seg] = 1 - frac;
       w[seg + 1] = frac;
 
-      // The work ribbon meets the existing sightline with a smooth band ramp (no abrupt boolean cliff!).
-      var workAnchor = null;
-      var anchorRamp = 0;
-      if (!mobile && w[1] > 0.01 && SIGHT_STATE.start && D.saStage) {
-        var stageR = D.saStage.getBoundingClientRect();
-        var start = SIGHT_STATE.start;
-        var anchorY = stageR.top + start.y;
-        anchorRamp = smoothstep01((anchorY - (yClipTop + 44)) / 46) * smoothstep01(((yClipBot - 4) - anchorY) / 46);
-        if (anchorRamp > 0.005) {
-          workAnchor = { x: stageR.left + start.x, y: anchorY };
+      // v134 (Option B): ONE continuous, never-fading 3D ribbon from Hero to Contact!
+      // Measure live sticky .sa-drum bottom ONLY while in Stage 0/1 so the 3D dataset waveform sits cleanly in the open dark bay beneath the cylinder titles
+      var workLeft = mobile ? W * 0.08 : L.workBay.left;
+      var workSpan = mobile ? W * 0.84 : L.workBay.width;
+      var workBayY = mobile ? (yClipBot - 44) : L.workBay.botY;
+      if (!mobile && (seg === 0 || seg === 1) && D.saDrum) {
+        var drumR = D.saDrum.getBoundingClientRect();
+        if (drumR.width > 120) {
+          workLeft = Math.max(24, drumR.left + 8);
+          workSpan = Math.min(480, Math.max(220, drumR.width * 0.84));
+          var rawBayY = drumR.bottom + 62;
+          workBayY = Math.min(yClipBot - 64, Math.max(yClipTop + 140, rawBayY));
         }
       }
+      var workMidX = workLeft + workSpan * 0.5;
 
-      // v133 (C): Clean, flicker-free Selected Work handoff — dissolves smoothly on arrival, stays tucked away during cylinder scroll, then blooms directly around the entering Earth!
-      var workFade = 1;
-      if (seg === 0) {
-        // Hero -> Work: stay full opacity while gliding in, then soften gently as it docks into Selected Work
-        workFade = (1 - smoothstep01((frac - 0.62) / 0.36)) * (0.35 + 0.65 * anchorRamp);
-      } else if (seg === 1) {
-        // Work -> About Earth: remain cleanly dissolved until the Earth enters the viewport (p12 > 0.04), then bloom directly onto the sphere!
-        workFade = smoothstep01((frac - 0.04) / 0.40);
-      }
-      var targetAlpha = (seg === 0)
-        ? (w[0] + w[1] * workFade)
-        : (seg === 1 ? workFade : 1);
+      // Always visible (1.0 on desktop; gently translucent 0.52 only on narrow stacked mobile during Stage 1)
+      var targetAlpha = mobile ? (1 - w[1] * 0.48) : 1;
       if (isStatic) st.workOpacity = targetAlpha;
-      else st.workOpacity += (targetAlpha - st.workOpacity) * (1 - Math.exp(-dt * 7.5));
+      else st.workOpacity += (targetAlpha - st.workOpacity) * (1 - Math.exp(-dt * 8));
       var meshAlpha = st.workOpacity;
-      if (meshAlpha < 0.005) { updateKinetic3DPlanes(W, H, sy, mobile, isStatic); return; }
 
-      // Extra dramatic fluid transit arc during scroll crossings between sections!
       var transitBell = Math.sin(frac * Math.PI);
       var ph = st.phase;
       var sp = st.spin;
       var vw = st.velWave;
-
-      var workTipX = workAnchor ? workAnchor.x : W * 0.56;
-      var workTipY = workAnchor ? workAnchor.y : H * 0.48;
-      var workHeadY = Math.max(yClipTop + 62, workTipY - Math.min(215, H * 0.24));
 
       // Sample 3D twisted ribbon mesh (N = 68 spine samples x B = 3 cross-strips = 204 depth-sorted 3D quads!)
       var N = mobile ? 46 : 68;
@@ -15124,18 +15124,28 @@
       var gMx = gState ? (gState.mx || 0) : 0;
       var gMy = gState ? (gState.my || 0) : 0;
       var baseOrbRad = gR * (mobile ? 1.22 : 1.27);
-      // Entering About (seg === 1): softly tighten from an atmospheric outer halo (1.38x) onto the planet (1.0x) as Earth rises into frame
-      var earthArriveSpiral = (seg === 1) ? (1 + (1 - frac) * 0.36) : 1;
-      var orbRad = baseOrbRad * earthArriveSpiral;
       var orbPitch = st.orbitPitch + gUserLat * 0.55 - gMy * 0.16 + Math.sin(ph * 0.34) * 0.035;
       var orbRoll = st.orbitRoll + gMx * 0.14;
-      var cOP = Math.cos(orbPitch), sOP = Math.sin(orbPitch);
-      var cOR = Math.cos(orbRoll), sOR = Math.sin(orbRoll);
       var orbSpin = -ph * 0.42 - gUserLon * 0.65 - sp * 0.18;
-
-      // Wrap angle into [-PI, PI] so unspooling always takes the shortest, calmest rotational path
+      // Wrap angle into [-PI, PI] so both curling onto Earth and unspooling off Earth take the shortest, calmest path
       var orbSpinWrapped = ((orbSpin + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
-      // Precompute tangential unspooling constants for Stage 2 -> Stage 3 (seg === 2)
+
+      // Stage 1 (Work left waveform) -> Stage 2 (Earth orbit): Singularity-free reverse curvature curl (0 -> 1.94*PI)!
+      var curlCurv = (seg === 1) ? smoothstep01(frac) : 1;
+      var curlSpin = (seg === 1) ? smoothstep01((frac - 0.52) / 0.48) : 1;
+      var curlSweep = Math.PI * 1.94 * Math.pow(curlCurv, 1.35);
+      var curlLen = workSpan * (1 - curlCurv) + (baseOrbRad * Math.PI * 1.94) * curlCurv;
+      var curlR = curlSweep > 0.002 ? (curlLen / curlSweep) : 0;
+      var cPitch = orbPitch * curlCurv;
+      var cRoll = orbRoll * curlCurv;
+      var cCP = Math.cos(cPitch), sCP = Math.sin(cPitch);
+      var cCR = Math.cos(cRoll), sCR = Math.sin(cRoll);
+      var curlAx = workMidX * (1 - curlCurv) + gx * curlCurv;
+      // Clamp off-screen target Earth gy gently only when frac is still tiny so arrival stays silky inside the frame
+      var gyClamped = Math.min(yClipBot + 90, gy);
+      var curlAy = workBayY * (1 - curlCurv) + (gyClamped * (1 - curlCurv) + gy * curlCurv) * curlCurv;
+
+      // Stage 2 (Earth orbit) -> Stage 3 (Contact horizon): Singularity-free tangential unspooling (1.94*PI -> 0)!
       var unspoolF = (seg === 2) ? frac : 0;
       var unspoolCurv = smoothstep01(unspoolF);
       var unspoolSpin = 1 - smoothstep01(unspoolF / 0.42);
@@ -15209,23 +15219,23 @@
         }
         var hPadL = mobile ? 14 : 22;
         var hPadR = mobile ? 14 : 44;
-        var dock = smoothstep01((u - 0.60) / 0.40);
+        var dsY = workDatasetCurve(u, st.projBlend);
         var px, py, pz, tw, hw;
 
         if (seg === 0) {
-          // --- Stage 0 (Hero) -> Stage 1 (Selected Work): Cushioned, continuous curved glide into the sightline ---
-          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 88);
-          var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + heroUnwind * u * 54 + hoverY;
+          // --- Stage 0 (Hero) -> Stage 1 (Left-Column 3D Dataset Waveform): Smooth continuous diagonal glide (never fades!) ---
+          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 60);
+          var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
           var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
           var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
           var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
-          var dsY = workDatasetCurve(u, st.projBlend);
-          var x1 = W * 0.06 + (workTipX - W * 0.06) * (1 - Math.pow(1 - u, 2));
-          var y1 = workHeadY + (workTipY - workHeadY) * u * u - dsY * (H * 0.04) * (1 - dock);
-          var z1 = Math.sin(u * Math.PI * 2.5 + sp * 0.55 + ph * 0.5) * 70 * (1 - dock);
-          var tw1 = u * Math.PI * 2.5 + sp * 0.80 + ph * 0.35 + dsY * 0.85;
-          var hw1 = 23 * taper * (1 - dock * 0.92);
+          // Stage 1: Sleek 3D Data-Waveform sculpted from the active Selected Work dataset in the open dark bay below .sa-drum!
+          var x1 = workLeft + u * workSpan;
+          var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6);
+          var z1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26;
+          var tw1 = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65;
+          var hw1 = (mobile ? 8.5 : 17.5) * taper;
 
           px = x0 * w[0] + x1 * w[1];
           py = y0 * w[0] + y1 * w[1];
@@ -15233,18 +15243,28 @@
           tw = tw0 * w[0] + tw1 * w[1];
           hw = hw0 * w[0] + hw1 * w[1];
         } else if (seg === 1) {
-          // --- Stage 1 -> Stage 2 (Earth Arrival): Blooms directly around the entering Earth, tightening smoothly into orbit ---
-          var oTh1 = (u - 0.5) * Math.PI * 1.94 + orbSpinWrapped + (1 - frac) * 0.65;
-          var olx1 = Math.sin(oTh1) * orbRad;
-          var oly1 = Math.sin(oTh1 * 2.0 + ph * 1.1) * (gR * 0.042);
-          var olz1 = Math.cos(oTh1) * orbRad;
-          var oyP1 = oly1 * cOP - olz1 * sOP;
-          var ozP1 = oly1 * sOP + olz1 * cOP;
-          px = gx + (olx1 * cOR - oyP1 * sOR);
-          py = gy + (olx1 * sOR + oyP1 * cOR);
-          pz = ozP1;
-          tw = oTh1 + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
-          hw = (mobile ? 10.5 : 15.5) * taper * (0.55 + 0.45 * frac);
+          // --- Stage 1 (Work Dataset Waveform) -> Stage 2 (Dhaka Earth Orbit): Two wings curl smoothly around the rising Earth! (v134 B) ---
+          var angC = (u - 0.5) * curlSweep + orbSpinWrapped * curlSpin;
+          var cLocX, cLocZ;
+          if (curlSweep > 0.002) {
+            cLocX = Math.sin(angC) * curlR;
+            cLocZ = (Math.cos(angC) - 1) * curlR + baseOrbRad * curlCurv;
+          } else {
+            cLocX = (u - 0.5) * curlLen;
+            cLocZ = 0;
+          }
+          var yWave1 = -dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6);
+          var zWave1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26;
+          var cLocY = yWave1 * (1 - curlCurv) + Math.sin(angC * 2.0 + ph * 1.1) * (gR * 0.042) * curlCurv;
+          var cYP = cLocY * cCP - cLocZ * sCP;
+          var cZP = cLocY * sCP + cLocZ * cCP;
+          px = curlAx + (cLocX * cCR - cYP * sCR);
+          py = curlAy + (cLocX * sCR + cYP * cCR);
+          pz = cZP + zWave1 * (1 - curlCurv);
+          var twWork = u * Math.PI * 2.0 + ph * 0.40 + sp * 0.28 + dsY * 0.65;
+          var twOrb1 = angC + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
+          tw = twWork * (1 - curlCurv) + twOrb1 * curlCurv;
+          hw = ((mobile ? 8.5 : 17.5) * (1 - curlCurv) + (mobile ? 10.5 : 15.5) * curlCurv) * taper;
         } else {
           // --- Stage 2 (Dhaka Earth Orbit) -> Stage 3 (Contact Horizon): Singularity-free tangential unspooling! (v133 B) ---
           var angU = (u - 0.5) * unspoolSweep + orbSpinWrapped * unspoolSpin;
@@ -15269,9 +15289,9 @@
           hw = ((mobile ? 10.5 : 15.5) * (1 - unspoolCurv) + (mobile ? 7 : 12.5) * unspoolCurv) * taper;
         }
 
-        // v133: Gentle laminar silk-drag bow (zero snapping, stays calm during Earth orbit & tangential unspool)
+        // v134: Gentle laminar silk-drag bow (calm and fluid across every transition)
         var dragEnv = Math.sin(u * Math.PI);
-        var freeFlow = (seg === 0) ? (1 - w[1] * dock) : (seg === 2 ? Math.sin(unspoolCurv * Math.PI) * 0.45 : 0.15);
+        var freeFlow = (seg === 0) ? 0.85 : (seg === 1 ? (1 - curlCurv * 0.78) * 0.55 : Math.sin(unspoolCurv * Math.PI) * 0.45);
         py += (-vw * 18 * dragEnv) * freeFlow;
         pz += (Math.abs(vw) * 20 * dragEnv) * freeFlow;
         tw += (vw * 0.32 * dragEnv) * freeFlow;
@@ -15370,8 +15390,8 @@
         }
       }
 
-      // v131–v133 (A+B): True 3D front/back Earth sphere occlusion — active on arrival & full orbit, releases smoothly as ring unspools off the sphere
-      var earthOccWeight = (seg === 1) ? smoothstep01(frac / 0.35) : ((seg === 2) ? (1 - smoothstep01(unspoolCurv / 0.38)) : 0);
+      // v134 (B): True 3D front/back Earth sphere occlusion — engages smoothly as the waveform wings curl behind the sphere, releases smoothly as ring unspools
+      var earthOccWeight = (seg === 1) ? smoothstep01((curlCurv - 0.32) / 0.42) : ((seg === 2) ? (1 - smoothstep01(unspoolCurv / 0.38)) : 0);
       var earthCenterP = (hasGlobe && earthOccWeight > 0.02) ? proj3(gx, gy, 0) : null;
       var earthMasked = false;
       function applyEarthOcclusion() {
