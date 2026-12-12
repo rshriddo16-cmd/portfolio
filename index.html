@@ -7698,19 +7698,48 @@
 
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
-    /* v138 · Bespoke architectural hero wordmark (debossed hover + gallery sheen) */
+    /* v139 (A + C) · Engraved contour intaglio wordmark + study-linked plate resonance */
     .hero-greeting-line {
       font: 600 clamp(.8rem, 1.15vw, 1.05rem)/1.25 var(--font-mono);
       letter-spacing: .09em;
       margin-bottom: clamp(12px, 1.6vw, 24px);
     }
     .hero-name-display {
+      position: relative;
       width: min(100%, 42rem);
       display: grid;
       gap: clamp(8px, 1.15vw, 18px);
       animation: none;
       transform: none;
       opacity: 1;
+    }
+    .wordmark-study-rule {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -11px;
+      height: 1.5px;
+      background: rgba(231, 212, 187, 0.09);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .hero-name-display.has-study-focus .wordmark-study-rule { opacity: 1; }
+    .wordmark-study-rule i {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 25%;
+      height: 100%;
+      background: var(--coral);
+      transform: translate3d(0, 0, 0);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.28s ease;
+    }
+    html.motion-off .wordmark-study-rule,
+    html.motion-off .wordmark-study-rule i { transition: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .wordmark-study-rule,
+      .wordmark-study-rule i { transition: none; }
     }
     .hero-name-line {
       position: relative;
@@ -7868,6 +7897,7 @@
               <h1 id="hero-title" class="hero-name-display" aria-label="Reshad Hriddo">
                 <span class="hero-name-line"><span class="wordmark-text">Reshad</span><canvas aria-hidden="true"></canvas></span>
                 <span class="hero-name-line accent"><span class="wordmark-text">Hriddo</span><canvas aria-hidden="true"></canvas></span>
+                <span class="wordmark-study-rule" aria-hidden="true"><i id="wmStudySeg"></i></span>
               </h1>
             </div>
 
@@ -14691,7 +14721,7 @@
       plateTiltX: 0, plateTiltY: 0,
       projBlend: 0,
       inkRGB: [182, 106, 124],
-      toolPulse: 0, toolHoverIdx: -1,
+      toolPulse: 0, toolHoverIdx: -1, nameHover: 0, nameHoverTarget: 0,
       activeSkill: 'bi', toolHoverKey: null,
       orbitRoll: -0.41, orbitPitch: 0.42,
       orbitPulse: 0, orbitPulseU: 0,
@@ -14736,8 +14766,8 @@
     };
     var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [] };
 
-    // v138: Bespoke architectural wordmark (matching diagonal-bevel R shared with the RH monogram,
-    // clean paired double-D and O, tactile debossed press + roller-ink hover + raking gallery light).
+    // v139 (A + C): Engraved Contour Intaglio inside RESHAD HRIDDO + Study-Linked Plate Resonance
+    // shared continuously across both lines and wired bidirectionally to the 3D Hero ribbon crests.
     var WORDMARK_WIDTH = 337;
     var WORDMARK_HEIGHT = 100;
     var WORDMARK_PATHS;
@@ -14756,15 +14786,24 @@
       { span: 342, glyphs: [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]] },
       { span: 331, glyphs: [['H', 0], ['R', 61], ['I', 123], ['D', 148], ['D', 208], ['O', 268]] }
     ];
+    // Study plate inks mirrored from STACK_PLATES (Transit uses lifted rose-velvet highlight so resonance reads clearly on HRIDDO)
+    var WM_STUDY_INKS = [
+      { hex: '#C87B8E', rgb: [200, 123, 142], rim: 'rgba(248, 214, 224, 0.42)' }, // 01 TRANSIT (Plum Wine velvet lift)
+      { hex: '#B0A083', rgb: [176, 160, 131], rim: 'rgba(235, 222, 198, 0.38)' }, // 02 CLIMALERT (Sandalwood)
+      { hex: '#E7D4BB', rgb: [231, 212, 187], rim: 'rgba(255, 248, 236, 0.42)' }, // 03 TOURMATE (Almond Light)
+      { hex: '#A0A385', rgb: [160, 163, 133], rim: 'rgba(214, 218, 190, 0.38)' }  // 04 AIRLINE (Green Velvet Sage)
+    ];
     var WM = {
       canvases: [], colors: [], dpr: 1, raf: 0, last: 0,
-      lx: 0, ly: 0, tlx: 0, tly: 0, hasLight: false,
+      plateGroove: [null, null], plateBevel: [null, null], scratch: [null, null],
+      plateDims: ['', ''],
+      lx: -0.18, ly: -0.15, tlx: -0.18, tly: -0.15, hasLight: false,
+      studyIdx: -1, lastStudyIdx: 0, studyMix: 0, studySweep: 0,
+      titleEl: null, studySegEl: null,
       ink: ['#B66A7C', '#E7D4BB'],
       inkClear: ['rgba(182,106,124,0)', 'rgba(231,212,187,0)'],
-      sheen: ['rgba(255,247,235,0.11)', 'rgba(247,212,222,0.14)'],
-      lines: [0, 1].map(function() { return { pts: [], depth: 0, hover: false, down: false }; })
+      lines: [0, 1].map(function() { return { depth: 0, hover: false, down: false, hx: 168, hy: 50, hMix: 0 }; })
     };
-    var WM_HOLD = 650, WM_FADE = 800, WM_INK_R = 26, WM_MAXPTS = 32;
 
     function makeWordmarkPaths() {
       WORDMARK_COVERS = [];
@@ -14783,68 +14822,228 @@
       });
     }
 
-    // Paint one wordmark line: base plate ink, subtle pointer-lit gallery sheen, roller blots, and debossed inner shadow.
+    // Continuous 2D topographic elevation ridge spanning RESHAD (y=0..100) and HRIDDO (y=116..216) as one carved plate
+    function wmTopoY(rowIdx, x) {
+      var yBase = -32 + rowIdx * 8.6;
+      return yBase
+        + Math.sin(x * 0.0175 + rowIdx * 0.24 + 0.45) * 11.4
+        + Math.cos(x * 0.034 - rowIdx * 0.36) * 4.5
+        + Math.sin(x * 0.0092 - rowIdx * 0.14 + 1.15) * 6.5;
+    }
+
+    // Pre-bake high-DPI engraved intaglio contour + mezzotint stipple offscreen plates once per resize
+    function buildIntaglioPlates(i, w, h) {
+      var key = w + 'x' + h;
+      if (WM.plateDims[i] === key && WM.plateGroove[i] && WM.plateBevel[i] && WM.scratch[i]) return;
+      WM.plateDims[i] = key;
+      function makeLayer() {
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        return c;
+      }
+      var gC = WM.plateGroove[i] || makeLayer(); gC.width = w; gC.height = h;
+      var bC = WM.plateBevel[i] || makeLayer();  bC.width = w; bC.height = h;
+      var sC = WM.scratch[i] || makeLayer();     sC.width = w; sC.height = h;
+      WM.plateGroove[i] = gC; WM.plateBevel[i] = bC; WM.scratch[i] = sC;
+
+      var sx = w / WORDMARK_WIDTH, sy = h / WORDMARK_HEIGHT;
+      var yOff = i === 1 ? 116 : 0;
+      var grooveStroke = i === 0 ? 'rgba(18, 15, 13, 0.56)' : 'rgba(24, 9, 14, 0.62)';
+      var bevelStroke  = i === 0 ? 'rgba(255, 250, 240, 0.88)' : 'rgba(255, 228, 236, 0.88)';
+
+      function drawContours(ctx, dx, dy, color, dotAlpha) {
+        ctx.setTransform(sx, 0, 0, sy, 0, 0);
+        ctx.clearRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        for (var r = 0; r < 34; r++) {
+          var isIndex = (r % 4 === 0);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = isIndex ? 0.68 : 0.38;
+          ctx.globalAlpha = isIndex ? 0.88 : 0.52;
+          ctx.beginPath();
+          var started = false;
+          for (var x = -6; x <= WORDMARK_WIDTH + 6; x += 6) {
+            var y = wmTopoY(r, x) - yOff + dy;
+            if (!started) { ctx.moveTo(x + dx, y); started = true; }
+            else ctx.lineTo(x + dx, y);
+          }
+          ctx.stroke();
+
+          // Fine staggered mezzotint stipple dots matching #topoStage's dotted contour ridges
+          if (r % 2 === 0) {
+            ctx.fillStyle = color;
+            ctx.globalAlpha = dotAlpha;
+            var xStart = (r % 4 === 0) ? 2 : 5;
+            for (var xd = xStart; xd < WORDMARK_WIDTH; xd += 5.5) {
+              var yd = wmTopoY(r, xd) - yOff + dy;
+              if (yd < -2 || yd > WORDMARK_HEIGHT + 2) continue;
+              ctx.beginPath();
+              ctx.arc(xd + dx, yd, isIndex ? 0.48 : 0.34, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      drawContours(gC.getContext('2d'), 0.25, 0.42, grooveStroke, 0.48);
+      drawContours(bC.getContext('2d'), -0.25, -0.48, bevelStroke, 0.64);
+    }
+
+    // C: Wire Hero 3D ribbon crest hover/focus -> plate-ink resonance across HRIDDO & Swiss register hairline
+    function wmSetStudy(idx) {
+      var next = (typeof idx === 'number' && idx >= 0 && idx < WM_STUDY_INKS.length) ? idx : -1;
+      if (WM.studyIdx === next) return;
+      WM.studyIdx = next;
+      if (next >= 0) {
+        WM.lastStudyIdx = next;
+        WM.studySweep = 0;
+      }
+      var titleEl = WM.titleEl || (WM.titleEl = document.getElementById('hero-title'));
+      var segEl = WM.studySegEl || (WM.studySegEl = document.getElementById('wmStudySeg'));
+      if (titleEl) titleEl.classList.toggle('has-study-focus', next >= 0);
+      if (segEl && next >= 0) {
+        segEl.style.transform = 'translate3d(' + (next * 100) + '%, 0, 0)';
+        segEl.style.backgroundColor = STACK_PLATES[next].ink;
+      }
+      wmKick();
+    }
+
+    // Paint one wordmark line: base plate ink, study-linked resonance wave (C), carved topographic intaglio (A),
+    // raking spotlight relief, and crisp pressed-into-paper debossed inner shadow on direct hover.
     function paintWordmarkLine(i, now) {
       var canvas = WM.canvases[i];
       if (!canvas || !canvas.width || !WORDMARK_PATHS) return;
       var ctx = canvas.getContext('2d');
       if (!ctx) return;
       var st = WM.lines[i], path = WORDMARK_PATHS[i], cover = WORDMARK_COVERS[i], dpr = WM.dpr;
+      var w = canvas.width, h = canvas.height;
+      var still = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.setTransform(w / WORDMARK_WIDTH, 0, 0, h / WORDMARK_HEIGHT, 0, 0);
+
+      // 1. Base letterform plate fill
       ctx.fillStyle = WM.colors[i] || '#E7D4BB';
       ctx.fill(path, 'evenodd');
-      var hasSheen = WM.hasLight && !(typeof prefersReducedMotion === 'function' && prefersReducedMotion());
-      if (!st.pts.length && st.depth < 0.004 && !hasSheen) return;
 
       ctx.save();
       ctx.clip(path, 'evenodd');
 
-      // Subtle raking gallery spotlight shared with the 3D Hero space (zero letter movement)
-      if (hasSheen) {
-        var sx = (0.5 + WM.lx * 0.44) * WORDMARK_WIDTH;
-        var syOff = (0.35 + WM.ly * 0.28 + (i ? 0.14 : -0.14)) * WORDMARK_HEIGHT;
-        var sg = ctx.createRadialGradient(sx, syOff, 8, sx, syOff, WORDMARK_WIDTH * 0.62);
-        sg.addColorStop(0, WM.sheen[i]);
-        sg.addColorStop(0.55, 'rgba(255,247,235,0.025)');
-        sg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = sg;
+      // 2. C — Study-Linked Plate Resonance: right-to-left directional ink wash radiating from the 3D ribbon crest
+      var sMix = WM.studyMix;
+      var sInfo = WM_STUDY_INKS[WM.lastStudyIdx] || WM_STUDY_INKS[0];
+      if (sMix > 0.004) {
+        var sweepP = still ? 1 : smoothstep01(WM.studySweep);
+        var leadX = WORDMARK_WIDTH * (1 - sweepP * 1.28);
+        if (i === 1) {
+          var wg = ctx.createLinearGradient(leadX - 34, 0, leadX + 54, 0);
+          wg.addColorStop(0, 'rgba(' + sInfo.rgb[0] + ',' + sInfo.rgb[1] + ',' + sInfo.rgb[2] + ',0)');
+          wg.addColorStop(1, sInfo.hex);
+          ctx.globalAlpha = sMix * 0.94;
+          ctx.fillStyle = wg;
+          ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+          ctx.globalAlpha = 1;
+        }
+        // Subtle raking rim highlight kissed onto the right side facing the ribbon on both lines
+        var rimG = ctx.createRadialGradient(WORDMARK_WIDTH * (1.02 - sweepP * 0.35), i === 0 ? 78 : 34, 6, WORDMARK_WIDTH * (1.02 - sweepP * 0.35), i === 0 ? 78 : 34, WORDMARK_WIDTH * 0.56);
+        rimG.addColorStop(0, sInfo.rim);
+        rimG.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = sMix * (i === 1 ? 0.72 : 0.42);
+        ctx.fillStyle = rimG;
         ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        ctx.globalAlpha = 1;
       }
 
-      now = now || performance.now();
-      for (var k = 0; k < st.pts.length; k++) {
-        var pt = st.pts[k], age = now - pt.t;
-        var a = age < WM_HOLD ? 1 : Math.max(0, 1 - (age - WM_HOLD) / WM_FADE);
-        if (a <= 0) continue;
-        // Full-height letterpress brayer pass: inks letters evenly top-to-bottom instead of circular airbrush blobs
-        var halfW = WM_INK_R * 1.15 * (0.55 + 0.45 * Math.min(1, age / 140));
-        var g = ctx.createLinearGradient(pt.x - halfW, 0, pt.x + halfW, 0);
-        ctx.globalAlpha = a * 0.56;
-        g.addColorStop(0, WM.inkClear[i]);
-        g.addColorStop(0.32, WM.ink[i]);
-        g.addColorStop(0.68, WM.ink[i]);
-        g.addColorStop(1, WM.inkClear[i]);
-        ctx.fillStyle = g;
-        ctx.fillRect(pt.x - halfW, 0, halfW * 2, WORDMARK_HEIGHT);
+      // 3. A — Engraved Contour Intaglio (whisper-subtle carved plate at rest, luminous raking relief in light pool)
+      var groove = WM.plateGroove[i], bevel = WM.plateBevel[i], scratch = WM.scratch[i];
+      if (groove && bevel) {
+        // Rest-state subtle carved relief (keeps letters crisp and legible while grounding them to the 3D topography)
+        ctx.globalAlpha = i === 0 ? 0.16 : (0.19 + sMix * 0.08);
+        ctx.drawImage(groove, 0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        ctx.globalAlpha = i === 0 ? 0.11 : 0.13;
+        ctx.drawImage(bevel, 0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        ctx.globalAlpha = 1;
+
+        // Raking gallery spotlight & direct-hover intaglio pool (zero smear, razor-sharp engraved grooves!)
+        var lightBoost = (WM.hasLight && !still ? 0.55 : 0) + st.hMix * 0.75 + sMix * 0.58;
+        if (scratch && lightBoost > 0.04) {
+          var sctx = scratch.getContext('2d');
+          var fx = (0.5 + WM.lx * 0.46) * WORDMARK_WIDTH;
+          var fy = (0.42 + WM.ly * 0.30 + (i ? 0.12 : -0.12)) * WORDMARK_HEIGHT;
+          if (st.hMix > 0.02) {
+            fx = fx * (1 - st.hMix) + st.hx * st.hMix;
+            fy = fy * (1 - st.hMix) + st.hy * st.hMix;
+          } else if (sMix > 0.05) {
+            var studyFx = WORDMARK_WIDTH * (0.94 - smoothstep01(WM.studySweep) * 0.52);
+            fx = fx * (1 - sMix * 0.75) + studyFx * (sMix * 0.75);
+            fy = fy * (1 - sMix * 0.5) + (i === 0 ? 74 : 44) * (sMix * 0.5);
+          }
+          var rad = (st.hMix > 0.05 ? (116 - st.hMix * 18) : 162);
+
+          sctx.setTransform(1, 0, 0, 1, 0, 0);
+          sctx.clearRect(0, 0, w, h);
+          sctx.globalCompositeOperation = 'source-over';
+          sctx.globalAlpha = Math.min(0.56, 0.24 + st.hMix * 0.26 + sMix * 0.16);
+          sctx.drawImage(groove, 0, 0);
+          sctx.globalAlpha = Math.min(0.84, 0.36 + st.hMix * 0.38 + sMix * 0.28);
+          sctx.drawImage(bevel, 0, 0);
+
+          // Mask engraved contour relief cleanly to the elliptical raking light pool
+          sctx.globalCompositeOperation = 'destination-in';
+          sctx.globalAlpha = 1;
+          var sxSc = w / WORDMARK_WIDTH, sySc = h / WORDMARK_HEIGHT;
+          var maskG = sctx.createRadialGradient(fx * sxSc, fy * sySc, 6 * sxSc, fx * sxSc, fy * sySc, rad * sxSc);
+          maskG.addColorStop(0, 'rgba(0,0,0,1)');
+          maskG.addColorStop(0.52, 'rgba(0,0,0,0.48)');
+          maskG.addColorStop(1, 'rgba(0,0,0,0)');
+          sctx.fillStyle = maskG;
+          sctx.fillRect(0, 0, w, h);
+          sctx.globalCompositeOperation = 'source-over';
+
+          ctx.globalAlpha = Math.min(1, lightBoost);
+          ctx.drawImage(scratch, 0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+          ctx.globalAlpha = 1;
+
+          // Subtle raking specular glaze across the illuminated copperplate surface
+          var specG = ctx.createRadialGradient(fx, fy, 4, fx, fy, rad * 0.95);
+          specG.addColorStop(0, i === 0 ? 'rgba(255, 249, 238, 0.13)' : 'rgba(252, 222, 232, 0.16)');
+          specG.addColorStop(0.6, 'rgba(255, 249, 238, 0.025)');
+          specG.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = specG;
+          ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+        }
       }
-      ctx.globalAlpha = 1;
+
+      // 4. Tactile pressed-into-paper deboss + quiet architectural vertical brayer sheen on direct hover
+      if (st.hMix > 0.004) {
+        var bHalf = 34;
+        var bg = ctx.createLinearGradient(st.hx - bHalf, 0, st.hx + bHalf, 0);
+        ctx.globalAlpha = st.hMix * 0.24;
+        bg.addColorStop(0, WM.inkClear[i]);
+        bg.addColorStop(0.35, WM.ink[i]);
+        bg.addColorStop(0.65, WM.ink[i]);
+        bg.addColorStop(1, WM.inkClear[i]);
+        ctx.fillStyle = bg;
+        ctx.fillRect(st.hx - bHalf, 0, bHalf * 2, WORDMARK_HEIGHT);
+        ctx.globalAlpha = 1;
+      }
       if (st.depth > 0.004 && cover) {
         var depth = st.depth;
-        ctx.fillStyle = 'rgba(0,0,0,' + (0.05 * Math.min(1.8, depth)).toFixed(3) + ')';
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.045 * Math.min(1.8, depth)).toFixed(3) + ')';
         ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
-        // The paper around the letters casts its edge onto the sunken ink.
-        ctx.shadowColor = 'rgba(6, 6, 5, ' + Math.min(0.78, 0.46 * depth).toFixed(3) + ')';
-        ctx.shadowBlur = (1.6 + 1.6 * depth) * dpr;
-        ctx.shadowOffsetX = 0.5 * depth * dpr;
-        ctx.shadowOffsetY = 1.6 * depth * dpr;
+        ctx.shadowColor = 'rgba(6, 6, 5, ' + Math.min(0.76, 0.44 * depth).toFixed(3) + ')';
+        ctx.shadowBlur = (1.5 + 1.5 * depth) * dpr;
+        ctx.shadowOffsetX = 0.45 * depth * dpr;
+        ctx.shadowOffsetY = 1.5 * depth * dpr;
         ctx.fillStyle = '#000';
         ctx.fill(cover, 'evenodd');
-        ctx.shadowColor = 'rgba(255, 244, 226, ' + Math.min(0.2, 0.11 * depth).toFixed(3) + ')';
+        ctx.shadowColor = 'rgba(255, 244, 226, ' + Math.min(0.22, 0.12 * depth).toFixed(3) + ')';
         ctx.shadowBlur = 0.8 * dpr;
         ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = -0.9 * depth * dpr;
+        ctx.shadowOffsetY = -0.85 * depth * dpr;
         ctx.fill(cover, 'evenodd');
       }
       ctx.restore();
@@ -14858,15 +15057,20 @@
       var boxes = [];
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       WM.dpr = dpr;
+      WM.titleEl = title;
+      WM.studySegEl = document.getElementById('wmStudySeg');
       for (var i = 0; i < lines.length; i++) {
         var canvas = lines[i];
         if (!canvas.getContext('2d')) return null;
         var bounds = canvas.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return null;
-        canvas.width = Math.ceil(bounds.width * dpr);
-        canvas.height = Math.ceil(bounds.height * dpr);
+        var pw = Math.ceil(bounds.width * dpr);
+        var ph = Math.ceil(bounds.height * dpr);
+        canvas.width = pw;
+        canvas.height = ph;
         WM.canvases[i] = canvas;
         WM.colors[i] = getComputedStyle(canvas).color;
+        buildIntaglioPlates(i, pw, ph);
         paintWordmarkLine(i);
         boxes.push({ x: bounds.left, y: bounds.top + sy, w: bounds.width, h: bounds.height });
       }
@@ -14883,6 +15087,7 @@
       var m = WM.last ? Math.min(6, (now - WM.last) / 16.67) : 1;
       WM.last = now;
       var still = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+
       if (!still && WM.hasLight) {
         var lf = 1 - Math.pow(1 - 0.12, m);
         WM.lx += (WM.tlx - WM.lx) * lf;
@@ -14890,20 +15095,45 @@
         if (Math.abs(WM.tlx - WM.lx) > 0.003 || Math.abs(WM.tly - WM.ly) > 0.003) busy = true;
         else { WM.lx = WM.tlx; WM.ly = WM.tly; }
       }
+
+      // Study-linked plate resonance easing (C)
+      var studyTarget = WM.studyIdx >= 0 ? 1 : 0;
+      if (still) {
+        WM.studyMix = studyTarget;
+        WM.studySweep = studyTarget;
+      } else {
+        WM.studyMix += (studyTarget - WM.studyMix) * (1 - Math.pow(1 - 0.18, m));
+        if (Math.abs(studyTarget - WM.studyMix) < 0.004) WM.studyMix = studyTarget; else busy = true;
+        if (WM.studyIdx >= 0 && WM.studySweep < 1) {
+          WM.studySweep = Math.min(1, WM.studySweep + 0.095 * m);
+          if (WM.studySweep < 1) busy = true;
+        }
+      }
+
+      var anyLineHover = false;
       for (var i = 0; i < WM.lines.length; i++) {
         var st = WM.lines[i];
+        if (st.hover) anyLineHover = true;
         var target = st.hover ? (st.down ? 1.8 : 1) : 0;
-        if (still) st.depth = target;
-        else st.depth += (target - st.depth) * (1 - Math.pow(1 - 0.24, m));
+        var hTarget = st.hover ? 1 : 0;
+        if (still) {
+          st.depth = target;
+          st.hMix = hTarget;
+        } else {
+          st.depth += (target - st.depth) * (1 - Math.pow(1 - 0.22, m));
+          st.hMix += (hTarget - st.hMix) * (1 - Math.pow(1 - 0.18, m));
+        }
         if (Math.abs(target - st.depth) < 0.004) st.depth = target; else busy = true;
-        st.pts = st.pts.filter(function(pt) { return now - pt.t < WM_HOLD + WM_FADE; });
-        if (st.pts.length) busy = true;
+        if (Math.abs(hTarget - st.hMix) < 0.004) st.hMix = hTarget; else busy = true;
         paintWordmarkLine(i, now);
+      }
+      if (typeof HERO_STACK !== 'undefined' && HERO_STACK) {
+        HERO_STACK.nameHoverTarget = anyLineHover ? 1 : 0;
       }
       if (busy) WM.raf = requestAnimationFrame(wmTick); else WM.last = 0;
     }
 
-    // Hovering a wordmark line debosses it into the paper and rolls the opposite plate's ink across the letters.
+    // Direct hover over RESHAD or HRIDDO debosses the line and focuses the raking intaglio spotlight.
     (function initWordmarkPress() {
       var title = document.getElementById('hero-title');
       if (!title || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -14917,20 +15147,11 @@
         line.addEventListener('pointermove', function(e) {
           if (blocked(e)) return;
           st.hover = true;
-          if (!(typeof prefersReducedMotion === 'function' && prefersReducedMotion())) {
-            var canvas = WM.canvases[i];
-            var r = canvas ? canvas.getBoundingClientRect() : null;
-            if (r && r.width && r.height) {
-              var x = (e.clientX - r.left) / r.width * WORDMARK_WIDTH;
-              var y = (e.clientY - r.top) / r.height * WORDMARK_HEIGHT;
-              var now = performance.now(), last = st.pts[st.pts.length - 1];
-              if (!last || Math.hypot(x - last.x, y - last.y) > WM_INK_R * 0.3) {
-                st.pts.push({ x: x, y: y, t: now });
-                if (st.pts.length > WM_MAXPTS) st.pts.shift();
-              } else {
-                last.t = now;
-              }
-            }
+          var canvas = WM.canvases[i];
+          var r = canvas ? canvas.getBoundingClientRect() : null;
+          if (r && r.width && r.height) {
+            st.hx = (e.clientX - r.left) / r.width * WORDMARK_WIDTH;
+            st.hy = (e.clientY - r.top) / r.height * WORDMARK_HEIGHT;
           }
           wmKick();
         });
@@ -15343,6 +15564,7 @@
 
         st.mx += (st.tmx - st.mx) * (1 - Math.exp(-dt * 5.0));
         st.my += (st.tmy - st.my) * (1 - Math.exp(-dt * 5.0));
+        st.nameHover += ((st.nameHoverTarget || 0) - (st.nameHover || 0)) * (1 - Math.exp(-dt * 7.5));
 
         var skKey = (st.toolHoverKey && SKILL_ORBITS[st.toolHoverKey]) ? st.toolHoverKey : st.activeSkill;
         var skOrb = SKILL_ORBITS[skKey] || SKILL_ORBITS.bi;
@@ -15846,9 +16068,14 @@
         if (inMorph) {
           var dSheen = (q.u - morphT) / 0.18;
           pulseBoost = Math.exp(-dSheen * dSheen) * Math.sin(morphT * Math.PI) * 0.45;
-        } else if (w[0] > 0.1 && st.hoverIdx >= 0) {
-          var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
-          pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
+        } else if (w[0] > 0.1 && (st.hoverIdx >= 0 || st.nameHover > 0.02)) {
+          if (st.hoverIdx >= 0) {
+            var dhu = (q.u - STACK_PLATES[st.hoverIdx].u) / 0.12;
+            pulseBoost = Math.exp(-dhu * dhu) * st.crestFocus[st.hoverIdx] * 0.55;
+          }
+          if (st.nameHover > 0.02) {
+            pulseBoost = Math.max(pulseBoost, st.nameHover * (0.16 + 0.14 * Math.sin(q.u * Math.PI * 2.5 - ph * 2.2)));
+          }
         } else if (w[1] > 0.2 && (st.chartFocusStr > 0.01 || st.chartRipple > 0.01)) {
           var dcu = (q.u - st.chartFocusU) / 0.11;
           var chGlow = Math.exp(-dcu * dcu) * st.chartFocusStr * 0.78 * w[1];
@@ -16131,18 +16358,22 @@
           var idx = parseInt(btn.getAttribute('data-idx'), 10);
           btn.addEventListener('pointerenter', function() {
             HERO_STACK.hoverIdx = idx;
+            if (typeof wmSetStudy === 'function') wmSetStudy(idx);
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
           btn.addEventListener('pointerleave', function() {
             HERO_STACK.hoverIdx = -1;
+            if (typeof wmSetStudy === 'function') wmSetStudy(-1);
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
           btn.addEventListener('focus', function() {
             HERO_STACK.hoverIdx = idx;
+            if (typeof wmSetStudy === 'function') wmSetStudy(idx);
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
           btn.addEventListener('blur', function() {
             HERO_STACK.hoverIdx = -1;
+            if (typeof wmSetStudy === 'function') wmSetStudy(-1);
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
           btn.addEventListener('click', function() {
