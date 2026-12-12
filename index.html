@@ -10962,9 +10962,15 @@
     //       Clamped inside the screen; the shader's top/bottom vignette fades it at the edges.
     function topoMeasureHorizon() {
       var T = TOPO;
-      var el = document.querySelector('.contact-right .contact-row-cell');
-      if (!el || !T.H) { T.horizonOn = 0; return; }
-      var top = el.getBoundingClientRect().top;
+      if (!T.H) { T.horizonOn = 0; return; }
+      var top;
+      if (typeof RIBBON_LAYOUT !== 'undefined' && RIBBON_LAYOUT.valid) {
+        top = RIBBON_LAYOUT.contact.cRowDocTop - (window.scrollY || 0);
+      } else {
+        var el = document.querySelector('.contact-right .contact-row-cell');
+        if (!el) { T.horizonOn = 0; return; }
+        top = el.getBoundingClientRect().top;
+      }
       var f = Math.max(0.04, Math.min(0.96, top / T.H));
       T.horizonY = 1 - 2 * f;
       T.horizonOn = 1;
@@ -11146,8 +11152,8 @@
       var moved = inPress ? (T.qFrame === 1) : (T.dirty || T.qFrame === 1 || (Math.abs(dy) > 0.5 ? (T.qFrame % 4 === 0) : (T.qFrame % 24 === 0)));
       if (moved) {
         topoMeasureQuiet();
-        topoMeasureHorizon();
       }
+      topoMeasureHorizon();
       var st = inPress ? { w: [1, 0, 0, 0, 0, 0, 0], workEnv: 0 } : topoSectionWeights();
       var w = st.w;
 
@@ -14740,11 +14746,12 @@
       var H = L.h || window.innerHeight || 900;
       var sy = (typeof syVal === 'number') ? syVal : (window.scrollY || 0);
       var hb = L.heroBot - sy;
-      var at = L.aboutTop - sy;
+      // v133 (A): Hero -> Work glides smoothly as Hero lifts; About transition waits until Dhaka Earth actually enters viewport; Contact unspools once Contact claims lower frame
+      var p01 = smoothstep01((H * 0.98 - hb) / (H * 0.64));
+      var gyLive = L.globe.ok ? (L.globe.docCy - sy) : (L.aboutTop - sy + H * 0.42);
+      var p12 = smoothstep01((H * 1.06 - gyLive) / (H * 0.44));
       var ct = L.contactTop - sy;
-      var p01 = smoothstep01((H * 0.96 - hb) / (H * 0.68));
-      var p12 = smoothstep01((H * 0.92 - at) / (H * 0.64));
-      var p23 = smoothstep01((H * 0.90 - ct) / (H * 0.60));
+      var p23 = smoothstep01((H * 0.78 - ct) / (H * 0.50));
       return p01 + p12 + p23;
     }
 
@@ -15057,14 +15064,21 @@
         }
       }
 
-      var chartSettled = Math.abs(MORPH.cur - pIdx) < 0.045 &&
-        Math.abs(MORPH.cur - MORPH.target) < 0.045 &&
-        Math.abs(MORPH.altCur - MORPH.altTarget) < 0.045;
-      st.workRest = w[1] >= 0.94 && chartSettled ? st.workRest + dt : 0;
-      var workFade = (1 - smoothstep01((st.workRest - 0.14) / 0.55)) * anchorRamp;
-      var workTargetOp = (workAnchor && !isStatic) ? workFade : 0;
-      st.workOpacity += (workTargetOp - st.workOpacity) * (1 - Math.exp(-dt * 10));
-      var meshAlpha = 1 - w[1] * (1 - st.workOpacity);
+      // v133 (C): Clean, flicker-free Selected Work handoff — dissolves smoothly on arrival, stays tucked away during cylinder scroll, then blooms directly around the entering Earth!
+      var workFade = 1;
+      if (seg === 0) {
+        // Hero -> Work: stay full opacity while gliding in, then soften gently as it docks into Selected Work
+        workFade = (1 - smoothstep01((frac - 0.62) / 0.36)) * (0.35 + 0.65 * anchorRamp);
+      } else if (seg === 1) {
+        // Work -> About Earth: remain cleanly dissolved until the Earth enters the viewport (p12 > 0.04), then bloom directly onto the sphere!
+        workFade = smoothstep01((frac - 0.04) / 0.40);
+      }
+      var targetAlpha = (seg === 0)
+        ? (w[0] + w[1] * workFade)
+        : (seg === 1 ? workFade : 1);
+      if (isStatic) st.workOpacity = targetAlpha;
+      else st.workOpacity += (targetAlpha - st.workOpacity) * (1 - Math.exp(-dt * 7.5));
+      var meshAlpha = st.workOpacity;
       if (meshAlpha < 0.005) { updateKinetic3DPlanes(W, H, sy, mobile, isStatic); return; }
 
       // Extra dramatic fluid transit arc during scroll crossings between sections!
@@ -15103,19 +15117,41 @@
         return { sx: cx0 + x1 * k, sy: cy0 + y2 * k, wx: x1, wy: y2, wz: z2, k: k };
       }
 
-      // v131 (A+C): Live Earth orientation & skill-reactive planetary ring parameters for Stage 2
+      // v131–v133 (A+B+C): Live Earth orientation, spiral arrival, and singularity-free tangential unspooling into Contact
       var gState = (typeof SCULPT !== 'undefined' && SCULPT.globe) ? SCULPT.globe : null;
       var gUserLon = gState ? ((gState.userLon || 0) * Math.PI / 180) : 0;
       var gUserLat = gState ? ((gState.userLat || 0) * Math.PI / 180) : 0;
       var gMx = gState ? (gState.mx || 0) : 0;
       var gMy = gState ? (gState.my || 0) : 0;
-      // Tightly framed around the Earth's real radius (zero overlap with Toolkit text or Dhaka caption); expands smoothly when slingshotting on scroll
-      var orbRad = gR * (mobile ? 1.22 : 1.27) * (1 + (w[2] < 0.99 ? transitBell * 0.22 : 0));
+      var baseOrbRad = gR * (mobile ? 1.22 : 1.27);
+      // Entering About (seg === 1): softly tighten from an atmospheric outer halo (1.38x) onto the planet (1.0x) as Earth rises into frame
+      var earthArriveSpiral = (seg === 1) ? (1 + (1 - frac) * 0.36) : 1;
+      var orbRad = baseOrbRad * earthArriveSpiral;
       var orbPitch = st.orbitPitch + gUserLat * 0.55 - gMy * 0.16 + Math.sin(ph * 0.34) * 0.035;
       var orbRoll = st.orbitRoll + gMx * 0.14;
       var cOP = Math.cos(orbPitch), sOP = Math.sin(orbPitch);
       var cOR = Math.cos(orbRoll), sOR = Math.sin(orbRoll);
-      var orbSpin = -ph * 0.42 - gUserLon * 0.65 - sp * 0.32;
+      var orbSpin = -ph * 0.42 - gUserLon * 0.65 - sp * 0.18;
+
+      // Wrap angle into [-PI, PI] so unspooling always takes the shortest, calmest rotational path
+      var orbSpinWrapped = ((orbSpin + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      // Precompute tangential unspooling constants for Stage 2 -> Stage 3 (seg === 2)
+      var unspoolF = (seg === 2) ? frac : 0;
+      var unspoolCurv = smoothstep01(unspoolF);
+      var unspoolSpin = 1 - smoothstep01(unspoolF / 0.42);
+      var unspoolSweep = Math.PI * 1.94 * Math.pow(1 - unspoolCurv, 1.45);
+      var unspoolLen = (baseOrbRad * Math.PI * 1.94) * (1 - unspoolCurv) + (W * 0.92) * unspoolCurv;
+      var unspoolR = unspoolSweep > 0.002 ? (unspoolLen / unspoolSweep) : 0;
+      var uPitch = orbPitch * (1 - unspoolCurv);
+      var uRoll = orbRoll * (1 - unspoolCurv);
+      var cUP = Math.cos(uPitch), sUP = Math.sin(uPitch);
+      var cUR = Math.cos(uRoll), sUR = Math.sin(uRoll);
+      // Corridor anchor glides smoothly from Earth center -> open corridor below Toolkit -> Contact email horizon
+      var unspoolAx = gx * (1 - unspoolCurv) + (W * 0.5) * unspoolCurv;
+      var unspoolAy = gy * (1 - unspoolCurv) + cHy * unspoolCurv + Math.sin(unspoolCurv * Math.PI) * 28;
+      // Cushioned Hero bay Y so Hero exit never jams into the top ceiling before arcing to Selected Work
+      var heroBayMidY = bay.top + bay.height * 0.50;
+      var heroCushion = Math.max(0, (yClipTop + 148) - heroBayMidY) * smoothstep01(st.smoothSy / 240);
 
       // v132: Pre-allocate reusable geometry buffers once per N (zero per-frame GC churn at 60/120fps!)
       if (RIBBON_BUF.N !== N) {
@@ -15173,54 +15209,72 @@
         }
         var hPadL = mobile ? 14 : 22;
         var hPadR = mobile ? 14 : 44;
-        var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 110);
-        var y0 = bay.top + bay.height * 0.50 + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + heroUnwind * u * 70 + hoverY;
-        var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
-        var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
-        var hw0 = (mobile ? 22 : 33) * taper * mLoc;
-
-        // --- Stage 1 (Selected Work): Narrow into the title's sightline dot. ---
-        var dsY = workDatasetCurve(u, st.projBlend);
         var dock = smoothstep01((u - 0.60) / 0.40);
-        var x1 = W * 0.06 + (workTipX - W * 0.06) * (1 - Math.pow(1 - u, 2));
-        var y1 = workHeadY + (workTipY - workHeadY) * u * u - dsY * (H * 0.04) * (1 - dock);
-        var z1 = Math.sin(u * Math.PI * 2.5 + sp * 0.55 + ph * 0.5) * 70 * (1 - dock);
-        var tw1 = u * Math.PI * 2.5 + sp * 0.80 + ph * 0.35 + dsY * 0.85;
-        var hw1 = 23 * taper * (1 - dock * 0.92);
+        var px, py, pz, tw, hw;
 
-        // --- Stage 2 (About / Toolkit): True 3D Saturn-style planetary orbit around Dhaka Earth (v131 A+C) ---
-        var oTh = orbSpin + u * Math.PI * 1.94;
-        var olx = Math.cos(oTh) * orbRad;
-        var oly = Math.sin(oTh * 2.0 + ph * 1.1) * (gR * 0.042);
-        var olz = Math.sin(oTh) * orbRad;
-        var oyP = oly * cOP - olz * sOP;
-        var ozP = oly * sOP + olz * cOP;
-        var x2 = gx + (olx * cOR - oyP * sOR);
-        var y2 = gy + (olx * sOR + oyP * cOR);
-        var z2 = ozP;
-        var tw2 = oTh + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
-        var hw2 = (mobile ? 10.5 : 15.5) * taper;
+        if (seg === 0) {
+          // --- Stage 0 (Hero) -> Stage 1 (Selected Work): Cushioned, continuous curved glide into the sightline ---
+          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 88);
+          var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + heroUnwind * u * 54 + hoverY;
+          var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
+          var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
+          var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
-        // --- Stage 3 (Contact): Resolves into ONE razor-sharp luminous 3D horizon blade! ---
-        var x3 = W * (0.04 + u * 0.92);
-        var y3 = cHy + Math.sin(u * Math.PI * 2 + ph * 0.7) * 3.5;
-        var z3 = Math.sin(u * Math.PI) * 38;
-        var tw3 = 0.22 + Math.sin(u * Math.PI + ph * 0.55) * 0.18;
-        var hw3 = (mobile ? 7 : 12.5) * taper;
+          var dsY = workDatasetCurve(u, st.projBlend);
+          var x1 = W * 0.06 + (workTipX - W * 0.06) * (1 - Math.pow(1 - u, 2));
+          var y1 = workHeadY + (workTipY - workHeadY) * u * u - dsY * (H * 0.04) * (1 - dock);
+          var z1 = Math.sin(u * Math.PI * 2.5 + sp * 0.55 + ph * 0.5) * 70 * (1 - dock);
+          var tw1 = u * Math.PI * 2.5 + sp * 0.80 + ph * 0.35 + dsY * 0.85;
+          var hw1 = 23 * taper * (1 - dock * 0.92);
 
-        // Blend across stages + add dynamic mid-scroll torsional whip!
-        var px = x0 * w[0] + x1 * w[1] + x2 * w[2] + x3 * w[3];
-        var py = y0 * w[0] + y1 * w[1] + y2 * w[2] + y3 * w[3];
-        var pz = z0 * w[0] + z1 * w[1] + z2 * w[2] + z3 * w[3];
-        var tw = tw0 * w[0] + tw1 * w[1] + tw2 * w[2] + tw3 * w[3];
-        var hw = hw0 * w[0] + hw1 * w[1] + hw2 * w[2] + hw3 * w[3];
+          px = x0 * w[0] + x1 * w[1];
+          py = y0 * w[0] + y1 * w[1];
+          pz = z0 * w[0] + z1 * w[1];
+          tw = tw0 * w[0] + tw1 * w[1];
+          hw = hw0 * w[0] + hw1 * w[1];
+        } else if (seg === 1) {
+          // --- Stage 1 -> Stage 2 (Earth Arrival): Blooms directly around the entering Earth, tightening smoothly into orbit ---
+          var oTh1 = (u - 0.5) * Math.PI * 1.94 + orbSpinWrapped + (1 - frac) * 0.65;
+          var olx1 = Math.sin(oTh1) * orbRad;
+          var oly1 = Math.sin(oTh1 * 2.0 + ph * 1.1) * (gR * 0.042);
+          var olz1 = Math.cos(oTh1) * orbRad;
+          var oyP1 = oly1 * cOP - olz1 * sOP;
+          var ozP1 = oly1 * sOP + olz1 * cOP;
+          px = gx + (olx1 * cOR - oyP1 * sOR);
+          py = gy + (olx1 * sOR + oyP1 * cOR);
+          pz = ozP1;
+          tw = oTh1 + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
+          hw = (mobile ? 10.5 : 15.5) * taper * (0.55 + 0.45 * frac);
+        } else {
+          // --- Stage 2 (Dhaka Earth Orbit) -> Stage 3 (Contact Horizon): Singularity-free tangential unspooling! (v133 B) ---
+          var angU = (u - 0.5) * unspoolSweep + orbSpinWrapped * unspoolSpin;
+          var locX, locZ;
+          if (unspoolSweep > 0.002) {
+            locX = Math.sin(angU) * unspoolR;
+            locZ = (Math.cos(angU) - 1) * unspoolR + baseOrbRad * (1 - unspoolCurv);
+          } else {
+            locX = (u - 0.5) * unspoolLen;
+            locZ = 0;
+          }
+          var locY = Math.sin(angU * 2.0 + ph * 1.1) * (gR * 0.042) * (1 - unspoolCurv)
+            + Math.sin(u * Math.PI * 2 + ph * 0.7) * 3.5 * unspoolCurv;
+          var uYP = locY * cUP - locZ * sUP;
+          var uZP = locY * sUP + locZ * cUP;
+          px = unspoolAx + (locX * cUR - uYP * sUR);
+          py = unspoolAy + (locX * sUR + uYP * cUR);
+          pz = uZP + Math.sin(u * Math.PI) * 38 * unspoolCurv;
+          var twOrb = angU + Math.PI * 0.42 + (st.toolPulse + st.orbitPulse) * Math.sin(u * Math.PI * 4 - ph * 5) * 0.32;
+          var twCont = 0.22 + Math.sin(u * Math.PI + ph * 0.55) * 0.18;
+          tw = twOrb * (1 - unspoolCurv) + twCont * unspoolCurv;
+          hw = ((mobile ? 10.5 : 15.5) * (1 - unspoolCurv) + (mobile ? 7 : 12.5) * unspoolCurv) * taper;
+        }
 
-        // v132: Laminar silk-drag bow replaces shaky high-frequency scroll whip — fluid silk trailing smoothly through air!
+        // v133: Gentle laminar silk-drag bow (zero snapping, stays calm during Earth orbit & tangential unspool)
         var dragEnv = Math.sin(u * Math.PI);
-        var freeFlow = (1 - w[2] * 0.78) * (1 - w[1] * dock);
-        py += (-vw * 26 * dragEnv) * freeFlow + transitBell * Math.sin(u * Math.PI * 1.5 + ph * 0.5) * 22;
-        pz += (Math.abs(vw) * 28 * dragEnv) * (1 - w[2] * 0.65) + transitBell * Math.cos(u * Math.PI * 1.5 + ph * 0.5) * 44;
-        tw += (vw * 0.44 * dragEnv) * freeFlow + transitBell * 0.58 * dragEnv;
+        var freeFlow = (seg === 0) ? (1 - w[1] * dock) : (seg === 2 ? Math.sin(unspoolCurv * Math.PI) * 0.45 : 0.15);
+        py += (-vw * 18 * dragEnv) * freeFlow;
+        pz += (Math.abs(vw) * 20 * dragEnv) * freeFlow;
+        tw += (vw * 0.32 * dragEnv) * freeFlow;
 
         var spOut = spinePts[i];
         spOut.x = px; spOut.y = py; spOut.z = pz; spOut.tw = tw; spOut.hw = hw; spOut.u = u;
@@ -15316,13 +15370,14 @@
         }
       }
 
-      // v131 (A): True 3D front/back Earth sphere occlusion — back quads (z < earthZ) get cleanly masked behind the globe before front quads draw!
-      var earthCenterP = (hasGlobe && w[2] > 0.06) ? proj3(gx, gy, 0) : null;
+      // v131–v133 (A+B): True 3D front/back Earth sphere occlusion — active on arrival & full orbit, releases smoothly as ring unspools off the sphere
+      var earthOccWeight = (seg === 1) ? smoothstep01(frac / 0.35) : ((seg === 2) ? (1 - smoothstep01(unspoolCurv / 0.38)) : 0);
+      var earthCenterP = (hasGlobe && earthOccWeight > 0.02) ? proj3(gx, gy, 0) : null;
       var earthMasked = false;
       function applyEarthOcclusion() {
-        if (earthMasked || !earthCenterP || w[2] <= 0.06) return;
+        if (earthMasked || !earthCenterP || earthOccWeight <= 0.02) return;
         earthMasked = true;
-        var occA = smoothstep01((w[2] - 0.06) / 0.24);
+        var occA = earthOccWeight;
         if (occA < 0.01) return;
         ctx.save();
         ctx.globalCompositeOperation = 'destination-out';
