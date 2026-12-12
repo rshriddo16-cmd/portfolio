@@ -6286,12 +6286,35 @@
     }
 
     /* ====================================================================
-       v137 PRESSED WORDMARK + RH MONOGRAM (A + C)
+       v138 BESPOKE WORDMARK + RH TWO-PLATE MONOGRAM
        ==================================================================== */
     .header-brand { gap: 12px; }
-    .header-brand .brand-mono { display: block; height: 22px; width: auto; flex: none; }
-    .brand-mono .m-r, .pb-mono .m-r, .rh-flight-layer .m-r { fill: var(--ink); }
-    .brand-mono .m-h, .pb-mono .m-h, .rh-flight-layer .m-h { fill: var(--coral); }
+    .header-brand .brand-mono { display: block; height: 22px; width: auto; flex: none; overflow: visible; }
+    .brand-mono .m-r, .pb-mono .m-r { fill: var(--ink); }
+    .brand-mono .m-h, .pb-mono .m-h { fill: var(--coral); }
+    .site-header .brand-mono .m-r,
+    .site-header .brand-mono .m-h {
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .site-header:not(.is-visible) .brand-mono .m-r { transform: translate3d(-2.5px, 0, 0); }
+    .site-header:not(.is-visible) .brand-mono .m-h { transform: translate3d(2.5px, -1.5px, 0); }
+    .site-header.is-visible .brand-mono .m-r,
+    .site-header.is-visible .brand-mono .m-h {
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.06s;
+    }
+    html.motion-off .site-header .brand-mono .m-r,
+    html.motion-off .site-header .brand-mono .m-h {
+      transform: none;
+      transition: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .site-header .brand-mono .m-r,
+      .site-header .brand-mono .m-h {
+        transform: none;
+        transition: none;
+      }
+    }
     .header-brand .brand-name {
       font-family: var(--font-mono);
       font-size: 0.7rem;
@@ -6300,27 +6323,10 @@
       text-transform: uppercase;
       color: var(--ink-soft);
     }
-    html.rh-flight .header-brand .brand-mono { visibility: hidden; }
-    .rh-flight-layer {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: visible;
-      pointer-events: none;
-      z-index: 1001;
-    }
-    .rh-flight-layer path { visibility: hidden; }
-    .rh-flight-layer path.is-on { visibility: visible; }
-    html.press-intro .rh-flight-layer { display: none; }
     .pb-name { gap: 9px; }
     .pb-mono { display: block; height: 12px; width: auto; flex: none; }
     @media (max-width: 760px) {
       .header-brand .brand-mono { height: 20px; }
-    }
-    @media (forced-colors: active), print {
-      .rh-flight-layer { display: none; }
-      html.rh-flight .header-brand .brand-mono { visibility: visible; }
     }
 
     /* =================================================================
@@ -7692,7 +7698,7 @@
 
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
-    /* v136 · Hand-drawn hero lettering with a shared ribbon occlusion outline */
+    /* v138 · Bespoke architectural hero wordmark (debossed hover + gallery sheen) */
     .hero-greeting-line {
       font: 600 clamp(.8rem, 1.15vw, 1.05rem)/1.25 var(--font-mono);
       letter-spacing: .09em;
@@ -7764,7 +7770,7 @@
   <header class="site-header">
     <div class="header-grid">
       <a href="#hero" class="header-cell header-brand" aria-label="Reshad Hriddo Home">
-        <svg class="brand-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><path class="m-h" transform="translate(60 0)" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></svg>
+        <svg class="brand-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><g transform="translate(60 0)"><path class="m-h" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></g></svg>
         <span class="brand-name">Reshad Hriddo</span>
       </a>
       <div class="header-cell header-coords">
@@ -7829,12 +7835,6 @@
   </div>
 
   <!-- v71: status bar along the foot of the page -->
-  <!-- v137: the R and H that leave the hero wordmark and become the header monogram -->
-  <svg class="rh-flight-layer" id="rhFlight" aria-hidden="true" focusable="false">
-    <path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/>
-    <path class="m-h" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/>
-  </svg>
-
   <div class="press-bar" id="pressBar">
     <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><svg class="pb-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><path class="m-h" transform="translate(60 0)" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></svg></button>
     <div class="pb-cell pb-page">
@@ -10473,7 +10473,6 @@
         renderMorph(MORPH.cur);
       }
       if (typeof kickPrintSculptures === 'function') kickPrintSculptures();
-      if (typeof RH_FLIGHT !== 'undefined' && RH_FLIGHT) rhFlightKick();
     }
     function toggleMotion() {
       setMotion(document.documentElement.classList.contains('motion-off'), true);
@@ -14735,12 +14734,14 @@
       contact: { cRowDocTop: 4650, cDivX: 760 },
       shields: []
     };
-    var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [], weavePoint: {} };
+    var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [] };
 
-    // The heading paint and ribbon occlusion use the same letter outlines.
+    // v138: Bespoke architectural wordmark (matching diagonal-bevel R shared with the RH monogram,
+    // clean paired double-D and O, tactile debossed press + roller-ink hover + raking gallery light).
     var WORDMARK_WIDTH = 337;
     var WORDMARK_HEIGHT = 100;
     var WORDMARK_PATHS;
+    var WORDMARK_COVERS;
     var WORDMARK_GLYPHS = {
       R: 'M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z',
       E: 'M0 0H46V17H18V40H42V57H18V83H46V100H0Z',
@@ -14749,81 +14750,88 @@
       A: 'M1 100L17 0H40L55 100H38L35 78H21L18 100Z M23 62H33L28 21Z',
       D: 'M0 0H24C43 0 53 12 53 31V69C53 88 43 100 24 100H0Z M18 17V83H23C31 83 35 79 35 69V31C35 21 31 17 23 17Z',
       I: 'M0 0H18V100H0Z',
-      // The right edge of the first D follows the inset on the second D.
-      d: 'M0 0H23C42 0 52 10 52 30V38L58 44V57L52 63V70C52 90 42 100 23 100H0Z M18 17V83H22C30 83 34 79 34 70V30C34 21 30 17 22 17Z',
-      j: 'M0 0H27C46 0 56 12 56 31V69C56 88 46 100 27 100H0V65L6 59V42L0 36Z M22 17V83H26C34 83 38 79 38 69V31C38 21 34 17 26 17Z',
-      O: 'M0 29C0 10 11 0 29 0H34C52 0 63 10 63 29V34L56 40L63 43V71C63 90 52 100 34 100H29C11 100 0 90 0 71Z M18 30V70C18 79 23 83 31.5 83C40 83 45 79 45 70V30C45 21 40 17 31.5 17C23 17 18 21 18 30Z'
+      O: 'M0 29C0 10 11 0 29 0H34C52 0 63 10 63 29V71C63 90 52 100 34 100H29C11 100 0 90 0 71Z M18 30V70C18 79 23 83 31.5 83C40 83 45 79 45 70V30C45 21 40 17 31.5 17C23 17 18 21 18 30Z'
     };
     var WORDMARK_LAYOUT = [
-      [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]],
-      [['H', 0], ['R', 60], ['I', 120], ['d', 145], ['j', 202], ['O', 264]]
+      { span: 342, glyphs: [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]] },
+      { span: 331, glyphs: [['H', 0], ['R', 61], ['I', 123], ['D', 148], ['D', 208], ['O', 268]] }
     ];
-    // v137: each line also keeps its outline without the first letter, for the R and H that fly to the header.
-    var WORDMARK_PARTS = [];
     var WM = {
       canvases: [], colors: [], dpr: 1, raf: 0, last: 0,
+      lx: 0, ly: 0, tlx: 0, tly: 0, hasLight: false,
       ink: ['#B66A7C', '#E7D4BB'],
       inkClear: ['rgba(182,106,124,0)', 'rgba(231,212,187,0)'],
-      lines: [0, 1].map(function() { return { pts: [], depth: 0, hover: false, down: false, hideFirst: false }; })
+      sheen: ['rgba(255,247,235,0.11)', 'rgba(247,212,222,0.14)'],
+      lines: [0, 1].map(function() { return { pts: [], depth: 0, hover: false, down: false }; })
     };
-    var WM_HOLD = 650, WM_FADE = 800, WM_INK_R = 25, WM_MAXPTS = 32;
+    var WM_HOLD = 650, WM_FADE = 800, WM_INK_R = 26, WM_MAXPTS = 32;
 
     function makeWordmarkPaths() {
-      WORDMARK_PARTS = [];
-      return WORDMARK_LAYOUT.map(function(line, index) {
-        var outline = new Path2D(), rest = new Path2D();
-        var scale = index === 0 ? WORDMARK_WIDTH / 342 : 1;
-        line.forEach(function(glyph, gi) {
+      WORDMARK_COVERS = [];
+      return WORDMARK_LAYOUT.map(function(row) {
+        var outline = new Path2D();
+        var scale = WORDMARK_WIDTH / row.span;
+        row.glyphs.forEach(function(glyph) {
           var shape = new Path2D(WORDMARK_GLYPHS[glyph[0]]);
-          var at = new DOMMatrix([scale, 0, 0, 1, glyph[1] * scale, 0]);
-          outline.addPath(shape, at);
-          if (gi > 0) rest.addPath(shape, at);
+          outline.addPath(shape, new DOMMatrix([scale, 0, 0, 1, glyph[1] * scale, 0]));
         });
-        WORDMARK_PARTS.push({ rest: rest, xScale: scale });
+        var cover = new Path2D();
+        cover.rect(-80, -80, WORDMARK_WIDTH + 160, WORDMARK_HEIGHT + 160);
+        cover.addPath(outline);
+        WORDMARK_COVERS.push(cover);
         return outline;
       });
     }
 
-    function wordmarkLinePath(i) {
-      var st = WM.lines[i];
-      return st && st.hideFirst && WORDMARK_PARTS[i] ? WORDMARK_PARTS[i].rest : WORDMARK_PATHS[i];
-    }
-
-    // v137 (A): paint one line: ink, roller blots clipped to the letters, and a pressed-in inner shadow.
+    // Paint one wordmark line: base plate ink, subtle pointer-lit gallery sheen, roller blots, and debossed inner shadow.
     function paintWordmarkLine(i, now) {
       var canvas = WM.canvases[i];
       if (!canvas || !canvas.width || !WORDMARK_PATHS) return;
       var ctx = canvas.getContext('2d');
       if (!ctx) return;
-      var st = WM.lines[i], path = wordmarkLinePath(i), dpr = WM.dpr;
+      var st = WM.lines[i], path = WORDMARK_PATHS[i], cover = WORDMARK_COVERS[i], dpr = WM.dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
       ctx.fillStyle = WM.colors[i] || '#E7D4BB';
       ctx.fill(path, 'evenodd');
-      if (!st.pts.length && st.depth < 0.004) return;
+      var hasSheen = WM.hasLight && !(typeof prefersReducedMotion === 'function' && prefersReducedMotion());
+      if (!st.pts.length && st.depth < 0.004 && !hasSheen) return;
 
       ctx.save();
       ctx.clip(path, 'evenodd');
+
+      // Subtle raking gallery spotlight shared with the 3D Hero space (zero letter movement)
+      if (hasSheen) {
+        var sx = (0.5 + WM.lx * 0.44) * WORDMARK_WIDTH;
+        var syOff = (0.35 + WM.ly * 0.28 + (i ? 0.14 : -0.14)) * WORDMARK_HEIGHT;
+        var sg = ctx.createRadialGradient(sx, syOff, 8, sx, syOff, WORDMARK_WIDTH * 0.62);
+        sg.addColorStop(0, WM.sheen[i]);
+        sg.addColorStop(0.55, 'rgba(255,247,235,0.025)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
+      }
+
       now = now || performance.now();
       for (var k = 0; k < st.pts.length; k++) {
         var pt = st.pts[k], age = now - pt.t;
         var a = age < WM_HOLD ? 1 : Math.max(0, 1 - (age - WM_HOLD) / WM_FADE);
         if (a <= 0) continue;
-        var r = WM_INK_R * (0.5 + 0.5 * Math.min(1, age / 140));
-        var g = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
-        ctx.globalAlpha = a;
-        g.addColorStop(0, WM.ink[i]);
-        g.addColorStop(0.7, WM.ink[i]);
+        // Full-height letterpress brayer pass: inks letters evenly top-to-bottom instead of circular airbrush blobs
+        var halfW = WM_INK_R * 1.15 * (0.55 + 0.45 * Math.min(1, age / 140));
+        var g = ctx.createLinearGradient(pt.x - halfW, 0, pt.x + halfW, 0);
+        ctx.globalAlpha = a * 0.56;
+        g.addColorStop(0, WM.inkClear[i]);
+        g.addColorStop(0.32, WM.ink[i]);
+        g.addColorStop(0.68, WM.ink[i]);
         g.addColorStop(1, WM.inkClear[i]);
         ctx.fillStyle = g;
-        ctx.fillRect(pt.x - r, pt.y - r, r * 2, r * 2);
+        ctx.fillRect(pt.x - halfW, 0, halfW * 2, WORDMARK_HEIGHT);
       }
       ctx.globalAlpha = 1;
-      if (st.depth > 0.004) {
-        var depth = st.depth, cover = new Path2D();
-        cover.rect(-80, -80, WORDMARK_WIDTH + 160, WORDMARK_HEIGHT + 160);
-        cover.addPath(path);
+      if (st.depth > 0.004 && cover) {
+        var depth = st.depth;
         ctx.fillStyle = 'rgba(0,0,0,' + (0.05 * Math.min(1.8, depth)).toFixed(3) + ')';
         ctx.fillRect(0, 0, WORDMARK_WIDTH, WORDMARK_HEIGHT);
         // The paper around the letters casts its edge onto the sunken ink.
@@ -14875,6 +14883,13 @@
       var m = WM.last ? Math.min(6, (now - WM.last) / 16.67) : 1;
       WM.last = now;
       var still = typeof prefersReducedMotion === 'function' && prefersReducedMotion();
+      if (!still && WM.hasLight) {
+        var lf = 1 - Math.pow(1 - 0.12, m);
+        WM.lx += (WM.tlx - WM.lx) * lf;
+        WM.ly += (WM.tly - WM.ly) * lf;
+        if (Math.abs(WM.tlx - WM.lx) > 0.003 || Math.abs(WM.tly - WM.ly) > 0.003) busy = true;
+        else { WM.lx = WM.tlx; WM.ly = WM.tly; }
+      }
       for (var i = 0; i < WM.lines.length; i++) {
         var st = WM.lines[i];
         var target = st.hover ? (st.down ? 1.8 : 1) : 0;
@@ -14888,7 +14903,7 @@
       if (busy) WM.raf = requestAnimationFrame(wmTick); else WM.last = 0;
     }
 
-    // v137 (A): hovering a line presses it into the paper; the pointer rolls the other plate's ink over it.
+    // Hovering a wordmark line debosses it into the paper and rolls the opposite plate's ink across the letters.
     (function initWordmarkPress() {
       var title = document.getElementById('hero-title');
       if (!title || !window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
@@ -14925,159 +14940,6 @@
         line.addEventListener('pointercancel', function() { st.down = false; wmKick(); });
       });
     })();
-
-    // v137 (C): the R of RESHAD and the H of HRIDDO leave the wordmark and dock as the header monogram.
-    var RH_FLIGHT = { svg: null, paths: [], header: null, slot: null, raf: 0, docked: false, heroGone: false, live: false };
-
-    function rhFlightMeasure() {
-      var F = RH_FLIGHT;
-      F.svg = F.svg || document.getElementById('rhFlight');
-      F.header = F.header || document.querySelector('.site-header');
-      var mark = document.querySelector('.header-brand .brand-mono');
-      if (!F.svg || !F.header || !mark) { F.slot = null; return; }
-      if (!F.paths.length) F.paths = [F.svg.querySelector('.m-r'), F.svg.querySelector('.m-h')];
-      var r = mark.getBoundingClientRect(), hr = F.header.getBoundingClientRect();
-      F.slot = r.height ? { x: r.left, y: r.top - hr.top, k: r.height / WORDMARK_HEIGHT } : null;
-      rhFlightUpdate();
-    }
-
-    function rhSetHidden(i, hide) {
-      var st = WM.lines[i];
-      if (!st || st.hideFirst === hide) return;
-      st.hideFirst = hide;
-      paintWordmarkLine(i);
-    }
-
-    function rhUpdateHeader() {
-      var F = RH_FLIGHT;
-      if (!F.header) F.header = document.querySelector('.site-header');
-      if (!F.header) return;
-      var show = F.heroGone || F.docked;
-      if (F.header.classList.contains('is-visible') !== show) F.header.classList.toggle('is-visible', show);
-    }
-
-    function rhFlightUpdate() {
-      var F = RH_FLIGHT;
-      F.raf = 0;
-      var words = RIBBON_LAYOUT.wordmark, T = F.slot, root = document.documentElement;
-      if (!words || words.length < 2 || !T || !WORDMARK_PARTS.length || !F.paths.length) {
-        F.docked = false;
-        rhUpdateHeader();
-        return;
-      }
-      var sy = window.scrollY || root.scrollTop || 0;
-      var H = window.innerHeight || 800;
-      var live = !root.classList.contains('press-intro') &&
-        !(typeof prefersReducedMotion === 'function' && prefersReducedMotion());
-      // The letter scrolls with the page until this line, then eases into the header slot.
-      // The catch line sits a third of the run below the slot, so the letter leaves at page speed.
-      var baseRun = Math.max(180, H * 0.34);
-      var docked = true;
-      for (var i = 0; i < 2; i++) {
-        var b = words[i], path = F.paths[i];
-        // A letter that starts high on the page catches where it sits, so nothing moves before the first scroll.
-        var catchY = Math.max(T.y + 20, Math.min(T.y + baseRun / 3, b.y));
-        var run = 3 * (catchY - T.y);
-        var u = b.h / WORDMARK_HEIGHT, ax = b.w / WORDMARK_WIDTH * WORDMARK_PARTS[i].xScale;
-        var p = Math.max(0, Math.min(1, (catchY - (b.y - sy)) / run));
-        if (p < 1) docked = false;
-        if (!live || p <= 0) {
-          path.classList.remove('is-on');
-          rhSetHidden(i, false);
-          continue;
-        }
-        var e = 1 - Math.pow(1 - p, 3);
-        var tx = T.x + (i ? 60 * T.k : 0);
-        var sx = ax + (T.k - ax) * e, sY = u + (T.k - u) * e;
-        var x = b.x + (tx - b.x) * e, y = catchY + (T.y - catchY) * e;
-        path.setAttribute('transform', 'matrix(' + sx.toFixed(4) + ' 0 0 ' + sY.toFixed(4) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
-        path.classList.add('is-on');
-        rhSetHidden(i, true);
-      }
-      if (F.live !== live) { F.live = live; root.classList.toggle('rh-flight', live); }
-      F.docked = docked;
-      rhUpdateHeader();
-    }
-
-    function rhFlightKick() {
-      if (!RH_FLIGHT.raf) RH_FLIGHT.raf = requestAnimationFrame(rhFlightUpdate);
-    }
-    window.addEventListener('scroll', rhFlightKick, { passive: true });
-
-    function addWordmarkOutlines(boxes, sy) {
-      var path = new Path2D();
-      for (var i = 0; i < boxes.length; i++) {
-        var b = boxes[i];
-        path.addPath(wordmarkLinePath(i), new DOMMatrix([b.w / WORDMARK_WIDTH, 0, 0, b.h / WORDMARK_HEIGHT, b.x, b.y - sy]));
-      }
-      return path;
-    }
-
-    function compositeWordmark(ctx, boxes, sy, quads) {
-      var outline = addWordmarkOutlines(boxes, sy);
-      ctx.save();
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = '#000';
-      ctx.fill(outline, 'evenodd');
-      ctx.globalCompositeOperation = 'source-over';
-
-      // Foreground facets cast a narrow shadow only on the ink they cross.
-      ctx.clip(outline, 'evenodd');
-      ctx.translate(1.6, 2.6);
-      ctx.beginPath();
-      for (var i = 0; i < quads.length; i++) {
-        var q = quads[i];
-        if (q.z < 0) continue;
-        ctx.moveTo(q.p00.sx, q.p00.sy);
-        ctx.lineTo(q.p10.sx, q.p10.sy);
-        ctx.lineTo(q.p11.sx, q.p11.sy);
-        ctx.lineTo(q.p01.sx, q.p01.sy);
-        ctx.closePath();
-      }
-      ctx.fillStyle = 'rgba(25, 14, 17, 0.30)';
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function threadHeight(x) {
-      return 0.49 + 0.12 * Math.sin(x * Math.PI * 1.65) - 0.05 * Math.sin(x * Math.PI * 4);
-    }
-
-    function wordmarkRibbonPoint(out, progress, word, sy, stacked, bayX, bayY, bayZ, bayTwist, bayWidth, baySlope, threadEnd, joinEnd) {
-      var left = word.x, top = word.y - sy, width = word.w, height = word.h;
-      var start = stacked ? 1.025 : 0.11;
-      var end = stacked ? -0.025 : 1.025;
-      var endY = top + height * threadHeight(end);
-      if (progress <= threadEnd) {
-        var along = progress / threadEnd;
-        var letterX = start + (end - start) * along;
-        out.x = left + width * letterX;
-        out.y = top + height * threadHeight(letterX);
-        // Start behind the stems and come forward across the outer edge of O.
-        out.z = -18 + 38 * smoothstep01((letterX - 0.85) / 0.115);
-        out.tw = 1.4 + 0.65 * Math.sin(letterX * Math.PI * 2);
-        out.hw = Math.min(stacked ? 9 : 16, height * 0.105);
-      } else {
-        var fraction = (progress - threadEnd) / (joinEnd - threadEnd);
-        var remain = 1 - fraction;
-        var fromX = left + width * end;
-        var controlX = stacked ? Math.max(3, left - 30) : fromX + width * 0.14;
-        var nearBayX = stacked ? Math.max(3, left - 23) : bayX - 44;
-        var nearBayY = bayY - Math.max(-60, Math.min(60, baySlope * (bayX - nearBayX)));
-        var controlY = stacked ? endY + (bayY - endY) * 0.10 : endY + (bayY - endY) * 0.15;
-        out.x = remain ** 3 * fromX + 3 * remain ** 2 * fraction * controlX +
-          3 * remain * fraction ** 2 * nearBayX + fraction ** 3 * bayX;
-        out.y = remain ** 3 * endY + 3 * remain ** 2 * fraction * controlY +
-          3 * remain * fraction ** 2 * nearBayY + fraction ** 3 * bayY;
-        var bridge = smoothstep01(fraction);
-        out.z = (stacked ? -18 : 20) * (1 - bridge) + bayZ * bridge;
-        out.tw = (1.4 + 0.65 * Math.sin(end * Math.PI * 2)) * (1 - bridge) + bayTwist * bridge;
-        var neck = Math.pow(Math.sin(fraction * Math.PI), stacked ? 0.6 : 1);
-        out.hw = (Math.min(stacked ? 9 : 16, height * 0.105) * (1 - bridge) + bayWidth * bridge) *
-          (1 - neck * (stacked ? 0.87 : 0.38));
-      }
-    }
 
     function ensureRibbonDom() {
       if (RIBBON_DOM.inited) return;
@@ -15184,7 +15046,7 @@
         });
       }
       L.wordmark = measureWordmark(D.wordmark, sy);
-      if (typeof rhFlightMeasure === 'function') rhFlightMeasure();
+      addShield('.hero-name-display', 8, 8, 0.94, 0, false);
       addShield('.hero-motto-block', 4, 6, 0.92, 0, false);
       addShield('.hero-bio-text', 16, 12, 0.86, 0, false);
       addShield('.hero-actions', 12, 10, 0.84, 0, false);
@@ -15295,6 +15157,11 @@
         var hRx = heroP * 7.2 * mScale - st.my * 0.85 * (1 - heroP) * mScale;
         var hTz = -heroP * 54 * mScale;
         var hOp = 1 - heroP * 0.36;
+        if (hId) {
+          var idRy = (heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
+          hId.style.transform = 'translate3d(0,' + (-heroP * 14).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + idRy.toFixed(2) + 'deg)';
+          hId.style.opacity = hOp.toFixed(3);
+        }
         if (hCtx) {
           var ctxRy = (-heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
           hCtx.style.transform = 'translate3d(0,' + (-heroP * 10).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + ctxRy.toFixed(2) + 'deg)';
@@ -15576,17 +15443,6 @@
       // v130 (A): Gentle spatial 3D perspective orbit during the datum-to-3D ribbon lift, settling smoothly to 0
       var introOrb = inMorph ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
       var camScale = (1 - w[1]) * (1 - w[2]);
-      var weaveWord = L.wordmark && L.wordmark[1];
-      var pull = !isStatic && !inMorph && seg === 0 && weaveWord
-        ? smoothstep01((st.smoothSy - 22) / Math.min(180, weaveWord.y + weaveWord.h * 0.25))
-        : 1;
-      var threaded = pull < 1;
-      var threadEnd = mobile ? 0.41 : 0.50;
-      var joinEnd = mobile ? 0.65 : 0.62;
-      var pathStart = threaded ? pull * joinEnd : 0;
-      if (threaded) N += mobile ? 24 : 28;
-      var weavePoint = threaded ? RIBBON_BUF.weavePoint : null;
-      if (threaded) camScale *= smoothstep01((pathStart - threadEnd) / (joinEnd - threadEnd));
       var camY = st.mx * 0.16 * camScale - introOrb * 0.30;
       var camX = -st.my * 0.11 * camScale + introOrb * 0.24;
       var cCY = Math.cos(camY), sCY = Math.sin(camY);
@@ -15679,16 +15535,14 @@
       for (var i = 0; i <= N; i++) {
         var u = i / N;
         var taper = Math.pow(Math.sin(u * Math.PI), 0.52);
-        var pathU = pathStart + u * (1 - pathStart);
-        var heroU = threaded ? Math.max(0, (pathU - joinEnd) / (1 - joinEnd)) : u;
 
         // Localized hover crest swell in Hero
         var hoverLift = 0, hoverY = 0;
-        if (w[0] > 0.05 && (!threaded || pathU >= joinEnd)) {
+        if (w[0] > 0.05) {
           for (var hk = 0; hk < 4; hk++) {
             var foc = st.crestFocus[hk];
             if (foc < 0.01) continue;
-            var du = (heroU - STACK_PLATES[hk].u) / 0.11;
+            var du = (u - STACK_PLATES[hk].u) / 0.11;
             var bell = Math.exp(-du * du) * foc;
             hoverLift += bell * 62;
             hoverY -= bell * 12;
@@ -15732,26 +15586,11 @@
 
         if (seg === 0) {
           // --- Stage 0 (Hero) -> Stage 1 (Work Dataset Waveform): v135 (A) Calligraphic phase-delayed S-dive & aerodynamic banking! ---
-          var x0 = bay.left + hPadL + heroU * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - heroU) * (mobile ? 10 : 54);
-          var y0 = heroBayMidY + heroCushion + Math.sin(heroU * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
-          var z0 = (Math.cos(heroU * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
-          var tw0 = (heroU * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
-          var hw0 = (mobile ? 22 : 33) * mLoc;
-
-          if (threaded && pathU < joinEnd) {
-            var baySlope = Math.cos(ph * 0.80 + sp * 0.35) * Math.PI * 3 * bay.height * 0.24 /
-            Math.max(120, bay.width - hPadL - hPadR);
-          wordmarkRibbonPoint(weavePoint, pathU, weaveWord, sy, mobile, x0, y0, z0, tw0, hw0, baySlope, threadEnd, joinEnd);
-            // Keep the crossing centered on the counters under perspective.
-            var perspectiveFix = 1 - weavePoint.z / fov *
-              (1 - smoothstep01((pathU - threadEnd) / (joinEnd - threadEnd)));
-            x0 = cx0 + (weavePoint.x - cx0) * perspectiveFix;
-            y0 = cy0 + (weavePoint.y - cy0) * perspectiveFix;
-            z0 = weavePoint.z;
-            tw0 = weavePoint.tw;
-            hw0 = weavePoint.hw;
-          }
-          hw0 *= taper;
+          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 54);
+          var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
+          var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
+          var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
+          var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
           var x1 = workLeft + u * workSpan;
           var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6) + chLiftY - flipArcLift * 14;
@@ -15843,7 +15682,6 @@
         var dragEnv = Math.sin(u * Math.PI);
         var freeFlow = seg === 0 ? 0.85
           : seg === 1 ? (1 - curlCurv * 0.78) * 0.55 : Math.sin(unspoolCurv * Math.PI) * 0.45;
-        if (threaded) freeFlow *= smoothstep01((pathU - threadEnd) / (joinEnd - threadEnd));
         py += (-vw * 18 * dragEnv) * freeFlow;
         pz += (Math.abs(vw) * 20 * dragEnv) * freeFlow;
         tw += (vw * 0.32 * dragEnv) * freeFlow;
@@ -15966,20 +15804,10 @@
         ctx.globalAlpha = meshAlpha;
       }
 
-      // Remove only the ribbon behind the ink plane; then draw foreground facets.
-      var wordmarkMasked = !weaveWord || inMorph || seg !== 0 ||
-        weaveWord.y + weaveWord.h - sy < ribMinY || L.wordmark[0].y - sy > ribMaxY ||
-        weaveWord.x > ribMaxX || weaveWord.x + weaveWord.w < ribMinX;
-      function maskBehindWordmark() {
-        compositeWordmark(ctx, L.wordmark, sy, quads);
-        wordmarkMasked = true;
-      }
-
       // Render back-to-front 3D lit facets!
       ctx.globalAlpha = meshAlpha;
       for (var k = 0; k < quads.length; k++) {
         var q = quads[k];
-        if (!wordmarkMasked && q.z >= 0) maskBehindWordmark();
         if (!earthMasked && earthCenterP && q.z >= earthCenterP.wz) {
           applyEarthOcclusion();
         }
@@ -16090,7 +15918,6 @@
         }
       }
 
-      if (!wordmarkMasked) maskBehindWordmark();
       if (!earthMasked && earthCenterP) applyEarthOcclusion();
       ctx.globalAlpha = 1;
 
@@ -16161,8 +15988,7 @@
         for (var tk = 0; tk < 4; tk++) {
           var tm = STACK_PLATES[tk];
           var cT = inMorph ? smoothstep01((morphT - (0.42 + tk * 0.08)) / 0.32) : 1;
-          var crestU = threaded ? (joinEnd + tm.u * (1 - joinEnd) - pathStart) / (1 - pathStart) : tm.u;
-          var idxN = Math.round(crestU * N);
+          var idxN = Math.round(tm.u * N);
           var ptMid = grid[idxN][Math.floor(B / 2)];
           var focK = st.crestFocus[tk];
           var above = (tk % 2 === 0);
@@ -16286,8 +16112,17 @@
       }, { passive: true });
 
       window.addEventListener('pointermove', function(e) {
-        HERO_STACK.tmx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-        HERO_STACK.tmy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+        var nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+        var ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+        HERO_STACK.tmx = nx;
+        HERO_STACK.tmy = ny;
+        if (e.pointerType !== 'touch' && !document.documentElement.classList.contains('press-intro') &&
+            (window.scrollY || 0) < (RIBBON_LAYOUT.heroBot || 900) + 120) {
+          WM.hasLight = true;
+          WM.tlx = nx;
+          WM.tly = ny;
+          wmKick();
+        }
       }, { passive: true });
 
       if (bay) {
@@ -16737,8 +16572,7 @@
         if (siteHeader && heroEl) {
           var heroObserver = new IntersectionObserver(function(entries) {
             entries.forEach(function(entry) {
-              RH_FLIGHT.heroGone = !entry.isIntersecting;
-              rhUpdateHeader();
+              siteHeader.classList.toggle('is-visible', !entry.isIntersecting);
             });
           }, { rootMargin: '-80px 0px 0px 0px', threshold: 0 });
           heroObserver.observe(heroEl);
