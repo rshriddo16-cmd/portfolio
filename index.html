@@ -8556,7 +8556,7 @@
       inset: 0;
       transform-origin: 0 0;
       transform: translate(11.6008%, 35.2343%) scale(0.6251);
-      transition: transform 2.4s cubic-bezier(0.45, 0, 0.15, 1);
+      transition: transform 1.9s cubic-bezier(0.45, 0, 0.15, 1);
       pointer-events: none;
     }
     .me-stage.is-close .me-cam { transform: none; }
@@ -8569,8 +8569,7 @@
       user-select: none;
     }
     .me-move { left: -20.5193%; top: -36.6138%; width: 164.6194%; }
-    .me-pose { left: -9.9622%; top: -25.7198%; width: 150.5675%; transition: opacity 0.7s ease 0.3s; }
-    .me-pose.is-on { transition: opacity 0.9s ease; }
+    .me-pose { left: -9.9622%; top: -25.7198%; width: 150.5675%; transition: opacity 0.5s ease; }
     .me-move.is-on, .me-pose.is-on { opacity: 1; }
     .me-snap { transition: none !important; }
     .me-stage.no-anim .me-cam,
@@ -8580,7 +8579,7 @@
     .me-stage.is-still .me-cam { transform: none; }
     .me-stage.is-still .me-move,
     .me-stage.is-still .me-pose { opacity: 0; }
-    .me-stage.is-still .me-pose[data-i="5"] { opacity: 1; }
+    .me-stage.is-still .me-pose[data-i="2"] { opacity: 1; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9836,13 +9835,12 @@
             I’m studying for a BBA in Business Analytics at <strong>AIUB</strong> (2023–2027). Instead of handing over static spreadsheets, I build reports and dashboards where people can filter the data and test “what if” scenarios themselves.
           </p>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
-          <!-- v160: transparent video of the move, then the owner's typing pose -->
-          <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop, sitting cross-legged and starting to type">
+          <!-- v161: transparent video of the move (5.25 s), settling into the owner's sitting picture -->
+          <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop and sitting down cross-legged with it">
             <div class="me-cam" aria-hidden="true">
               <video class="me-move" id="meMove" muted playsinline preload="none" disablepictureinpicture></video>
               <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
-              <img class="me-pose" data-i="5" data-src="assets/about-pose-5.webp?v=159" alt="" decoding="async" draggable="false">
             </div>
           </div>
         </div>
@@ -12666,11 +12664,11 @@
     })();
 
     // =================================================================
-    // About portrait (v160): the video plays once when the stage is 40% visible (and the press-run intro is over),
-    // swaps invisibly to the matching sitting picture, then dissolves into the typing pose and holds it.
-    // Rewinds when the stage leaves the viewport. Motion Off / reduced motion shows the typing pose only.
-    var ME = { stage: null, v: null, pose: {}, played: false, still: false, inView: false, timers: [], loaded: null, prefix: '', rate: 1.2, run: 0 };
-    var ME_CLOSE_AT = 7.0; // seconds of video: he is seated, so the framing can ease in
+    // About portrait (v160, retimed v161): the video plays once when the stage is 40% visible (and the press-run intro
+    // is over), then settles into the matching sharp sitting picture (same pose, so no jump) and holds it.
+    // Rewinds when the stage leaves the viewport. Motion Off / reduced motion shows the sitting picture only.
+    var ME = { stage: null, v: null, pose: {}, played: false, still: false, inView: false, timers: [], loaded: null, prefix: '', rate: 1, run: 0 };
+    var ME_CLOSE_AT = 3.3; // seconds of video: he is sitting down, so the framing can ease in
     function meClear() { ME.timers.forEach(clearTimeout); ME.timers = []; }
     function meSet(el, on, snap) {
       if (!el) return;
@@ -12688,7 +12686,7 @@
       if (ME.v) {
         // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
         var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
-        ME.v.src = ME.prefix + (appleWebKit ? 'assets/about-move.mov' : 'assets/about-move.webm') + '?v=160';
+        ME.v.src = ME.prefix + (appleWebKit ? 'assets/about-move-short.mov' : 'assets/about-move-short.webm') + '?v=161';
         ME.v.preload = 'auto';
       }
     }
@@ -12703,16 +12701,14 @@
       meSet(ME.v, false, true);
       meSet(ME.pose[0], true, true);
       meSet(ME.pose[2], false, true);
-      meSet(ME.pose[5], false, true);
       void ME.stage.offsetWidth;
       ME.stage.classList.remove('no-anim');
     }
     function meFinish() {
-      // the last video frame and the sitting picture match, so this swap is invisible
-      meSet(ME.pose[2], true, true);
-      meSet(ME.v, false, true);
+      // the last video frame and the sitting picture are the same pose: fade the sharp picture in over it
       ME.stage.classList.add('is-close');
-      ME.timers.push(setTimeout(function() { meSet(ME.pose[5], true); meSet(ME.pose[2], false); }, 120));
+      meSet(ME.pose[2], true);
+      ME.timers.push(setTimeout(function() { meSet(ME.v, false, true); }, 600));
     }
     function mePlay() {
       if (!ME.stage || ME.still || ME.played) return;
