@@ -8535,13 +8535,11 @@
       text-underline-offset: 5px !important;
     }
 
-    /* About portrait. The opaque film and column share the same carbon background. */
+    /* v157 About portrait: true transparent video (HEVC+Alpha .mov for Apple WebKit, VP9+Alpha .webm elsewhere).
+       No box behind it; the columns sit above the landscape so the lines pass behind the character. */
     .about-three-col {
       position: relative;
       z-index: 5;
-    }
-    .about-portrait {
-      background-color: #101211;
     }
     .me-stage {
       position: relative;
@@ -9820,7 +9818,7 @@
           </p>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <div class="me-stage" id="meStage">
-            <img class="me-still" id="meStill" src="assets/about-laptop-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            <img class="me-still" id="meStill" src="assets/about-laptop-alpha-still.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
             <video class="me-video" id="meVideo" muted playsinline preload="none" disablepictureinpicture role="img" aria-label="Animated Reshad sitting cross-legged, opening a laptop and typing"></video>
           </div>
         </div>
@@ -11783,7 +11781,6 @@
       'uniform float uQuiet2On;',
       'uniform vec4 uQuiet3;',
       'uniform float uQuiet3On;',
-      'uniform vec4 uPortrait;',
       'uniform vec4 uTitleBox[5];',
       'uniform float uTitleOn[5];',
       'uniform float uToolkit;',
@@ -11803,7 +11800,6 @@
       '}',
       '',
       'void main() {',
-      '  if (all(greaterThanEqual(vScreen, uPortrait.xy)) && all(lessThan(vScreen, uPortrait.zw))) discard;',
       '  // 0. Organic quiet auras computed first so halftone dots feather smoothly into paper',
       '  float q1 = softAura(vScreen, uQuiet, vec2(0.065, 0.075), 0.14, uQuietOn);',
       '  float q2 = softAura(vScreen, uQuiet2, vec2(0.075, 0.085), 0.18, uQuiet2On);',
@@ -11977,8 +11973,6 @@
       var sWork = document.getElementById('selected-work');
       var sAbout = document.getElementById('about');
       var sCont = document.getElementById('contact');
-      var portrait = document.querySelector('.about-portrait').getBoundingClientRect();
-      TOPO_SEC_CACHE.portrait = { left: portrait.left, right: portrait.right, top: portrait.top + sy, bottom: portrait.bottom + sy };
       TOPO_SEC_CACHE.yWork = sWork ? (sWork.getBoundingClientRect().top + sy) : 900;
       TOPO_SEC_CACHE.yAbout = sAbout ? (sAbout.getBoundingClientRect().top + sy) : 3400;
       TOPO_SEC_CACHE.yCont = sCont ? (sCont.getBoundingClientRect().top + sy) : 4400;
@@ -12114,10 +12108,6 @@
       gl.uniform1f(T.u.horizonOn, T.horizonOn);
       gl.uniform1f(T.u.introRise, (inPress && p3) ? p3.topoRise : 1.0);
       gl.uniform3f(T.u.accent, ac[0], ac[1], ac[2]);
-      var portrait = TOPO_SEC_CACHE.portrait;
-      var portraitScroll = window.scrollY || 0;
-      gl.uniform4f(T.u.portrait, portrait.left / T.W, (portrait.top - portraitScroll) / T.H,
-        portrait.right / T.W, (portrait.bottom - portraitScroll) / T.H);
       gl.uniform4f(T.u.quiet, T.quiet[0], T.quiet[1], T.quiet[2], T.quiet[3]);
       gl.uniform1f(T.u.quietOn, T.quiet[4] * st.workEnv);
       gl.uniform4f(T.u.quiet2, T.quiet2[0], T.quiet2[1], T.quiet2[2], T.quiet2[3]);
@@ -12232,7 +12222,6 @@
         quiet2On: gl.getUniformLocation(prog, 'uQuiet2On'),
         quiet3: gl.getUniformLocation(prog, 'uQuiet3'),
         quiet3On: gl.getUniformLocation(prog, 'uQuiet3On'),
-        portrait: gl.getUniformLocation(prog, 'uPortrait'),
         titleBox: gl.getUniformLocation(prog, 'uTitleBox'),
         titleOn: gl.getUniformLocation(prog, 'uTitleOn'),
         toolkit: gl.getUniformLocation(prog, 'uToolkit'),
@@ -12643,7 +12632,7 @@
     })();
 
     // =================================================================
-    // About portrait with an opaque carbon background.
+    // About portrait: pre-keyed transparent video (v157), no background box.
     // Play once on entry, hold the last frame, and rewind when the stage leaves the viewport.
     var ME = { stage: null, v: null, played: false, still: false, inView: false };
     function meUseStill(on) {
@@ -12681,7 +12670,9 @@
         still.setAttribute('src', prefix + still.getAttribute('src'));
       }
 
-      v.src = prefix + 'assets/about-laptop.mp4';
+      // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
+      var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
+      v.src = prefix + (appleWebKit ? 'assets/about-laptop-alpha.mov' : 'assets/about-laptop-alpha.webm');
 
       function markReady() {
         if (ME.stage) ME.stage.classList.add('is-ready');
