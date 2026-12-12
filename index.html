@@ -7653,6 +7653,49 @@
 
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
+    /* v136 · Hand-drawn hero lettering with a shared ribbon occlusion outline */
+    .hero-greeting-line {
+      font: 600 clamp(.8rem, 1.15vw, 1.05rem)/1.25 var(--font-mono);
+      letter-spacing: .09em;
+      margin-bottom: clamp(12px, 1.6vw, 24px);
+    }
+    .hero-name-display {
+      width: min(100%, 42rem);
+      display: grid;
+      gap: clamp(8px, 1.15vw, 18px);
+      animation: none;
+      transform: none;
+      opacity: 1;
+    }
+    .hero-name-line {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 337 / 100;
+    }
+    html.press-intro .hero-name-line.accent { display: block; }
+    .hero-name-line canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hero-name-line .wordmark-text {
+      display: block;
+      font-size: clamp(3.3rem, 12vw, 11.6rem);
+      line-height: .87;
+    }
+    .wordmark-ready .wordmark-text { opacity: 0; }
+    @media (max-width: 1020px) {
+      .hero-name-display { width: min(100%, 32rem); }
+      .hero-name-line .wordmark-text { font-size: clamp(3.3rem, 17vw, 9.5rem); }
+    }
+    @media (forced-colors: active), print {
+      .hero-name-line canvas, .ribbon3d-canvas { visibility: hidden; }
+      .wordmark-ready .wordmark-text { opacity: 1; }
+    }
+
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -7776,16 +7819,10 @@
         <div class="hero-main-grid">
           <div class="hero-identity-col">
             <div>
-              <span class="hero-greeting-line">
-                <span class="char-mask"><span class="char-inner" style="animation-delay:0.67s;">H</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.70s;">I</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.73s;">,&nbsp;</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.76s;">I</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.79s;">’</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.82s;">M</span></span>
-              </span>
-              <h1 id="hero-title" class="hero-name-display" aria-label="Hi, I'm Reshad Hriddo">
-                <span class="hero-name-line">
-                  <span class="char-mask"><span class="char-inner" style="animation-delay:0.77s;">R</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.82s;">E</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.87s;">S</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.92s;">H</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.97s;">A</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:1.02s;">D</span></span>
-                </span>
-                <span class="hero-name-line accent">
-                  <span class="char-mask"><span class="char-inner" style="animation-delay:0.89s;">H</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.94s;">R</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:0.99s;">I</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:1.04s;">D</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:1.09s;">D</span></span><span class="char-mask"><span class="char-inner" style="animation-delay:1.14s;">O</span></span>
-                </span>
+              <span class="hero-greeting-line">Hi, I’m</span>
+              <h1 id="hero-title" class="hero-name-display" aria-label="Reshad Hriddo">
+                <span class="hero-name-line"><span class="wordmark-text">Reshad</span><canvas aria-hidden="true"></canvas></span>
+                <span class="hero-name-line accent"><span class="wordmark-text">Hriddo</span><canvas aria-hidden="true"></canvas></span>
               </h1>
             </div>
 
@@ -14652,7 +14689,138 @@
       contact: { cRowDocTop: 4650, cDivX: 760 },
       shields: []
     };
-    var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [] };
+    var RIBBON_BUF = { N: 0, spinePts: [], grid: [], quads: [], weavePoint: {} };
+
+    // The heading paint and ribbon occlusion use the same letter outlines.
+    var WORDMARK_WIDTH = 337;
+    var WORDMARK_HEIGHT = 100;
+    var WORDMARK_PATHS;
+
+    function makeWordmarkPaths() {
+      var glyphs = {
+        R: 'M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z',
+        E: 'M0 0H46V17H18V40H42V57H18V83H46V100H0Z',
+        S: 'M0 24C0 8 10 0 25 0H28C44 0 51 9 51 24V32H34V25C34 19 31 16 26 16C21 16 18 19 18 24V29C18 34 21 37 26 40L37 46C47 52 52 59 52 71V76C52 92 42 100 27 100H25C9 100 0 91 0 75V68H18V75C18 81 21 84 27 84C32 84 35 81 35 76V72C35 67 33 64 27 61L14 53C5 48 0 40 0 30Z',
+        H: 'M0 0H18V40H36V0H54V100H36V58H18V100H0Z',
+        A: 'M1 100L17 0H40L55 100H38L35 78H21L18 100Z M23 62H33L28 21Z',
+        D: 'M0 0H24C43 0 53 12 53 31V69C53 88 43 100 24 100H0Z M18 17V83H23C31 83 35 79 35 69V31C35 21 31 17 23 17Z',
+        I: 'M0 0H18V100H0Z',
+        // The right edge of the first D follows the inset on the second D.
+        d: 'M0 0H23C42 0 52 10 52 30V38L58 44V57L52 63V70C52 90 42 100 23 100H0Z M18 17V83H22C30 83 34 79 34 70V30C34 21 30 17 22 17Z',
+        j: 'M0 0H27C46 0 56 12 56 31V69C56 88 46 100 27 100H0V65L6 59V42L0 36Z M22 17V83H26C34 83 38 79 38 69V31C38 21 34 17 26 17Z',
+        O: 'M0 29C0 10 11 0 29 0H34C52 0 63 10 63 29V34L56 40L63 43V71C63 90 52 100 34 100H29C11 100 0 90 0 71Z M18 30V70C18 79 23 83 31.5 83C40 83 45 79 45 70V30C45 21 40 17 31.5 17C23 17 18 21 18 30Z'
+      };
+      return [
+        [['R', 0], ['E', 61], ['S', 113], ['H', 171], ['A', 230], ['D', 289]],
+        [['H', 0], ['R', 60], ['I', 120], ['d', 145], ['j', 202], ['O', 264]]
+      ].map(function(line, index) {
+        var outline = new Path2D();
+        var scale = index === 0 ? WORDMARK_WIDTH / 342 : 1;
+        line.forEach(function(glyph) {
+          outline.addPath(new Path2D(glyphs[glyph[0]]), new DOMMatrix([scale, 0, 0, 1, glyph[1] * scale, 0]));
+        });
+        return outline;
+      });
+    }
+
+    function measureWordmark(title, sy) {
+      if (!title || typeof Path2D !== 'function' || typeof DOMMatrix !== 'function') return null;
+      if (!WORDMARK_PATHS) WORDMARK_PATHS = makeWordmarkPaths();
+
+      var lines = title.querySelectorAll('canvas');
+      var boxes = [];
+      for (var i = 0; i < lines.length; i++) {
+        var canvas = lines[i];
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return null;
+        var bounds = canvas.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return null;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.ceil(bounds.width * dpr);
+        canvas.height = Math.ceil(bounds.height * dpr);
+        ctx.setTransform(canvas.width / WORDMARK_WIDTH, 0, 0, canvas.height / WORDMARK_HEIGHT, 0, 0);
+        ctx.fillStyle = getComputedStyle(canvas).color;
+        ctx.fill(WORDMARK_PATHS[i], 'evenodd');
+        boxes.push({ x: bounds.left, y: bounds.top + sy, w: bounds.width, h: bounds.height });
+      }
+      title.classList.add('wordmark-ready');
+      return boxes;
+    }
+
+    function addWordmarkOutlines(boxes, sy) {
+      var path = new Path2D();
+      for (var i = 0; i < boxes.length; i++) {
+        var b = boxes[i];
+        path.addPath(WORDMARK_PATHS[i], new DOMMatrix([b.w / WORDMARK_WIDTH, 0, 0, b.h / WORDMARK_HEIGHT, b.x, b.y - sy]));
+      }
+      return path;
+    }
+
+    function compositeWordmark(ctx, boxes, sy, quads) {
+      var outline = addWordmarkOutlines(boxes, sy);
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000';
+      ctx.fill(outline, 'evenodd');
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Foreground facets cast a narrow shadow only on the ink they cross.
+      ctx.clip(outline, 'evenodd');
+      ctx.translate(1.6, 2.6);
+      ctx.beginPath();
+      for (var i = 0; i < quads.length; i++) {
+        var q = quads[i];
+        if (q.z < 0) continue;
+        ctx.moveTo(q.p00.sx, q.p00.sy);
+        ctx.lineTo(q.p10.sx, q.p10.sy);
+        ctx.lineTo(q.p11.sx, q.p11.sy);
+        ctx.lineTo(q.p01.sx, q.p01.sy);
+        ctx.closePath();
+      }
+      ctx.fillStyle = 'rgba(25, 14, 17, 0.30)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function threadHeight(x) {
+      return 0.49 + 0.12 * Math.sin(x * Math.PI * 1.65) - 0.05 * Math.sin(x * Math.PI * 4);
+    }
+
+    function wordmarkRibbonPoint(out, progress, word, sy, stacked, bayX, bayY, bayZ, bayTwist, bayWidth, baySlope, threadEnd, joinEnd) {
+      var left = word.x, top = word.y - sy, width = word.w, height = word.h;
+      var start = stacked ? 1.025 : 0.11;
+      var end = stacked ? -0.025 : 1.025;
+      var endY = top + height * threadHeight(end);
+      if (progress <= threadEnd) {
+        var along = progress / threadEnd;
+        var letterX = start + (end - start) * along;
+        out.x = left + width * letterX;
+        out.y = top + height * threadHeight(letterX);
+        // Start behind the stems and come forward across the outer edge of O.
+        out.z = -18 + 38 * smoothstep01((letterX - 0.85) / 0.115);
+        out.tw = 1.4 + 0.65 * Math.sin(letterX * Math.PI * 2);
+        out.hw = Math.min(stacked ? 9 : 16, height * 0.105);
+      } else {
+        var fraction = (progress - threadEnd) / (joinEnd - threadEnd);
+        var remain = 1 - fraction;
+        var fromX = left + width * end;
+        var controlX = stacked ? Math.max(3, left - 30) : fromX + width * 0.14;
+        var nearBayX = stacked ? Math.max(3, left - 23) : bayX - 44;
+        var nearBayY = bayY - Math.max(-60, Math.min(60, baySlope * (bayX - nearBayX)));
+        var controlY = stacked ? endY + (bayY - endY) * 0.10 : endY + (bayY - endY) * 0.15;
+        out.x = remain ** 3 * fromX + 3 * remain ** 2 * fraction * controlX +
+          3 * remain * fraction ** 2 * nearBayX + fraction ** 3 * bayX;
+        out.y = remain ** 3 * endY + 3 * remain ** 2 * fraction * controlY +
+          3 * remain * fraction ** 2 * nearBayY + fraction ** 3 * bayY;
+        var bridge = smoothstep01(fraction);
+        out.z = (stacked ? -18 : 20) * (1 - bridge) + bayZ * bridge;
+        out.tw = (1.4 + 0.65 * Math.sin(end * Math.PI * 2)) * (1 - bridge) + bayTwist * bridge;
+        var neck = Math.pow(Math.sin(fraction * Math.PI), stacked ? 0.6 : 1);
+        out.hw = (Math.min(stacked ? 9 : 16, height * 0.105) * (1 - bridge) + bayWidth * bridge) *
+          (1 - neck * (stacked ? 0.87 : 0.38));
+      }
+    }
 
     function ensureRibbonDom() {
       if (RIBBON_DOM.inited) return;
@@ -14663,6 +14831,7 @@
       RIBBON_DOM.header = document.querySelector('.site-header');
       RIBBON_DOM.pressBar = document.getElementById('pressBar');
       RIBBON_DOM.bay = document.getElementById('heroRibbonBay');
+      RIBBON_DOM.wordmark = document.getElementById('hero-title');
       RIBBON_DOM.globe = document.getElementById('dhakaGlobeCanvas');
       RIBBON_DOM.saStage = document.getElementById('saStickyStage');
       RIBBON_DOM.saDrum = document.querySelector('#saStickyStage .sa-drum');
@@ -14757,7 +14926,8 @@
           s: strength, minStage: minStage, sticky: !!sticky
         });
       }
-      addShield('.hero-name-display', 14, 10, 0.84, 0, false);
+      L.wordmark = measureWordmark(D.wordmark, sy);
+      addShield('.hero-motto-block', 4, 6, 0.92, 0, false);
       addShield('.hero-bio-text', 16, 12, 0.86, 0, false);
       addShield('.hero-actions', 12, 10, 0.84, 0, false);
       addShield('#selected-work .sa-drum', 16, 12, 0.84, 0.15, true);
@@ -14867,11 +15037,6 @@
         var hRx = heroP * 7.2 * mScale - st.my * 0.85 * (1 - heroP) * mScale;
         var hTz = -heroP * 54 * mScale;
         var hOp = 1 - heroP * 0.36;
-        if (hId) {
-          var idRy = (heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
-          hId.style.transform = 'translate3d(0,' + (-heroP * 14).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + idRy.toFixed(2) + 'deg)';
-          hId.style.opacity = hOp.toFixed(3);
-        }
         if (hCtx) {
           var ctxRy = (-heroP * 2.8 + st.mx * 1.25 * (1 - heroP)) * mScale;
           hCtx.style.transform = 'translate3d(0,' + (-heroP * 10).toFixed(1) + 'px,' + hTz.toFixed(1) + 'px) rotateX(' + hRx.toFixed(2) + 'deg) rotateY(' + ctxRy.toFixed(2) + 'deg)';
@@ -15153,6 +15318,17 @@
       // v130 (A): Gentle spatial 3D perspective orbit during the datum-to-3D ribbon lift, settling smoothly to 0
       var introOrb = inMorph ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
       var camScale = (1 - w[1]) * (1 - w[2]);
+      var weaveWord = L.wordmark && L.wordmark[1];
+      var pull = !isStatic && !inMorph && seg === 0 && weaveWord
+        ? smoothstep01((st.smoothSy - 22) / Math.min(180, weaveWord.y + weaveWord.h * 0.25))
+        : 1;
+      var threaded = pull < 1;
+      var threadEnd = mobile ? 0.41 : 0.50;
+      var joinEnd = mobile ? 0.65 : 0.62;
+      var pathStart = threaded ? pull * joinEnd : 0;
+      if (threaded) N += mobile ? 24 : 28;
+      var weavePoint = threaded ? RIBBON_BUF.weavePoint : null;
+      if (threaded) camScale *= smoothstep01((pathStart - threadEnd) / (joinEnd - threadEnd));
       var camY = st.mx * 0.16 * camScale - introOrb * 0.30;
       var camX = -st.my * 0.11 * camScale + introOrb * 0.24;
       var cCY = Math.cos(camY), sCY = Math.sin(camY);
@@ -15245,14 +15421,16 @@
       for (var i = 0; i <= N; i++) {
         var u = i / N;
         var taper = Math.pow(Math.sin(u * Math.PI), 0.52);
+        var pathU = pathStart + u * (1 - pathStart);
+        var heroU = threaded ? Math.max(0, (pathU - joinEnd) / (1 - joinEnd)) : u;
 
         // Localized hover crest swell in Hero
         var hoverLift = 0, hoverY = 0;
-        if (w[0] > 0.05) {
+        if (w[0] > 0.05 && (!threaded || pathU >= joinEnd)) {
           for (var hk = 0; hk < 4; hk++) {
             var foc = st.crestFocus[hk];
             if (foc < 0.01) continue;
-            var du = (u - STACK_PLATES[hk].u) / 0.11;
+            var du = (heroU - STACK_PLATES[hk].u) / 0.11;
             var bell = Math.exp(-du * du) * foc;
             hoverLift += bell * 62;
             hoverY -= bell * 12;
@@ -15296,11 +15474,26 @@
 
         if (seg === 0) {
           // --- Stage 0 (Hero) -> Stage 1 (Work Dataset Waveform): v135 (A) Calligraphic phase-delayed S-dive & aerodynamic banking! ---
-          var x0 = bay.left + hPadL + u * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - u) * (mobile ? 10 : 54);
-          var y0 = heroBayMidY + heroCushion + Math.sin(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
-          var z0 = (Math.cos(u * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
-          var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
-          var hw0 = (mobile ? 22 : 33) * taper * mLoc;
+          var x0 = bay.left + hPadL + heroU * Math.max(120, bay.width - hPadL - hPadR) - heroUnwind * (1 - heroU) * (mobile ? 10 : 54);
+          var y0 = heroBayMidY + heroCushion + Math.sin(heroU * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * (bay.height * 0.24) * wLoc + hoverY;
+          var z0 = (Math.cos(heroU * Math.PI * 3.0 + ph * 0.80 + sp * 0.35) * 96 + hoverLift) * mLoc;
+          var tw0 = (heroU * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
+          var hw0 = (mobile ? 22 : 33) * mLoc;
+
+          if (threaded && pathU < joinEnd) {
+            var baySlope = Math.cos(ph * 0.80 + sp * 0.35) * Math.PI * 3 * bay.height * 0.24 /
+            Math.max(120, bay.width - hPadL - hPadR);
+          wordmarkRibbonPoint(weavePoint, pathU, weaveWord, sy, mobile, x0, y0, z0, tw0, hw0, baySlope, threadEnd, joinEnd);
+            // Keep the crossing centered on the counters under perspective.
+            var perspectiveFix = 1 - weavePoint.z / fov *
+              (1 - smoothstep01((pathU - threadEnd) / (joinEnd - threadEnd)));
+            x0 = cx0 + (weavePoint.x - cx0) * perspectiveFix;
+            y0 = cy0 + (weavePoint.y - cy0) * perspectiveFix;
+            z0 = weavePoint.z;
+            tw0 = weavePoint.tw;
+            hw0 = weavePoint.hw;
+          }
+          hw0 *= taper;
 
           var x1 = workLeft + u * workSpan;
           var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6) + chLiftY - flipArcLift * 14;
@@ -15390,7 +15583,9 @@
 
         // v134: Gentle laminar silk-drag bow (calm and fluid across every transition)
         var dragEnv = Math.sin(u * Math.PI);
-        var freeFlow = (seg === 0) ? 0.85 : (seg === 1 ? (1 - curlCurv * 0.78) * 0.55 : Math.sin(unspoolCurv * Math.PI) * 0.45);
+        var freeFlow = seg === 0 ? 0.85
+          : seg === 1 ? (1 - curlCurv * 0.78) * 0.55 : Math.sin(unspoolCurv * Math.PI) * 0.45;
+        if (threaded) freeFlow *= smoothstep01((pathU - threadEnd) / (joinEnd - threadEnd));
         py += (-vw * 18 * dragEnv) * freeFlow;
         pz += (Math.abs(vw) * 20 * dragEnv) * freeFlow;
         tw += (vw * 0.32 * dragEnv) * freeFlow;
@@ -15513,10 +15708,20 @@
         ctx.globalAlpha = meshAlpha;
       }
 
+      // Remove only the ribbon behind the ink plane; then draw foreground facets.
+      var wordmarkMasked = !weaveWord || inMorph || seg !== 0 ||
+        weaveWord.y + weaveWord.h - sy < ribMinY || L.wordmark[0].y - sy > ribMaxY ||
+        weaveWord.x > ribMaxX || weaveWord.x + weaveWord.w < ribMinX;
+      function maskBehindWordmark() {
+        compositeWordmark(ctx, L.wordmark, sy, quads);
+        wordmarkMasked = true;
+      }
+
       // Render back-to-front 3D lit facets!
       ctx.globalAlpha = meshAlpha;
       for (var k = 0; k < quads.length; k++) {
         var q = quads[k];
+        if (!wordmarkMasked && q.z >= 0) maskBehindWordmark();
         if (!earthMasked && earthCenterP && q.z >= earthCenterP.wz) {
           applyEarthOcclusion();
         }
@@ -15627,6 +15832,7 @@
         }
       }
 
+      if (!wordmarkMasked) maskBehindWordmark();
       if (!earthMasked && earthCenterP) applyEarthOcclusion();
       ctx.globalAlpha = 1;
 
@@ -15697,7 +15903,8 @@
         for (var tk = 0; tk < 4; tk++) {
           var tm = STACK_PLATES[tk];
           var cT = inMorph ? smoothstep01((morphT - (0.42 + tk * 0.08)) / 0.32) : 1;
-          var idxN = Math.round(tm.u * N);
+          var crestU = threaded ? (joinEnd + tm.u * (1 - joinEnd) - pathStart) / (1 - pathStart) : tm.u;
+          var idxN = Math.round(crestU * N);
           var ptMid = grid[idxN][Math.floor(B / 2)];
           var focK = st.crestFocus[tk];
           var above = (tk % 2 === 0);
