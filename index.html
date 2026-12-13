@@ -8703,6 +8703,41 @@
       #morphChart .mc-lbl { font-size: 9.6px; }
       #morphChart .mc-in, #morphChart .mc-val { font-size: 15px; }
     }
+    /* =================================================================
+       v167 PLATE CAPTIONS (owner: "unnecessary underline… make it look
+       good and easier to understand"): shorter plain sentences; no
+       underlines. The sentence is muted, the phrases that light up the
+       chart are full Almond, and the one that matches the key bar is in
+       the project's ink. Hover / focus still lights the chart.
+       ================================================================= */
+    #selected-work .sa-plate-cap { color: #8F846F; }
+    #selected-work .cap-link,
+    #selected-work .cap-link:hover,
+    #selected-work .cap-link:focus-visible,
+    #selected-work .cap-link.is-active {
+      text-decoration: none !important;
+      font-weight: inherit !important;
+    }
+    #selected-work .cap-link {
+      color: var(--ink);
+      white-space: nowrap;
+      border-radius: 3px;
+      padding: 0 3px;
+      margin: 0 -3px;
+      background-color: transparent;
+      cursor: help;
+    }
+    #selected-work .cap-link.cap-key {
+      color: var(--plate-ink, #B66A7C);
+      background-color: color-mix(in srgb, var(--plate-ink, #B66A7C) 14%, transparent);
+    }
+    #selected-work .cap-link:hover,
+    #selected-work .cap-link:focus-visible,
+    #selected-work .cap-link.is-active {
+      color: var(--plate-ink, #B66A7C);
+      background-color: color-mix(in srgb, var(--plate-ink, #B66A7C) 24%, transparent);
+      outline: none;
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -8980,7 +9015,7 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <p class="sa-plate-cap" id="ledgerHead">Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.</p>
+            <p class="sa-plate-cap" id="ledgerHead">Riders find digital payment <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet overall satisfaction is just <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.</p>
           </div>
 
           <div class="sa-view-switch" id="ledgerViewSwitch" role="tablist" aria-label="Plate chart view" onclick="event.stopPropagation()">
@@ -10753,8 +10788,8 @@
         plate: '01',
         tag: 'Plate 01 · Capstone 2026–27',
         big: '1.57 / 5',
-        head: 'Commuters rate digital payments easy (3.60), yet overall satisfaction collapses on buses & rickshaws.',
-        headHtml: 'Commuters rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet <span class="cap-link" data-mark="overall" tabindex="0">overall satisfaction collapses</span> on buses &amp; rickshaws.',
+        head: 'Riders find digital payment easy (3.60), yet overall satisfaction is just 1.57 out of 5.',
+        headHtml: 'Riders find digital payment <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet overall satisfaction is just <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.',
         interactive: 'Includes 3-leg Dhaka fare splitter',
         cta: 'Open Transit study'
       },
@@ -10762,8 +10797,8 @@
         plate: '02',
         tag: 'Plate 02 · Healthcare Analytics 2025–26',
         big: '2,890',
-        head: 'August dengue cases surge 6–8 weeks after monsoon rainfall crosses 150 mm (r = +0.82).',
-        headHtml: '<span class="cap-link" data-mark="august" tabindex="0">August dengue cases</span> surge <span class="cap-link" data-mark="lag" tabindex="0">6–8 weeks</span> after monsoon <span class="cap-link" data-mark="rain" tabindex="0">rainfall crosses 150 mm</span> (r = +0.82).',
+        head: 'Dengue peaks in August, 6–8 weeks after monsoon rain passes 150 mm.',
+        headHtml: 'Dengue peaks in <span class="cap-link cap-key" data-mark="august" tabindex="0">August</span>, <span class="cap-link" data-mark="lag" tabindex="0">6–8 weeks</span> after monsoon rain passes <span class="cap-link" data-mark="rain" tabindex="0">150 mm</span>.',
         interactive: 'Includes division & disease lag filter',
         cta: 'Open ClimAlert study'
       },
@@ -10771,8 +10806,8 @@
         plate: '03',
         tag: 'Plate 03 · AI in Business 2025–26',
         big: 'BDT 2.25M',
-        head: 'Corrected generic LLM hype down to 450 group trips (~70% of domestic outings) with bKash cost splits.',
-        headHtml: 'Corrected <span class="cap-link" data-mark="tam" tabindex="0">generic LLM hype</span> down to <span class="cap-link" data-mark="target" tabindex="0">450 group trips</span> (~70% of domestic outings) with bKash cost splits.',
+        head: 'Out of a BDT 150M market, year one targets BDT 2.25M: 450 group trips.',
+        headHtml: 'Out of a <span class="cap-link" data-mark="tam" tabindex="0">BDT 150M market</span>, year one targets <span class="cap-link cap-key" data-mark="target" tabindex="0">BDT 2.25M</span>: 450 group trips.',
         interactive: 'Includes prompt → itinerary & bKash split',
         cta: 'Open Tourmate study'
       },
@@ -10780,8 +10815,8 @@
         plate: '04',
         tag: 'Plate 04 · Team Project 2025–26',
         big: 'r = 0.50',
-        head: 'Across 129,880 passengers, online boarding (r = 0.50) drives satisfaction far more than cabin Wi-Fi.',
-        headHtml: 'Across 129,880 passengers, <span class="cap-link" data-mark="boarding" tabindex="0">online boarding (r = 0.50)</span> drives satisfaction far more than <span class="cap-link" data-mark="wifi" tabindex="0">cabin Wi-Fi</span>.',
+        head: 'Online boarding drives satisfaction most (r = 0.50), far more than Wi-Fi (0.28).',
+        headHtml: '<span class="cap-link cap-key" data-mark="boarding" tabindex="0">Online boarding</span> drives satisfaction most (r = 0.50), far more than <span class="cap-link" data-mark="wifi" tabindex="0">Wi-Fi</span> (0.28).',
         interactive: 'Includes passenger class & driver simulator',
         cta: 'Open Airline study'
       }
