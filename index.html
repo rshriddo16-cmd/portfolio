@@ -7722,7 +7722,11 @@
       pointer-events: none;
       visibility: visible !important;
     }
-    .name-intro-wordmark .wordmark-study-rule { display: none; }
+    .name-intro-wordmark .intro-reflection {
+      mask-image: linear-gradient(113.5deg, transparent 35%, #0006 45%, #000 50%, #0004 54%, transparent 65%);
+      mask-size: 350% 100%;
+      mask-repeat: no-repeat;
+    }
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
     /* v140 (C) · Pure solid wordmark + razor-sharp 23.5° diagonal print-blade ink wipes */
@@ -17452,7 +17456,14 @@
       ctx.clearRect(0, 0, W, H);
 
       // v130–v132: Pure datum -> live 2D curve -> perspective-orbiting 3D ribbon
-      var inMorph = !isStatic && document.documentElement.classList.contains('press-intro') && window.PRESS_3D && window.PRESS_3D.active;
+      var inMorph = !isStatic && window.PRESS_3D.active;
+      // Share the name's clock with the existing ribbon renderer.
+      var entrance = window.PRESS_3D.nameAnimation;
+      if (entrance && !isStatic) {
+        var elapsed = entrance.currentTime || 0;
+        window.PRESS_3D.ribbonWave = smoothstep01((elapsed - 1060) / 540);
+        window.PRESS_3D.ribbonMorph = smoothstep01((elapsed - 1300) / 920);
+      }
       var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
 
@@ -18887,7 +18898,8 @@
       measureWordmark(title, window.scrollY || 0);
       var copy = title.cloneNode(true);
       var finished = false;
-      var events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+      var events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'orientationchange'];
+      copy.querySelector('.wordmark-study-rule').remove();
       copy.removeAttribute('id');
       copy.removeAttribute('aria-label');
       copy.setAttribute('aria-hidden', 'true');
@@ -18899,6 +18911,10 @@
         if (finished) return;
         finished = true;
         events.forEach(function(type) { window.removeEventListener(type, finish, true); });
+        window.PRESS_3D.active = false;
+        window.PRESS_3D.nameAnimation = null;
+        window.PRESS_3D.ribbonWave = window.PRESS_3D.ribbonMorph = 1;
+        window.__finishNameIntro = null;
         // The entrance already supplied the reveal. Keep the handoff sharp and continuous.
         WM_LIGHT.revealed = true;
         WM_LIGHT.reveal = 1;
@@ -18910,7 +18926,7 @@
         backdrop.remove();
       }
       window.__finishNameIntro = finish;
-      if (!title || typeof copy.animate !== 'function') { finish(); return; }
+      if (!WORDMARK_PATHS || typeof copy.animate !== 'function') { finish(); return; }
       var bounds = title.getBoundingClientRect();
       if (!bounds.width || !bounds.height) { finish(); return; }
       copy.style.left = bounds.left + 'px';
@@ -18929,22 +18945,51 @@
       root.classList.add('name-intro-ready');
       events.forEach(function(type) { window.addEventListener(type, finish, { capture: true, passive: true }); });
 
-      var scale = Math.min(1.42, window.innerWidth * 0.88 / bounds.width,
-        window.innerHeight * 0.56 / bounds.height);
+      var duration = 2350;
+      var scale = Math.min(1.58, window.innerWidth * 0.93 / bounds.width,
+        window.innerHeight * 0.68 / bounds.height);
       var x = (window.innerWidth - bounds.width * scale) / 2 - bounds.left;
       var y = (window.innerHeight - bounds.height * scale) / 2 - bounds.top;
       var start = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
-      copy.animate([
-        { transform: start, opacity: 0, offset: 0 },
-        { transform: start, opacity: 1, offset: 0.23 },
-        { transform: start, opacity: 1, offset: 0.40 },
-        { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 1 }
-      ], { duration: 2600, easing: 'cubic-bezier(0.45, 0, 0.18, 1)', fill: 'forwards' }).onfinish = finish;
+      var flight = copy.animate([
+        { transform: start, offset: 0 },
+        { transform: start, offset: 0.40, easing: 'cubic-bezier(.62,0,.16,1)' },
+        { transform: 'translate(0, 0) scale(1)', offset: 0.86 },
+        { transform: 'translate(0, 0) scale(1)' }
+      ], { duration: duration, fill: 'both' });
+      flight.onfinish = finish;
+      window.PRESS_3D.active = true;
+      window.PRESS_3D.nameAnimation = flight;
+
+      // Unfold the lines around their shared seam, then catch the same light on both.
+      destination.forEach(function(canvas, index) {
+        var line = canvas.parentElement;
+        var direction = index === 0 ? -1 : 1;
+        line.style.transformOrigin = index === 0 ? '50% 100%' : '50% 0%';
+        line.animate([
+          { opacity: 0, transform: 'perspective(1100px) translateX(' + direction * 24 + '%) rotateX(' + direction * 84 + 'deg)', easing: 'cubic-bezier(.18,.77,.22,1)' },
+          { opacity: 1, transform: 'perspective(1100px) translateX(' + -direction * 0.8 + '%) rotateX(' + -direction * 5 + 'deg)', offset: 0.74, easing: 'ease-out' },
+          { opacity: 1, transform: 'perspective(1100px) translateX(0) rotateX(0deg)' }
+        ], { duration: 880, delay: index * 105, fill: 'both' });
+
+        var shine = wmMakeCanvas(canvas.width, canvas.height);
+        shine.className = 'intro-reflection';
+        var ctx = shine.getContext('2d');
+        ctx.scale(shine.width / WORDMARK_WIDTH, shine.height / WORDMARK_HEIGHT);
+        ctx.fillStyle = 'rgba(255,252,246,.44)';
+        ctx.fill(WORDMARK_PATHS[index], 'evenodd');
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#fffdf8';
+        ctx.stroke(WORDMARK_PATHS[index]);
+        line.appendChild(shine);
+        shine.animate([
+          { maskPosition: '100% 0' }, { maskPosition: '0% 0' }
+        ], { delay: 240 + index * 125, duration: 1100, fill: 'both', easing: 'ease-in-out' });
+      });
       backdrop.animate([
-        { opacity: 1, offset: 0 },
-        { opacity: 1, offset: 0.43 },
-        { opacity: 0, offset: 1 }
-      ], { duration: 2600, easing: 'ease-in-out', fill: 'forwards' });
+        { opacity: 1 }, { opacity: 1, offset: 0.62, easing: 'ease-in-out' },
+        { opacity: 0, offset: 0.93 }, { opacity: 0 }
+      ], { duration: duration, fill: 'both' });
     }
 
     // Initialize everything on DOMContentLoaded
