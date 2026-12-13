@@ -7722,10 +7722,12 @@
       pointer-events: none;
       visibility: visible !important;
     }
-    .name-intro-wordmark .intro-reflection {
-      mask-image: linear-gradient(113.5deg, transparent 35%, #0006 45%, #000 50%, #0004 54%, transparent 65%);
-      mask-size: 350% 100%;
-      mask-repeat: no-repeat;
+    .name-intro-wordmark .intro-glass {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
     }
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
@@ -17461,8 +17463,8 @@
       var entrance = window.PRESS_3D.nameAnimation;
       if (entrance && !isStatic) {
         var elapsed = entrance.currentTime || 0;
-        window.PRESS_3D.ribbonWave = smoothstep01((elapsed - 1060) / 540);
-        window.PRESS_3D.ribbonMorph = smoothstep01((elapsed - 1300) / 920);
+        window.PRESS_3D.ribbonWave = smoothstep01((elapsed - 2180) / 420);
+        window.PRESS_3D.ribbonMorph = smoothstep01((elapsed - 2380) / 620);
       }
       var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
@@ -18945,50 +18947,69 @@
       root.classList.add('name-intro-ready');
       events.forEach(function(type) { window.addEventListener(type, finish, { capture: true, passive: true }); });
 
-      var duration = 2350;
-      var scale = Math.min(1.58, window.innerWidth * 0.93 / bounds.width,
-        window.innerHeight * 0.68 / bounds.height);
-      var x = (window.innerWidth - bounds.width * scale) / 2 - bounds.left;
-      var y = (window.innerHeight - bounds.height * scale) / 2 - bounds.top;
-      var start = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
+      var duration = 3100;
+      var centeredScale = Math.min(1.44, window.innerWidth * 0.88 / bounds.width,
+        window.innerHeight * 0.62 / bounds.height);
+      var lineHeight = source[0].getBoundingClientRect().height;
+      // Aim the camera through the counter of R, then retreat to reveal the full name.
+      var apertureX = bounds.width * 24 / WORDMARK_LAYOUT[0].span;
+      var apertureY = lineHeight * 0.315;
+      var macroScale = Math.min(48, Math.max(window.innerWidth / (bounds.width * 0.052),
+        window.innerHeight / (lineHeight * 0.38)) * 0.86);
+      function camera(scale, focusX, focusY, screenX, screenY) {
+        var dx = screenX - bounds.left - focusX * scale;
+        var dy = screenY - bounds.top - focusY * scale;
+        // Perspective projection of a fixed glass plane, with a 1200 px focal distance.
+        return 'perspective(1200px) translate3d(' + dx / scale + 'px,' + dy / scale +
+          'px,' + 1200 * (1 - 1 / scale) + 'px)';
+      }
+      var center = camera(centeredScale, bounds.width / 2, bounds.height / 2,
+        window.innerWidth / 2, window.innerHeight / 2);
       var flight = copy.animate([
-        { transform: start, offset: 0 },
-        { transform: start, offset: 0.40, easing: 'cubic-bezier(.62,0,.16,1)' },
-        { transform: 'translate(0, 0) scale(1)', offset: 0.86 },
-        { transform: 'translate(0, 0) scale(1)' }
+        { transform: camera(macroScale, apertureX, apertureY, window.innerWidth / 2, window.innerHeight / 2),
+          offset: 0, easing: 'cubic-bezier(.35,0,.4,1)' },
+        { transform: camera(6, apertureX + bounds.width * 0.06, apertureY + lineHeight * 0.1,
+          window.innerWidth / 2, window.innerHeight / 2), offset: 0.27, easing: 'cubic-bezier(.25,.35,.3,1)' },
+        { transform: center, offset: 0.62, easing: 'ease-in-out' },
+        { transform: center, offset: 0.70, easing: 'cubic-bezier(.58,0,.18,1)' },
+        { transform: 'perspective(1200px) translate3d(0,0,0)', offset: 0.96 },
+        { transform: 'perspective(1200px) translate3d(0,0,0)' }
       ], { duration: duration, fill: 'both' });
       flight.onfinish = finish;
       window.PRESS_3D.active = true;
       window.PRESS_3D.nameAnimation = flight;
 
-      // Unfold the lines around their shared seam, then catch the same light on both.
+      // Vector glass stays crisp while the camera is close enough to see only one edge.
       destination.forEach(function(canvas, index) {
-        var line = canvas.parentElement;
-        var direction = index === 0 ? -1 : 1;
-        line.style.transformOrigin = index === 0 ? '50% 100%' : '50% 0%';
-        line.animate([
-          { opacity: 0, transform: 'perspective(1100px) translateX(' + direction * 24 + '%) rotateX(' + direction * 84 + 'deg)', easing: 'cubic-bezier(.18,.77,.22,1)' },
-          { opacity: 1, transform: 'perspective(1100px) translateX(' + -direction * 0.8 + '%) rotateX(' + -direction * 5 + 'deg)', offset: 0.74, easing: 'ease-out' },
-          { opacity: 1, transform: 'perspective(1100px) translateX(0) rotateX(0deg)' }
-        ], { duration: 880, delay: index * 105, fill: 'both' });
-
-        var shine = wmMakeCanvas(canvas.width, canvas.height);
-        shine.className = 'intro-reflection';
-        var ctx = shine.getContext('2d');
-        ctx.scale(shine.width / WORDMARK_WIDTH, shine.height / WORDMARK_HEIGHT);
-        ctx.fillStyle = 'rgba(255,252,246,.44)';
-        ctx.fill(WORDMARK_PATHS[index], 'evenodd');
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = '#fffdf8';
-        ctx.stroke(WORDMARK_PATHS[index]);
-        line.appendChild(shine);
-        shine.animate([
-          { maskPosition: '100% 0' }, { maskPosition: '0% 0' }
-        ], { delay: 240 + index * 125, duration: 1100, fill: 'both', easing: 'ease-in-out' });
+        var id = 'introGlass' + index;
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 ' + WORDMARK_WIDTH + ' ' + WORDMARK_HEIGHT);
+        svg.setAttribute('class', 'intro-glass');
+        var row = WORDMARK_LAYOUT[index];
+        var paths = row.glyphs.map(function(glyph) {
+          return '<path d="' + WORDMARK_GLYPHS[glyph[0]] + '" transform="translate(' + glyph[1] + ',0)"/>';
+        }).join('');
+        svg.innerHTML = '<defs>' +
+          '<linearGradient id="' + id + 'body" x1="0" y1="0" x2=".7" y2="1" gradientUnits="objectBoundingBox">' +
+          '<stop stop-color="#fffaf0" stop-opacity=".18"/><stop offset=".38" stop-color="#fffaf0" stop-opacity=".025"/>' +
+          '<stop offset="1" stop-color="#fffaf0" stop-opacity=".09"/></linearGradient>' +
+          '<linearGradient id="' + id + 'rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">' +
+          '<stop stop-color="#fffdf8" stop-opacity=".95"/><stop offset=".3" stop-color="#fffdf8" stop-opacity=".22"/>' +
+          '<stop offset=".7" stop-color="#fffdf8" stop-opacity=".07"/><stop offset="1" stop-color="#fffdf8" stop-opacity=".6"/>' +
+          '</linearGradient><filter id="' + id + 'bevel" x="-20%" y="-20%" width="140%" height="140%">' +
+          '<feGaussianBlur stdDeviation=".8"/></filter></defs>' +
+          '<g transform="scale(' + WORDMARK_WIDTH / row.span + ',1)" fill-rule="evenodd" stroke-linejoin="round">' +
+          '<g fill="none" stroke="url(#' + id + 'rim)" stroke-width="2.7" opacity=".4" filter="url(#' + id + 'bevel)">' + paths + '</g>' +
+          '<g fill="url(#' + id + 'body)" stroke="url(#' + id + 'rim)" stroke-width=".45">' + paths + '</g></g>';
+        canvas.parentElement.appendChild(svg);
+        svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0, offset: 0.90 },
+          { opacity: 0 }], { duration: duration, fill: 'both' });
+        canvas.animate([{ opacity: 0 }, { opacity: 0, offset: 0.68 }, { opacity: 1, offset: 0.90 },
+          { opacity: 1 }], { duration: duration, fill: 'both' });
       });
       backdrop.animate([
-        { opacity: 1 }, { opacity: 1, offset: 0.62, easing: 'ease-in-out' },
-        { opacity: 0, offset: 0.93 }, { opacity: 0 }
+        { opacity: 1 }, { opacity: 1, offset: 0.77, easing: 'ease-in-out' },
+        { opacity: 0, offset: 0.96 }, { opacity: 0 }
       ], { duration: duration, fill: 'both' });
     }
 
