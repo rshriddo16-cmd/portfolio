@@ -16346,33 +16346,23 @@
     var WM_LIGHT = {
       visible: true, io: null, timer: 0,
       sweep: -1, nextAt: 0, DUR: 2300, GAP: 4800,
-      gx: 168, gy: 50, tgx: 168, tgy: 50, gA: 0, tgA: 0
+      gx: 168, gy: 50, tgx: 168, tgy: 50, gA: 0, tgA: 0,
+      revealStart: 0, revealed: false, reveal: 1, scroll: 0, scrollTarget: 0
     };
     function wmEase(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
     function wmDrawLight(ctx, i, gain) {
       var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT, slant = WORDMARK_SLANT, L = WM_LIGHT;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      if (L.sweep >= 0) {
-        // each line runs its own leg of the sweep; line 1 starts 18% later
-        var p = wmEase((L.sweep - i * 0.18) / 0.82);
-        if (p > 0 && p < 1) {
-          var cx = -70 + (W_ + 140) * p;
-          var a = Math.min(1, 0.62 * gain * Math.pow(Math.sin(Math.PI * p), 0.6));
-          ctx.save();
-          ctx.transform(1, 0, -slant / H_, 1, slant * 0.5, 0);
-          var g = ctx.createLinearGradient(cx - 64, 0, cx + 64, 0);
-          g.addColorStop(0, 'rgba(255, 252, 246, 0)');
-          g.addColorStop(0.3, 'rgba(255, 252, 246, ' + (a * 0.22).toFixed(3) + ')');
-          g.addColorStop(0.47, 'rgba(255, 252, 246, ' + (a * 0.8).toFixed(3) + ')');
-          g.addColorStop(0.5, 'rgba(255, 252, 246, ' + a.toFixed(3) + ')');
-          g.addColorStop(0.53, 'rgba(255, 252, 246, ' + (a * 0.8).toFixed(3) + ')');
-          g.addColorStop(0.7, 'rgba(255, 252, 246, ' + (a * 0.22).toFixed(3) + ')');
-          g.addColorStop(1, 'rgba(255, 252, 246, 0)');
-          ctx.fillStyle = g;
-          ctx.fillRect(cx - 64, -10, 128, H_ + 20);
-          ctx.restore();
-        }
+      // Scroll shifts a soft, neutral reflection across the glass.
+      if (L.scroll > 0.001) {
+        var x = -25 + L.scroll * (W_ + 50);
+        var reflection = ctx.createLinearGradient(x - 95, 0, x + 95, 0);
+        reflection.addColorStop(0, 'rgba(255,255,255,0)');
+        reflection.addColorStop(0.5, 'rgba(255,252,246,' + Math.min(0.32, gain * 0.22 * Math.sin(Math.PI * L.scroll)).toFixed(3) + ')');
+        reflection.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = reflection;
+        ctx.fillRect(x - 95, -5, 190, H_ + 10);
       }
       if (L.gA > 0.004) {
         var gy = L.gy - i * H_ * 1.12, r = 74;
@@ -16571,7 +16561,7 @@
       }
       ctx.restore();
       // v170: clear light passing through the glass
-      var lit = WM_LIGHT.sweep >= 0 || WM_LIGHT.gA > 0.004;
+      var lit = WM_LIGHT.scroll > 0.001 || WM_LIGHT.gA > 0.004;
       if (lit) {
         ctx.save();
         ctx.clip(path, 'evenodd');
@@ -16599,6 +16589,21 @@
         ctx.drawImage(Lyr.lens, 0, 0);
       }
       ctx.drawImage(glass, 0, 0);
+      // A short travelling stroke catches each glass outline during the opening.
+      var trace = (WM_LIGHT.reveal - i * 0.12) / 0.88;
+      if (trace > 0 && trace < 1) {
+        ctx.save();
+        ctx.setTransform(w / W_, 0, 0, h / H_, 0, 0);
+        ctx.strokeStyle = 'rgba(255, 252, 246, ' + (0.8 * Math.sin(Math.PI * trace)).toFixed(3) + ')';
+        ctx.lineWidth = 1.1;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([26, 180]);
+        ctx.lineDashOffset = -trace * 206;
+        ctx.shadowColor = 'rgba(255, 252, 246, 0.8)';
+        ctx.shadowBlur = 3;
+        ctx.stroke(path);
+        ctx.restore();
+      }
       if (st.depth > 0.004) {
         ctx.globalAlpha = Math.min(1, st.depth);
         ctx.drawImage(deboss, 0, 0);
@@ -16863,6 +16868,11 @@
           });
           title.addEventListener('pointerleave', function() { WM_LIGHT.tgA = 0; wmKick(); });
         }
+        window.addEventListener('scroll', function() {
+          var hero = document.getElementById('hero');
+          WM_LIGHT.scrollTarget = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight * 0.7)));
+          if (WM_LIGHT.visible) wmKick();
+        }, { passive: true });
         document.addEventListener('visibilitychange', function() { if (!document.hidden) wmKick(); });
         new MutationObserver(function() { wmKick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         wmKick();
@@ -16891,20 +16901,20 @@
         busy = true; // one more frame paints the settled colour
       }
 
-      // v170: the light sweep (timed) and the pointer glint (eased)
+      // The opening runs once after the press sequence. Reduced motion settles immediately.
       var Lt = WM_LIGHT;
       var canLight = !still && Lt.visible && !document.hidden && !document.documentElement.classList.contains('press-intro');
-      if (Lt.timer) { clearTimeout(Lt.timer); Lt.timer = 0; }
-      if (Lt.sweep >= 0) {
-        Lt.sweep += (now - (Lt.sweepLast || now)) / Lt.DUR;
-        Lt.sweepLast = now;
-        if (Lt.sweep >= 1 || !canLight) { Lt.sweep = -1; Lt.nextAt = now + Lt.GAP; }
-        busy = true;
-      } else if (canLight) {
-        if (!Lt.nextAt) Lt.nextAt = now + 700;
-        if (now >= Lt.nextAt) { Lt.sweep = 0; Lt.sweepLast = now; busy = true; }
-        else if (!busy) Lt.timer = setTimeout(wmKick, Lt.nextAt - now + 4);
+      if (still) { Lt.revealed = true; Lt.reveal = 1; }
+      else if (canLight && !Lt.revealed) {
+        if (!Lt.revealStart) Lt.revealStart = now;
+        Lt.reveal = Math.min(1, (now - Lt.revealStart) / 1800);
+        if (Lt.reveal >= 1) Lt.revealed = true;
+        else busy = true;
       }
+      var scrollTarget = canLight ? Lt.scrollTarget : 0;
+      Lt.scroll += (scrollTarget - Lt.scroll) * (1 - Math.pow(0.8, m));
+      if (Math.abs(scrollTarget - Lt.scroll) < 0.002) Lt.scroll = scrollTarget;
+      else busy = true;
       var tA = canLight ? Lt.tgA : 0;
       var fG = 1 - Math.pow(1 - 0.16, m);
       Lt.gA += (tA - Lt.gA) * fG;
@@ -16935,6 +16945,10 @@
         if (st.hMix > 0.004 && Math.abs(st.hx - st.bx) > 0.3) busy = true;
         else st.bx = st.hx;
         var wl = (typeof WATER !== 'undefined' && WATER) ? WATER.lines[i] : null;
+        if (WM.canvases[i]) {
+          var focus = still || Lt.revealed ? 1 : smoothstep01(Math.max(0, (Lt.reveal - i * 0.12) / 0.88));
+          WM.canvases[i].style.filter = focus < 0.999 ? 'blur(' + ((1 - focus) * 5).toFixed(2) + 'px)' : '';
+        }
         if (!(wl && wl.active && WATER.raf)) paintWordmarkLine(i); // the water tick paints rippling lines itself
       }
       if (typeof HERO_STACK !== 'undefined' && HERO_STACK) {
