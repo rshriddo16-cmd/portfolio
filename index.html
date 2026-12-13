@@ -16305,7 +16305,7 @@
     // from one crest to the next never flashes the name back to Almond.
     var WM_ALMOND = '#E7D4BB';
     // v168: clear Liquid Glass. Resting body is a faint frost; a crest hover tints the glass lightly.
-    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.05 : 0.14; }
+    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.05 : 0.22; }
     function wmSetStudy(idx) {
       var next = (typeof idx === 'number' && idx >= 0 && idx < WM_STUDY_INKS.length) ? idx : -1;
       if (next < 0) {
@@ -16339,44 +16339,50 @@
     // v148: the glass lighting (page shadow, sheen, streak, inner rim light and shade, outer rim) and the
     // hover deboss never change for a given canvas size, so they are drawn once into offscreen layers.
     // Each frame only fills the ink tint and stamps the layers, on a GPU canvas (no blur work per frame).
-    // v169 (owner picked A): light in the four project inks drifts slowly behind the glass name. It is
-    // seen only through the letters, brighter and shifted at the bevels as if bent by the glass, and a
-    // ribbon crest hover makes that project's light bloom. Still (one fixed frame) under Motion Off.
+    // v170: clear light only (owner: "no need creative color language. also need proper animation").
+    // A band of white light sweeps across the glass name at 23.5 deg every few seconds (RESHAD first,
+    // HRIDDO a beat later); the bevels flare as it passes. With a mouse, the pointer is a second light:
+    // a soft glint follows it inside the glass and the nearby edges catch it. Motion Off: still glass.
     var WM_LIGHT = {
-      t: 8, visible: true, lastPaint: 0,
-      bloom: [0, 0, 0, 0],
-      rgb: [[224, 104, 146], [226, 170, 96], [244, 226, 198], [146, 194, 118]],
-      // drift: x/y amplitude (share of the two-line block), angular speed, phase, base radius
-      blobs: [
-        { ax: 0.42, ay: 0.80, wx: 0.21, wy: 0.17, px: 0.0, py: 1.1, r: 0.21 },
-        { ax: 0.44, ay: 0.85, wx: 0.15, wy: 0.23, px: 2.2, py: 0.3, r: 0.19 },
-        { ax: 0.40, ay: 0.90, wx: 0.18, wy: 0.13, px: 4.1, py: 2.6, r: 0.16 },
-        { ax: 0.43, ay: 0.78, wx: 0.24, wy: 0.19, px: 5.3, py: 4.0, r: 0.20 }
-      ]
+      visible: true, io: null, timer: 0,
+      sweep: -1, nextAt: 0, DUR: 2300, GAP: 4800,
+      gx: 168, gy: 50, tgx: 168, tgy: 50, gA: 0, tgA: 0
     };
-    // Paint the light field in wordmark units for line i (both lines share one field, line 1 sits below line 0)
+    function wmEase(x) { x = Math.max(0, Math.min(1, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
     function wmDrawLight(ctx, i, gain) {
-      var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT, L = WM_LIGHT, t = L.t;
-      var blockH = H_ * 2.12, offY = i * H_ * 1.12;
-      var anyBloom = Math.max(L.bloom[0], L.bloom[1], L.bloom[2], L.bloom[3]);
+      var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT, slant = WORDMARK_SLANT, L = WM_LIGHT;
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      for (var k = 0; k < 4; k++) {
-        var b = L.blobs[k], bl = L.bloom[k];
-        var cx = W_ * (0.5 + b.ax * Math.sin(t * b.wx + b.px));
-        var cy = blockH * (0.5 + 0.5 * b.ay * Math.sin(t * b.wy + b.py)) - offY;
-        // a blooming project swims toward the middle of HRIDDO
-        cx += (W_ * 0.5 - cx) * bl * 0.55;
-        cy += (H_ * 1.62 - offY - cy) * bl * 0.55;
-        var r = W_ * b.r * (1 + bl * 0.9);
-        var a = Math.min(1, (0.58 * (1 - 0.6 * anyBloom * (1 - bl)) + 0.30 * bl) * gain);
-        var c = L.rgb[k];
-        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')');
-        g.addColorStop(0.45, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a * 0.42).toFixed(3) + ')');
-        g.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
-        ctx.fillStyle = g;
-        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      if (L.sweep >= 0) {
+        // each line runs its own leg of the sweep; line 1 starts 18% later
+        var p = wmEase((L.sweep - i * 0.18) / 0.82);
+        if (p > 0 && p < 1) {
+          var cx = -70 + (W_ + 140) * p;
+          var a = Math.min(1, 0.62 * gain * Math.pow(Math.sin(Math.PI * p), 0.6));
+          ctx.save();
+          ctx.transform(1, 0, -slant / H_, 1, slant * 0.5, 0);
+          var g = ctx.createLinearGradient(cx - 64, 0, cx + 64, 0);
+          g.addColorStop(0, 'rgba(255, 252, 246, 0)');
+          g.addColorStop(0.3, 'rgba(255, 252, 246, ' + (a * 0.22).toFixed(3) + ')');
+          g.addColorStop(0.47, 'rgba(255, 252, 246, ' + (a * 0.8).toFixed(3) + ')');
+          g.addColorStop(0.5, 'rgba(255, 252, 246, ' + a.toFixed(3) + ')');
+          g.addColorStop(0.53, 'rgba(255, 252, 246, ' + (a * 0.8).toFixed(3) + ')');
+          g.addColorStop(0.7, 'rgba(255, 252, 246, ' + (a * 0.22).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(255, 252, 246, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - 64, -10, 128, H_ + 20);
+          ctx.restore();
+        }
+      }
+      if (L.gA > 0.004) {
+        var gy = L.gy - i * H_ * 1.12, r = 74;
+        var ga = Math.min(1, 0.38 * gain * L.gA);
+        var rg = ctx.createRadialGradient(L.gx, gy, 0, L.gx, gy, r);
+        rg.addColorStop(0, 'rgba(255, 252, 246, ' + ga.toFixed(3) + ')');
+        rg.addColorStop(0.5, 'rgba(255, 252, 246, ' + (ga * 0.35).toFixed(3) + ')');
+        rg.addColorStop(1, 'rgba(255, 252, 246, 0)');
+        ctx.fillStyle = rg;
+        ctx.fillRect(L.gx - r, gy - r, r * 2, r * 2);
       }
       ctx.restore();
     }
@@ -16564,15 +16570,18 @@
         ctx.fillRect(-10, -10, W_ + 80, H_ + 20);
       }
       ctx.restore();
-      // v169: project light seen through the glass
-      ctx.save();
-      ctx.clip(path, 'evenodd');
-      wmDrawLight(ctx, i, 1);
-      ctx.restore();
+      // v170: clear light passing through the glass
+      var lit = WM_LIGHT.sweep >= 0 || WM_LIGHT.gA > 0.004;
+      if (lit) {
+        ctx.save();
+        ctx.clip(path, 'evenodd');
+        wmDrawLight(ctx, i, 0.85);
+        ctx.restore();
+      }
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
       var Lyr = WM.layers && WM.layers[i];
-      if (Lyr && Lyr.lens && Lyr.edge && Lyr.lens.width === w) {
+      if (lit && Lyr && Lyr.lens && Lyr.edge && Lyr.lens.width === w) {
         // the bevel bends the light: a magnified, brighter copy of the field shows only in the edge band
         var lc = Lyr.lens.getContext('2d');
         lc.setTransform(1, 0, 0, 1, 0, 0);
@@ -16580,9 +16589,9 @@
         lc.clearRect(0, 0, w, h);
         lc.setTransform(w / W_, 0, 0, h / H_, 0, 0);
         lc.translate(W_ * 0.5, H_ * 0.5);
-        lc.scale(1.18, 1.32);
-        lc.translate(-W_ * 0.5 + 3, -H_ * 0.5 + 2);
-        wmDrawLight(lc, i, 1.9);
+        lc.scale(1.04, 1.06);
+        lc.translate(-W_ * 0.5 + 1.5, -H_ * 0.5 + 1);
+        wmDrawLight(lc, i, 2.2);
         lc.setTransform(1, 0, 0, 1, 0, 0);
         lc.globalCompositeOperation = 'destination-in';
         lc.drawImage(Lyr.edge, 0, 0);
@@ -16836,6 +16845,24 @@
           if (WM_LIGHT.visible) wmKick();
         }, { rootMargin: '80px' });
         WM_LIGHT.io.observe(title);
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          var nameLines = title.querySelectorAll('canvas');
+          title.addEventListener('pointermove', function(e) {
+            var c0 = nameLines[0], c1 = nameLines[1];
+            if (!c0 || !c1) return;
+            var r0 = c0.getBoundingClientRect(), r1 = c1.getBoundingClientRect();
+            var u = WORDMARK_WIDTH / Math.max(1, r0.width);
+            WM_LIGHT.tgx = (e.clientX - r0.left) * u;
+            // one shared vertical space: line 1 sits 1.12 line-heights below line 0
+            var y0 = (e.clientY - r0.top) / Math.max(1, r0.height) * WORDMARK_HEIGHT;
+            var y1 = (e.clientY - r1.top) / Math.max(1, r1.height) * WORDMARK_HEIGHT + WORDMARK_HEIGHT * 1.12;
+            WM_LIGHT.tgy = (e.clientY < (r0.bottom + r1.top) / 2) ? y0 : y1;
+            if (WM_LIGHT.tgA === 0) { WM_LIGHT.gx = WM_LIGHT.tgx; WM_LIGHT.gy = WM_LIGHT.tgy; }
+            WM_LIGHT.tgA = 1;
+            wmKick();
+          });
+          title.addEventListener('pointerleave', function() { WM_LIGHT.tgA = 0; wmKick(); });
+        }
         document.addEventListener('visibilitychange', function() { if (!document.hidden) wmKick(); });
         new MutationObserver(function() { wmKick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         wmKick();
@@ -16864,16 +16891,27 @@
         busy = true; // one more frame paints the settled colour
       }
 
-      // v169: drift the project light and ease the crest bloom
-      var Lt = WM_LIGHT, lowPerf = typeof PERF !== 'undefined' && PERF && PERF.tier >= 2;
-      for (var bk = 0; bk < 4; bk++) {
-        var bT = (WM.studyIdx === bk) ? 1 : 0;
-        if (still) Lt.bloom[bk] = bT;
-        else Lt.bloom[bk] += (bT - Lt.bloom[bk]) * (1 - Math.pow(1 - 0.07, m));
-        if (Math.abs(bT - Lt.bloom[bk]) < 0.003) Lt.bloom[bk] = bT; else busy = true;
+      // v170: the light sweep (timed) and the pointer glint (eased)
+      var Lt = WM_LIGHT;
+      var canLight = !still && Lt.visible && !document.hidden && !document.documentElement.classList.contains('press-intro');
+      if (Lt.timer) { clearTimeout(Lt.timer); Lt.timer = 0; }
+      if (Lt.sweep >= 0) {
+        Lt.sweep += (now - (Lt.sweepLast || now)) / Lt.DUR;
+        Lt.sweepLast = now;
+        if (Lt.sweep >= 1 || !canLight) { Lt.sweep = -1; Lt.nextAt = now + Lt.GAP; }
+        busy = true;
+      } else if (canLight) {
+        if (!Lt.nextAt) Lt.nextAt = now + 700;
+        if (now >= Lt.nextAt) { Lt.sweep = 0; Lt.sweepLast = now; busy = true; }
+        else if (!busy) Lt.timer = setTimeout(wmKick, Lt.nextAt - now + 4);
       }
-      var drift = !still && !lowPerf && Lt.visible && !document.hidden;
-      if (drift) { Lt.t += 0.016 * m; busy = true; }
+      var tA = canLight ? Lt.tgA : 0;
+      var fG = 1 - Math.pow(1 - 0.16, m);
+      Lt.gA += (tA - Lt.gA) * fG;
+      Lt.gx += (Lt.tgx - Lt.gx) * fG;
+      Lt.gy += (Lt.tgy - Lt.gy) * fG;
+      if (Math.abs(tA - Lt.gA) < 0.004) Lt.gA = tA; else busy = true;
+      if (Lt.gA > 0.004 && (Math.abs(Lt.tgx - Lt.gx) > 0.3 || Math.abs(Lt.tgy - Lt.gy) > 0.3)) busy = true;
 
       var anyLineHover = false;
       for (var i = 0; i < WM.lines.length; i++) {
