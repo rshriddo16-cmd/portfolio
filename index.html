@@ -8654,6 +8654,55 @@
     body::after {
       background: radial-gradient(ellipse 84% 78% at 50% 44%, transparent 54%, rgba(4, 4, 3, 0.6) 100%);
     }
+    /* =================================================================
+       v166 POSTER BLOCKS (owner picked A: "make graphs more bold. with
+       less text"): solid square bars with no halftone or hatched tracks,
+       only the key bar in the project's ink, one big number in that ink,
+       bigger values and one-word labels; the "Includes…" note is gone.
+       ================================================================= */
+    #morphChart .mc-tracks { display: none; }
+    #morphChart .mc-bar { shape-rendering: crispEdges; }
+    #selected-work .sa-plate:hover .mc-bar { filter: none; }
+    #morphChart .mc-big {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 44px;
+      letter-spacing: -0.005em;
+      fill: var(--plate-ink, #B66A7C);
+    }
+    #morphChart .mc-in {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+      fill: #E7D4BB;
+    }
+    #morphChart .mc-lbl {
+      font-family: var(--font-sans);
+      font-size: 9.6px;
+      font-weight: 500;
+      fill: #8E826C;
+    }
+    #morphChart .mc-lbl-hi { fill: var(--plate-ink, #B66A7C); font-weight: 700; }
+    #morphChart .mc-val {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      fill: #E7D4BB;
+    }
+    #morphChart .mc-brk { stroke: var(--plate-ink, #B66A7C); stroke-width: 1.4; }
+    #morphChart .mc-brk-lbl { fill: var(--plate-ink, #B66A7C); font-size: 10px; }
+    #morphChart .mc-axis { stroke: rgba(231, 212, 187, 0.55); stroke-width: 1.2; }
+    #morphChart .mc-ref { stroke: rgba(231, 212, 187, 0.32); }
+    #morphChart .mc-line { stroke: #E7D4BB; stroke-width: 2; }
+    #morphChart .mc-note { font-size: 8px; }
+    #selected-work #ledgerInteractive { display: none; }
+    #selected-work .sa-plate-foot { justify-content: flex-end; }
+    @media (max-width: 720px) {
+      #morphChart .mc-lbl { font-size: 9.6px; }
+      #morphChart .mc-in, #morphChart .mc-val { font-size: 15px; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10781,7 +10830,10 @@
       tourmate: ['Market Funnel', 'Traveler Share'],
       airline: ['Service Drivers', 'Cabin Satisfaction']
     };
-    var MORPH_COLORS = { bar: [95, 97, 80], gold: [150, 136, 108], hi: [168, 92, 112] };
+    // v166 (poster blocks): every bar is a dark solid block; only the key bar is in the project's ink
+    var MORPH_COLORS = { bar: [52, 52, 44], gold: [66, 65, 54], hi: [182, 106, 124] };
+    var MORPH_HI = [[182, 106, 124], [176, 160, 131], [231, 212, 187], [160, 163, 133]];
+    var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
     var MORPH_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
       function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
@@ -10790,21 +10842,21 @@
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
       var tv = [3.60, 3.55, 3.50, 2.90, 1.57], tk = ['gold', 'bar', 'bar', 'bar', 'hi'];
-      var transit = fill(tv.map(function(v, i) { return vbar(10 + i * 52, 36, v / 5 * 115, tk[i]); }));
+      var transit = fill(tv.map(function(v, i) { return vbar(6 + i * 52, 44, v / 5 * 115, tk[i]); }));
 
       var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
       var rain = [1, 3, 8, 19, 39, 54, 58, 52, 42, 24, 5, 2];
-      var clim = cases.map(function(v, i) { return vbar(8 + i * 24, 15, v / 2890 * 104, i === 7 ? 'hi' : 'bar'); });
+      var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 104, i === 7 ? 'hi' : 'bar'); });
 
       var tour = fill([
-        { x: 10, y: 26, w: 280, h: 18, k: 'bar' },
-        { x: 10, y: 76, w: 140, h: 18, k: 'gold' },
-        { x: 10, y: 126, w: 4.2, h: 18, k: 'hi' }
+        { x: 10, y: 24, w: 280, h: 26, k: 'bar' },
+        { x: 10, y: 72, w: 140, h: 26, k: 'gold' },
+        { x: 10, y: 120, w: 4.2, h: 26, k: 'hi' }
       ]);
 
       // v77: link of each service to satisfaction (r), top 7 of 13, on a full 0–1 scale
       var av = [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28], ak = ['hi', 'bar', 'bar', 'bar', 'bar', 'bar', 'gold'];
-      var air = fill(av.map(function(v, i) { return vbar(8 + i * 40, 26, v * 115, ak[i]); }));
+      var air = fill(av.map(function(v, i) { return vbar(5 + i * 40, 32, v * 115, ak[i]); }));
 
       return [
         { bars: transit, line: flat, lineOn: 0 },
@@ -10835,25 +10887,25 @@
 
       // 01 Transit: 4-Tier Digital Readiness (Metro 92%, Bus 78%, CNG 68%, Rickshaw 85% on 100% scale = 94px)
       var trv = [92, 78, 68, 85], trk = ['hi', 'bar', 'bar', 'gold'];
-      var transitAlt = fill(trv.map(function(v, i) { return vbar(24 + i * 68, 48, v / 100 * 94, trk[i]); }));
+      var transitAlt = fill(trv.map(function(v, i) { return vbar(20 + i * 68, 56, v / 100 * 94, trk[i]); }));
 
       // 02 ClimAlert: Pneumonia winter curve (Jan–Dec, peak 76,000 in Dec; inverse to monsoon Dengue)
       var pneu = [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000];
       var climAlt = pneu.map(function(v, i) {
-        return vbar(8 + i * 24, 15, v / 76000 * 104, i === 11 ? 'hi' : ((i === 0 || i === 10) ? 'gold' : 'bar'));
+        return vbar(6 + i * 24, 19, v / 76000 * 104, i === 11 ? 'hi' : ((i === 0 || i === 10) ? 'gold' : 'bar'));
       });
 
       // 03 Tourmate: Market Share Breakdown (Domestic 97.7%, Group 70%, Digital Youth 50%, Yr-1 Capture 3%)
       var tourAlt = fill([
-        { x: 10, y: 28, w: 280 * 0.977, h: 15, k: 'hi' },
-        { x: 10, y: 66, w: 280 * 0.700, h: 15, k: 'gold' },
-        { x: 10, y: 104, w: 280 * 0.500, h: 15, k: 'bar' },
-        { x: 10, y: 142, w: 280 * 0.030, h: 15, k: 'bar' }
+        { x: 10, y: 18, w: 280 * 0.977, h: 22, k: 'hi' },
+        { x: 10, y: 60, w: 280 * 0.700, h: 22, k: 'gold' },
+        { x: 10, y: 102, w: 280 * 0.500, h: 22, k: 'bar' },
+        { x: 10, y: 144, w: 280 * 0.030, h: 22, k: 'bar' }
       ]);
 
       // 04 Airline: Cabin Satisfaction (Business 69.4%, All 43.4%, Eco Plus 24.6%, Economy 18.8% on 100% = 102px)
       var cabv = [69.4, 43.4, 24.6, 18.8], cabk = ['hi', 'bar', 'bar', 'gold'];
-      var airAlt = fill(cabv.map(function(v, i) { return vbar(18 + i * 68, 46, v / 100 * 102, cabk[i]); }));
+      var airAlt = fill(cabv.map(function(v, i) { return vbar(13 + i * 68, 56, v / 100 * 102, cabk[i]); }));
 
       var specs = [
         { bars: transitAlt, line: flat, lineOn: 0 },
@@ -10875,9 +10927,7 @@
 
     var MORPH_ALT_LAYERS = [
       // 01 Transit View 1: 4-Tier Digital Readiness
-      '<text class="mc-key" x="10" y="9">4-TIER DIGITAL READINESS · %</text>' +
-      '<text class="mc-note" x="290" y="9" text-anchor="end">FULL TRACK = 100%</text>' +
-      '<text class="mc-big" x="48" y="42" text-anchor="middle">92%</text>' +
+      '<text class="mc-big" x="48" y="46" text-anchor="middle">92%</text>' +
       '<text class="mc-in" x="116" y="133" text-anchor="middle">78%</text>' +
       '<text class="mc-in" x="184" y="133" text-anchor="middle">68%</text>' +
       '<text class="mc-in" x="252" y="133" text-anchor="middle">85%</text>' +
@@ -10888,33 +10938,23 @@
       '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 02 ClimAlert View 1: Pneumonia Winter Surge
-      '<rect class="mc-key-sw" x="11" y="6" width="10" height="6"/><text class="mc-key" x="26" y="12">PNEUMONIA · WINTER PEAK</text>' +
-      '<text class="mc-note" x="11" y="24">INVERSE TO TEMPERATURE · r = −0.72</text>' +
-      '<text class="mc-big" x="290" y="29" text-anchor="end">76,000</text>' +
-      '<text class="mc-note" x="135.5" y="96" text-anchor="middle">25k summer trough</text>' +
+      '<text class="mc-big" x="296" y="31" text-anchor="end">76,000</text>' +
       ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
         return '<text class="mc-lbl' + (i === 11 ? ' mc-lbl-hi' : '') + '" x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
       }).join('') +
       '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 03 Tourmate View 1: Traveler Share Breakdown
-      '<text class="mc-key" x="10" y="9">TRAVELER SHARE BREAKDOWN · %</text>' +
-      '<text class="mc-lbl mc-lbl-hi" x="10" y="23">Domestic travelers</text><text class="mc-val" x="290" y="23" text-anchor="end">97.7%</text>' +
-      '<text class="mc-lbl" x="10" y="61">Group trips</text><text class="mc-val" x="290" y="61" text-anchor="end">70.0%</text>' +
-      '<text class="mc-lbl" x="10" y="99">Digital youth (SAM)</text><text class="mc-val" x="290" y="99" text-anchor="end">50.0%</text>' +
-      '<text class="mc-lbl" x="10" y="137">Year-one capture (SOM)</text><text class="mc-val" x="290" y="137" text-anchor="end">3.0%</text>' +
-      '<text class="mc-note" x="10" y="172">97.7% domestic base · 450 target trips</text>',
+      '<text class="mc-lbl mc-lbl-hi" x="10" y="13">Domestic</text><text class="mc-val" x="290" y="13" text-anchor="end">97.7%</text>' +
+      '<text class="mc-lbl" x="10" y="55">Group trips</text><text class="mc-val" x="290" y="55" text-anchor="end">70%</text>' +
+      '<text class="mc-lbl" x="10" y="97">Digital youth</text><text class="mc-val" x="290" y="97" text-anchor="end">50%</text>' +
+      '<text class="mc-lbl" x="10" y="139">Year 1</text><text class="mc-val" x="290" y="139" text-anchor="end">3%</text>',
 
       // 04 Airline View 1: Cabin Class Satisfaction
-      '<text class="mc-key" x="10" y="10">SATISFACTION BY CABIN · % (N = 129,880)</text>' +
-      '<text class="mc-note" x="290" y="21" text-anchor="end">FULL TRACK = 100%</text>' +
-      '<text class="mc-big" x="41" y="61" text-anchor="middle">69.4%</text>' +
+      '<text class="mc-big" x="41" y="63" text-anchor="middle">69.4%</text>' +
       '<text class="mc-in" x="109" y="133" text-anchor="middle">43.4%</text>' +
       '<text class="mc-in" x="177" y="133" text-anchor="middle">24.6%</text>' +
       '<text class="mc-in" x="245" y="135" text-anchor="middle">18.8%</text>' +
-      '<path class="mc-ref" d="M64,69.2 L281,69.2"/>' +
-      '<path class="mc-brk" d="M274,69.2 L282,69.2 M278,69.2 L278,120.8 M274,120.8 L282,120.8"/>' +
-      '<text class="mc-brk-lbl" transform="translate(290 95.0) rotate(90)" text-anchor="middle">+50.6</text>' +
       '<text class="mc-lbl mc-lbl-hi" x="41" y="156" text-anchor="middle">Business</text>' +
       '<text class="mc-lbl" x="109" y="156" text-anchor="middle">All</text>' +
       '<text class="mc-lbl" x="177" y="156" text-anchor="middle">Eco Plus</text>' +
@@ -10961,15 +11001,12 @@
 
     var MORPH_LAYERS = [
       // 01 Transit: survey scores, gap from Ease to Overall
-      '<text class="mc-key" x="10" y="10">MEAN SURVEY SCORE · 1–5</text>' +
       '<text class="mc-in" data-mark="ease" x="28" y="133" text-anchor="middle">3.60</text>' +
       '<text class="mc-in" x="80" y="133" text-anchor="middle">3.55</text>' +
       '<text class="mc-in" x="132" y="133" text-anchor="middle">3.50</text>' +
       '<text class="mc-in" x="184" y="133" text-anchor="middle">2.90</text>' +
-      '<text class="mc-big" data-mark="overall" x="236" y="97" text-anchor="middle">1.57</text>' +
-      '<path class="mc-ref" data-mark="ease overall" d="M47,57.2 L276,57.2"/>' +
-      '<path class="mc-brk" data-mark="overall" d="M268,57.2 L276,57.2 M272,57.2 L272,103.9 M268,103.9 L276,103.9"/>' +
-      '<text class="mc-brk-lbl" data-mark="overall" transform="translate(285 80.5) rotate(90)" text-anchor="middle">−2.03</text>' +
+      '<text class="mc-big" data-mark="overall" x="213" y="98">1.57</text>' +
+      '<path class="mc-ref" data-mark="ease overall" d="M50,57.2 L210,57.2"/>' +
       '<text class="mc-lbl" data-mark="ease" x="28" y="156" text-anchor="middle">Ease</text>' +
       '<text class="mc-lbl" x="80" y="156" text-anchor="middle">Time</text>' +
       '<text class="mc-lbl" x="132" y="156" text-anchor="middle">Disputes</text>' +
@@ -10978,9 +11015,7 @@
       '<line class="mc-axis" data-mark="ease overall" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 02 ClimAlert: cases by month, rainfall line, lag on the time axis
-      '<path class="mc-line-key" data-mark="rain" d="M10,7 L22,7"/><text class="mc-key" data-mark="rain" x="26" y="10">RAINFALL</text>' +
-      '<rect class="mc-key-sw" data-mark="august" x="11" y="15" width="10" height="6"/><text class="mc-key" data-mark="august" x="26" y="21">DENGUE CASES</text>' +
-      '<text class="mc-big" data-mark="august lag" x="183.5" y="29" text-anchor="middle">2,890</text>' +
+      '<text class="mc-big" data-mark="august lag" x="296" y="33" text-anchor="end">2,890</text>' +
       '<circle class="mc-dot" data-mark="rain lag" cx="135.5" cy="45.5" r="2.6"/>' +
       '<text class="mc-note" data-mark="rain" x="130" y="40" text-anchor="end">150 mm</text>' +
       '<path class="mc-ref" data-mark="lag" d="M135.5,49 L135.5,160"/>' +
@@ -10993,39 +11028,29 @@
       '<line class="mc-axis" data-mark="august lag rain" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 03 Tourmate: market sizing funnel, drawn to scale
-      '<text class="mc-lbl" data-mark="tam" x="10" y="20">Whole addressable market (TAM)</text>' +
-      '<text class="mc-val" data-mark="tam" x="290" y="20" text-anchor="end">BDT 150M</text>' +
-      '<text class="mc-lbl" x="10" y="70">Reachable online (SAM · 50%)</text>' +
-      '<text class="mc-val" x="290" y="70" text-anchor="end">BDT 75M</text>' +
-      '<text class="mc-lbl" data-mark="target" x="10" y="120">Year-one realistic target</text>' +
-      '<text class="mc-big" data-mark="target" x="10" y="174">BDT 2.25M</text>' +
-      '<text class="mc-note" data-mark="target" x="290" y="171" text-anchor="end">450 group trips · ~70% domestic</text>' +
-      '<path class="mc-ref" data-mark="tam" d="M150,76 L150,44"/>' +
-      '<text class="mc-brk-lbl" data-mark="tam" x="157" y="63">÷2</text>' +
-      '<path class="mc-ref" data-mark="target" d="M14.2,94 L14.2,126"/>' +
-      '<text class="mc-brk-lbl" data-mark="target" x="21" y="108">÷33</text>',
+      '<text class="mc-lbl" data-mark="tam" x="10" y="18">Total market</text>' +
+      '<text class="mc-val" data-mark="tam" x="290" y="18" text-anchor="end">150M</text>' +
+      '<text class="mc-lbl" x="10" y="66">Reachable</text>' +
+      '<text class="mc-val" x="290" y="66" text-anchor="end">75M</text>' +
+      '<text class="mc-lbl mc-lbl-hi" data-mark="target" x="10" y="114">Year 1</text>' +
+      '<text class="mc-big" data-mark="target" x="290" y="178" text-anchor="end">BDT 2.25M</text>',
 
       // 04 Airline (v77): which services move satisfaction, online boarding vs Wi-Fi
-      '<text class="mc-key" x="10" y="10">LINK TO SATISFACTION (r) · TOP 7 OF 13 SERVICES</text>' +
-      '<text class="mc-note" x="290" y="21" text-anchor="end">FULL TRACK = r 1.0</text>' +
-      '<text class="mc-big" data-mark="boarding" x="7" y="76">0.50</text>' +
+      '<text class="mc-big" data-mark="boarding" x="5" y="77">0.50</text>' +
       '<text class="mc-in" x="61" y="133" text-anchor="middle">0.40</text>' +
       '<text class="mc-in" x="101" y="133" text-anchor="middle">0.35</text>' +
       '<text class="mc-in" x="141" y="133" text-anchor="middle">0.32</text>' +
       '<text class="mc-in" x="181" y="133" text-anchor="middle">0.31</text>' +
       '<text class="mc-in" x="221" y="133" text-anchor="middle">0.30</text>' +
       '<text class="mc-in" data-mark="wifi" x="261" y="133" text-anchor="middle">0.28</text>' +
-      '<text class="mc-note" data-mark="wifi" x="274" y="72" text-anchor="end">Wi-Fi scores lowest · 2.73 / 5</text>' +
-      '<path class="mc-ref" data-mark="boarding wifi" d="M34,82.5 L283,82.5"/>' +
-      '<path class="mc-brk" data-mark="wifi" d="M276,82.5 L284,82.5 M280,82.5 L280,107.8 M276,107.8 L284,107.8"/>' +
-      '<text class="mc-brk-lbl" data-mark="wifi" transform="translate(290 95.2) rotate(90)" text-anchor="middle">−0.22</text>' +
-      '<text class="mc-lbl mc-lbl-hi" data-mark="boarding" x="21" y="152" text-anchor="middle">Online<tspan x="21" dy="9.5">boarding</tspan></text>' +
-      '<text class="mc-lbl" x="61" y="152" text-anchor="middle">Enter-<tspan x="61" dy="9.5">tainment</tspan></text>' +
-      '<text class="mc-lbl" x="101" y="152" text-anchor="middle">Seat<tspan x="101" dy="9.5">comfort</tspan></text>' +
-      '<text class="mc-lbl" x="141" y="152" text-anchor="middle">Onboard<tspan x="141" dy="9.5">service</tspan></text>' +
-      '<text class="mc-lbl" x="181" y="152" text-anchor="middle">Leg<tspan x="181" dy="9.5">room</tspan></text>' +
-      '<text class="mc-lbl" x="221" y="152" text-anchor="middle">Clean-<tspan x="221" dy="9.5">liness</tspan></text>' +
-      '<text class="mc-lbl" data-mark="wifi" x="261" y="152" text-anchor="middle">Wi-Fi</text>' +
+      '<path class="mc-ref" data-mark="boarding wifi" d="M40,82.5 L280,82.5"/>' +
+      '<text class="mc-lbl mc-lbl-hi" data-mark="boarding" x="21" y="156" text-anchor="middle">Boarding</text>' +
+      '<text class="mc-lbl" x="61" y="156" text-anchor="middle">Media</text>' +
+      '<text class="mc-lbl" x="101" y="156" text-anchor="middle">Seat</text>' +
+      '<text class="mc-lbl" x="141" y="156" text-anchor="middle">Crew</text>' +
+      '<text class="mc-lbl" x="181" y="156" text-anchor="middle">Legroom</text>' +
+      '<text class="mc-lbl" x="221" y="156" text-anchor="middle">Clean</text>' +
+      '<text class="mc-lbl" data-mark="wifi" x="261" y="156" text-anchor="middle">Wi-Fi</text>' +
       '<line class="mc-axis" data-mark="boarding wifi" x1="4" y1="140" x2="296" y2="140"/>'
     ];
 
@@ -13308,7 +13333,6 @@
       svg.appendChild(tracksG);
       var barsG = document.createElementNS(NS, 'g');
       barsG.setAttribute('class', 'mc-bars');
-      barsG.setAttribute('mask', 'url(#mcScreen)');
       for (var i = 0; i < 12; i++) {
         var r = document.createElementNS(NS, 'rect');
         r.setAttribute('class', 'mc-bar');
@@ -13354,16 +13378,24 @@
       var B0 = MORPH_SPECS[i1], B1 = MORPH_ALT_SPECS[i1];
       function lerp(a, b) { return a + (b - a) * t; }
       function blendV(v0, v1) { return v0 + (v1 - v0) * altE; }
+      // v166: bars sink toward their baseline mid-change and rise into the next chart; they also grow in the first time the plate is seen
+      var settle = (1 - 0.6 * Math.sin(Math.PI * t)) * (1 - 0.6 * Math.sin(Math.PI * altE));
+      function colK(k, p) { return k === 'hi' ? MORPH_HI[p] : MORPH_COLORS[k]; }
       for (var s = 0; s < 12; s++) {
         var a0 = A0.bars[s], a1 = A1.bars[s], b0 = B0.bars[s], b1 = B1.bars[s], el = MORPH.bars[s];
         var ax = blendV(a0.x, a1.x), ay = blendV(a0.y, a1.y), aw = blendV(a0.w, a1.w), ah = blendV(a0.h, a1.h);
         var bx = blendV(b0.x, b1.x), by = blendV(b0.y, b1.y), bw = blendV(b0.w, b1.w), bh = blendV(b0.h, b1.h);
+        var gIn = Math.max(0, Math.min(1, MORPH_GROW.g * 1.6 - s * 0.05));
+        gIn = 1 - Math.pow(1 - gIn, 3);
+        var gS = settle * gIn;
+        if (i0 === 2) aw *= gS; else { ay += ah * (1 - gS); ah *= gS; }
+        if (i1 === 2) bw *= gS; else { by += bh * (1 - gS); bh *= gS; }
         el.setAttribute('x', lerp(ax, bx).toFixed(2));
         el.setAttribute('y', lerp(ay, by).toFixed(2));
         el.setAttribute('width', Math.max(0, lerp(aw, bw)).toFixed(2));
         el.setAttribute('height', Math.max(0, lerp(ah, bh)).toFixed(2));
-        var ca0 = MORPH_COLORS[a0.k], ca1 = MORPH_COLORS[a1.k];
-        var cb0 = MORPH_COLORS[b0.k], cb1 = MORPH_COLORS[b1.k];
+        var ca0 = colK(a0.k, i0), ca1 = colK(a1.k, i0);
+        var cb0 = colK(b0.k, i1), cb1 = colK(b1.k, i1);
         var r = Math.round(lerp(blendV(ca0[0], ca1[0]), blendV(cb0[0], cb1[0])));
         var g = Math.round(lerp(blendV(ca0[1], ca1[1]), blendV(cb0[1], cb1[1])));
         var b = Math.round(lerp(blendV(ca0[2], ca1[2]), blendV(cb0[2], cb1[2])));
@@ -13428,6 +13460,29 @@
         return;
       }
       if (!MORPH.raf) MORPH.raf = requestAnimationFrame(morphTick);
+    }
+
+    // v166: the plate's bars grow up from the baseline the first time the chart comes into view
+    function initMorphGrow() {
+      var svg = document.getElementById('morphChart');
+      if (!svg || !('IntersectionObserver' in window) || prefersReducedMotion()) return;
+      MORPH_GROW.g = 0;
+      if (MORPH.built) renderMorph(MORPH.cur);
+      var io = new IntersectionObserver(function(entries) {
+        if (MORPH_GROW.seen || !entries.some(function(e) { return e.isIntersecting; })) return;
+        if (document.documentElement.classList.contains('press-intro')) return;
+        MORPH_GROW.seen = true;
+        io.disconnect();
+        if (prefersReducedMotion()) { MORPH_GROW.g = 1; renderMorph(MORPH.cur); return; }
+        MORPH_GROW.t0 = 0;
+        (function step(ts) {
+          if (!MORPH_GROW.t0) MORPH_GROW.t0 = ts;
+          MORPH_GROW.g = Math.min(1, (ts - MORPH_GROW.t0) / 1100);
+          renderMorph(MORPH.cur);
+          if (MORPH_GROW.g < 1) MORPH_GROW.raf = requestAnimationFrame(step);
+        })(performance.now());
+      }, { threshold: 0.35 });
+      io.observe(svg);
     }
 
     function layoutLedgerDrumFloat(floatIdx) {
@@ -13666,6 +13721,7 @@
       fitLedgerStage();
       syncLedgerCylinderOnScroll();
       setMorphTarget(MORPH.target, true);
+      initMorphGrow();
       window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
