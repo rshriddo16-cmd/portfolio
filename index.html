@@ -16776,7 +16776,12 @@
       for (var sr = 0; sr < savedTr.length; sr++) savedTr[sr][0].style.transform = savedTr[sr][1];
     }
 
+    // v162: the ribbon lives only in the Hero bay (owner: "keep it only here. dont need anywhere else").
+    // It scrolls away with the Hero and never travels to Selected Work, About or Contact.
+    // Set RIBBON_HERO_ONLY = false to bring back the v134–v150 journey.
+    var RIBBON_HERO_ONLY = true;
     function computeSpineStageT(syVal) {
+      if (RIBBON_HERO_ONLY) return 0;
       if (!RIBBON_LAYOUT.valid) measureRibbonLayout();
       var L = RIBBON_LAYOUT;
       var H = L.h || window.innerHeight || 900;
@@ -17101,6 +17106,11 @@
         hasGlobe = false; // v150: nothing to orbit or hide behind
         cHy = L.contact.cRowDocTop - sy;
         cDivX = L.contact.cDivX;
+        // v162: Hero only, so skip all drawing once the Hero bay has scrolled out of view
+        if (RIBBON_HERO_ONLY && (bay.top + bay.height + 160 < yClipTop || bay.top - 160 > yClipBot)) {
+          updateKinetic3DPlanes(W, H, sy, mobile, isStatic);
+          return;
+        }
       }
 
       // Blend weights across Stage 0 (Hero) -> Stage 1 (Work) -> Stage 2 (About) -> Stage 3 (Contact)
@@ -17214,7 +17224,7 @@
       var unspoolAy = gy * (1 - unspoolCurv) + cHy * unspoolCurv + Math.sin(unspoolCurv * Math.PI) * 28;
       // Cushioned Hero bay Y so Hero exit never jams into the top ceiling before arcing to Selected Work
       var heroBayMidY = bay.top + bay.height * 0.50;
-      var heroCushion = Math.max(0, (yClipTop + 148) - heroBayMidY) * smoothstep01(st.smoothSy / 240);
+      var heroCushion = RIBBON_HERO_ONLY ? 0 : Math.max(0, (yClipTop + 148) - heroBayMidY) * smoothstep01(st.smoothSy / 240);
 
       // v132: Pre-allocate reusable geometry buffers once per N (zero per-frame GC churn at 60/120fps!)
       if (RIBBON_BUF.N !== N) {
@@ -17242,7 +17252,7 @@
         }
       }
       var spinePts = RIBBON_BUF.spinePts;
-      var heroUnwind = smoothstep01(st.smoothSy / 300);
+      var heroUnwind = RIBBON_HERO_ONLY ? 0 : smoothstep01(st.smoothSy / 300);
 
       for (var i = 0; i <= N; i++) {
         var u = i / N;
@@ -17699,7 +17709,7 @@
       if (!inMorph) applyRibbonQuietShield(ctx, W, H, sy, st.stageT, ribMinX, ribMaxX, ribMinY, ribMaxY);
 
       // Hero Stage 0: The 4 jewel nodes sit on the exact 2D curve from m=0, then smoothly extend their plumb lines & labels!
-      var heroTagAlpha = w[0] * (1 - smoothstep01(sy / 180));
+      var heroTagAlpha = RIBBON_HERO_ONLY ? w[0] : w[0] * (1 - smoothstep01(sy / 180));
       if (heroTagAlpha > 0.04) {
         ctx.save();
         var anyHov = st.hoverIdx >= 0;
