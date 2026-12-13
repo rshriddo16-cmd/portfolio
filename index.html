@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=103" />
   <meta name="twitter:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. A cloud of data points flows into four clear lines: the charts of the four projects." />
   <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
-  <meta name="theme-color" content="#101211" />
+  <meta name="theme-color" content="#090A09" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23101211'/%3E%3Cg transform='translate(7 14)' fill-rule='evenodd'%3E%3Cpath fill='%23E7D4BB' d='M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z'/%3E%3Cpath fill='%23B66A7C' transform='translate(60 0)' d='M0 0H18V40H36V0H54V100H36V58H18V100H0Z'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
   <style>
     :root {
-      --bg-ivory: #101211;
+      --bg-ivory: #090A09; /* v164: darker page (was #101211) */
       --bg-stone: #1A1B17;
       --bg-stone-deep: #29281E;
       --ink: #E7D4BB;
@@ -4508,7 +4508,7 @@
     }
     html.press-intro,
     html.press-intro body {
-      background: #101211;
+      background: #090A09;
     }
     html.press-intro .press-bar {
       opacity: 0;
@@ -4623,7 +4623,7 @@
       right: 0;
       top: 100%;
       height: 120vh;
-      background: #101211;
+      background: #090A09;
       pointer-events: none;
     }
     .pr-slot {
@@ -8580,6 +8580,73 @@
     .me-stage.is-still .me-move,
     .me-stage.is-still .me-pose { opacity: 0; }
     .me-stage.is-still .me-pose[data-i="2"] { opacity: 1; }
+    /* =================================================================
+       v164 DARKER PAGE (owner: "can you go for darker background")
+       Ground #101211 -> #090A09; the warm gallery glows, the Selected Work
+       stage, About / Contact shells and the project window follow it down.
+       Text, inks, buttons and dashboard panels are unchanged.
+       ================================================================= */
+    body {
+      background-color: #090A09;
+      background-image:
+        radial-gradient(ellipse 74% 58% at 24% 18%, rgba(46, 45, 37, 0.22) 0%, transparent 66%),
+        radial-gradient(ellipse 56% 52% at 84% 76%, rgba(231, 212, 187, 0.018) 0%, transparent 68%),
+        linear-gradient(165deg, #0C0C0A 0%, #0A0A08 52%, #080807 100%);
+    }
+    .hero-main-grid {
+      background:
+        radial-gradient(ellipse 68% 64% at 22% 34%, rgba(52, 51, 42, 0.18) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 48% at 78% 28%, rgba(182, 106, 124, 0.04) 0%, transparent 65%) !important;
+    }
+    .ledger-grid.sa-sticky-stage,
+    .ledger-grid.sa-sticky-stage[data-plate] {
+      background:
+        radial-gradient(ellipse 64% 62% at 34% 52%, rgba(44, 43, 35, 0.18) 0%, transparent 68%),
+        linear-gradient(180deg, #0B0B09 0%, #0A0A08 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="transit"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 28% 54%, rgba(72, 37, 47, 0.10) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(44, 43, 35, 0.18) 0%, transparent 70%),
+        linear-gradient(180deg, #0B0B09 0%, #0A0A08 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="climalert"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 30% 54%, rgba(94, 84, 68, 0.10) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(44, 43, 35, 0.18) 0%, transparent 70%),
+        linear-gradient(180deg, #0B0B09 0%, #0A0A08 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="tourmate"] {
+      background:
+        radial-gradient(ellipse 58% 58% at 30% 54%, rgba(231, 212, 187, 0.04) 0%, transparent 64%),
+        radial-gradient(ellipse 64% 62% at 68% 36%, rgba(44, 43, 35, 0.18) 0%, transparent 70%),
+        linear-gradient(180deg, #0B0B09 0%, #0A0A08 100%);
+    }
+    .ledger-grid.sa-sticky-stage[data-plate="airline"] {
+      background:
+        radial-gradient(ellipse 60% 60% at 32% 52%, rgba(86, 90, 68, 0.14) 0%, transparent 66%),
+        radial-gradient(ellipse 64% 62% at 72% 36%, rgba(44, 43, 35, 0.16) 0%, transparent 70%),
+        linear-gradient(180deg, #0B0B09 0%, #0A0A08 100%);
+    }
+    .about-section {
+      background:
+        radial-gradient(ellipse 62% 70% at 18% 55%, rgba(48, 47, 39, 0.16) 0%, transparent 68%),
+        radial-gradient(ellipse 52% 60% at 84% 25%, rgba(231, 212, 187, 0.016) 0%, transparent 66%) !important;
+    }
+    .contact-section {
+      background:
+        radial-gradient(ellipse 64% 68% at 22% 42%, rgba(48, 47, 39, 0.15) 0%, transparent 68%),
+        radial-gradient(ellipse 46% 52% at 80% 70%, rgba(182, 106, 124, 0.035) 0%, transparent 64%) !important;
+    }
+    .contact-right { background: rgba(14, 14, 12, 0.72); }
+    .work-sheet {
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 12%, rgba(44, 43, 35, 0.16) 0%, transparent 68%),
+        #090A09;
+    }
+    body::after {
+      background: radial-gradient(ellipse 84% 78% at 50% 44%, transparent 54%, rgba(4, 4, 3, 0.6) 100%);
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
