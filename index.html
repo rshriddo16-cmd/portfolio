@@ -8690,8 +8690,8 @@
   </div>
 
   <!-- MAIN ARCHITECTURAL CONTAINER -->
-  <!-- v88: 3D WebGL2 statistical topography — Complex data to Clear horizon (initTopoStage) -->
-  <canvas id="topoStage" class="topo-stage" aria-hidden="true"></canvas>
+  <!-- v88: 3D WebGL2 statistical topography (initTopoStage). v162: switched off at the owner's request ("remove the background effect"); set TOPO_OFF = false to bring it back -->
+  <canvas id="topoStage" class="topo-stage is-off" aria-hidden="true"></canvas>
 
   <main id="main-content" class="page-shell" tabindex="-1">
 
@@ -12173,6 +12173,10 @@
       if (!canvas || T.inited) return;
       T.inited = true;
       var p3 = window.PRESS_3D;
+      // v162: background landscape removed (owner). Same path as a browser without WebGL2:
+      // canvas hidden, nothing compiled, the press intro does not wait for it.
+      var TOPO_OFF = true;
+      if (TOPO_OFF) { canvas.classList.add('is-off'); if (p3) p3.topoFailed = true; return; }
       var gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: false, premultipliedAlpha: true, powerPreference: 'low-power' });
       if (!gl) { canvas.classList.add('is-off'); if (p3) p3.topoFailed = true; return; }
 
