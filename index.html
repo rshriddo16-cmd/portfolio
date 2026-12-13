@@ -8580,6 +8580,13 @@
     .me-stage.is-still .me-move,
     .me-stage.is-still .me-pose { opacity: 0; }
     .me-stage.is-still .me-pose[data-i="2"] { opacity: 1; }
+    /* v165: project window close button. The × text glyph sat low in the glass circle
+       (font baseline), so the cross is drawn as a centred SVG instead. */
+    #workSheet .work-sheet-close { padding: 0 !important; font-size: 0 !important; line-height: 0 !important; }
+    #workSheet .work-sheet-close .ws-close-x {
+      display: block; width: 16px; height: 16px; flex: none;
+      fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round;
+    }
     /* =================================================================
        v164 DARKER PAGE (owner: "can you go for darker background")
        Ground #101211 -> #090A09; the warm gallery glows, the Selected Work
@@ -8963,7 +8970,7 @@
                 <button type="button" class="work-sheet-dot" data-proj="airline" onclick="openProjectFile('airline')"><span class="ws-dot-num">04</span><span>Airline</span></button>
               </nav>
               <button type="button" class="work-sheet-close" id="workSheetClose" autofocus onclick="foldProjectFile()" aria-label="Close project window">
-                <span aria-hidden="true">×</span>
+                <svg class="ws-close-x" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>
               </button>
             </div>
           </header>
@@ -9149,9 +9156,9 @@
               <!-- Step 3: Key Interaction -->
               <div class="narrative-step-card" data-project="transit" data-step="3" onclick="triggerStoryStep('transit', 3, true)" tabindex="0" role="button" aria-label="Project 1 Step 3 Key Interaction">
                 <div class="step-card-head">
-                  <span class="step-phase-pill">TRY IT</span>
+                  <span class="step-phase-pill">THE DASHBOARD</span>
                 </div>
-                <h4 class="step-card-title">Try it: a 3-leg trip, cash vs. cashless</h4>
+                <h4 class="step-card-title">A 3-leg trip, cash vs. cashless</h4>
                 <p class="step-card-text">
                   Pick a commute in the dashboard and compare paying cash with the cashless options: how the fare is split, and the time saved. It illustrates the proposed model, not live data.
                 </p>
@@ -9221,9 +9228,9 @@
               <!-- Step 3: Key Interaction -->
               <div class="narrative-step-card" data-project="climalert" data-step="3" onclick="triggerStoryStep('climalert', 3, true)" tabindex="0" role="button" aria-label="Project 2 Step 3 Key Interaction">
                 <div class="step-card-head">
-                  <span class="step-phase-pill">TRY IT</span>
+                  <span class="step-phase-pill">THE DASHBOARD</span>
                 </div>
-                <h4 class="step-card-title">Try it: filter by disease and test weather thresholds</h4>
+                <h4 class="step-card-title">Filter by disease and test weather thresholds</h4>
                 <p class="step-card-text">
                   Pick a disease, hover over any month, or move the <strong>rainfall</strong> and <strong>temperature</strong> sliders to see which outbreaks would trigger an alert.
                 </p>
@@ -9293,9 +9300,9 @@
               <!-- Step 3: Key Interaction -->
               <div class="narrative-step-card" data-project="tourmate" data-step="3" onclick="triggerStoryStep('tourmate', 3, true)" tabindex="0" role="button" aria-label="Project 3 Step 3 Key Interaction">
                 <div class="step-card-head">
-                  <span class="step-phase-pill">TRY IT</span>
+                  <span class="step-phase-pill">THE DASHBOARD</span>
                 </div>
-                <h4 class="step-card-title">Try it: change the group, budget or plans</h4>
+                <h4 class="step-card-title">Change the group, budget or plans</h4>
                 <p class="step-card-text">
                   Change the destination, group size or budget, swap activities, and see each person’s bKash/Nagad share. The safety scores are illustrative.
                 </p>
@@ -9359,11 +9366,11 @@
                 </p>
               </div>
 
-              <div class="narrative-step-card" data-project="airline" data-step="3" onclick="triggerStoryStep('airline', 3, true)" tabindex="0" role="button" aria-label="Project 4 Step 3 Try It">
+              <div class="narrative-step-card" data-project="airline" data-step="3" onclick="triggerStoryStep('airline', 3, true)" tabindex="0" role="button" aria-label="Project 4 Step 3 The dashboard">
                 <div class="step-card-head">
-                  <span class="step-phase-pill">TRY IT</span>
+                  <span class="step-phase-pill">THE DASHBOARD</span>
                 </div>
-                <h4 class="step-card-title">Try it: compare groups and test delays</h4>
+                <h4 class="step-card-title">Compare groups and test delays</h4>
                 <p class="step-card-text">
                   Switch between cabin classes, service ratings and passenger groups in the dashboard, or move the <strong>delay</strong> slider to see how satisfaction changes.
                 </p>
@@ -10453,7 +10460,7 @@
     var STEP_WHEEL_READY = false;
     var NEXT_PROJECT = { transit: 'climalert', climalert: 'tourmate', tourmate: 'airline', airline: 'transit' };
     var PROJECT_SHORT = { transit: 'Cashless transit', climalert: 'ClimAlert', tourmate: 'Tourmate', airline: 'Airline satisfaction' };
-    var RAIL_LABELS = ['Problem', 'What I did', 'Try it', 'Found'];
+    var RAIL_LABELS = ['Problem', 'What I did', 'Dashboard', 'Found'];
     var WHEEL_METRICS = {
       transit: [
         { num: '1.57', unit: 'OVERALL SATISFACTION / 5' },
@@ -14089,7 +14096,7 @@
     var STEP_LABELS = {
       1: 'THE PROBLEM',
       2: 'WHAT I DID',
-      3: 'TRY IT',
+      3: 'THE DASHBOARD',
       4: 'WHAT WE FOUND'
     };
 
