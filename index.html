@@ -7696,6 +7696,33 @@
       #selected-work .sa-plate-cap { font-size: 0.92rem; line-height: 1.44; padding-left: 11px; }
     }
 
+    /* Opening wordmark travels from the centre into its place in the hero. */
+    html.name-intro #hero-title { visibility: hidden; }
+    html.name-intro:not(.name-intro-ready)::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9996;
+      background: #090A09;
+      pointer-events: none;
+    }
+    .name-intro-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9996;
+      background: #090A09;
+      pointer-events: none;
+    }
+    .name-intro-wordmark {
+      position: fixed !important;
+      z-index: 9997;
+      margin: 0 !important;
+      max-width: none !important;
+      transform-origin: 0 0;
+      pointer-events: none;
+      visibility: visible !important;
+    }
+    .name-intro-wordmark .wordmark-study-rule { display: none; }
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
     /* v140 (C) · Pure solid wordmark + razor-sharp 23.5° diagonal print-blade ink wipes */
@@ -8748,10 +8775,10 @@
       if (!osReduced && !d.classList.contains('motion-off') && !location.hash) {
         if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
         window.scrollTo(0, 0);
-        d.classList.add('press-intro');
+        d.classList.add('name-intro');
         setTimeout(function() {
-          if (typeof window.__finishPressIntro === 'function') window.__finishPressIntro(true);
-          else if (d.classList.contains('press-intro')) { d.classList.add('press-done'); d.classList.remove('press-intro'); }
+          if (typeof window.__finishNameIntro === 'function') window.__finishNameIntro();
+          else { d.classList.remove('name-intro'); d.classList.add('press-done'); }
         }, 5000);
       }
     })();
@@ -16903,7 +16930,7 @@
 
       // The opening runs once after the press sequence. Reduced motion settles immediately.
       var Lt = WM_LIGHT;
-      var canLight = !still && Lt.visible && !document.hidden && !document.documentElement.classList.contains('press-intro');
+      var canLight = !still && Lt.visible && !document.hidden && !document.documentElement.classList.contains('press-intro') && !document.documentElement.classList.contains('name-intro');
       if (still) { Lt.revealed = true; Lt.reveal = 1; }
       else if (canLight && !Lt.revealed) {
         if (!Lt.revealStart) Lt.revealStart = now;
@@ -18849,8 +18876,80 @@
         : 'Per traveler with an even split.';
     }
 
+    // The actual heading remains in the document for navigation and accessibility.
+    // A visual copy travels to its measured resting position and is then removed.
+    function runNameIntro() {
+      var root = document.documentElement;
+      if (!root.classList.contains('name-intro')) return;
+      var title = document.getElementById('hero-title');
+      var backdrop = document.createElement('div');
+      if (!title) { root.classList.remove('name-intro'); return; }
+      measureWordmark(title, window.scrollY || 0);
+      var copy = title.cloneNode(true);
+      var finished = false;
+      var events = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+      copy.removeAttribute('id');
+      copy.removeAttribute('aria-label');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.classList.add('name-intro-wordmark');
+      backdrop.className = 'name-intro-backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+
+      function finish() {
+        if (finished) return;
+        finished = true;
+        events.forEach(function(type) { window.removeEventListener(type, finish, true); });
+        // The entrance already supplied the reveal. Keep the handoff sharp and continuous.
+        WM_LIGHT.revealed = true;
+        WM_LIGHT.reveal = 1;
+        paintWordmarkLine(0);
+        paintWordmarkLine(1);
+        root.classList.remove('name-intro', 'name-intro-ready');
+        root.classList.add('press-done');
+        copy.remove();
+        backdrop.remove();
+      }
+      window.__finishNameIntro = finish;
+      if (!title || typeof copy.animate !== 'function') { finish(); return; }
+      var bounds = title.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) { finish(); return; }
+      copy.style.left = bounds.left + 'px';
+      copy.style.top = bounds.top + 'px';
+      copy.style.width = bounds.width + 'px';
+      copy.style.height = bounds.height + 'px';
+      var source = title.querySelectorAll('canvas');
+      var destination = copy.querySelectorAll('canvas');
+      for (var n = 0; n < source.length; n++) {
+        destination[n].width = source[n].width;
+        destination[n].height = source[n].height;
+        destination[n].getContext('2d').drawImage(source[n], 0, 0);
+      }
+      document.body.appendChild(backdrop);
+      document.body.appendChild(copy);
+      root.classList.add('name-intro-ready');
+      events.forEach(function(type) { window.addEventListener(type, finish, { capture: true, passive: true }); });
+
+      var scale = Math.min(1.42, window.innerWidth * 0.88 / bounds.width,
+        window.innerHeight * 0.56 / bounds.height);
+      var x = (window.innerWidth - bounds.width * scale) / 2 - bounds.left;
+      var y = (window.innerHeight - bounds.height * scale) / 2 - bounds.top;
+      var start = 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
+      copy.animate([
+        { transform: start, opacity: 0, offset: 0 },
+        { transform: start, opacity: 1, offset: 0.23 },
+        { transform: start, opacity: 1, offset: 0.40 },
+        { transform: 'translate(0, 0) scale(1)', opacity: 1, offset: 1 }
+      ], { duration: 2600, easing: 'cubic-bezier(0.45, 0, 0.18, 1)', fill: 'forwards' }).onfinish = finish;
+      backdrop.animate([
+        { opacity: 1, offset: 0 },
+        { opacity: 1, offset: 0.43 },
+        { opacity: 0, offset: 1 }
+      ], { duration: 2600, easing: 'ease-in-out', fill: 'forwards' });
+    }
+
     // Initialize everything on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', function() {
+      runNameIntro();
       runLandingCurtain();
       hydrateLinks();
       initStudyExhibits();
