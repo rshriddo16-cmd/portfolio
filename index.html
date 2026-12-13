@@ -16304,7 +16304,8 @@
     // showing now (leaving a crest wipes Almond back in), and a crest leave waits 170 ms so moving
     // from one crest to the next never flashes the name back to Almond.
     var WM_ALMOND = '#E7D4BB';
-    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.5 : 0.66; }
+    // v168: clear Liquid Glass. Resting body is a faint frost; a crest hover tints the glass lightly.
+    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.05 : 0.30; }
     function wmSetStudy(idx) {
       var next = (typeof idx === 'number' && idx >= 0 && idx < WM_STUDY_INKS.length) ? idx : -1;
       if (next < 0) {
@@ -16343,15 +16344,20 @@
       c.width = w; c.height = h;
       return c;
     }
+    // v168: clear Apple-style Liquid Glass letters. The body is almost transparent (a faint frost);
+    // the shape is carried by the lens: a luminous refraction band just inside every edge, a sharp
+    // specular highlight on the upper-left edges and a softer one on the lower-right, a hairline rim,
+    // light gathering at the foot, and a soft shadow on the page so the glass floats.
     function wmDrawGlassLayer(ctx, i, w, h) {
       var path = WORDMARK_PATHS[i], cover = WORDMARK_COVERS[i], dpr = WM.dpr;
       var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT, slant = WORDMARK_SLANT;
+      var ux = w / W_; // device px per wordmark unit
       ctx.setTransform(w / W_, 0, 0, h / H_, 0, 0);
       // soft shadow on the page, outside the letters only
       ctx.save();
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-      ctx.shadowBlur = 10 * dpr;
-      ctx.shadowOffsetY = 6 * dpr;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.62)';
+      ctx.shadowBlur = 16 * dpr;
+      ctx.shadowOffsetY = 9 * dpr;
       ctx.fillStyle = '#000';
       ctx.fill(path, 'evenodd');
       ctx.restore();
@@ -16362,54 +16368,68 @@
 
       ctx.save();
       ctx.clip(path, 'evenodd');
-      // sheen from above, brighter refraction band at the foot
-      var sheen = ctx.createLinearGradient(0, 0, 0, H_);
-      sheen.addColorStop(0, 'rgba(255, 251, 244, 0.46)');
-      sheen.addColorStop(0.16, 'rgba(255, 251, 244, 0.16)');
-      sheen.addColorStop(0.5, 'rgba(255, 251, 244, 0.02)');
-      sheen.addColorStop(0.86, 'rgba(255, 251, 244, 0.06)');
-      sheen.addColorStop(1, 'rgba(255, 251, 244, 0.22)');
-      ctx.fillStyle = sheen;
+      // faint frost: a touch brighter at the top, clear through the middle, light gathering at the foot
+      var frost = ctx.createLinearGradient(0, 0, 0, H_);
+      frost.addColorStop(0, 'rgba(255, 252, 246, 0.10)');
+      frost.addColorStop(0.3, 'rgba(255, 252, 246, 0.02)');
+      frost.addColorStop(0.65, 'rgba(255, 252, 246, 0.012)');
+      frost.addColorStop(1, 'rgba(255, 252, 246, 0.09)');
+      ctx.fillStyle = frost;
       ctx.fillRect(-10, -10, W_ + 20, H_ + 20);
-      // a 23.5-deg highlight streak across the glass
-      var sx0 = W_ * (i === 1 ? 0.30 : 0.18);
-      var streak = ctx.createLinearGradient(sx0 - 14, 0, sx0 + 14, 0);
+      // one broad, faint 23.5-deg reflection across the glass
+      var sx0 = W_ * (i === 1 ? 0.62 : 0.24);
+      var streak = ctx.createLinearGradient(sx0 - 26, 0, sx0 + 26, 0);
       streak.addColorStop(0, 'rgba(255, 252, 246, 0)');
-      streak.addColorStop(0.5, 'rgba(255, 252, 246, 0.20)');
+      streak.addColorStop(0.5, 'rgba(255, 252, 246, 0.07)');
       streak.addColorStop(1, 'rgba(255, 252, 246, 0)');
       ctx.save();
       ctx.transform(1, 0, -slant / H_, 1, slant * 0.5, 0);
       ctx.fillStyle = streak;
-      ctx.fillRect(sx0 - 14, -10, 28, H_ + 20);
+      ctx.fillRect(sx0 - 26, -10, 52, H_ + 20);
       ctx.restore();
-      // inner rim: light along the upper-left inside edges, shade along the lower-right
       if (cover) {
+        // refraction band: light bends at the bevel, so every edge glows from inside and fades to clear
         ctx.save();
-        ctx.shadowColor = 'rgba(255, 250, 240, 0.85)';
-        ctx.shadowBlur = 1.6 * dpr;
-        ctx.shadowOffsetX = 1.0 * dpr;
-        ctx.shadowOffsetY = 1.5 * dpr;
+        ctx.shadowColor = 'rgba(255, 249, 238, 0.26)';
+        ctx.shadowBlur = 9 * dpr;
         ctx.fillStyle = '#000';
         ctx.fill(cover, 'evenodd');
         ctx.restore();
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
-        ctx.shadowBlur = 2.6 * dpr;
-        ctx.shadowOffsetX = -0.8 * dpr;
-        ctx.shadowOffsetY = -1.8 * dpr;
+        ctx.shadowColor = 'rgba(255, 249, 238, 0.40)';
+        ctx.shadowBlur = 1.7 * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.restore();
+        // specular highlight on the upper-left inside edges (the light source)
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 253, 248, 1)';
+        ctx.shadowBlur = 1.2 * dpr;
+        ctx.shadowOffsetX = 1.6 * dpr;
+        ctx.shadowOffsetY = 2.2 * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.restore();
+        // its softer reflection on the opposite, lower-right edges
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 250, 240, 0.48)';
+        ctx.shadowBlur = 1.6 * dpr;
+        ctx.shadowOffsetX = -1.1 * dpr;
+        ctx.shadowOffsetY = -1.5 * dpr;
         ctx.fillStyle = '#000';
         ctx.fill(cover, 'evenodd');
         ctx.restore();
       }
+      // the cover trick paints black outside the letters' interior shadows: clear it back to glass
       ctx.restore();
 
-      // bright outer rim, strongest at the top like a lit glass edge
+      // hairline outer rim, brightest at the top edge
       var rim = ctx.createLinearGradient(0, 0, 0, H_);
-      rim.addColorStop(0, 'rgba(255, 251, 244, 0.95)');
-      rim.addColorStop(0.5, 'rgba(255, 251, 244, 0.38)');
-      rim.addColorStop(1, 'rgba(255, 251, 244, 0.62)');
+      rim.addColorStop(0, 'rgba(255, 252, 246, 0.85)');
+      rim.addColorStop(0.45, 'rgba(255, 252, 246, 0.22)');
+      rim.addColorStop(1, 'rgba(255, 252, 246, 0.5)');
       ctx.strokeStyle = rim;
-      ctx.lineWidth = 0.75;
+      ctx.lineWidth = Math.max(0.45, 1.1 / ux);
       ctx.lineJoin = 'round';
       ctx.stroke(path);
     }
@@ -16538,7 +16558,9 @@
       return L;
     }
     // Drop at a point given in wordmark units (0..337 × 0..100)
+    var WM_WATER_OFF = true; // v168: owner asked for clear glass without the water ripples
     function wmDrop(i, ux, uy, strength) {
+      if (WM_WATER_OFF) return;
       if (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) return;
       if (typeof PERF !== 'undefined' && PERF && PERF.tier >= 2) return;
       var L = wmWaterLine(i);
