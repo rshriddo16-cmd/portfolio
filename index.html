@@ -16305,7 +16305,7 @@
     // from one crest to the next never flashes the name back to Almond.
     var WM_ALMOND = '#E7D4BB';
     // v168: clear Liquid Glass. Resting body is a faint frost; a crest hover tints the glass lightly.
-    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.05 : 0.30; }
+    function wmInkAlpha(hex) { return (!hex || hex === WM_ALMOND) ? 0.05 : 0.14; }
     function wmSetStudy(idx) {
       var next = (typeof idx === 'number' && idx >= 0 && idx < WM_STUDY_INKS.length) ? idx : -1;
       if (next < 0) {
@@ -16339,6 +16339,64 @@
     // v148: the glass lighting (page shadow, sheen, streak, inner rim light and shade, outer rim) and the
     // hover deboss never change for a given canvas size, so they are drawn once into offscreen layers.
     // Each frame only fills the ink tint and stamps the layers, on a GPU canvas (no blur work per frame).
+    // v169 (owner picked A): light in the four project inks drifts slowly behind the glass name. It is
+    // seen only through the letters, brighter and shifted at the bevels as if bent by the glass, and a
+    // ribbon crest hover makes that project's light bloom. Still (one fixed frame) under Motion Off.
+    var WM_LIGHT = {
+      t: 8, visible: true, lastPaint: 0,
+      bloom: [0, 0, 0, 0],
+      rgb: [[224, 104, 146], [226, 170, 96], [244, 226, 198], [146, 194, 118]],
+      // drift: x/y amplitude (share of the two-line block), angular speed, phase, base radius
+      blobs: [
+        { ax: 0.42, ay: 0.80, wx: 0.21, wy: 0.17, px: 0.0, py: 1.1, r: 0.21 },
+        { ax: 0.44, ay: 0.85, wx: 0.15, wy: 0.23, px: 2.2, py: 0.3, r: 0.19 },
+        { ax: 0.40, ay: 0.90, wx: 0.18, wy: 0.13, px: 4.1, py: 2.6, r: 0.16 },
+        { ax: 0.43, ay: 0.78, wx: 0.24, wy: 0.19, px: 5.3, py: 4.0, r: 0.20 }
+      ]
+    };
+    // Paint the light field in wordmark units for line i (both lines share one field, line 1 sits below line 0)
+    function wmDrawLight(ctx, i, gain) {
+      var W_ = WORDMARK_WIDTH, H_ = WORDMARK_HEIGHT, L = WM_LIGHT, t = L.t;
+      var blockH = H_ * 2.12, offY = i * H_ * 1.12;
+      var anyBloom = Math.max(L.bloom[0], L.bloom[1], L.bloom[2], L.bloom[3]);
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      for (var k = 0; k < 4; k++) {
+        var b = L.blobs[k], bl = L.bloom[k];
+        var cx = W_ * (0.5 + b.ax * Math.sin(t * b.wx + b.px));
+        var cy = blockH * (0.5 + 0.5 * b.ay * Math.sin(t * b.wy + b.py)) - offY;
+        // a blooming project swims toward the middle of HRIDDO
+        cx += (W_ * 0.5 - cx) * bl * 0.55;
+        cy += (H_ * 1.62 - offY - cy) * bl * 0.55;
+        var r = W_ * b.r * (1 + bl * 0.9);
+        var a = Math.min(1, (0.58 * (1 - 0.6 * anyBloom * (1 - bl)) + 0.30 * bl) * gain);
+        var c = L.rgb[k];
+        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')');
+        g.addColorStop(0.45, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a * 0.42).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      }
+      ctx.restore();
+    }
+    // Alpha mask of the bevel: strong at every inside edge, fading to nothing about 9 device px in
+    function wmDrawEdgeMask(ctx, i, w, h) {
+      var path = WORDMARK_PATHS[i], cover = WORDMARK_COVERS[i], dpr = WM.dpr;
+      ctx.setTransform(w / WORDMARK_WIDTH, 0, 0, h / WORDMARK_HEIGHT, 0, 0);
+      if (!cover) return;
+      ctx.save();
+      ctx.clip(path, 'evenodd');
+      for (var n = 0; n < 2; n++) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(255, 255, 255, 1)';
+        ctx.shadowBlur = (n ? 3 : 10) * dpr;
+        ctx.fillStyle = '#000';
+        ctx.fill(cover, 'evenodd');
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     function wmMakeCanvas(w, h) {
       var c = document.createElement('canvas');
       c.width = w; c.height = h;
@@ -16457,9 +16515,11 @@
       if (!WM.layers) WM.layers = [null, null];
       var Ly = WM.layers[i];
       if (!Ly || Ly.key !== key) {
-        Ly = WM.layers[i] = { key: key, w: w, h: h, glass: wmMakeCanvas(w, h), deboss: wmMakeCanvas(w, h), cpu: null };
+        Ly = WM.layers[i] = { key: key, w: w, h: h, glass: wmMakeCanvas(w, h), deboss: wmMakeCanvas(w, h), cpu: null,
+          edge: wmMakeCanvas(w, h), lens: wmMakeCanvas(w, h) };
         wmDrawGlassLayer(Ly.glass.getContext('2d'), i, w, h);
         wmDrawDebossLayer(Ly.deboss.getContext('2d'), i, w, h);
+        wmDrawEdgeMask(Ly.edge.getContext('2d'), i, w, h);
       }
       if (cpu && !Ly.cpu) {
         // CPU-side twins, only made once the water first runs on this line (pixels are read back there)
@@ -16504,8 +16564,31 @@
         ctx.fillRect(-10, -10, W_ + 80, H_ + 20);
       }
       ctx.restore();
+      // v169: project light seen through the glass
+      ctx.save();
+      ctx.clip(path, 'evenodd');
+      wmDrawLight(ctx, i, 1);
+      ctx.restore();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalAlpha = 1;
+      var Lyr = WM.layers && WM.layers[i];
+      if (Lyr && Lyr.lens && Lyr.edge && Lyr.lens.width === w) {
+        // the bevel bends the light: a magnified, brighter copy of the field shows only in the edge band
+        var lc = Lyr.lens.getContext('2d');
+        lc.setTransform(1, 0, 0, 1, 0, 0);
+        lc.globalCompositeOperation = 'source-over';
+        lc.clearRect(0, 0, w, h);
+        lc.setTransform(w / W_, 0, 0, h / H_, 0, 0);
+        lc.translate(W_ * 0.5, H_ * 0.5);
+        lc.scale(1.18, 1.32);
+        lc.translate(-W_ * 0.5 + 3, -H_ * 0.5 + 2);
+        wmDrawLight(lc, i, 1.9);
+        lc.setTransform(1, 0, 0, 1, 0, 0);
+        lc.globalCompositeOperation = 'destination-in';
+        lc.drawImage(Lyr.edge, 0, 0);
+        lc.globalCompositeOperation = 'source-over';
+        ctx.drawImage(Lyr.lens, 0, 0);
+      }
       ctx.drawImage(glass, 0, 0);
       if (st.depth > 0.004) {
         ctx.globalAlpha = Math.min(1, st.depth);
@@ -16747,6 +16830,16 @@
         boxes.push({ x: bounds.left, y: bounds.top + sy, w: bounds.width, h: bounds.height });
       }
       title.classList.add('wordmark-ready');
+      if (!WM_LIGHT.io && 'IntersectionObserver' in window) {
+        WM_LIGHT.io = new IntersectionObserver(function(entries) {
+          WM_LIGHT.visible = entries.some(function(e) { return e.isIntersecting; });
+          if (WM_LIGHT.visible) wmKick();
+        }, { rootMargin: '80px' });
+        WM_LIGHT.io.observe(title);
+        document.addEventListener('visibilitychange', function() { if (!document.hidden) wmKick(); });
+        new MutationObserver(function() { wmKick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        wmKick();
+      }
       return boxes;
     }
 
@@ -16770,6 +16863,17 @@
         }
         busy = true; // one more frame paints the settled colour
       }
+
+      // v169: drift the project light and ease the crest bloom
+      var Lt = WM_LIGHT, lowPerf = typeof PERF !== 'undefined' && PERF && PERF.tier >= 2;
+      for (var bk = 0; bk < 4; bk++) {
+        var bT = (WM.studyIdx === bk) ? 1 : 0;
+        if (still) Lt.bloom[bk] = bT;
+        else Lt.bloom[bk] += (bT - Lt.bloom[bk]) * (1 - Math.pow(1 - 0.07, m));
+        if (Math.abs(bT - Lt.bloom[bk]) < 0.003) Lt.bloom[bk] = bT; else busy = true;
+      }
+      var drift = !still && !lowPerf && Lt.visible && !document.hidden;
+      if (drift) { Lt.t += 0.016 * m; busy = true; }
 
       var anyLineHover = false;
       for (var i = 0; i < WM.lines.length; i++) {
