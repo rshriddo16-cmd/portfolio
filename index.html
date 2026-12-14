@@ -7703,14 +7703,14 @@
       position: fixed;
       inset: 0;
       z-index: 9996;
-      background: #090A09;
+      background: #000;
       pointer-events: none;
     }
     .name-intro-backdrop {
       position: fixed;
       inset: 0;
       z-index: 9996;
-      background: #090A09;
+      background: #000;
       pointer-events: none;
     }
     .name-intro-wordmark {
@@ -7721,13 +7721,6 @@
       transform-origin: 0 0;
       pointer-events: none;
       visibility: visible !important;
-    }
-    .name-intro-wordmark .intro-glass {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
     }
     /* v130 (B) · Calibration overlay removed; #ribbon3dCanvas renders pure datum-to-3D geometry */
 
@@ -18900,7 +18893,8 @@
       measureWordmark(title, window.scrollY || 0);
       var copy = title.cloneNode(true);
       var finished = false;
-      var events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'orientationchange'];
+      var waterFrame;
+      var events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'orientationchange', 'resize'];
       copy.querySelector('.wordmark-study-rule').remove();
       copy.removeAttribute('id');
       copy.removeAttribute('aria-label');
@@ -18914,6 +18908,8 @@
         finished = true;
         events.forEach(function(type) { window.removeEventListener(type, finish, true); });
         window.PRESS_3D.active = false;
+        cancelAnimationFrame(waterFrame);
+        if (flight) flight.cancel();
         window.PRESS_3D.nameAnimation = null;
         window.PRESS_3D.ribbonWave = window.PRESS_3D.ribbonMorph = 1;
         window.__finishNameIntro = null;
@@ -18950,63 +18946,136 @@
       var duration = 3100;
       var centeredScale = Math.min(1.44, window.innerWidth * 0.88 / bounds.width,
         window.innerHeight * 0.62 / bounds.height);
-      var lineHeight = source[0].getBoundingClientRect().height;
-      // Aim the camera through the counter of R, then retreat to reveal the full name.
-      var apertureX = bounds.width * 24 / WORDMARK_LAYOUT[0].span;
-      var apertureY = lineHeight * 0.315;
-      var macroScale = Math.min(48, Math.max(window.innerWidth / (bounds.width * 0.052),
-        window.innerHeight / (lineHeight * 0.38)) * 0.86);
-      function camera(scale, focusX, focusY, screenX, screenY) {
-        var dx = screenX - bounds.left - focusX * scale;
-        var dy = screenY - bounds.top - focusY * scale;
-        // Perspective projection of a fixed glass plane, with a 1200 px focal distance.
-        return 'perspective(1200px) translate3d(' + dx / scale + 'px,' + dy / scale +
-          'px,' + 1200 * (1 - 1 / scale) + 'px)';
+      var vw = innerWidth, vh = innerHeight;
+      var nameWidth = bounds.width * centeredScale, nameHeight = bounds.height * centeredScale;
+      var left = (vw - nameWidth) / 2, top = (vh - nameHeight) / 2;
+      var center = 'translate(' + (left - bounds.left) + 'px,' + (top - bounds.top) +
+        'px) scale(' + centeredScale + ')';
+
+      // The surface holds a submerged copy of the actual glass, aligned with the
+      // sharp DOM wordmark. Bound the pixel work independently of device DPI.
+      var water = document.createElement('canvas');
+      var density = Math.min(1.5, Math.sqrt(510000 / (vw * vh)));
+      var w = water.width = Math.round(vw * density);
+      var h = water.height = Math.round(vh * density);
+      water.style.cssText = 'display:block;width:100%;height:100%';
+      backdrop.appendChild(water);
+      var ctx = water.getContext('2d', {alpha:false});
+      if (!ctx) { finish(); return; }
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, w, h);
+      source.forEach(function(line) {
+        var r = line.getBoundingClientRect();
+        ctx.drawImage(line, (left + (r.left - bounds.left) * centeredScale) * density,
+          (top + (r.top - bounds.top) * centeredScale) * density,
+          r.width * centeredScale * density, r.height * centeredScale * density);
+      });
+      var glass = ctx.getImageData(0, 0, w, h).data;
+      ctx.fillRect(0, 0, w, h);
+      var frame = ctx.createImageData(w, h), pixels = frame.data;
+      for (var alpha = 3; alpha < pixels.length; alpha += 4) pixels[alpha] = 255;
+      var unit = nameWidth * density, cx = w / 2, cy = h / 2;
+      var bead = Math.max(12, Math.min(23, nameWidth * .034)) * density;
+      var slope = new Float32Array(Math.ceil(2 * unit) + 1);
+      var visibility = new Float32Array(slope.length);
+
+      // A clear bead with a reflected softbox, a dark core and a bright lower lip.
+      function drawBead(x, y, radius, stretch, opacity) {
+        if (radius < .3 || opacity <= 0) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(radius, radius * stretch);
+        ctx.globalAlpha = opacity;
+        var lens = ctx.createRadialGradient(-.13, -.19, .08, 0, 0, 1);
+        ['#010203','#101316','#575a5b','#ede9df','#191b1c'].forEach(function(color, i) {
+          lens.addColorStop([0,.62,.84,.94,1][i], color);
+        });
+        ctx.fillStyle = lens;
+        ctx.beginPath();
+        ctx.arc(0, 0, 1, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.fillStyle = '#fffdf5';
+        ctx.beginPath();
+        ctx.ellipse(-.38, -.53, .33, .105, -.65, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#fff8eb';
+        ctx.lineWidth = .07;
+        ctx.beginPath();
+        ctx.arc(0, 0, .78, .42, 1.44);
+        ctx.stroke();
+        ctx.restore();
       }
-      var center = camera(centeredScale, bounds.width / 2, bounds.height / 2,
-        window.innerWidth / 2, window.innerHeight / 2);
+
+      function drawWater() {
+        if (finished) return;
+        var ms = flight.currentTime || 0;
+        if (ms >= 2110) { water.remove(); return; }
+        waterFrame = requestAnimationFrame(drawWater);
+        var t = (ms - 620) / 1000;
+        if (t < 0) {
+          ctx.fillStyle = '#000';
+          ctx.fillRect(0, 0, w, h);
+          var fall = Math.max(0, (ms - 65) / 555);
+          var gap = (.5 * h + bead) * (1 - fall * fall) + bead;
+          drawBead(cx, cy + gap * .46, bead, .5, .38 * Math.pow(fall, 5));
+          drawBead(cx, cy - gap, bead, 1 + .26 * fall, smoothstep01(fall * 4));
+          return;
+        }
+
+        // A radial wave packet spreads and loses energy. Shorter waves trail
+        // the front. Its local slope drives both refraction and reflected light.
+        var tilt = .29 + .53 * smoothstep01(t / 1.1);
+        var front = .87 * t, spread = .043 + .105 * t;
+        var energy = Math.exp(-1.45 * t) * (1 - smoothstep01((t - 1) / .42));
+        for (var j = 0; j < slope.length; j++) {
+          var distance = j / (2 * unit);
+          var q = (distance - front * .79) / spread;
+          var phase = (distance - front) * 76 - 1.65 * q * q;
+          slope[j] = energy * Math.exp(-q * q * .62) * Math.cos(phase) *
+            smoothstep01(distance * 28) * (1 - smoothstep01((distance - .74) / .24));
+          visibility[j] = smoothstep01((front - distance - .012) / .19);
+        }
+        for (var y = 0, k = 0; y < h; y++) {
+          var dy = (y - cy) / tilt;
+          for (var x = 0; x < w; x++, k += 4) {
+            var dx = x - cx, r = Math.sqrt(dx * dx + dy * dy);
+            if (r >= unit) continue;
+            var idx = (r * 2) | 0, wave = slope[idx], inv = 1 / (r + .01);
+            var bend = unit * .046 * wave * inv;
+            var u = Math.round(x + dx * bend), v = Math.round(y + dy * bend + 2 * bead * (1 - visibility[idx]));
+            var at = (v * w + u) * 4;
+            var light = Math.max(0, wave * (.88 * dy - .47 * dx) * inv);
+            var shine = Math.abs(wave) * 18 + 380 * light * light;
+            var gain = visibility[idx] * (1 + .55 * wave + .48 * energy);
+            if (u < 0 || v < 0 || u >= w || v >= h) gain = at = 0;
+            pixels[k] = glass[at] * gain + shine;
+            pixels[k+1] = glass[at+1] * gain + shine * .98;
+            pixels[k+2] = glass[at+2] * gain + shine * .94;
+          }
+        }
+        ctx.putImageData(frame, 0, 0);
+        // The cavity closes and throws a smaller bead back into the air.
+        var bounce = (t - .055) / .39;
+        if (bounce > 0 && bounce < 1) {
+          var lift = 4 * bounce * (1 - bounce);
+          drawBead(cx, cy - bead * 3.6 * lift, bead * .43, 1.3 - .35 * lift, smoothstep01(lift * 4));
+        }
+      }
+
       var flight = copy.animate([
-        { transform: camera(macroScale, apertureX, apertureY, window.innerWidth / 2, window.innerHeight / 2),
-          offset: 0, easing: 'cubic-bezier(.35,0,.4,1)' },
-        { transform: camera(6, apertureX + bounds.width * 0.06, apertureY + lineHeight * 0.1,
-          window.innerWidth / 2, window.innerHeight / 2), offset: 0.27, easing: 'cubic-bezier(.25,.35,.3,1)' },
-        { transform: center, offset: 0.62, easing: 'ease-in-out' },
-        { transform: center, offset: 0.70, easing: 'cubic-bezier(.58,0,.18,1)' },
-        { transform: 'perspective(1200px) translate3d(0,0,0)', offset: 0.96 },
-        { transform: 'perspective(1200px) translate3d(0,0,0)' }
+        { transform: center, opacity: 0 },
+        { transform: center, opacity: 0, offset: .55 },
+        { transform: center, opacity: 1, offset: .68 },
+        { transform: center, opacity: 1, offset: .70, easing: 'cubic-bezier(.58,0,.18,1)' },
+        { transform: 'translate(0,0) scale(1)', opacity: 1, offset: .96 },
+        { transform: 'translate(0,0) scale(1)', opacity: 1 }
       ], { duration: duration, fill: 'both' });
       flight.onfinish = finish;
       window.PRESS_3D.active = true;
       window.PRESS_3D.nameAnimation = flight;
-
-      // Vector glass stays crisp while the camera is close enough to see only one edge.
-      destination.forEach(function(canvas, index) {
-        var id = 'introGlass' + index;
-        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('viewBox', '0 0 ' + WORDMARK_WIDTH + ' ' + WORDMARK_HEIGHT);
-        svg.setAttribute('class', 'intro-glass');
-        var row = WORDMARK_LAYOUT[index];
-        var paths = row.glyphs.map(function(glyph) {
-          return '<path d="' + WORDMARK_GLYPHS[glyph[0]] + '" transform="translate(' + glyph[1] + ',0)"/>';
-        }).join('');
-        svg.innerHTML = '<defs>' +
-          '<linearGradient id="' + id + 'body" x1="0" y1="0" x2=".7" y2="1" gradientUnits="objectBoundingBox">' +
-          '<stop stop-color="#fffaf0" stop-opacity=".18"/><stop offset=".38" stop-color="#fffaf0" stop-opacity=".025"/>' +
-          '<stop offset="1" stop-color="#fffaf0" stop-opacity=".09"/></linearGradient>' +
-          '<linearGradient id="' + id + 'rim" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">' +
-          '<stop stop-color="#fffdf8" stop-opacity=".95"/><stop offset=".3" stop-color="#fffdf8" stop-opacity=".22"/>' +
-          '<stop offset=".7" stop-color="#fffdf8" stop-opacity=".07"/><stop offset="1" stop-color="#fffdf8" stop-opacity=".6"/>' +
-          '</linearGradient><filter id="' + id + 'bevel" x="-20%" y="-20%" width="140%" height="140%">' +
-          '<feGaussianBlur stdDeviation=".8"/></filter></defs>' +
-          '<g transform="scale(' + WORDMARK_WIDTH / row.span + ',1)" fill-rule="evenodd" stroke-linejoin="round">' +
-          '<g fill="none" stroke="url(#' + id + 'rim)" stroke-width="2.7" opacity=".4" filter="url(#' + id + 'bevel)">' + paths + '</g>' +
-          '<g fill="url(#' + id + 'body)" stroke="url(#' + id + 'rim)" stroke-width=".45">' + paths + '</g></g>';
-        canvas.parentElement.appendChild(svg);
-        svg.animate([{ opacity: 1 }, { opacity: 1, offset: 0.68 }, { opacity: 0, offset: 0.90 },
-          { opacity: 0 }], { duration: duration, fill: 'both' });
-        canvas.animate([{ opacity: 0 }, { opacity: 0, offset: 0.68 }, { opacity: 1, offset: 0.90 },
-          { opacity: 1 }], { duration: duration, fill: 'both' });
-      });
+      water.animate([{opacity:1}, {opacity:1, offset:.55}, {opacity:0, offset:.68}, {opacity:0}],
+        {duration:duration, fill:'both'});
+      drawWater();
       backdrop.animate([
         { opacity: 1 }, { opacity: 1, offset: 0.77, easing: 'ease-in-out' },
         { opacity: 0, offset: 0.96 }, { opacity: 0 }
