@@ -8841,6 +8841,64 @@
     #ledgerStage[data-plate="transit"] .mc-gleam { rx:2px; }
     #ledgerStage[data-plate="airline"] .mc-gleam { rx:12px; }
     html.motion-off .mc-gleam { display:none; }
+    /* v178 · Shared chart and heading snapshots replace the sheet slide. */
+    html.study-flight #workOverlay, html.study-flight #workOverlay::backdrop {
+      transition:none !important; transform:none !important;
+    }
+    html.study-flight #workOverlay[open] { opacity:1 !important; }
+    html.study-flight::view-transition-group(cover-plot),
+    html.study-flight::view-transition-group(cover-title) {
+      animation-duration: .68s; animation-timing-function:cubic-bezier(.65,0,.18,1);
+    }
+    html.study-flight::view-transition-group(cover-title) { z-index:2; }
+    html.study-flight::view-transition-group(cover-plot) { z-index:1; }
+    html.study-flight::view-transition-old(cover-plot),
+    html.study-flight::view-transition-old(cover-title) { animation:study-depart .38s .08s both; }
+    html.study-flight::view-transition-new(cover-plot),
+    html.study-flight::view-transition-new(cover-title) { animation:study-arrive .4s .24s both; }
+    html.study-flight::view-transition-new(root) { animation:study-arrive .42s .12s both; }
+    @keyframes study-depart { to {opacity:0} }
+    .study-route::before,.study-route li::before { display:none; }
+    #studyTransitRoute { background:none; }
+    #contact-heading { transform-origin:left center; }
+    .study-opening .study-route { gap:0; text-align:center; margin-top:12px; }
+    .study-opening .study-route li { padding-top:0; }
+    .route-art,.flight-art,.season-art { width:100%; display:block; overflow:visible; color:var(--plate-ink); }
+    .route-art { height:clamp(45px,8vh,90px); }
+    .flight-art { height:clamp(28px,5vh,58px); flex:1; min-width:0; }
+    .season-art { height:clamp(52px,9vh,108px); }
+    .study-opening .study-route li strong { font-size:clamp(.95rem,2.15vw,2.1rem); }
+    .study-art-line { fill:none; stroke:currentColor; stroke-width:2.5; vector-effect:non-scaling-stroke; }
+    .study-art-track { fill:none; stroke:currentColor; opacity:.28; stroke-width:1; vector-effect:non-scaling-stroke; }
+    .study-art-node { fill:var(--bg-ivory); stroke:currentColor; stroke-width:2; vector-effect:non-scaling-stroke; }
+    .study-art-bead { fill:var(--ink); }
+    .season-art .study-art-node { fill:var(--plate-ink); }
+    .season-art .study-art-node[r="6"] { fill:var(--ink); }
+    @media(prefers-reduced-motion:no-preference) {
+      html:not(.motion-off) .study-opening:not([hidden]) .study-art-line {
+        animation:trace-art 1.05s .32s cubic-bezier(.35,0,.22,1) backwards;
+        stroke-dasharray:1;
+      }
+      html:not(.motion-off) .study-opening:not([hidden]) .study-exhibit-result {
+        animation:study-stop-in .55s .38s backwards;
+      }
+      @keyframes trace-art { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+    }
+    #contact-heading {font-size:clamp(3.8rem,8.35vw,9.8rem); letter-spacing:-.025em;}
+    .closing-signature {
+      display:grid; place-items:center; height:clamp(230px,44svh,540px);
+      background:#090a09; border-top:var(--grid-line); overflow:hidden;
+    }
+    .closing-signature svg { width:93%; height:100%; max-height:42svh; overflow:visible; }
+    .closing-signature:focus-visible { outline:2px solid var(--ink); outline-offset:-4px; }
+    @media(max-width:720px) {
+      #contact-heading { font-size:clamp(3rem,13vw,5.4rem); }
+      .closing-signature { height:30svh; }
+      .route-art {height:42px;}
+      .study-opening .study-route li strong {font-size:clamp(.88rem,4vw,1.3rem);}
+      .season-art {height:48px;}
+      .flight-art {height:32px;}
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10287,6 +10345,9 @@
     </section>
 
     <!-- FOOTER -->
+    <a class="closing-signature" href="#hero" aria-label="Reshad Hriddo, back to the introduction">
+      <svg id="closingMark" viewBox="0 0 700 100" aria-hidden="true" focusable="false"></svg>
+    </a>
     <footer class="site-footer">
       <div>© 2026 RESHAD HRIDDO</div>
       <a class="footer-li-link" href="https://www.linkedin.com/in/reshadhriddo" target="_blank" rel="noopener noreferrer">LINKEDIN / IN / RESHADHRIDDO ↗</a>
@@ -10542,6 +10603,45 @@
       if (history.replaceState) history.replaceState(null, '', '#selected-work');
     }
 
+    // Match the actual painted chart to the visible exhibit in the top layer.
+    // The other pair carries the title between the drum and the sheet header.
+    var coverFlight = null;
+    function flyStudy(proj, closing, change) {
+      if (!canMorphCharts() || coverFlight) return false;
+      var chart = document.getElementById('morphChart');
+      var title = document.querySelector('#cover-' + proj + ' .sa-title:not(.sa-ink)');
+      var figure = document.querySelector('.study-opening[data-project="' + proj + '"] .study-exhibit');
+      var header = document.getElementById('openFileName');
+      function visible(el) {
+        if (!el) return false;
+        var r = el.getBoundingClientRect();
+        return r.width && r.height && r.bottom > 60 && r.top < innerHeight - 40;
+      }
+      if (!visible(chart) || !visible(title)) return false;
+      if (closing && !visible(figure)) figure = document.querySelector('.dashboard-pane.active .feature-plot');
+      if (closing && !visible(figure)) return false;
+      var root = document.documentElement;
+      function mark(sheet) {
+        chart.style.viewTransitionName = sheet ? '' : 'cover-plot';
+        title.style.viewTransitionName = sheet ? '' : 'cover-title';
+        figure.style.viewTransitionName = sheet ? 'cover-plot' : '';
+        header.style.viewTransitionName = sheet ? 'cover-title' : '';
+      }
+      root.classList.add('study-flight');
+      mark(closing);
+      coverFlight = document.startViewTransition(function() {
+        change();
+        mark(!closing);
+      });
+      coverFlight.finished.finally(function() {
+        chart.style.viewTransitionName = title.style.viewTransitionName = '';
+        figure.style.viewTransitionName = header.style.viewTransitionName = '';
+        root.classList.remove('study-flight');
+        coverFlight = null;
+      });
+      return true;
+    }
+
     function openProjectFile(proj, opts) {
       opts = opts || {};
       var section = document.getElementById('selected-work');
@@ -10597,6 +10697,7 @@
           overlay.showModal();
         }
         sc.scrollTop = 0;
+        animateStudyArt(document.querySelector('.study-opening:not([hidden])'));
 
         LAST_SYNCED_PROJ = proj;
         LAST_SYNCED_STEP = 1;
@@ -10619,7 +10720,7 @@
             if (nameEl) nameEl.focus({ preventScroll: true });
           });
         }
-      } else {
+      } else if (opts.instant || opts.explore || !flyStudy(proj, false, applyProjectDOM)) {
         applyProjectDOM();
       }
 
@@ -10638,7 +10739,8 @@
     function foldProjectFile() {
       var overlay = document.getElementById('workOverlay');
       if (!overlay || !overlay.open) return;
-      closeTopLayer(overlay);
+      if (coverFlight) coverFlight.skipTransition();
+      if (!flyStudy(OPEN_PROJECT, true, function() { overlay.close(); })) closeTopLayer(overlay);
     }
 
     // =================================================================
@@ -16280,6 +16382,11 @@
 
       dialogs.forEach(function(dialog) {
         dialog.addEventListener('cancel', function(e) {
+          if (dialog.id === 'workOverlay') {
+            e.preventDefault();
+            foldProjectFile();
+            return;
+          }
           if (!prefersReducedMotion() && !supportsTopLayerExit()) {
             e.preventDefault();
             closeTopLayer(dialog);
@@ -18964,7 +19071,65 @@
     }
 
     // v118: use the dashboard figures to draw the timeline and cabin comparison.
+    function studyLine(d, cls) {
+      return '<path class="' + (cls || 'study-art-line') + '" pathLength="1" d="' + d + '"/>';
+    }
+    function studyArt(cls, body) {
+      return '<svg class="' + cls + '" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none">' + body + '</svg>';
+    }
+    function studyNode(x,y,r) {
+      return '<circle class="study-art-node" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    }
+    function routeArt(route, transit) {
+      var path = transit ? 'M100 62 H192 L224 30 H376 L408 62 H500' :
+        'M100 65 C180 65 194 20 300 20 S420 65 500 65';
+      var y = transit ? 62 : 65;
+      var mid = transit ? 30 : 20;
+      var body = studyLine(path,'study-art-track') + studyLine(path) +
+        studyNode(100,y,7) + studyNode(300,mid,7) + studyNode(500,y,7) +
+        '<circle class="study-art-bead" r="5" cx="100" cy="' + y + '"/>';
+      route.insertAdjacentHTML('beforebegin',studyArt('route-art',body));
+    }
+    function animateStudyArt(scene) {
+      if (prefersReducedMotion()) return;
+      var curves = scene.querySelectorAll('.season-art');
+      if (curves.length === 2 && CSS.supports('d', 'path("M0 0")')) {
+        // Let a copy of the rainfall profile travel to the second axis and
+        // take on the case counts. Keep the original reference in view.
+        var from = curves[0].querySelector('.study-art-line');
+        var to = curves[1].querySelector('.study-art-line');
+        var lineCopy = to.cloneNode();
+        lineCopy.style.animation = 'none';
+        lineCopy.setAttribute('aria-hidden','true');
+        curves[1].appendChild(lineCopy);
+        var dy = curves[0].getBoundingClientRect().top - curves[1].getBoundingClientRect().top;
+        var morph = lineCopy.animate([
+          { d:'path("' + from.getAttribute('d') + '")', transform:'translateY(' + dy*100/curves[1].clientHeight + 'px)', opacity:0 },
+          { opacity:.85, offset:.22 },
+          { d:'path("' + to.getAttribute('d') + '")', transform:'translateY(0px)', opacity:0 }
+        ], {duration:950,delay:520,fill:'both',easing:'ease-in-out'});
+        morph.onfinish = morph.oncancel = function() { lineCopy.remove(); };
+        return;
+      }
+      var svg = scene.querySelector('.route-art');
+      if (!svg) return;
+      var bead = svg.querySelector('.study-art-bead');
+      var line = svg.querySelector('.study-art-line');
+      var length = line.getTotalLength();
+      var frames = [];
+      for (var i=0; i<=60; i++) {
+        var pt = line.getPointAtLength(length*i/60);
+        frames.push({transform:'translate(' + (pt.x-100) + 'px,' + (pt.y-bead.cy.baseVal.value) + 'px)'});
+      }
+      bead.getAnimations().forEach(function(a) {a.cancel();});
+      var route = scene.querySelector('.study-route');
+      bead.animate(frames, {duration:route.dataset.scenario === 'hybrid' ? 950 : 1950,
+        delay:320, easing:'ease-in-out', fill:'both'});
+    }
+
     function initStudyExhibits() {
+      routeArt(document.getElementById('studyTransitRoute'), true);
+      routeArt(document.querySelector('.tourmate-split-exhibit .study-route'), false);
       var months = MONTHS_SHORT.slice(3, 9);
       var dengue = CLIMALERT_DATA.Dengue;
       var climate = document.getElementById('studyClimatePlot');
@@ -18974,12 +19139,18 @@
         var description = label + ' (' + unit + '): ' + values.map(function(value, i) {
           return months[i] + ' ' + value.toLocaleString('en-US');
         }).join(', ');
-        var bars = values.map(function(value, i) {
-          return '<i' + (i === highlight ? ' class="study-peak"' : '') + ' style="--level:' + (value / scale * 100) + '%"></i>';
-        }).join('');
+        var ys = values.map(function(v) {return 98 - 92 * v / scale;});
+        var d = 'M50 ' + ys[0];
+        for (var j=1;j<ys.length;j++) {
+          var x = 100*j;
+          d += ' C' + x + ' ' + ys[j-1] + ' ' + x + ' ' + ys[j] + ' ' + (x+50) + ' ' + ys[j];
+        }
+        var area = '<path fill="currentColor" opacity=".14" d="' + d + ' V100 H50Z"/>';
+        var dots = ys.map(function(y,i) {return studyNode(i*100+50,y,i===highlight?6:3);}).join('');
+        var bars = studyArt('season-art', area + studyLine(d) + dots);
         return '<div role="img" aria-label="' + description + '"><div class="study-chart-label" aria-hidden="true">' +
           '<span>' + label + ' · 0–' + scale.toLocaleString('en-US') + ' ' + unit + '</span><span>' + months[highlight] + ' · ' + values[highlight].toLocaleString('en-US') +
-          '</span></div><div class="study-plot-grid study-month-bars" aria-hidden="true">' + bars + '</div></div>';
+          '</span></div>' + bars + '</div>';
       }
 
       climate.innerHTML = plot(dengue.monthlyRain, 'Rainfall', 'mm', 450, 2) +
@@ -18993,8 +19164,13 @@
         return (cabin.sat / cabin.total * 100).toFixed(1);
       });
       document.getElementById('studyCabins').innerHTML = cabinRates.map(function(rate, i) {
+        var end = 6 + 5.88 * rate;
+        var arc = 'M6 86 Q' + ((end+6)/2) + ' -53 ' + end + ' 86';
+        var chart = studyArt('flight-art',studyLine('M6 86 H594','study-art-track') +
+          studyLine(arc) + studyNode(6,86,5) + studyNode(end,86,7) +
+          '<path fill="currentColor" opacity=".22" d="M6 80 H' + end + ' V92 H6Z"/>');
         return '<div><dt>' + (i === 0 ? 'Business' : 'Economy') + '</dt><dd><strong>' + rate +
-          '%</strong><span class="study-seat-strip" style="--level:' + rate + '%" aria-hidden="true"></span></dd></div>';
+          '%</strong>' + chart + '</dd></div>';
       }).join('');
       document.getElementById('studyCabinGap').innerHTML = (cabinRates[0] - cabinRates[1]).toFixed(1) + ' <small>pts</small>';
 
@@ -19016,6 +19192,7 @@
       var el = document.getElementById('studyTransitRoute');
       var methods = isCash ? ['Cash', 'Cash', 'Cash'] : ['QR', 'Tap', 'Card'];
       el.dataset.scenario = scenario;
+      if (OPEN_PROJECT === 'transit') animateStudyArt(el.closest('.study-opening'));
       el.querySelectorAll('.study-stop-meta').forEach(function(label, i) {
         label.textContent = 'Leg ' + (i + 1) + ' · ' + methods[i];
       });
@@ -19262,8 +19439,54 @@
       ], { duration: duration, fill: 'both' });
     }
 
+    // Full-width signature contracts to the same RH spacing as the header.
+    function initClosingMark() {
+      var svg = document.getElementById('closingMark');
+      var groups = [];
+      WORDMARK_LAYOUT.forEach(function(row,i) {
+        var paths = row.glyphs.map(function(g) {
+          return '<path fill-rule="evenodd" transform="translate(' + g[1] + ' 0)" d="' + WORDMARK_GLYPHS[g[0]] + '"/>';
+        });
+        svg.insertAdjacentHTML('beforeend','<g fill="' + (i ? '#B66A7C' : '#E7D4BB') + '">' +
+          paths.shift() + '<g>' + paths.join('') + '</g></g>');
+        groups.push(svg.lastElementChild);
+      });
+      var pending = false;
+      var heading = document.getElementById('contact-heading');
+      function paint() {
+        pending = false;
+        var box = svg.parentElement.getBoundingClientRect();
+        var still = prefersReducedMotion();
+        var start = RIBBON_LAYOUT.contactTop;
+        if (start && !still) {
+          var progress = smoothstep01((scrollY + innerHeight - start) / (innerHeight * .72));
+          heading.style.scale = (.78 + .22 * progress).toFixed(3);
+        } else heading.style.scale = '';
+        if (box.top > innerHeight && !still) return;
+        var remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
+        var t = still ? 1 : smoothstep01(1 - remaining / (box.height * .46));
+        var zoom = Math.min(3.25, box.height * .73 / (box.width * .93 / 7));
+        var scale = 1 + (zoom - 1) * t;
+        groups.forEach(function(group,i) {
+          var x = (i ? 369 : 0) * (1-t) + (350 + (i ? 3 : -57) * zoom) * t;
+          group.setAttribute('transform','translate(' + x + ' ' + (50 - 50*scale) + ') scale(' + scale + ')');
+          group.lastElementChild.setAttribute('opacity',1 - smoothstep01(t*3));
+          group.lastElementChild.setAttribute('transform','translate(55 0) scale(' +
+            Math.max(.001, 1 - smoothstep01(t*2.5)) + ' 1) translate(-55 0)');
+        });
+      }
+      function schedule() {
+        if (!pending) { pending = true; requestAnimationFrame(paint); }
+      }
+      window.addEventListener('scroll', schedule, {passive:true});
+      window.addEventListener('resize',schedule);
+      new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      paint();
+    }
+
     // Initialize everything on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', function() {
+      initClosingMark();
       runNameIntro();
       runLandingCurtain();
       hydrateLinks();
