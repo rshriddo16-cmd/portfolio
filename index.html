@@ -8809,6 +8809,38 @@
     @media(max-height:660px) {
       #selected-work #ledgerHead { font-size:1rem; margin-bottom:6px; }
     }
+    /* v177 · One scroll sequence, with the data held still while it is read. */
+    @media (prefers-reduced-motion:no-preference) {
+      html:not(.motion-off) #meStage .me-arrival {
+        transform-origin:50% 96%;
+        transform:translateY(var(--lift,0px)) scale(var(--framing,1));
+      }
+      /* Light travels across the measured length, leaving the value intact. */
+      .ts-bar-fill::after {
+        content:""; position:absolute; inset:0;
+        background:linear-gradient(105deg,transparent 35%,#ffe8ca99 50%,transparent 65%) 100% 0 / 300% 100% no-repeat;
+      }
+      html:not(.motion-off) .tool-row.is-inview .ts-bar-fill::after {
+        animation:skillLight .95s cubic-bezier(.4,0,.2,1) var(--sr-delay,0ms) both;
+      }
+      @media (min-width:1021px) {
+        html:not(.motion-off) #about:has(.me-stage:not(.is-close)) .ts-bar-fill::after { animation:none; }
+      }
+      @keyframes skillLight { to {background-position:0% 0;} }
+      @supports (background-clip:text) {
+        html:not(.motion-off) .contact-headline span {
+          background: linear-gradient(105deg,#101211 var(--ink-pass,100%),#E7D4BB var(--ink-pass,100%)),
+                      linear-gradient(105deg,#E7D4BB var(--ink-pass,100%),#101211 var(--ink-pass,100%));
+          background-clip:text,border-box;
+          -webkit-text-fill-color:transparent;
+        }
+      }
+    }
+    .me-arrival { position:absolute; inset:0; }
+    #saSightline { visibility:var(--sight-shift,visible); }
+    #ledgerStage[data-plate="transit"] .mc-gleam { rx:2px; }
+    #ledgerStage[data-plate="airline"] .mc-gleam { rx:12px; }
+    html.motion-off .mc-gleam { display:none; }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10066,11 +10098,11 @@
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <!-- v161: transparent video of the move (5.25 s), settling into the owner's sitting picture -->
           <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop and sitting down cross-legged with it">
-            <div class="me-cam" aria-hidden="true">
+            <div class="me-arrival" aria-hidden="true"><div class="me-cam">
               <video class="me-move" id="meMove" muted playsinline preload="none" disablepictureinpicture></video>
               <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
-            </div>
+            </div></div>
           </div>
         </div>
 
@@ -13224,6 +13256,7 @@
     function hideProbe() {
       if (!PROBE.built) return;
       PROBE.g.classList.remove('is-on');
+      PROBE.gleam.style.display = 'none';
       if (PROBE.m.classList.contains('is-auto')) PROBE.m.classList.remove('is-on', 'is-auto');
       if (!PROBE.drag) {
         PROBE.svg.classList.remove('is-probing');
@@ -13377,6 +13410,17 @@
       var NS = 'http://www.w3.org/2000/svg';
       function el(tag, cls, parent) { var e = document.createElementNS(NS, tag); if (cls) e.setAttribute('class', cls); parent.appendChild(e); return e; }
       PROBE.svg = svg;
+      var lens = el('radialGradient', '', svg.querySelector('defs'));
+      lens.id = 'chartLight';
+      lens.setAttribute('gradientUnits','userSpaceOnUse');
+      lens.setAttribute('r', '42');
+      lens.innerHTML = '<stop stop-color="#fff1d9" stop-opacity=".48"/><stop offset="1" stop-color="#fff1d9" stop-opacity="0"/>';
+      var gleam = el('rect', 'mc-gleam', svg);
+      gleam.setAttribute('fill','url(#chartLight)');
+      gleam.setAttribute('pointer-events','none');
+      gleam.style.display = 'none';
+      svg.insertBefore(gleam, MORPH.line);
+      PROBE.gleam = gleam;
       PROBE.g = el('g', 'mc-probe', svg);
       PROBE.vline = el('line', 'mc-cross', PROBE.g);
       PROBE.hline = el('line', 'mc-cross', PROBE.g);
@@ -13394,7 +13438,16 @@
         if (e.pointerType === 'touch') return;
         var idx = probeIdx();
         if (idx < 0) { hideProbe(); return; }
-        var slot = nearestSlot(idx, chartPoint(svg, e));
+        var point = chartPoint(svg, e);
+        var slot = nearestSlot(idx, point);
+        var bar = activeMorphSpec(idx).bars[slot];
+        if (!prefersReducedMotion() && !PROBE.drag) {
+          lens.setAttribute('cx', Math.max(bar.x, Math.min(point.x, bar.x + bar.w)));
+          lens.setAttribute('cy', Math.max(bar.y, Math.min(point.y, bar.y + bar.h)));
+          gleam.setAttribute('x',bar.x); gleam.setAttribute('y',bar.y);
+          gleam.setAttribute('width',bar.w); gleam.setAttribute('height',bar.h);
+          gleam.style.display = '';
+        } else gleam.style.display = 'none';
         if (PROBE.drag) {
           if (slot !== PROBE.drag.a) { PROBE.drag.moved = true; showMeasure(idx, PROBE.drag.a, slot); }
           else if (PROBE.drag.moved) hideMeasure();
@@ -13420,6 +13473,7 @@
           PROBE.suppressClickUntil = Date.now() + 400;
           PROBE.holdUntil = Date.now() + 2400;
           PROBE.g.classList.remove('is-on');
+          PROBE.gleam.style.display = 'none';
           PROBE.fadeTimer = setTimeout(function() { PROBE.m.classList.remove('is-on'); }, 2400);
         }
       }
@@ -16297,7 +16351,6 @@
       crestFocus: [0, 0, 0, 0],
       prevSy: 0, smoothSy: 0, scrollVel: 0, spin: 0, spinVel: 0, velWave: 0,
       mx: 0, my: 0, tmx: 0, tmy: 0,
-      plateTiltX: 0, plateTiltY: 0,
       projBlend: 0,
       inkRGB: [182, 106, 124],
       toolPulse: 0, toolHoverIdx: -1, nameHover: 0, nameHoverTarget: 0,
@@ -17099,6 +17152,8 @@
       RIBBON_DOM.globe = document.getElementById('meStage'); // v150: the About video stands where the globe was
       RIBBON_DOM.aboutGrid = document.querySelector('#about .about-three-col');
       RIBBON_DOM.saStage = document.getElementById('saStickyStage');
+      RIBBON_DOM.runway = document.getElementById('saScrollTrack');
+      RIBBON_DOM.contactInk = document.querySelector('#contact-heading span');
       RIBBON_DOM.saDrum = document.querySelector('#saStickyStage .sa-drum');
       RIBBON_DOM.cRow = document.querySelector('.contact-right .contact-row-cell');
       RIBBON_DOM.cLeft = document.querySelector('#contact .contact-left');
@@ -17139,6 +17194,11 @@
         L.aboutBot = ar.bottom + sy;
       }
       if (D.contact) L.contactTop = D.contact.getBoundingClientRect().top + sy;
+      if (D.runway) {
+        var trackBox = D.runway.getBoundingClientRect();
+        L.workStart = trackBox.top + sy - L.headerH;
+        L.workEnd = L.workStart + trackBox.height - D.saStage.offsetHeight;
+      }
 
       var br = D.bay ? D.bay.getBoundingClientRect() : null;
       if (br && br.width >= 120) {
@@ -17299,6 +17359,12 @@
       var aboutCols = D.aboutCols || [], cLeft = D.cLeft, cRight = D.cRight;
 
       if (isStatic || document.documentElement.classList.contains('press-intro')) {
+        D.galleryShift = D.portraitLift = D.inkPass = null;
+        D.saDrum.style.translate = saPlate.style.translate = '';
+        D.saStage.style.removeProperty('--sight-shift');
+        D.globe.style.removeProperty('--lift');
+        D.globe.style.removeProperty('--framing');
+        D.contactInk.style.removeProperty('--ink-pass');
         [hId, hCtx, hSpec, saPlate, cLeft, cRight].forEach(function(el) {
           if (el) { el.style.transform = ''; el.style.opacity = ''; }
         });
@@ -17330,19 +17396,30 @@
         }
       }
 
-      // 2. Selected Work specimen plate: silky momentum lean from smoothed scrollVel
-      if (saPlate && !mobile && st.stageT > 0.3 && st.stageT < 1.9) {
-        var targetTiltX = Math.max(-4.0, Math.min(4.0, st.scrollVel * 3.8));
-        var targetTiltY = st.mx * 2.1;
-        st.plateTiltX += (targetTiltX - st.plateTiltX) * 0.14;
-        st.plateTiltY += (targetTiltY - st.plateTiltY) * 0.10;
-        if (Math.abs(st.plateTiltX) > 0.04 || Math.abs(st.plateTiltY) > 0.04) {
-          saPlate.style.transform = 'perspective(1380px) rotateX(' + st.plateTiltX.toFixed(2) + 'deg) rotateY(' + st.plateTiltY.toFixed(2) + 'deg)';
-        } else if (saPlate.style.transform) {
-          saPlate.style.transform = '';
-        }
-      } else if (saPlate && saPlate.style.transform) {
-        saPlate.style.transform = '';
+      // The two sides travel at different speeds only outside the pinned
+      // range. At rest the SVG connector and the chart share their original axes.
+      var arrival = smoothstep01((L.workStart - sy) / (H * .78));
+      var departure = smoothstep01((sy - L.workEnd) / (H * .72));
+      var shift = Math.round((arrival - departure) * (mobile ? 40 : 94));
+      if (D.galleryShift !== shift) {
+        D.galleryShift = shift;
+        D.saDrum.style.translate = shift ? '0 ' + shift + 'px' : '';
+        saPlate.style.translate = shift ? '0 ' + Math.round(shift * .46) + 'px' : '';
+        D.saStage.style.setProperty('--sight-shift', shift ? 'hidden' : 'visible');
+        if (!shift) updateSightline(true);
+      }
+      // Ease the portrait up from its feet. Keep the observer target still
+      // so the camera never restarts playback as it moves.
+      var lift = smoothstep01((L.globe.docTop - sy - H * .46) / (H * .54));
+      if (D.globe && D.portraitLift !== lift) {
+        D.portraitLift = lift;
+        D.globe.style.setProperty('--lift', (lift * (mobile ? 38 : 72)).toFixed(1) + 'px');
+        D.globe.style.setProperty('--framing', (1 - lift * .22).toFixed(3));
+      }
+      var ink = Math.round(100 * smoothstep01((H * .79 - L.contactTop + sy) / (H * .44)));
+      if (D.contactInk && D.inkPass !== ink) {
+        D.inkPass = ink;
+        D.contactInk.style.setProperty('--ink-pass', ink + '%');
       }
 
       // 3. About 3-column fold-in computed from cached document coords (zero getBoundingClientRect!)
