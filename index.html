@@ -8885,15 +8885,19 @@
       @keyframes trace-art { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
     }
     #contact-heading {font-size:clamp(3.8rem,8.35vw,9.8rem); letter-spacing:-.025em;}
-    .closing-signature {
-      display:grid; place-items:center; height:clamp(230px,44svh,540px);
-      background:#090a09; border-top:var(--grid-line); overflow:hidden;
+    /* v179 · The period falls into the reflection below the contact line. */
+    #contact-heading span { position:relative; white-space:nowrap; vertical-align:top; }
+    #contact-heading { padding-bottom:.82em; }
+    #contactPool {
+      position:absolute; top:100%; left:-5%; width:110%; height:.9em;
+      display:block; pointer-events:auto;
     }
-    .closing-signature svg { width:93%; height:100%; max-height:42svh; overflow:visible; }
-    .closing-signature:focus-visible { outline:2px solid var(--ink); outline-offset:-4px; }
+    #contact .contact-left { min-width:0; }
+    .footer-return { color:inherit; font-weight:700; text-decoration:none; letter-spacing:.06em; }
+    .footer-return:hover,.footer-return:focus-visible { text-decoration:underline; }
     @media(max-width:720px) {
       #contact-heading { font-size:clamp(3rem,13vw,5.4rem); }
-      .closing-signature { height:30svh; }
+
       .route-art {height:42px;}
       .study-opening .study-route li strong {font-size:clamp(.88rem,4vw,1.3rem);}
       .season-art {height:48px;}
@@ -10278,7 +10282,7 @@
               / CONTACT
             </div>
             <h2 id="contact-heading" class="contact-headline">
-              LET’S MAKE<br/>DATA <span>MAKE SENSE.</span>
+              LET’S MAKE<br/>DATA <span>MAKE SENSE.<canvas id="contactPool" aria-hidden="true"></canvas></span>
             </h2>
           </div>
 
@@ -10345,13 +10349,10 @@
     </section>
 
     <!-- FOOTER -->
-    <a class="closing-signature" href="#hero" aria-label="Reshad Hriddo, back to the introduction">
-      <svg id="closingMark" viewBox="0 0 700 100" aria-hidden="true" focusable="false"></svg>
-    </a>
     <footer class="site-footer">
       <div>© 2026 RESHAD HRIDDO</div>
       <a class="footer-li-link" href="https://www.linkedin.com/in/reshadhriddo" target="_blank" rel="noopener noreferrer">LINKEDIN / IN / RESHADHRIDDO ↗</a>
-      <div>DHAKA, BANGLADESH</div>
+      <a class="footer-return" href="#hero">BACK TO TOP ↑</a>
     </footer>
   </main>
 
@@ -19439,54 +19440,107 @@
       ], { duration: duration, fill: 'both' });
     }
 
-    // Full-width signature contracts to the same RH spacing as the header.
-    function initClosingMark() {
-      var svg = document.getElementById('closingMark');
-      var groups = [];
-      WORDMARK_LAYOUT.forEach(function(row,i) {
-        var paths = row.glyphs.map(function(g) {
-          return '<path fill-rule="evenodd" transform="translate(' + g[1] + ' 0)" d="' + WORDMARK_GLYPHS[g[0]] + '"/>';
-        });
-        svg.insertAdjacentHTML('beforeend','<g fill="' + (i ? '#B66A7C' : '#E7D4BB') + '">' +
-          paths.shift() + '<g>' + paths.join('') + '</g></g>');
-        groups.push(svg.lastElementChild);
-      });
-      var pending = false;
-      var heading = document.getElementById('contact-heading');
-      function paint() {
-        pending = false;
-        var box = svg.parentElement.getBoundingClientRect();
-        var still = prefersReducedMotion();
-        var start = RIBBON_LAYOUT.contactTop;
-        if (start && !still) {
-          var progress = smoothstep01((scrollY + innerHeight - start) / (innerHeight * .72));
-          heading.style.scale = (.78 + .22 * progress).toFixed(3);
-        } else heading.style.scale = '';
-        if (box.top > innerHeight && !still) return;
-        var remaining = document.documentElement.scrollHeight - innerHeight - scrollY;
-        var t = still ? 1 : smoothstep01(1 - remaining / (box.height * .46));
-        var zoom = Math.min(3.25, box.height * .73 / (box.width * .93 / 7));
-        var scale = 1 + (zoom - 1) * t;
-        groups.forEach(function(group,i) {
-          var x = (i ? 369 : 0) * (1-t) + (350 + (i ? 3 : -57) * zoom) * t;
-          group.setAttribute('transform','translate(' + x + ' ' + (50 - 50*scale) + ') scale(' + scale + ')');
-          group.lastElementChild.setAttribute('opacity',1 - smoothstep01(t*3));
-          group.lastElementChild.setAttribute('transform','translate(55 0) scale(' +
-            Math.max(.001, 1 - smoothstep01(t*2.5)) + ' 1) translate(-55 0)');
-        });
+    // Only the reflected copy moves. Refract its alpha mask with the slope
+    // of a damped wave, compressed vertically for a low viewing angle.
+    function initContactPool() {
+      var pool = document.getElementById('contactPool');
+      var ctx = pool.getContext('2d');
+      if (!ctx) return;
+      var line = pool.parentElement;
+      var w, h, mask, frame, start, origin, raf, visible = false;
+      var last = -Infinity;
+      function size() {
+        if (!pool.clientWidth || !pool.clientHeight) return;
+        var style = getComputedStyle(line);
+        var density = Math.min(2, devicePixelRatio || 1, 960 / Math.max(1,pool.clientWidth));
+        w = pool.width = Math.max(1,Math.round(pool.clientWidth*density));
+        h = pool.height = Math.max(1,Math.round(pool.clientHeight*density));
+        var font = parseFloat(style.fontSize)*density;
+        var pad = parseFloat(style.paddingLeft)*density;
+        ctx.save();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(w/22,0,w/1.1,h);
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.font = style.fontWeight + ' ' + font + 'px ' + style.fontFamily;
+        ctx.letterSpacing = style.letterSpacing === 'normal' ? '0px' : parseFloat(style.letterSpacing)*density + 'px';
+        var word = line.textContent.trim();
+        var m = ctx.measureText(word);
+        ctx.translate(w/22 + pad,h*.057);
+        ctx.scale((w/1.1 - 2*pad)/m.width,-h*.85 / Math.max(1,m.actualBoundingBoxAscent));
+        ctx.fillText(word,0,0);
+        ctx.restore();
+        mask = ctx.getImageData(0,0,w,h).data;
+        frame = ctx.createImageData(w,h);
+        paint(3);
       }
-      function schedule() {
-        if (!pending) { pending = true; requestAnimationFrame(paint); }
+
+      function paint(t) {
+        var out = frame.data, impact = Math.max(0,t);
+        var power = Math.exp(-impact*1.65) * (1-smoothstep01((impact-1.55)/.65));
+        var energy = t < 0 || t >= 2.2 ? 0 : power;
+        var reveal = .32 + .68*smoothstep01(impact*3);
+        for (var y=0,k=0;y<h;y++) {
+          var depth = y/h;
+          var fade = Math.pow(1-depth,1.65);
+          var drift = depth*(.024*Math.sin(y*.49)+.043*Math.sin(y*.18)+.016*Math.cos(y*1.1));
+          var glimmer = .74 + .19*Math.sin(y*.72) + .07*Math.sin(y*1.73);
+          var dy = (y-h*.25)*3.4;
+          for (var x=0;x<w;x++,k+=4) {
+            var dx = x - origin*w;
+            var r = Math.sqrt(dx*dx + dy*dy);
+            var q = (r - impact*w*.72)/h;
+            var wave = energy ? energy*Math.cos(q*14)/(1+q*q*1.9) : 0;
+            var u = Math.round(x + h*(drift + wave*.23*dx/(r+1)));
+            var v = Math.round(y + h*(drift*.38 + wave*.21*dy/(r+1)));
+            var a = u>=0 && u<w && v>=0 && v<h ? mask[(v*w+u)*4+3] : 0;
+            var light = Math.max(0,wave);
+            out[k]=238; out[k+1]=211-depth*67; out[k+2]=182-depth*25;
+            out[k+3]=fade*(a*glimmer*.78*reveal + 255*light*light);
+          }
+        }
+        ctx.putImageData(frame,0,0);
+        if (t < 0) {
+          var fall = 1+t/.38;
+          ctx.fillStyle = '#fff5de';
+          ctx.beginPath();
+          ctx.ellipse(w*origin, h*.25*fall*fall, h*.034,h*.046,0,0,Math.PI*2);
+          ctx.fill();
+        }
       }
-      window.addEventListener('scroll', schedule, {passive:true});
-      window.addEventListener('resize',schedule);
-      new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-      paint();
+      function tick(now) {
+        if (!visible || prefersReducedMotion()) { paint(3); return; }
+        var t = (now-start)/1000;
+        paint(t);
+        if (t<2.2) raf = requestAnimationFrame(tick);
+      }
+      function drop(x,delay) {
+        cancelAnimationFrame(raf);
+        origin = x;
+        last = performance.now();
+        start = last+delay;
+        raf = requestAnimationFrame(tick);
+      }
+      origin = .915;
+      new ResizeObserver(size).observe(pool);
+      document.fonts.ready.then(function() { if (visible) size(); });
+      new IntersectionObserver(function(entries) {
+        var on = entries[0].intersectionRatio >= .5;
+        if (on && !visible) { size(); drop(.915,380); }
+        visible = on;
+      },{threshold:[0,.5]}).observe(pool);
+      function disturb(e) {
+        if (!visible || prefersReducedMotion() || (e.type==='pointermove' &&
+            (e.pointerType==='touch' || performance.now()-last<450))) return;
+        var box = pool.getBoundingClientRect();
+        drop((e.clientX-box.left)/box.width,0);
+      }
+      line.addEventListener('pointermove',disturb);
+      line.addEventListener('pointerdown',disturb);
     }
 
     // Initialize everything on DOMContentLoaded
     document.addEventListener('DOMContentLoaded', function() {
-      initClosingMark();
+      initContactPool();
       runNameIntro();
       runLandingCurtain();
       hydrateLinks();
