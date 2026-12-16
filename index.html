@@ -8818,8 +8818,8 @@
     #morphChart.is-probing .cover-part:not(.is-probed):not([data-slot="-1"]) { opacity:calc(.45 * var(--cover)); }
     #morphChart.is-focusing .mc-layer > .cover-part:not(.is-marked),
     #morphChart.is-peeking .mc-layer > .cover-part { opacity:calc(.28 * var(--cover)); }
-    #ledgerStage[data-plate="tourmate"] .mc-big { font-size:38px; }
-    #ledgerStage[data-plate="climalert"] .mc-gleam { display:none; }
+    #morphChart .cover-part polyline { stroke-linejoin:round; }
+    #ledgerStage:is([data-plate="climalert"],[data-plate="tourmate"]) .mc-gleam { display:none; }
     #ledgerStage[data-plate="climalert"] .mc-lbl-hi { fill:#f5a6a3; }
     /* v183 · Set each name to the available measure, with room for the sightline. */
     @supports (font-size:1cqw) {
@@ -11118,7 +11118,7 @@
       var transit = fill(tv.map(function(v, i) { return vbar(6 + i * 52, 44, v / 5 * 115, tk[i]); }));
 
       var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
-      var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 104, i === 7 ? 'hi' : 'bar'); });
+      var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 80, i === 7 ? 'hi' : 'bar'); });
 
       var tour = fill([
         { x: 10, y: 24, w: 280, h: 26, k: 'bar' },
@@ -11132,14 +11132,14 @@
 
       return [
         { bars: transit, line: flat, lineOn: 0 },
-        { bars: clim, line: dengueRain.map(function(r) { return 140 - r / 450 * 110; }), lineOn: 1 },
+        { bars: clim, line: dengueRain.map(function(r) { return 140 - r / 450 * 96; }), lineOn: 1 },
         { bars: tour, line: flat, lineOn: 0 },
         { bars: air, line: flat, lineOn: 0 }
       ].map(function(sp) { sp.xs = xs; return sp; });
     })();
     // v69: each bar stands in a full-scale track (5 points, the August peak, the whole TAM, r = 1)
     (function addMorphTracks() {
-      var TOP = [25, 36, null, 25], N = [5, 12, 3, 7];
+      var TOP = [25, 60, null, 25], N = [5, 12, 3, 7];
       MORPH_SPECS.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -11291,8 +11291,6 @@
       '<text class="mc-in" x="80" y="133" text-anchor="middle">3.55</text>' +
       '<text class="mc-in" x="132" y="133" text-anchor="middle">3.50</text>' +
       '<text class="mc-in" x="184" y="133" text-anchor="middle">2.90</text>' +
-      '<text class="mc-big" data-mark="overall" x="213" y="94">1.57</text>' +
-      '<path class="mc-ref" data-mark="ease overall" d="M50,57.2 L210,57.2"/>' +
       '<text class="mc-lbl" data-mark="ease" x="28" y="156" text-anchor="middle">Ease</text>' +
       '<text class="mc-lbl" x="80" y="156" text-anchor="middle">Time</text>' +
       '<text class="mc-lbl" x="132" y="156" text-anchor="middle">Disputes</text>' +
@@ -11301,10 +11299,7 @@
       '<line class="mc-axis" data-mark="ease overall" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
-      '<text class="mc-big" data-mark="august" x="296" y="33" text-anchor="end" style="fill:#f5a6a3">2,890</text>' +
-      '<text class="mc-val" data-mark="rain" x="142" y="35" text-anchor="end">410 mm</text>' +
-      '<path class="mc-ref" data-mark="rain" d="M144 32L157 39"/>' +
-      '<path class="mc-ref" data-mark="august" d="M186 36L208 28"/>' +
+      '<text class="mc-val" data-mark="rain" x="136" y="47" text-anchor="end">410 mm</text>' +
       ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
         var mk = i === 7 ? ' data-mark="august"' : (i === 6 ? ' data-mark="rain"' : '');
         return '<text class="mc-lbl' + (i === 7 ? ' mc-lbl-hi' : '') + '"' + mk + ' x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
@@ -11314,20 +11309,18 @@
       // 03 Tourmate: market sizing funnel, drawn to scale
       '<text class="mc-lbl" data-mark="tam" x="10" y="18">Total market</text>' +
       '<text class="mc-val" data-mark="tam" x="290" y="18" text-anchor="end">150M</text>' +
-      '<text class="mc-lbl" x="165" y="87">Reachable</text>' +
-      '<text class="mc-val" x="290" y="89" text-anchor="end">75M</text>' +
-      '<text class="mc-lbl mc-lbl-hi" data-mark="target" x="22" y="136">Year 1</text>' +
-      '<text class="mc-big" data-mark="target" x="290" y="178" text-anchor="end">BDT 2.25M</text>',
+      '<text class="mc-lbl" x="181" y="89">Reachable</text>' +
+      '<text class="mc-val" x="290" y="90" text-anchor="end">75M</text>' +
+      '<text class="mc-lbl mc-lbl-hi" data-mark="target" x="24" y="137">Year 1</text>' +
+      '<text class="mc-val" data-mark="target" x="149" y="161" text-anchor="end">BDT</text>',
 
       // 04 Airline (v77): which services move satisfaction, online boarding vs Wi-Fi
-      '<text class="mc-big" data-mark="boarding" x="5" y="44">0.50</text>' +
       '<text class="mc-in" x="61" y="133" text-anchor="middle">0.40</text>' +
       '<text class="mc-in" x="101" y="133" text-anchor="middle">0.35</text>' +
       '<text class="mc-in" x="141" y="133" text-anchor="middle">0.32</text>' +
       '<text class="mc-in" x="181" y="133" text-anchor="middle">0.31</text>' +
       '<text class="mc-in" x="221" y="133" text-anchor="middle">0.30</text>' +
       '<text class="mc-in" data-mark="wifi" x="261" y="133" text-anchor="middle">0.28</text>' +
-      '<path class="mc-ref" data-mark="boarding wifi" d="M40,82.5 L280,82.5"/>' +
       '<text class="mc-lbl mc-lbl-hi" data-mark="boarding" x="21" y="156" text-anchor="middle">Boarding</text>' +
       '<text class="mc-lbl" x="61" y="156" text-anchor="middle">Media</text>' +
       '<text class="mc-lbl" x="101" y="156" text-anchor="middle">Seat</text>' +
@@ -13616,97 +13609,193 @@
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { updateSightline(); });
 
-    // v184 · The primary charts double as covers. Draw once in the chart's own
-    // coordinates so the loupe, measurement tool and scroll zoom share a scale.
+    // v185 · The same 210 filaments divide into five piers, two ridges,
+    // one funnel and seven wakes. Sample the four resting forms once.
     function buildProjectCovers(defs) {
-      const paper = '#f4dec3';
-      function gradient(id, colors, horizontal = false) {
-        const stops = colors.map((color,i) =>
+      const [fare,climate,market,air] = MORPH_SPECS;
+      const paper='#ffe9ca', rose='#ffaea9', N=210, steps=33, tau=2*Math.PI;
+      function gradient(id, colors, across=false) {
+        const stops=colors.map((color,i)=>
           `<stop offset="${i/(colors.length-1)}" stop-color="${color}"/>`).join('');
-        return `<linearGradient id="${id}" x2="${+horizontal}" y2="${+!horizontal}">${stops}</linearGradient>`;
+        return `<linearGradient id="${id}" x2="${+across}" y2="${+!across}">${stops}</linearGradient>`;
       }
       defs.insertAdjacentHTML('beforeend',
-        gradient('fareFace',['#a86576','#64313e','#301c23']) +
-        gradient('fareKey',['#ffc0bb','#ce7485','#894458']) +
-        gradient('rainSlope',['#bca88b','#584d3f','#191815']) +
-        gradient('caseSlope',['#d89186','#914854','#381e29']) +
-        gradient('journey',['#ceab81','#695138','#31271c'],true) +
-        gradient('cabin',['#a9b197','#47533f','#232820']) +
-        gradient('boarding',['#f6eacd','#c2c59b','#758060']));
-      function path(d,fill,stroke='none',width=0.5,opacity=1) {
+        `<clipPath id="fareMirror"><rect x="${fare.bars[4].x}" y="${fare.bars[4].y}" width="${fare.bars[4].w}" height="${fare.bars[4].h}"/></clipPath>` +
+        gradient('fareFace',['#ce8b8a','#572333','#341924','#190f16']) +
+        gradient('fareKey',['#ffddbd','#d46077','#712637']) +
+        gradient('fareCap',['#fff1d8','#de938e','#6e3343','#fdb6a4'],true) +
+        gradient('fareSky',['#ffddc3','#f29997','#a34258']) +
+        gradient('rainSlope',['#9b8568','#43362a','#161412']) +
+        gradient('caseSlope',['#db817e','#763547','#22121c']) +
+        gradient('caseSky',['#ffe3c2','#f8aa9d','#c46175']) +
+        gradient('spunGold',['#b08456','#ffdda4','#d1a571','#ffe7be','#bc966b'],true) +
+        gradient('cabin',['#8b9a77','#343e31','#151b15']) +
+        gradient('boarding',['#f6eacd','#b5be91','#424e35']) +
+        gradient('flightSky',['#fff0d7','#dfe0bb','#8e9e77']));
+      function path(d,fill,stroke='none',width=.5,opacity=1) {
         return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}"/>`;
       }
-      function part(slot, art, mark='') {
+      function part(slot,art,mark='') {
         return `<g class="cover-part" data-slot="${slot}" data-mark="${mark}">${art}</g>`;
       }
       function dot(x,y,r,color) {
-        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#13110f" stroke-width=".8"/>`;
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" stroke="#161212" stroke-width=".65"/>`;
       }
-      const [fare,climate,market,air] = MORPH_SPECS;
-      // A row of fluted piers. Only the back edges rise above the measured face.
-      const piers = fare.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
-        const key = k==='hi', dx = 7, dy = 5;
-        let ribs = '';
-        for(let n=1;n<15;n++) ribs += `M${x+w*n/15} ${y}v${h}`;
-        return part(i,
-          path(`M${x} ${y}h${w}v${h}h-${w}Z`,key?'url(#fareKey)':'url(#fareFace)') +
-          path(ribs,'none','#240e19',1.2,.36) +
-          path(ribs,'none',paper,.34,.33) +
-          path(`M${x+w} ${y}l${dx} -${dy}v${h}l-${dx} ${dy}Z`,key?'#713545':'#3b202d') +
-          path(`M${x} ${y}l${dx} -${dy}h${w}l-${dx} ${dy}Z`,key?'#ffcfbd':'#d48b94',paper,.36),
-          ['ease','','','','overall'][i]);
-      }).join('');
+      function number(x,y,size,ink,label,mark,anchor='end') {
+        return `<text class="mc-big" data-mark="${mark}" x="${x}" y="${y}" text-anchor="${anchor}" style="font-size:${size}px;fill:url(#${ink});letter-spacing:-.025em">${label}</text>`;
+      }
+      const forms=[[],[],[],[]];
+      function filament(form,point,color,alpha,width) {
+        const line=new Float32Array(2*(steps+1));
+        for(let j=0;j<=steps;j++) {
+          const [x,y]=point(j/steps);
+          line[2*j]=Math.round(x*10)/10;
+          line[2*j+1]=Math.round(y*10)/10;
+        }
+        forms[form].push({line,color,alpha,width});
+        return `<polyline fill="none" points="${Array.from(line,n=>n.toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${width}" opacity="${alpha.toFixed(3)}"/>`;
+      }
+      // Glass faces start at the exact survey scores. The roof returns
+      // into depth and the face carries a dim reflection of the figure.
+      const score = number(295,70,72,'fareSky','1.57','overall');
+      const piers = score +
+        fare.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
+          const key=k==='hi', dx=7, dy=8;
+          let ribs='';
+          for(let j=0;j<42;j++) {
+            const u=(j+.5)/42;
+            const shine=Math.pow(.5+.5*Math.cos(tau*(u*1.6+i*.08)),7);
+            ribs+=filament(0,t=>[x+w*u,140-h*t],j%3===0?paper:rose,.09+.44*shine,.45);
+          }
+          const cap=`M${x} ${y}l${dx} -${dy}h${w}l-${dx} ${dy}Z`;
+          const reflection = key ? '<g transform="translate(-9 138) scale(1 -.47)" opacity=".13">'+score+'</g>' : '';
+          return part(i,
+            path(`M${x} ${y}h${w}v${h}h-${w}Z`,key?'url(#fareKey)':'url(#fareFace)') +
+            path(`M${x+w} ${y}l${dx} -${dy}v${h}l-${dx} ${dy}Z`,key?'#632437':'#351820','#c5737e',.3) +
+            path(cap,'url(#fareCap)',paper,.42) +
+            path(`M${x+3} ${y-1}l5 -6h${w-4}l-5 6Z`,key?'#fed1ab':'#6f3744',paper,.26,.75) +
+            ribs +
+            path(`M${x} ${y+1}H${x+w}V${y+h*(.08+i*.07)}L${x} ${y+h*(.46+i*.07)}Z`,paper,'none',0,.095) +
+            path(`M${x+1} ${y+1}h5L${x+1} ${y+h*.8}Z`,paper,'none',0,.18) +
+            (key ? '<g clip-path="url(#fareMirror)">'+reflection+'</g>' : '') +
+            path(`M${x} 140V${y}h${w}V140`,'none',key?paper:'#ecaa9c',.62) +
+            path(`M${x+2} ${y+1}V138M${x+w-2} ${y+1}V138`,'none',paper,.32,.52),
+            ['ease','','','','overall'][i]);
+        }).join('');
 
-      // Smooth both monthly series through the samples, keeping their extrema.
-      function ridge(ys,fill,color,outlineOnly=false) {
-        const xs = climate.xs;
-        const slopes = ys.map((v,i)=>{
+      // Monotone cubic interpolation through the 12 observations. A second
+      // cross-section falls away from each ridge to give the surface depth.
+      function ridge(ys,rain) {
+        const slopes=ys.map((v,i)=>{
           const a=v-ys[i-1], b=ys[i+1]-v;
           return a*b>0 ? 2*a*b/(a+b) : 0;
         });
-        let d = `M${xs[0]} ${ys[0]}`;
+        function elevation(u) {
+          const i=Math.min(10,Math.floor(u*11)), t=u*11-i, q=1-t;
+          return (1+2*t)*q*q*ys[i]+t*q*q*slopes[i]+(1+2*q)*t*t*ys[i+1]-q*t*t*slopes[i+1];
+        }
+        const color=rain?paper:rose, xs=climate.xs;
+        let d=`M${xs[0]} ${ys[0]}`, mesh='';
         for(let i=1;i<ys.length;i++) {
-          const dx=(xs[i]-xs[i-1])/3;
-          d+=`C${xs[i-1]+dx} ${ys[i-1]+slopes[i-1]/3} ${xs[i]-dx} ${ys[i]-slopes[i]/3} ${xs[i]} ${ys[i]}`;
+          d+=`C${xs[i-1]+8} ${ys[i-1]+slopes[i-1]/3} ${xs[i]-8} ${ys[i]-slopes[i]/3} ${xs[i]} ${ys[i]}`;
         }
-        if(outlineOnly) return path(d,'none',paper,.9,.88);
-        let contours='';
-        for(let j=1;j<19;j++) {
-          const s=1-j/20;
-          contours+=`<path d="${d}" transform="translate(0 ${140*(1-s)}) scale(1 ${s})" stroke-width=".46" opacity="${.7*s}"/>`;
+        for(let i=0;i<105;i++) {
+          const v=i/105, fold=Math.sin(Math.PI*v);
+          mesh+=filament(1,u=>{
+            const x=15.5+264*u, h=140-elevation(u);
+            return [x+(rain?-1:1)*fold*h*.39,140-h*(1-v)*(1-.27*fold*Math.cos(tau*(u+v*.38)))];
+          },color,(.12+.36*Math.pow(1-v,3))*(i%4===0?1:.48),i%4===0?.54:.32);
         }
-        return path(d+`V140H${xs[0]}Z`,fill,'none',0,.87) + `<g fill="none" stroke="${color}">${contours}</g>` +
-          path(d,'none',color,1.3);
+        return {body:path(d+'V140H15.5Z',rain?'url(#rainSlope)':'url(#caseSlope)','none',0,.88)+mesh,
+          edge:path(d,'none',color,1.15)};
       }
-      const peaks = part(-1,ridge(climate.line,'url(#rainSlope)',paper),'rain') +
-        part(-1,ridge(climate.bars.map(b=>b.y),'url(#caseSlope)','#f5a6a3'),'august') +
-        climate.bars.map((b,i)=>part(i,dot(climate.xs[i],b.y,i===7?3.1:1.55,'#ffc7b9'),i===7?'august':'')).join('') +
-        part(-1,ridge(climate.line,null,paper,true) + dot(climate.xs[6],climate.line[6],2.8,paper),'rain');
+      const rain=ridge(climate.line,true), cases=ridge(climate.bars.map(b=>b.y),false);
+      const peaks=number(295,57,60,'caseSky','2,890','august') +
+        part(-1,rain.body,'rain')+part(-1,cases.body+cases.edge,'august')+
+        part(-1,rain.edge+dot(climate.xs[6],climate.line[6],2.8,paper),'rain')+
+        climate.bars.map((b,i)=>part(i,dot(climate.xs[i],b.y,i===7?3.1:1.45,'#ffb2a7'),i===7?'august':'')).join('');
 
-      // Each stream narrows to the width of the next measured market.
-      const funnel = market.bars.slice(0,3).map(({x,y,w,h},i)=>{
-        const next=market.bars[i+1];
-        let threads='';
-        if(i<2) for(let j=0;j<=68;j++) {
-          const a=x+w*j/68, b=next.x+next.w*j/68, mid=(y+h+next.y)/2;
-          threads+=`M${a} ${y+h}C${a} ${mid+5} ${b} ${mid-5} ${b} ${next.y}`;
-        }
-        return part(i,path(threads,'none','#eac293',.54,.58) +
-          path(`M${x} ${y}h${w}v${h}h-${w}Z`,i===2?paper:'url(#journey)') +
-          path(`M${x} ${y}h${w}`,'none',paper,1),['tam','','target'][i]);
-      }).join('');
+      // Project circular sections into ellipses. At each market cut the
+      // diameter is the measured bar width, including the 1.5% final throat.
+      const cuts=market.bars.slice(0,3).map(b=>({cx:b.x+b.w/2,cy:b.y+b.h/2,r:b.w/2}));
+      let silk='';
+      for(let i=0;i<N;i++) {
+        const angle=tau*i/N;
+        const glint=Math.pow(.5+.5*Math.cos(4*angle+.4),3);
+        silk+=filament(2,t=>{
+          const j=t<.5?0:1, a=cuts[j], b=cuts[j+1], u=2*t-j;
+          const s=u*u*(3-2*u), r=a.r+(b.r-a.r)*s;
+          const theta=angle+2.5*t;
+          return [a.cx+(b.cx-a.cx)*s+r*Math.cos(theta), a.cy+(b.cy-a.cy)*u+.082*r*Math.sin(theta)];
+        },i%5===0?'#fff0c9':'#edb475',.19+.61*glint,.46);
+      }
+      const funnel=number(293,162,60,'spunGold','2.25M','target')+
+        part(-1,silk,'tam target')+
+        cuts.map(({cx,cy,r},i)=>part(i,
+          `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.082}" fill="none" stroke="url(#spunGold)" stroke-width="1.15"/>`+
+          dot(cx+r,cy,1.8,paper),['tam','','target'][i])).join('');
 
-      // Seven paths leave the measured service scores and meet at one aircraft.
-      const trails = air.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
-        const cx=x+w/2, key=k==='hi';
-        const d=`M${cx} ${y} C${cx} ${y-38} ${166+i*16} ${91+i*3} 271 18`;
-        return part(i,
-          path(d,'none',key?'#e5debd':'#b2b597',key?1.1:.65,key ? .92 : .57) +
-          path(`M${x} 140V${y+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V140Z`,key?'url(#boarding)':'url(#cabin)') +
-          dot(cx,y,2.1,paper),key?'boarding':i===6?'wifi':'');
-      }).join('') + part(-1,'<g transform="translate(281 12) rotate(-34)">' +
-        path('M11 0Q10 -1.4 7 -1.5H2L-4 -10H-6L-3 -1.5H-8L-10 -4H-11L-10 0L-11 4H-10L-8 1.5H-3L-6 10H-4L2 1.5H7Q10 1.4 11 0Z',paper) + '</g>');
+      const trails=number(5,69,75,'flightSky','0.50','boarding','start')+
+        air.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
+          const cx=x+w/2, key=k==='hi';
+          let wake='';
+          for(let j=0;j<30;j++) {
+            const v=j/29-.5;
+            wake+=filament(3,t=>{
+              const q=1-t, spread=4*t*q*v, theta=2.7*t+.23*i;
+              return [cx*q*q*(1+2*t)+(165+15*i)*3*q*t*t+265*t*t*t+10*spread*Math.cos(theta),
+                y*q*q*q+3*q*q*t*(y-43)+3*q*t*t*(92+i)+24*t*t*t+14*spread*Math.sin(theta)];
+            },key?paper:'#c7d7a4',j%6===0?.56:.16,.38);
+          }
+          return part(i,
+            path(`M${x+2} 140V${y+w/2-2}a${w/2-2} ${w/2-2} 0 0 1 ${w-4} 0V140Z`,key?'url(#boarding)':'url(#cabin)') +
+            path(`M${x+5} 136V${y+w/2}a${w/2-5} ${w/2-5} 0 0 1 ${w-10} 0V136`,'none',paper,.4,.47) +
+            wake + dot(cx,y,2.05,paper),key?'boarding':i===6?'wifi':'');
+        }).join('') + part(-1,'<g transform="translate(278 16) rotate(-35) scale(1.35)">' +
+          path('M12 0Q11 -1.4 8 -1.5H3L-4 -10H-6L-3 -1.5H-8L-10 -4H-11L-10 0L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z',paper) +
+          path('M12 0H-10L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z','#a3ae88')+'</g>');
+
+      MORPH.weave=buildCoverTurn(defs.ownerSVGElement,forms);
       return [piers,peaks,funnel,trails];
+    }
+
+    // Reuse the resting coordinates between plates. No independent clock:
+    // reversing the scroll retraces each filament along exactly the same arc.
+    function buildCoverTurn(svg,forms) {
+      const ns=svg.namespaceURI, group=document.createElementNS(ns,'g');
+      group.setAttribute('pointer-events','none');
+      group.setAttribute('fill','none');
+      group.setAttribute('stroke-linejoin','round');
+      group.setAttribute('class','mc-turn');
+      svg.appendChild(group);
+      const strands=forms[0].map((_,i)=>{
+        const el=document.createElementNS(ns,'polyline');
+        group.appendChild(el);
+        return {el,phase:Math.sin(i*.036),depth:Math.cos(i*.054)};
+      });
+      const colors=[[246,150,157],[243,191,160],[252,201,137],[209,224,178]];
+      return function(from,t,visibility) {
+        const bend=4*t*(1-t);
+        group.style.display=bend && visibility?'':'none';
+        if(!bend || !visibility) return;
+        group.style.opacity=visibility;
+        const color=colors[from].map((c,k)=>Math.round(c+(colors[from+1][k]-c)*t));
+        group.setAttribute('stroke','rgb('+color.join(',')+')');
+        strands.forEach(({el,phase,depth},i)=>{
+          const a=forms[from][i], b=forms[from+1][i];
+          const u=t+.13*bend*phase;
+          let points='';
+          for(let j=0;j<a.line.length;j+=2) {
+            const v=j/(a.line.length-2), arc=bend*v*(1-v)*4;
+            const x=a.line[j]+u*(b.line[j]-a.line[j])+arc*depth*29;
+            const y=a.line[j+1]+u*(b.line[j+1]-a.line[j+1])+arc*(phase*26-18);
+            points+=Math.round(x*10)/10+','+Math.round(y*10)/10+' ';
+          }
+          el.setAttribute('points',points);
+          el.setAttribute('opacity',(.14*bend+a.alpha+u*(b.alpha-a.alpha)).toFixed(2));
+          el.setAttribute('stroke-width',(.18*bend+a.width+u*(b.width-a.width)).toFixed(2));
+        });
+      };
     }
 
     function buildMorphChart() {
@@ -13784,7 +13873,7 @@
       var i0 = Math.floor(f), i1 = Math.min(last, i0 + 1);
       // Hold each project for most of the turn and reshape in the middle,
       // so a paused scroll still shows one complete chart.
-      var t = Math.max(0, Math.min(1, (f - i0 - 0.28) / 0.44));
+      var t = Math.max(0, Math.min(1, (f - i0 - 0.21) / 0.58));
       t = t * t * (3 - 2 * t);
       var altE = Math.max(0, Math.min(1, MORPH.altCur));
       altE = altE * altE * (3 - 2 * altE);
@@ -13843,20 +13932,22 @@
       MORPH.line.setAttribute('points', pts.join(' '));
       var rainOpacity = lerp(blendV(A0.lineOn, A1.lineOn), blendV(B0.lineOn, B1.lineOn));
       MORPH.rainArea.setAttribute('points','15.5,140 ' + pts.join(' ') + ' 279.5,140');
-      // Unfold the covers only at settled geometry. Keep the original bars
-      // for transitions, alternate views, hit testing and sightline anchors.
+      // During project turns only the common filaments travel. The bar
+      // geometry remains available for hit testing and the secondary views.
       var reveal = Math.max(0,Math.min(1,(MORPH_GROW.g-.53)/.37));
-      var cover = reveal * Math.max(0,1-6*Math.min(t,1-t)) * Math.max(0,1-5*altE);
-      var climateCover = Math.round(f)===1 ? cover : 0;
+      var cover = reveal * Math.max(0,1-5*altE);
+      var travel = Math.min(1,Math.min(t,1-t)*5);
+      MORPH.weave(i0,t,travel*cover);
       MORPH.bars[0].parentNode.style.opacity = 1-cover;
-      MORPH.line.style.opacity = (rainOpacity * (1-climateCover)).toFixed(3);
+      MORPH.tracks[0].parentNode.style.opacity = 1-cover;
+      MORPH.line.style.opacity = (rainOpacity * (1-cover)).toFixed(3);
       MORPH.rainArea.style.opacity = MORPH.line.style.opacity;
       var baseFade = Math.max(0, Math.min(1, (1 - altE - 0.32) / 0.68));
       var altFade = Math.max(0, Math.min(1, (altE - 0.32) / 0.68));
       MORPH.layers.forEach(function(g, idx) {
         var w = idx === i0 ? 1 - t : (idx === i1 ? t : 0);
         if (i0 === i1 && idx === i0) w = 1;
-        var opProj = Math.max(0, (w - 0.55) / 0.45);
+        var opProj = w > .5 ? 1-travel : 0;
         var op0 = opProj * baseFade;
         g.style.setProperty('--cover',cover.toFixed(3));
         g.style.opacity = op0.toFixed(3);
