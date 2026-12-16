@@ -8809,6 +8809,24 @@
     @media(max-height:660px) {
       #selected-work #ledgerHead { font-size:1rem; margin-bottom:6px; }
     }
+    /* v183 · Set each name to the available measure, with room for the sightline. */
+    @supports (font-size:1cqw) {
+      #ledgerDrum { container-type:inline-size; }
+      #cover-transit { --measure:13.3cqw; }
+      #cover-climalert { --measure:21cqw; }
+      #cover-tourmate { --measure:17.8cqw; }
+      #cover-airline { --measure:16.4cqw; }
+      #saStickyStage #ledgerDrum .sa-title {
+        font-size:min(var(--measure), 110px);
+        white-space:nowrap;
+      }
+      @media(max-width:720px) {
+        #saStickyStage #ledgerDrum .sa-title { font-size:min(calc(var(--measure) * .86), 52px); }
+      }
+      @media(max-width:720px) and (max-height:660px) {
+        #saStickyStage #ledgerDrum .sa-title { font-size:min(calc(var(--measure) * .86), 35px); }
+      }
+    }
     /* v177 · One scroll sequence, with the data held still while it is read. */
     @media (prefers-reduced-motion:no-preference) {
       html:not(.motion-off) #meStage .me-arrival {
@@ -11409,7 +11427,7 @@
       var avail = window.innerHeight - (headerEl ? headerEl.offsetHeight : 58) - (pbEl ? pbEl.offsetHeight : 0) - 6;
       var over = stage.offsetHeight - avail;
       if (over <= 0) return;
-      var chartH = svg.getBoundingClientRect().height;
+      var chartH = svg.clientHeight; // Ignore the transient chart scale while fitting.
       var cut = Math.min(over, Math.max(0, chartH - 140));
       if (cut > 0) { svg.style.maxHeight = Math.floor(chartH - cut) + 'px'; over -= cut; }
       if (over > 0) {
@@ -13666,6 +13684,17 @@
       var B0 = MORPH_SPECS[i1], B1 = MORPH_ALT_SPECS[i1];
       function lerp(a, b) { return a + (b - a) * t; }
       function blendV(v0, v1) { return v0 + (v1 - v0) * altE; }
+      // Pull back toward the highlighted column, then open from the next one.
+      // Leave the controls and the chart's layout box stationary.
+      var chart = document.getElementById('morphChart');
+      var turn = Math.sin(Math.PI * (f - i0));
+      var depth = prefersReducedMotion() ? 0 : turn * turn;
+      function anchor(spec) {
+        var key = spec.bars.find(function(bar) { return bar.k === 'hi' && bar.h > 0; });
+        return key ? (key.x + key.w / 2) / 3 : 50;
+      }
+      chart.style.transformOrigin = depth ? lerp(anchor(A0), anchor(B0)).toFixed(2) + '% 72%' : '';
+      chart.style.transform = depth ? 'scale(' + (1 - .16 * depth).toFixed(4) + ')' : '';
       // v166: bars sink toward their baseline mid-change and rise into the next chart; they also grow in the first time the plate is seen
       var settle = (1 - 0.35 * Math.sin(Math.PI * t)) * (1 - 0.6 * Math.sin(Math.PI * altE));
       function colK(k, p) { return k === 'hi' ? MORPH_HI[p] : k === 'bar' ? galleryInk[p] : MORPH_COLORS[k]; }
@@ -13778,9 +13807,10 @@
 
     function layoutLedgerDrumFloat(floatIdx) {
       var reduced = prefersReducedMotion();
+      if (reduced) floatIdx = Math.round(floatIdx);
       var compact = window.innerWidth <= 720;
-      var step1 = 94;
-      var xStep = compact ? Math.max(210, Math.min(270, Math.round(window.innerWidth * 0.64))) : 0;
+      var step1 = window.innerWidth > 1020 ? 124 : 109;
+      var xStep = compact ? Math.min(420, Math.round(window.innerWidth * 0.84)) : 0;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
         var diff = i - floatIdx;
@@ -13802,8 +13832,8 @@
           }
           var zMob = -Math.min(110, abs * 65);
           var rotY = Math.max(-34, Math.min(34, diff * 22));
-          var scMob = Math.max(0.74, 1 - abs * 0.22);
-          var opMob = Math.max(0, 1 - abs * 0.62);
+          var scMob = Math.max(0.58, 1 - abs * 0.48);
+          var opMob = Math.max(0, 1 - abs * 0.82);
           row.style.transform =
             'translate3d(calc(-50% + ' + xOffset.toFixed(1) + 'px), -50%, ' + zMob.toFixed(1) + 'px) ' +
             'rotateY(' + rotY.toFixed(1) + 'deg) ' +
@@ -13821,10 +13851,13 @@
         var yOffset = diff === 0 ? 0 : (diff > 0 ? 1 : -1) * Math.pow(abs, 0.88) * step1;
         var zOffset = -Math.min(175, abs * 74);
         var rotX = Math.max(-54, Math.min(54, -diff * 28));
-        // v106 (E): side titles are solid and a bit smaller as they turn away
-        var scale = Math.max(0.62, 1 - abs * 0.26);
-        var op = Math.max(0, 1 - abs * 0.36);
+        // Curve the neighbouring titles inward as the centre name opens out.
+        var edge = Math.min(1, abs);
+        var focus = 1 - edge * edge * (3 - 2 * edge);
+        var scale = 0.54 + 0.46 * focus;
+        var op = Math.max(0, 1 - abs * 0.49);
         row.style.transform =
+          'translateX(' + (7 * (1 - focus)).toFixed(2) + '%) ' +
           'translateY(calc(-50% + ' + yOffset.toFixed(1) + 'px)) ' +
           'translateZ(' + zOffset.toFixed(1) + 'px) ' +
           'rotateX(' + rotX.toFixed(1) + 'deg) ' +
