@@ -8809,30 +8809,6 @@
     @media(max-height:660px) {
       #selected-work #ledgerHead { font-size:1rem; margin-bottom:6px; }
     }
-    /* Project questions give each chart a clear editorial lead. */
-    #selected-work .study-question {
-      margin:0 0 .65em; color:var(--ink); max-width:17ch;
-      font:800 clamp(1.6rem,2.75vw,3.4rem)/.99 var(--font-display);
-      letter-spacing:-.015em; text-wrap:balance;
-    }
-    #selected-work .study-question::before {
-      content:''; display:block; width:clamp(34px,5vw,72px); height:3px;
-      background:var(--plate-ink); margin-bottom:.65em;
-    }
-    #selected-work #ledgerHead { margin-bottom:.8em; }
-    @media(max-width:1020px) {
-      #selected-work .study-question { font-size:clamp(1.35rem,4vw,2.1rem); max-width:none; margin-bottom:.35em; }
-      #selected-work .study-question::before { width:35px; margin-bottom:.35em; height:2px; }
-    }
-    @media(max-width:720px) {
-      #selected-work .study-question { font-size:1.28rem; line-height:1.05; }
-      #selected-work #ledgerHead { font-size:.95rem; line-height:1.3; margin-bottom:.65em; }
-    }
-    @media(max-height:660px) {
-      #selected-work .study-question { font-size:1.1rem; margin-bottom:.2em; }
-      #selected-work .study-question::before { display:none; }
-    }
-
     /* v177 · One scroll sequence, with the data held still while it is read. */
     @media (prefers-reduced-motion:no-preference) {
       html:not(.motion-off) #meStage .me-arrival {
@@ -9204,7 +9180,6 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <h3 class="study-question" id="ledgerQuestion">Why is easy payment not enough?</h3>
             <p class="sa-plate-cap" id="ledgerHead">Riders rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">3.60 for ease</span> but give the overall experience <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.</p>
           </div>
 
@@ -11253,15 +11228,7 @@
       tourmate: 'Domestic travel accounts for 97.7% of the market. About 70% of travelers go in groups.',
       airline: 'Satisfaction reaches 69.4% in business class and 18.8% in economy.'
     };
-    var studyQuestions = {
-      transit: ['Why is easy payment not enough?', 'Which transport is ready for digital payment?'],
-      climalert: ['Can rainfall help signal dengue?', 'When do pneumonia cases peak?'],
-      tourmate: ['How big is the reachable market?', 'Who might use a group travel planner?'],
-      airline: ['What is linked to passenger satisfaction?', 'How does satisfaction vary by cabin?']
-    };
     function renderPlateCaption(el, data) {
-      var question = document.getElementById('ledgerQuestion');
-      if (question) question.textContent = studyQuestions[ACTIVE_LEDGER_PROJ][MORPH.altTarget ? 1 : 0];
       if (MORPH.altTarget) el.textContent = altFindings[ACTIVE_LEDGER_PROJ];
       else el.innerHTML = data.headHtml;
     }
