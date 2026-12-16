@@ -8764,6 +8764,51 @@
       background-color: color-mix(in srgb, var(--plate-ink, #B66A7C) 24%, transparent);
       outline: none;
     }
+
+    /* v176 · Editorial hero and project gallery */
+    #hero .hero-identity-col { border-right: 0; }
+    #hero .hero-zone-label { display:none; }
+    #hero .hero-bio-text { max-width: 39ch; line-height: 1.5; letter-spacing: -.022em; }
+    #hero .hero-sub-motto { font-size:clamp(1.6rem,3vw,3rem); letter-spacing:-.04em; }
+    @media(max-width:720px) {
+      #hero .hero-sub-motto { font-size:clamp(1rem,5.55vw,1.6rem); }
+    }
+    #hero .hero-actions .btn-brut, #saStickyStage .ink-tabs, #ledgerViewSwitch {
+      box-shadow: inset 0 1px rgba(255,247,232,.12), 0 5px 20px rgba(0,0,0,.12);
+    }
+    #selected-work .sa-plate-meta, #saStickyStage .sa-idx { display:none; }
+    #selected-work #ledgerHead {
+      padding:0; border:0; max-width:36ch; color:#b5a894;
+      font-size:clamp(1.05rem,1.85vw,2rem); line-height:1.3; letter-spacing:-.032em;
+      text-wrap:balance; margin:0 0 1em;
+    }
+    #selected-work #ledgerHead .cap-key:not(:hover):not(:focus-visible):not(.is-active) { background:none; }
+    #saStickyStage .sa-sub { color:var(--ink-muted); letter-spacing:.02em; }
+    #selected-work .sa-plate-svg { border:0; margin:0; }
+    #morphChart .mc-bar { shape-rendering:geometricPrecision; }
+    #morphChart .mc-lbl:not(.mc-lbl-hi) { fill:#b5a993; }
+    #morphChart .mc-line { stroke-width:1.55; stroke-linejoin:round; stroke-dasharray:none; }
+    #ledgerStage[data-plate="tourmate"] .mc-tracks { display:block; }
+    #morphChart .mc-track { fill:rgba(231,212,187,.07); }
+    #ledgerStage[data-plate="transit"] .mc-bar { rx: 2px; }
+    #ledgerStage[data-plate="airline"] .mc-bar { rx: 12px; }
+    #ledgerStage[data-plate="airline"] .mc-big { font-size:49px; }
+    #ledgerStage[data-plate="airline"] .mc-alt-layer .mc-big { font-size:34px; }
+    #ledgerStage[data-plate="climalert"] .mc-big { font-size:42px; }
+    @media(min-width:1021px) {
+      #heroRibbonBay { height:clamp(245px,36vh,420px); }
+      #hero .hero-narrative-zone { padding-left:clamp(32px,5vw,95px); }
+      #saStickyStage.sa-sticky-stage { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); }
+      #saStickyStage .sa-title { font-size:clamp(2.35rem,4.85vw,6.65rem); }
+      #selected-work .sa-plate[data-plate] { padding-top:clamp(18px,3vh,36px); }
+    }
+    @media(max-width:1020px) {
+      #selected-work #ledgerHead { font-size:clamp(1.04rem,3.1vw,1.48rem); margin-bottom:14px; }
+      #hero .hero-narrative-zone { padding-top:0; }
+    }
+    @media(max-height:660px) {
+      #selected-work #ledgerHead { font-size:1rem; margin-bottom:6px; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -8920,7 +8965,7 @@
                 <button type="button" class="ribbon-crest-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Jump to study."></button>
               </div>
               <p class="hero-bio-text">
-                I’m a <strong>Business Analytics student (BBA)</strong> at <strong>American International University-Bangladesh</strong>. I collect and clean data, find what matters in it, and present it in dashboards people can actually use. My projects cover Dhaka public transport, weather-driven disease outbreaks, group travel planning and airline customer satisfaction.
+                I’m a BBA student in Business Analytics at American International University-Bangladesh. I build dashboards to explore questions like how rainfall relates to dengue outbreaks and why commuters hesitate to pay digitally.
               </p>
               <div class="hero-actions">
                 <a href="#selected-work" class="btn-brut primary">
@@ -9002,7 +9047,7 @@
             <span class="sa-name">
               <span class="sa-title">Cashless Transit</span>
               <span class="sa-title sa-ink" aria-hidden="true">Cashless Transit</span>
-              <span class="sa-sub">Easy to tap, yet satisfaction collapses to 1.57 / 5</span>
+              <span class="sa-sub">Dhaka · Digital fare payments</span>
             </span>
           </button>
 
@@ -9011,7 +9056,7 @@
             <span class="sa-name">
               <span class="sa-title">ClimAlert</span>
               <span class="sa-title sa-ink" aria-hidden="true">ClimAlert</span>
-              <span class="sa-sub">Dengue surges 6–8 weeks after 150mm monsoon rain</span>
+              <span class="sa-sub">Bangladesh · Disease surveillance</span>
             </span>
           </button>
 
@@ -9020,7 +9065,7 @@
             <span class="sa-name">
               <span class="sa-title">Tourmate AI</span>
               <span class="sa-title sa-ink" aria-hidden="true">Tourmate AI</span>
-              <span class="sa-sub">From LLM hype down to 450 real group trips</span>
+              <span class="sa-sub">Group travel · AI trip planning</span>
             </span>
           </button>
 
@@ -9029,7 +9074,7 @@
             <span class="sa-name">
               <span class="sa-title">Airline Study</span>
               <span class="sa-title sa-ink" aria-hidden="true">Airline Study</span>
-              <span class="sa-sub">Online boarding drives satisfaction (r = 0.50)</span>
+              <span class="sa-sub">Passenger experience · 129,880 responses</span>
             </span>
           </button>
         </div>
@@ -9041,7 +9086,7 @@
               <span>4-Step Study</span>
             </div>
             <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <p class="sa-plate-cap" id="ledgerHead">Riders find digital payment <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet overall satisfaction is just <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.</p>
+            <p class="sa-plate-cap" id="ledgerHead">Riders rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">3.60 for ease</span> but give the overall experience <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.</p>
           </div>
 
           <div class="sa-view-switch" id="ledgerViewSwitch" role="tablist" aria-label="Plate chart view" onclick="event.stopPropagation()">
@@ -10814,8 +10859,8 @@
         plate: '01',
         tag: 'Plate 01 · Capstone 2026–27',
         big: '1.57 / 5',
-        head: 'Riders find digital payment easy (3.60), yet overall satisfaction is just 1.57 out of 5.',
-        headHtml: 'Riders find digital payment <span class="cap-link" data-mark="ease" tabindex="0">easy (3.60)</span>, yet overall satisfaction is just <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.',
+        head: 'Riders rate digital payments 3.60 for ease but give the overall experience 1.57 out of 5.',
+        headHtml: 'Riders rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">3.60 for ease</span> but give the overall experience <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.',
         interactive: 'Includes 3-leg Dhaka fare splitter',
         cta: 'Open Transit study'
       },
@@ -10833,7 +10878,7 @@
         tag: 'Plate 03 · AI in Business 2025–26',
         big: 'BDT 2.25M',
         head: 'Out of a BDT 150M market, year one targets BDT 2.25M: 450 group trips.',
-        headHtml: 'Out of a <span class="cap-link" data-mark="tam" tabindex="0">BDT 150M market</span>, year one targets <span class="cap-link cap-key" data-mark="target" tabindex="0">BDT 2.25M</span>: 450 group trips.',
+        headHtml: 'In a <span class="cap-link" data-mark="tam" tabindex="0">BDT 150M market</span>, the first-year target is <span class="cap-link cap-key" data-mark="target" tabindex="0">BDT 2.25M</span> from 450 group trips.',
         interactive: 'Includes prompt → itinerary & bKash split',
         cta: 'Open Tourmate study'
       },
@@ -10841,8 +10886,8 @@
         plate: '04',
         tag: 'Plate 04 · Team Project 2025–26',
         big: 'r = 0.50',
-        head: 'Online boarding drives satisfaction most (r = 0.50), far more than Wi-Fi (0.28).',
-        headHtml: '<span class="cap-link cap-key" data-mark="boarding" tabindex="0">Online boarding</span> drives satisfaction most (r = 0.50), far more than <span class="cap-link" data-mark="wifi" tabindex="0">Wi-Fi</span> (0.28).',
+        head: 'Online boarding correlates more strongly with satisfaction (0.50) than Wi-Fi (0.28).',
+        headHtml: '<span class="cap-link cap-key" data-mark="boarding" tabindex="0">Online boarding</span> correlates more strongly with satisfaction (0.50) than <span class="cap-link" data-mark="wifi" tabindex="0">Wi-Fi</span> (0.28).',
         interactive: 'Includes passenger class & driver simulator',
         cta: 'Open Airline study'
       }
@@ -10862,7 +10907,7 @@
           (tagParts.length ? '<span class="ink-rest">' + tagParts.join(' · ') + '</span>' : '');
       }
       if (bigEl) bigEl.textContent = d.big;
-      if (headEl) { if (d.headHtml) headEl.innerHTML = d.headHtml; else headEl.textContent = d.head; }
+      if (headEl) renderPlateCaption(headEl, d);
       if (typeof applyChartMark === 'function') applyChartMark(null);
       if (typeof fitLedgerStage === 'function') fitLedgerStage();
       if (interEl) interEl.textContent = d.interactive;
@@ -10892,7 +10937,8 @@
       airline: ['Service Drivers', 'Cabin Satisfaction']
     };
     // v166 (poster blocks): every bar is a dark solid block; only the key bar is in the project's ink
-    var MORPH_COLORS = { bar: [52, 52, 44], gold: [66, 65, 54], hi: [182, 106, 124] };
+    var galleryInk = [[87,49,61],[79,69,53],[97,85,68],[68,77,58]];
+    var MORPH_COLORS = { bar: [65, 63, 54], gold: [87, 80, 66], hi: [182, 106, 124] };
     var MORPH_HI = [[182, 106, 124], [176, 160, 131], [231, 212, 187], [160, 163, 133]];
     var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
     var MORPH_SPECS = (function() {
@@ -11041,10 +11087,24 @@
       });
     }
 
+    var altFindings = {
+      transit: 'Digital readiness ranges from 68% for CNGs to 92% for the metro.',
+      climalert: 'Pneumonia cases peak in December at 76,000, up from 25,000 in June.',
+      tourmate: 'Domestic travel accounts for 97.7% of the market. About 70% of travelers go in groups.',
+      airline: 'Satisfaction reaches 69.4% in business class and 18.8% in economy.'
+    };
+    function renderPlateCaption(el, data) {
+      if (MORPH.altTarget) el.textContent = altFindings[ACTIVE_LEDGER_PROJ];
+      else el.innerHTML = data.headHtml;
+    }
     function setPlateView(v, instant) {
       var next = v ? 1 : 0;
       var changed = MORPH.altTarget !== next;
       MORPH.altTarget = next;
+      if (changed) {
+        renderPlateCaption(document.getElementById('ledgerHead'), LEDGER_PREVIEW_DATA[ACTIVE_LEDGER_PROJ]);
+        fitLedgerStage();
+      }
       if (typeof applyChartMark === 'function' && next === 1) applyChartMark(null);
       if (typeof hideProbe === 'function') hideProbe();
       if (typeof hideMeasure === 'function') hideMeasure();
@@ -13400,6 +13460,16 @@
         barsG.appendChild(r);
         MORPH.bars.push(r);
       }
+      var rainFill = document.createElementNS(NS, 'linearGradient');
+      rainFill.id = 'rainFill';
+      rainFill.setAttribute('x2','0');
+      rainFill.setAttribute('y2','1');
+      rainFill.innerHTML = '<stop stop-color="#d4c2a4" stop-opacity=".35"/><stop offset="1" stop-color="#d4c2a4" stop-opacity="0"/>';
+      defs.appendChild(rainFill);
+      MORPH.rainArea = document.createElementNS(NS, 'polygon');
+      MORPH.rainArea.setAttribute('fill','url(#rainFill)');
+      MORPH.rainArea.setAttribute('pointer-events','none');
+      svg.appendChild(MORPH.rainArea);
       svg.appendChild(barsG);
       var line = document.createElementNS(NS, 'polyline');
       line.setAttribute('class', 'mc-line');
@@ -13440,15 +13510,16 @@
       function lerp(a, b) { return a + (b - a) * t; }
       function blendV(v0, v1) { return v0 + (v1 - v0) * altE; }
       // v166: bars sink toward their baseline mid-change and rise into the next chart; they also grow in the first time the plate is seen
-      var settle = (1 - 0.6 * Math.sin(Math.PI * t)) * (1 - 0.6 * Math.sin(Math.PI * altE));
-      function colK(k, p) { return k === 'hi' ? MORPH_HI[p] : MORPH_COLORS[k]; }
+      var settle = (1 - 0.35 * Math.sin(Math.PI * t)) * (1 - 0.6 * Math.sin(Math.PI * altE));
+      function colK(k, p) { return k === 'hi' ? MORPH_HI[p] : k === 'bar' ? galleryInk[p] : MORPH_COLORS[k]; }
       for (var s = 0; s < 12; s++) {
         var a0 = A0.bars[s], a1 = A1.bars[s], b0 = B0.bars[s], b1 = B1.bars[s], el = MORPH.bars[s];
         var ax = blendV(a0.x, a1.x), ay = blendV(a0.y, a1.y), aw = blendV(a0.w, a1.w), ah = blendV(a0.h, a1.h);
         var bx = blendV(b0.x, b1.x), by = blendV(b0.y, b1.y), bw = blendV(b0.w, b1.w), bh = blendV(b0.h, b1.h);
         var gIn = Math.max(0, Math.min(1, MORPH_GROW.g * 1.6 - s * 0.05));
         gIn = 1 - Math.pow(1 - gIn, 3);
-        var gS = settle * gIn;
+        // A travelling dip follows the direction of the drum. Endpoints stay exact.
+        var gS = settle * gIn * (1 - .25 * Math.sin(Math.PI*t) * Math.cos(5*t - s*.48));
         if (i0 === 2) aw *= gS; else { ay += ah * (1 - gS); ah *= gS; }
         if (i1 === 2) bw *= gS; else { by += bh * (1 - gS); bh *= gS; }
         el.setAttribute('x', lerp(ax, bx).toFixed(2));
@@ -13477,6 +13548,8 @@
       }
       MORPH.line.setAttribute('points', pts.join(' '));
       MORPH.line.style.opacity = lerp(blendV(A0.lineOn, A1.lineOn), blendV(B0.lineOn, B1.lineOn)).toFixed(3);
+      MORPH.rainArea.setAttribute('points','15.5,140 ' + pts.join(' ') + ' 279.5,140');
+      MORPH.rainArea.style.opacity = MORPH.line.style.opacity;
       var baseFade = Math.max(0, Math.min(1, (1 - altE - 0.32) / 0.68));
       var altFade = Math.max(0, Math.min(1, (altE - 0.32) / 0.68));
       MORPH.layers.forEach(function(g, idx) {
@@ -17456,8 +17529,8 @@
       var entrance = window.PRESS_3D.nameAnimation;
       if (entrance && !isStatic) {
         var elapsed = entrance.currentTime || 0;
-        window.PRESS_3D.ribbonWave = smoothstep01((elapsed - 2180) / 420);
-        window.PRESS_3D.ribbonMorph = smoothstep01((elapsed - 2380) / 620);
+        window.PRESS_3D.ribbonWave = smoothstep01((elapsed - 1980) / 690);
+        window.PRESS_3D.ribbonMorph = smoothstep01((elapsed - 2320) / 750);
       }
       var waveT = inMorph ? window.PRESS_3D.ribbonWave : 1;
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
@@ -17533,7 +17606,7 @@
 
       // Ease out global camera orbit in Work (sightline lock) and About (true Earth-centered 3D sphere occlusion)
       // v130 (A): Gentle spatial 3D perspective orbit during the datum-to-3D ribbon lift, settling smoothly to 0
-      var introOrb = inMorph ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
+      var introOrb = inMorph && !entrance ? Math.pow(1 - morphT, 2.0) * smoothstep01(waveT / 0.75) : 0;
       var camScale = (1 - w[1]) * (1 - w[2]);
       var camY = st.mx * 0.16 * camScale - introOrb * 0.30;
       var camX = -st.my * 0.11 * camScale + introOrb * 0.24;
@@ -17690,6 +17763,16 @@
           var tw0 = (u * Math.PI * 2.75 + ph * 0.45 + sp * 0.65) * mLoc;
           var hw0 = (mobile ? 22 : 33) * taper * mLoc;
 
+          // The last surface ring opens at its far edge, then unrolls into
+          // the actual ribbon mesh. Its ends stay attached through the lift.
+          if (entrance && inMorph && waveT < 1) {
+            var arc = (u - .5) * Math.PI * (2 - waveT);
+            var radius = entrance.poolRadius;
+            var poolX = W * .5 + Math.sin(arc) * radius;
+            var poolY = H * .5 + Math.cos(arc) * radius * .63;
+            x0 += (poolX - x0) * (1 - waveT);
+            y0 += (poolY - y0) * (1 - waveT);
+          }
           var x1 = workLeft + u * workSpan;
           var y1 = workBayY - dsY * (mobile ? 16 : 32) + Math.sin(u * Math.PI * 2.0 + ph * 0.75) * (mobile ? 3 : 6) + chLiftY - flipArcLift * 14;
           var z1 = Math.sin(u * Math.PI * 2.2 + ph * 0.65 + sp * 0.3) * 52 + dsY * 26 + chLiftZ + flipArcLift * 44;
@@ -17861,7 +17944,7 @@
       ctx.clip();
 
       // v130 (A+B): Subtle printed horizontal datum baseline that dissolves cleanly as the curve lifts into 3D
-      if (inMorph && morphT < 0.72) {
+      if (inMorph && !entrance && morphT < 0.72) {
         var datumAlpha = (1 - smoothstep01((morphT - 0.10) / 0.58)) * 0.20;
         if (datumAlpha > 0.005) {
           var dPadL = mobile ? 14 : 22;
@@ -18893,7 +18976,7 @@
       measureWordmark(title, window.scrollY || 0);
       var copy = title.cloneNode(true);
       var finished = false;
-      var waterFrame;
+      var waterFrame, copyFades = [];
       var events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'orientationchange', 'resize'];
       copy.querySelector('.wordmark-study-rule').remove();
       copy.removeAttribute('id');
@@ -18909,6 +18992,7 @@
         events.forEach(function(type) { window.removeEventListener(type, finish, true); });
         window.PRESS_3D.active = false;
         cancelAnimationFrame(waterFrame);
+        copyFades.forEach(function(a) { a.cancel(); });
         if (flight) flight.cancel();
         window.PRESS_3D.nameAnimation = null;
         window.PRESS_3D.ribbonWave = window.PRESS_3D.ribbonMorph = 1;
@@ -18975,7 +19059,7 @@
       var frame = ctx.createImageData(w, h), pixels = frame.data;
       for (var alpha = 3; alpha < pixels.length; alpha += 4) pixels[alpha] = 255;
       var unit = nameWidth * density, cx = w / 2, cy = h / 2;
-      var bead = Math.max(12, Math.min(23, nameWidth * .034)) * density;
+      var bead = Math.max(15, Math.min(29, nameWidth * .042)) * density;
       var slope = new Float32Array(Math.ceil(2 * unit) + 1);
       var visibility = new Float32Array(slope.length);
 
@@ -19026,7 +19110,7 @@
         // the front. Its local slope drives both refraction and reflected light.
         var tilt = .29 + .53 * smoothstep01(t / 1.1);
         var front = .87 * t, spread = .043 + .105 * t;
-        var energy = Math.exp(-1.45 * t) * (1 - smoothstep01((t - 1) / .42));
+        var energy = Math.exp(-1.14 * t) * (1 - smoothstep01((t - 1) / .42));
         for (var j = 0; j < slope.length; j++) {
           var distance = j / (2 * unit);
           var q = (distance - front * .79) / spread;
@@ -19045,7 +19129,9 @@
             var u = Math.round(x + dx * bend), v = Math.round(y + dy * bend + 2 * bead * (1 - visibility[idx]));
             var at = (v * w + u) * 4;
             var light = Math.max(0, wave * (.88 * dy - .47 * dx) * inv);
-            var shine = Math.abs(wave) * 18 + 380 * light * light;
+            // Narrow reflected highlights on the steep faces of each crest.
+            var rim = 1 - Math.abs(light - .39) * 9;
+            var shine = Math.abs(wave) * 15 + 245 * light * light + 125 * Math.max(0, rim);
             var gain = visibility[idx] * (1 + .55 * wave + .48 * energy);
             if (u < 0 || v < 0 || u >= w || v >= h) gain = at = 0;
             pixels[k] = glass[at] * gain + shine;
@@ -19055,6 +19141,17 @@
         }
         ctx.putImageData(frame, 0, 0);
         // The cavity closes and throws a smaller bead back into the air.
+        // A widening crown breaks into small beads on ballistic arcs.
+        if (t < .32) {
+          for (var c = 0; c < 9; c++) {
+            var angle = c * 2.39996, age = t / (.21 + .09 * Math.sin(angle * 4));
+            if (age > 1) continue;
+            var range = bead * (.66 + 3.4 * age);
+            drawBead(cx + range * Math.cos(angle), cy + range * .29 * Math.sin(angle)
+              - bead * (5.8 + 2 * Math.cos(angle * 3)) * age * (1 - age),
+              bead * (.08 + .045 * Math.sin(angle)), 1.2, 1 - age * age);
+          }
+        }
         var bounce = (t - .055) / .39;
         if (bounce > 0 && bounce < 1) {
           var lift = 4 * bounce * (1 - bounce);
@@ -19072,13 +19169,19 @@
       ], { duration: duration, fill: 'both' });
       flight.onfinish = finish;
       window.PRESS_3D.active = true;
+      // Keep the lettering clear while the ring moves across the page.
+      document.querySelectorAll('#hero .hero-greeting-line, #hero .hero-motto-block, #hero .hero-bio-text, #hero .hero-actions, #hero .hero-spec-strip, #pressBar').forEach(function(el) {
+        copyFades.push(el.animate([{opacity:0}, {opacity:0, offset:.84}, {opacity:1}],
+          {duration:duration, fill:'both'}));
+      });
+      flight.poolRadius = nameWidth * .65;
       window.PRESS_3D.nameAnimation = flight;
       water.animate([{opacity:1}, {opacity:1, offset:.55}, {opacity:0, offset:.68}, {opacity:0}],
         {duration:duration, fill:'both'});
       drawWater();
       backdrop.animate([
-        { opacity: 1 }, { opacity: 1, offset: 0.77, easing: 'ease-in-out' },
-        { opacity: 0, offset: 0.96 }, { opacity: 0 }
+        { opacity: 1 }, { opacity: 1, offset: 0.56, easing: 'ease-in-out' },
+        { opacity: 0, offset: 0.91 }, { opacity: 0 }
       ], { duration: duration, fill: 'both' });
     }
 
