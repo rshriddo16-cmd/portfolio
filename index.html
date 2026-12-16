@@ -19220,6 +19220,63 @@
         : 'Per traveler with an even split.';
     }
 
+    // Render the same radial wave per output pixel and sample the glass
+    // texture with linear filtering. No pixel arrays cross the CPU each frame.
+    function createIntroWaterRenderer(gl, image, w, h, unit, bead) {
+      try {
+        function compile(type, source) {
+          var shader = gl.createShader(type);
+          gl.shaderSource(shader, source); gl.compileShader(shader);
+          if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error('Intro shader unavailable');
+          return shader;
+        }
+        var vertex = compile(gl.VERTEX_SHADER, 'attribute vec2 p; void main(){gl_Position=vec4(p,0.,1.);}');
+        var fragment = compile(gl.FRAGMENT_SHADER, [
+          'precision highp float;',
+          'uniform sampler2D glass; uniform vec2 size; uniform float unit, bead, time;',
+          'float sm(float t){t=clamp(t,0.,1.); return t*t*(3.-2.*t);}',
+          'void main(){',
+          ' if(time<0.){gl_FragColor=vec4(0.,0.,0.,1.);return;}',
+          ' vec2 p=vec2(gl_FragCoord.x,size.y-gl_FragCoord.y);',
+          ' float tilt=.29+.53*sm(time/1.1); vec2 d=vec2(p.x-size.x*.5,(p.y-size.y*.5)/tilt);',
+          ' float r=length(d); if(r>=unit){gl_FragColor=vec4(0.,0.,0.,1.);return;}',
+          ' float dist=r/unit, front=.87*time, spread=.043+.105*time;',
+          ' float q=(dist-front*.79)/spread, phase=(dist-front)*76.-1.65*q*q;',
+          ' float energy=exp(-1.14*time)*(1.-sm((time-1.)/.42));',
+          ' float wave=energy*exp(-q*q*.62)*cos(phase)*sm(dist*28.)*(1.-sm((dist-.74)/.24));',
+          ' float vis=sm((front-dist-.012)/.19), inv=1./(r+.01);',
+          ' vec2 src=p+d*(unit*.046*wave*inv)+vec2(0.,2.*bead*(1.-vis));',
+          ' vec3 color=vec3(0.);',
+          ' if(src.x>=0. && src.y>=0. && src.x<size.x && src.y<size.y)',
+          '   color=texture2D(glass,src/size).rgb*vis*(1.+.55*wave+.48*energy);',
+          ' float light=max(0.,wave*(.88*d.y-.47*d.x)*inv);',
+          ' float rim=1.-abs(light-.39)*9.; float shine=(abs(wave)*15.+245.*light*light+125.*max(0.,rim))/255.;',
+          ' gl_FragColor=vec4(color+shine*vec3(1.,.98,.94),1.);',
+          '}'
+        ].join('\n'));
+        var program = gl.createProgram();
+        gl.attachShader(program, vertex); gl.attachShader(program, fragment); gl.linkProgram(program);
+        if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+        gl.useProgram(program);
+        var buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+        var location = gl.getAttribLocation(program, 'p');
+        gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location,2,gl.FLOAT,false,0,0);
+        var texture = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+        gl.uniform2f(gl.getUniformLocation(program,'size'),w,h);
+        gl.uniform1f(gl.getUniformLocation(program,'unit'),unit);
+        gl.uniform1f(gl.getUniformLocation(program,'bead'),bead);
+        gl.uniform1i(gl.getUniformLocation(program,'glass'),0);
+        var clock = gl.getUniformLocation(program,'time'); gl.viewport(0,0,w,h);
+        return function(t) { gl.uniform1f(clock,t); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); };
+      } catch (err) { return null; }
+    }
+
     // The actual heading remains in the document for navigation and accessibility.
     // A visual copy travels to its measured resting position and is then removed.
     function runNameIntro() {
@@ -19294,12 +19351,24 @@
       // The surface holds a submerged copy of the actual glass, aligned with the
       // sharp DOM wordmark. Bound the pixel work independently of device DPI.
       var water = document.createElement('canvas');
-      var density = Math.min(1.5, Math.sqrt(510000 / (vw * vh)));
+      // Use the graphics processor at screen density where available. The
+      // existing bounded CPU path remains available if WebGL is unavailable.
+      var gpuCanvas = document.createElement('canvas');
+      var gl = gpuCanvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false });
+      var density = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3500000 / (vw * vh)));
+      if (!gl) density = Math.min(1.5, Math.sqrt(800000 / (vw * vh)));
       var w = water.width = Math.round(vw * density);
       var h = water.height = Math.round(vh * density);
       water.style.cssText = 'display:block;width:100%;height:100%';
+      if (gl) {
+        gpuCanvas.width = w; gpuCanvas.height = h;
+        gpuCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+        backdrop.appendChild(gpuCanvas);
+        gpuCanvas.addEventListener('webglcontextlost', finish, { once: true });
+      }
+      water.style.position = 'relative';
       backdrop.appendChild(water);
-      var ctx = water.getContext('2d', {alpha:false});
+      var ctx = water.getContext('2d', {alpha:!!gl});
       if (!ctx) { finish(); return; }
       ctx.fillStyle = '#000';
       ctx.fillRect(0, 0, w, h);
@@ -19309,8 +19378,27 @@
           (top + (r.top - bounds.top) * centeredScale) * density,
           r.width * centeredScale * density, r.height * centeredScale * density);
       });
-      var glass = ctx.getImageData(0, 0, w, h).data;
-      ctx.fillRect(0, 0, w, h);
+      var glass = gl ? null : ctx.getImageData(0, 0, w, h).data;
+      var gpuDraw = gl && createIntroWaterRenderer(gl, water, w, h, nameWidth * density,
+        Math.max(15, Math.min(29, nameWidth * .042)) * density);
+      if (gl && !gpuDraw) {
+        // Rebuild as a 2D canvas if shader compilation or setup fails.
+        gpuCanvas.remove();
+        gl = null;
+        density = Math.min(1.5, Math.sqrt(800000 / (vw * vh)));
+        w = water.width = Math.round(vw * density);
+        h = water.height = Math.round(vh * density);
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+        source.forEach(function(line) {
+          var r = line.getBoundingClientRect();
+          ctx.drawImage(line, (left + (r.left - bounds.left) * centeredScale) * density,
+            (top + (r.top - bounds.top) * centeredScale) * density,
+            r.width * centeredScale * density, r.height * centeredScale * density);
+        });
+        glass = ctx.getImageData(0, 0, w, h).data;
+      }
+      if (gl) ctx.clearRect(0, 0, w, h);
+      else ctx.fillRect(0, 0, w, h);
       var frame = ctx.createImageData(w, h), pixels = frame.data;
       for (var alpha = 3; alpha < pixels.length; alpha += 4) pixels[alpha] = 255;
       var unit = nameWidth * density, cx = w / 2, cy = h / 2;
@@ -19348,12 +19436,12 @@
       function drawWater() {
         if (finished) return;
         var ms = flight.currentTime || 0;
-        if (ms >= 2110) { water.remove(); return; }
+        if (ms >= 2110) { water.remove(); if (gpuCanvas) gpuCanvas.remove(); return; }
         waterFrame = requestAnimationFrame(drawWater);
         var t = (ms - 620) / 1000;
         if (t < 0) {
-          ctx.fillStyle = '#000';
-          ctx.fillRect(0, 0, w, h);
+          if (gl) { gpuDraw(-1); ctx.clearRect(0, 0, w, h); }
+          else { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); }
           var fall = Math.max(0, (ms - 65) / 555);
           var gap = (.5 * h + bead) * (1 - fall * fall) + bead;
           drawBead(cx, cy + gap * .46, bead, .5, .38 * Math.pow(fall, 5));
@@ -19366,6 +19454,10 @@
         var tilt = .29 + .53 * smoothstep01(t / 1.1);
         var front = .87 * t, spread = .043 + .105 * t;
         var energy = Math.exp(-1.14 * t) * (1 - smoothstep01((t - 1) / .42));
+        if (gl) {
+          gpuDraw(t);
+          ctx.clearRect(0, 0, w, h);
+        } else {
         for (var j = 0; j < slope.length; j++) {
           var distance = j / (2 * unit);
           var q = (distance - front * .79) / spread;
@@ -19395,6 +19487,7 @@
           }
         }
         ctx.putImageData(frame, 0, 0);
+        }
         // The cavity closes and throws a smaller bead back into the air.
         // A widening crown breaks into small beads on ballistic arcs.
         if (t < .32) {
@@ -19431,8 +19524,10 @@
       });
       flight.poolRadius = nameWidth * .65;
       window.PRESS_3D.nameAnimation = flight;
-      water.animate([{opacity:1}, {opacity:1, offset:.55}, {opacity:0, offset:.68}, {opacity:0}],
-        {duration:duration, fill:'both'});
+      [water, gl && gpuCanvas].filter(Boolean).forEach(function(layer) {
+        layer.animate([{opacity:1}, {opacity:1, offset:.55}, {opacity:0, offset:.68}, {opacity:0}],
+          {duration:duration, fill:'both'});
+      });
       drawWater();
       backdrop.animate([
         { opacity: 1 }, { opacity: 1, offset: 0.56, easing: 'ease-in-out' },
