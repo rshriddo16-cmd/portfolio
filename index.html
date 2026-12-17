@@ -2109,6 +2109,9 @@
       white-space: nowrap;
     }
     .cv-preview {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
       margin-top: 16px;
       min-height: 44px;
       color: var(--ink);
@@ -2204,12 +2207,12 @@
     }
 
     .contact-left {
-      padding: 52px 40px;
+      padding: clamp(32px, 3vw, 48px) clamp(28px, 3vw, 40px);
       border-right: var(--grid-line);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 28px;
+      gap: 20px;
     }
 
     .contact-headline {
@@ -2227,11 +2230,19 @@
     .contact-right {
       display: flex;
       flex-direction: column;
-      justify-content: center;
       background: var(--bg-stone);
     }
-    .contact-right .contact-row-cell:first-child {
-      border-top: var(--grid-line);
+    .contact-right > :last-child { border-bottom: 0; }
+    @media (min-width: 1121px) {
+      /* Let the four rows share the headline's height, including LinkedIn. */
+      .contact-right > * {
+        flex: 1 0 auto;
+        padding-inline: clamp(20px, 2vw, 36px);
+      }
+      .contact-right .contact-li-row { gap: 12px; }
+      .contact-right :is(.contact-val, .li-handle) {
+        font-size: clamp(1rem, 1.34vw, 1.35rem);
+      }
     }
 
     .contact-row-cell {
@@ -2302,7 +2313,7 @@
       gap: 12px;
     }
 
-    /* CASE STUDY & CV PREVIEW MODAL DRAWER (Native <dialog>, v107) */
+    /* CASE STUDY MODAL DRAWER (Native <dialog>, v107) */
     dialog:modal {
       overscroll-behavior: contain;
     }
@@ -8653,7 +8664,7 @@
       .scene-art .scene-line { stroke:CanvasText; }
     }
 
-    #contact-heading {font-size:clamp(3.8rem,8.35vw,9.8rem); letter-spacing:-.025em;}
+    #contact-heading {font-size:clamp(3.8rem,7.65vw,8rem); letter-spacing:-.025em;}
     /* v179 · The period falls into the reflection below the contact line. */
     #contact-heading span { position:relative; white-space:nowrap; vertical-align:top; }
     #contact-heading { padding-bottom:.82em; }
@@ -8665,7 +8676,7 @@
     .footer-return { color:inherit; font-weight:700; text-decoration:none; letter-spacing:.06em; }
     .footer-return:hover,.footer-return:focus-visible { text-decoration:underline; }
     @media(max-width:720px) {
-      #contact-heading { font-size:clamp(3rem,13vw,5.4rem); }
+      #contact-heading { font-size:clamp(2.5rem,13vw,5.4rem); }
 
     }
 
@@ -10769,7 +10780,7 @@
           <p class="profile-label">About me</p>
           <p class="profile-lead">I study Business Analytics at AIUB in Dhaka.</p>
           <p class="profile-summary">I build dashboards to explore how people pay for bus rides, when dengue cases peak and what shapes a good flight.</p>
-          <button type="button" class="cv-preview" onclick="openCVPreviewModal()" aria-haspopup="dialog">View CV</button>
+          <a class="cv-preview" href="Reshad_Sultan_Hriddo_CV.pdf" target="_blank" rel="noopener" aria-label="View CV (PDF, opens in a new tab)">View CV</a>
         </div>
 
         <div class="about-col about-education">
@@ -10864,7 +10875,7 @@
               / CONTACT
             </div>
             <h2 id="contact-heading" class="contact-headline">
-              LET’S MAKE<br/>DATA <span>MAKE SENSE.<canvas id="contactPool" aria-hidden="true"></canvas></span>
+              LET’S MAKE DATA<br/><span>MAKE SENSE.<canvas id="contactPool" aria-hidden="true"></canvas></span>
             </h2>
           </div>
 
@@ -10938,7 +10949,7 @@
     </footer>
   </main>
 
-  <!-- CASE STUDY & CV MODAL SHEET (Native <dialog>, v107) -->
+  <!-- CASE STUDY MODAL SHEET (Native <dialog>, v107) -->
   <dialog class="modal-backdrop" id="portfolioModal" closedby="any" aria-labelledby="modalSheetTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -10958,8 +10969,8 @@
        PORTFOLIO DATA, SCROLLYTELLING ENGINE & DASHBOARD LOGIC
        ================================================================= -->
   <script>
-    // v77: the CV is its own file next to index.html, fetched only when someone downloads it
-    var CV_FILE = 'Reshad_Sultan_Hriddo_CV.pdf';
+    // View and download the same original document.
+    var CV_FILE = document.querySelector('.cv-preview').getAttribute('href');
 
     // Assemble external URLs and contact strings cleanly
     var LINKS = {
@@ -17868,7 +17879,7 @@
     });
 
     // =================================================================
-    // CASE STUDY & CV PREVIEW MODAL DRAWER
+    // CASE STUDY MODAL DRAWER
     // =================================================================
     var CASE_STUDIES_HTML = {
       transit: function() {
@@ -17980,41 +17991,6 @@
       if (!modal || !body) return;
       title.textContent = 'CASE STUDY & DATA SPECIFICATION // ' + projKey.toUpperCase();
       body.innerHTML = CASE_STUDIES_HTML[projKey] ? CASE_STUDIES_HTML[projKey]() : '';
-      body.scrollTop = 0;
-      modal.removeAttribute('data-closing');
-      if (!modal.open) modal.showModal();
-    }
-
-    function openCVPreviewModal() {
-      var modal = document.getElementById('portfolioModal');
-      var title = document.getElementById('modalSheetTitle');
-      var body = document.getElementById('modalSheetBody');
-      if (!modal || !body) return;
-      title.textContent = 'CURRICULUM VITAE // RESHAD HRIDDO';
-      body.innerHTML = (
-        '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;border-bottom:var(--grid-line);padding-bottom:16px;">' +
-          '<div>' +
-            '<h2 style="font-family:var(--font-display);font-size:2.5rem;text-transform:uppercase;line-height:0.95;">RESHAD HRIDDO</h2>' +
-            '<div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--coral-dark);margin-top:4px;">BBA Student Majoring in Business Analytics • Aftabnagar, Dhaka, Bangladesh</div>' +
-          '</div>' +
-          '<button type="button" class="btn-sm-brut primary" onclick="downloadSuppliedCV()">DOWNLOAD CV (PDF • 245 KB) ↓</button>' +
-        '</div>' +
-        '<p style="font-size:0.94rem;line-height:1.6;color:var(--ink-soft);">' +
-          'BBA student majoring in Business Analytics at AIUB specializing in data storytelling, statistical analysis, and interactive web dashboard development. Experienced in modeling urban transit systems, analyzing cross-platform audience metrics, and translating complex datasets into clear visual insights.' +
-        '</p>' +
-        '<table class="cs-table">' +
-          '<thead><tr><th scope="col">Section</th><th scope="col">Qualification / Project</th><th scope="col">Timeline &amp; Details</th></tr></thead>' +
-          '<tbody>' +
-            '<tr><td><strong>Project 01</strong></td><td>Multimodal Cashless Public Transit</td><td>2026–2027, Fall • Capstone Project (MRT-6, Buses, Water Taxis, CNGs, Rickshaws)</td></tr>' +
-            '<tr><td><strong>Project 02</strong></td><td>ClimAlert: Public Health Surveillance Dashboard</td><td>2025–2026, Spring • Analytics in Healthcare &amp; Medical Industries (4-Page Looker Studio)</td></tr>' +
-            '<tr><td><strong>Project 03</strong></td><td>Tourmate: AI-Powered Trip Planner &amp; Travel Website</td><td>2025–2026, Fall • AI in Business (A-to-Z automated tour planner from single prompt)</td></tr>' +
-            '<tr><td><strong>Education</strong></td><td>B.B.A. in Business Analytics</td><td>American International University-Bangladesh (2023–2027)</td></tr>' +
-            '<tr><td><strong>Education</strong></td><td>H.S.C. in Business Studies</td><td>Ideal College, Dhanmondi (2019–2021)</td></tr>' +
-            '<tr><td><strong>Education</strong></td><td>S.S.C. in Science</td><td>Kushtia Zilla School, Kushtia (2011–2019)</td></tr>' +
-            '<tr><td><strong>Hard Skills</strong></td><td>Google Looker Studio, Orange Data Mining, AI tools, Python, Excel</td><td>Data Storytelling, Statistical Analysis, Interactive Dashboards</td></tr>' +
-          '</tbody>' +
-        '</table>'
-      );
       body.scrollTop = 0;
       modal.removeAttribute('data-closing');
       if (!modal.open) modal.showModal();
