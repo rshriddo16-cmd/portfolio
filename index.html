@@ -9402,6 +9402,307 @@
         font-size: clamp(1.75rem, 7.6vw, 2.3rem) !important;
       }
     }
+    /* ==================================================================
+       v195 (A + B + C) BESPOKE DASHBOARD DATA-ART + ZERO-SCROLL + GLASS INSPECTOR
+       A: Custom interactive SVG silk/contour charts for all 4 studies
+       B: Single-frame zero-scroll layout (merges duplicate callouts, fixes top clip)
+       C: Optical crosshairs + floating Liquid Glass micro-readout inspector
+       ================================================================== */
+
+    /* B: Solid opaque top header backdrop on workbench so scrolled content can never bleed behind EXPLORE IT YOURSELF */
+    #stickyWorkbench {
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+    #stickyWorkbench .wb-active-work-header,
+    #stickyWorkbench.story-mode .wb-active-work-header {
+      flex: none !important;
+      background: linear-gradient(180deg, var(--bg-ivory) 78%, rgba(9, 10, 9, 0) 100%) !important;
+      padding: 16px clamp(24px, 3vw, 44px) 6px !important;
+      z-index: 12 !important;
+    }
+    #stickyWorkbench .wb-stage-body {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      padding: 6px clamp(24px, 3vw, 44px) 18px !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+    }
+    #stickyWorkbench .dashboard-pane {
+      gap: 12px !important;
+      min-height: 0 !important;
+    }
+    #stickyWorkbench .dash-viz-card {
+      gap: 12px !important;
+      flex: 0 1 auto !important;
+    }
+    #stickyWorkbench .feature-body {
+      gap: 12px !important;
+      justify-content: flex-start !important;
+    }
+
+    /* B: Remove duplicate editorial paragraph inside workbench — the single live readout strip carries the takeaway */
+    #stickyWorkbench .chart-editorial {
+      display: none !important;
+    }
+    #stickyWorkbench .dash-detail-readout {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 3px !important;
+      border: 0 !important;
+      border-left: 2px solid var(--plate-ink) !important;
+      border-radius: 0 10px 10px 0 !important;
+      background: rgba(231, 212, 187, 0.026) !important;
+      padding: 9px 14px !important;
+      margin: 0 !important;
+      font-family: var(--font-sans) !important;
+      font-size: 0.85rem !important;
+      line-height: 1.44 !important;
+      color: var(--ink-soft) !important;
+    }
+    #stickyWorkbench .dash-detail-readout .detail-head {
+      font-family: var(--font-mono) !important;
+      font-size: 0.64rem !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.13em !important;
+      text-transform: uppercase !important;
+      color: var(--plate-ink) !important;
+    }
+    #stickyWorkbench .dash-kpi-grid {
+      padding-top: 12px !important;
+      gap: 12px 18px !important;
+    }
+    #stickyWorkbench .dash-kpi-card {
+      padding: 2px 0 10px 0 !important;
+    }
+    #stickyWorkbench .kpi-value {
+      font-size: clamp(1.65rem, 2.3vw, 2.15rem) !important;
+    }
+    #stickyWorkbench .feature-lead {
+      align-items: flex-end !important;
+      padding-bottom: 2px;
+    }
+    #stickyWorkbench .feature-lead h3 {
+      font-size: clamp(1.55rem, 2.25vw, 2.15rem) !important;
+      line-height: 0.98 !important;
+    }
+    #stickyWorkbench .feature-value {
+      font-size: clamp(2.1rem, 3.1vw, 2.9rem) !important;
+      line-height: 0.92 !important;
+    }
+
+    /* A: Shared bespoke SVG Data-Art stage styling */
+    .interactive-bar-list:has(.da-chart-wrap) {
+      display: block !important;
+      width: 100% !important;
+    }
+    .da-chart-wrap {
+      position: relative;
+      grid-column: 1 / -1;
+      width: 100% !important;
+      user-select: none;
+    }
+    .da-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .da-grid-line {
+      stroke: rgba(231, 212, 187, 0.085);
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+    .da-axis-line {
+      stroke: rgba(231, 212, 187, 0.18);
+      stroke-width: 1;
+      shape-rendering: crispEdges;
+    }
+    .da-mono {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      fill: var(--ink-muted);
+    }
+    .da-mono-bright {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      fill: var(--ink);
+    }
+    .da-mono-accent {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      fill: var(--plate-ink);
+    }
+    .da-label {
+      font-family: var(--font-sans);
+      font-size: 12.2px;
+      font-weight: 500;
+      fill: var(--ink-soft);
+      transition: fill 0.2s ease, opacity 0.2s ease;
+    }
+    .da-big-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      fill: var(--ink);
+    }
+    .da-hit {
+      cursor: pointer;
+      outline: none;
+    }
+    .da-hit:focus-visible .da-focus-ring {
+      stroke: var(--plate-ink);
+      stroke-opacity: 0.85;
+    }
+    .da-svg.has-hover .da-item {
+      opacity: 0.34;
+      transition: opacity 0.22s ease;
+    }
+    .da-svg.has-hover .da-item.is-hovered,
+    .da-svg .da-item {
+      opacity: 1;
+      transition: opacity 0.22s ease;
+    }
+    .da-item.is-selected .da-label,
+    .da-item.is-hovered .da-label {
+      fill: var(--ink);
+    }
+    .da-crosshair {
+      stroke: color-mix(in srgb, var(--plate-ink) 72%, var(--ink));
+      stroke-width: 1;
+      stroke-dasharray: 2.5 3.5;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .da-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .da-meta-bar b {
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .da-meta-bar .da-accent-val {
+      color: var(--plate-ink);
+    }
+
+    /* C: Floating Liquid Glass Micro-Inspector Pill */
+    .da-glass-tip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.96);
+      transition: opacity 0.16s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      min-width: 184px;
+      max-width: 276px;
+      padding: 10px 13px;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, rgba(255, 250, 242, 0.11) 0%, rgba(255, 250, 242, 0.025) 55%, rgba(0, 0, 0, 0.22) 100%),
+        rgba(14, 15, 14, 0.84);
+      border: 1px solid rgba(255, 247, 236, 0.19);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 247, 236, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 14px 34px rgba(0, 0, 0, 0.52);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+      color: var(--ink);
+    }
+    .da-glass-tip.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    .da-tip-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--tip-accent, var(--ink-soft));
+      margin-bottom: 4px;
+    }
+    .da-tip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--tip-accent, var(--ink));
+      box-shadow: 0 0 8px var(--tip-accent, var(--ink));
+      flex: none;
+    }
+    .da-tip-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .da-tip-val {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+    .da-tip-delta {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--tip-accent, var(--ink)) 16%, rgba(255, 250, 242, 0.05));
+      border: 1px solid color-mix(in srgb, var(--tip-accent, var(--ink)) 38%, transparent);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .da-tip-sub {
+      margin-top: 5px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 1120px) {
+      #stickyWorkbench {
+        overflow: visible !important;
+      }
+      #stickyWorkbench .wb-stage-body {
+        overflow: visible !important;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .da-glass-tip { transition: opacity 0.08s linear; transform: none; }
+      .da-glass-tip.is-visible { transform: none; }
+    }
+    html.motion-off .da-glass-tip { transition: none; transform: none; }
+
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -15307,38 +15608,650 @@
       ];
     }
 
-    function drawSeason(name, d) {
-      var maxCases = Math.max.apply(null, d.monthlyCases);
-      var maxRain = Math.max.apply(null, d.monthlyRain);
-      var lag = d.lag.split('(')[0].trim().replace(/Wks?/i, 'weeks');
-      var columns = d.monthlyCases.map(function(cases, i) {
-        var rain = d.monthlyRain[i];
-        return `<button type="button" aria-pressed="${WB_STATE.climalert.selectedMonth === i}"
-            aria-label="${MONTHS_SHORT[i]} · ${rain} mm · ${cases} cases"
-            onclick="selectClimMonth(${i})" onmouseenter="previewClimMonth(${i})" onfocus="previewClimMonth(${i})">
-          <span><i style="height:${rain / maxRain * 100}%"></i></span>
-          <b>${MONTHS_SHORT[i]}</b>
-          <span><i style="height:${cases / maxCases * 100}%"></i></span>
-        </button>`;
+
+    // =================================================================
+    // v195 (A + B + C): BESPOKE SVG DATA-ART CHARTS & LIQUID GLASS INSPECTOR
+    // =================================================================
+    var DA_TIP_EL = null;
+    function daEnsureTip() {
+      var host = document.getElementById('workOverlay') || document.body;
+      if (DA_TIP_EL && host.contains(DA_TIP_EL)) return DA_TIP_EL;
+      if (DA_TIP_EL && DA_TIP_EL.parentNode) DA_TIP_EL.parentNode.removeChild(DA_TIP_EL);
+      var el = document.createElement('div');
+      el.className = 'da-glass-tip';
+      el.id = 'daGlassTip';
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-hidden', 'true');
+      el.innerHTML =
+        '<div class="da-tip-eyebrow"><span class="da-tip-dot"></span><span class="da-tip-kicker"></span></div>' +
+        '<div class="da-tip-row"><span class="da-tip-val"></span><span class="da-tip-delta"></span></div>' +
+        '<div class="da-tip-sub"></div>';
+      host.appendChild(el);
+      DA_TIP_EL = el;
+      return el;
+    }
+
+    function daPlateAccent() {
+      var sheet = document.getElementById('workSheet');
+      if (sheet) {
+        var c = getComputedStyle(sheet).getPropertyValue('--plate-ink').trim();
+        if (c) return c;
+      }
+      return '#E7D4BB';
+    }
+
+    function daShowTip(anchorEl, opts) {
+      if (!anchorEl || !opts) return;
+      var tip = daEnsureTip();
+      var accent = opts.accent || daPlateAccent();
+      tip.style.setProperty('--tip-accent', accent);
+      tip.querySelector('.da-tip-kicker').textContent = opts.kicker || '';
+      tip.querySelector('.da-tip-val').textContent = opts.val || '';
+      var deltaEl = tip.querySelector('.da-tip-delta');
+      if (opts.delta) {
+        deltaEl.textContent = opts.delta;
+        deltaEl.style.display = '';
+      } else {
+        deltaEl.style.display = 'none';
+      }
+      var subEl = tip.querySelector('.da-tip-sub');
+      subEl.textContent = opts.sub || '';
+      subEl.style.display = opts.sub ? '' : 'none';
+
+      var rect = anchorEl.getBoundingClientRect();
+      if (!rect || (rect.width === 0 && rect.height === 0)) return;
+      tip.classList.add('is-visible');
+      var tw = tip.offsetWidth || 220;
+      var th = tip.offsetHeight || 76;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var x = (typeof opts.clientX === 'number' ? opts.clientX : rect.left + rect.width * 0.5) - tw * 0.5;
+      x = Math.max(12, Math.min(vw - tw - 12, x));
+      var y = rect.top - th - 12;
+      if (y < 76) y = Math.min(vh - th - 12, rect.bottom + 12);
+      tip.style.left = Math.round(x) + 'px';
+      tip.style.top = Math.round(y) + 'px';
+    }
+
+    function daHideTip() {
+      if (DA_TIP_EL) DA_TIP_EL.classList.remove('is-visible');
+    }
+
+    window.addEventListener('scroll', daHideTip, { passive: true, capture: true });
+
+    // Smooth Catmull-Rom to cubic-bezier path helper for silk curves
+    function daSmoothPath(pts) {
+      if (!pts.length) return '';
+      if (pts.length === 1) return 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      var d = 'M ' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+      for (var i = 0; i < pts.length - 1; i++) {
+        var p0 = pts[Math.max(0, i - 1)];
+        var p1 = pts[i];
+        var p2 = pts[i + 1];
+        var p3 = pts[Math.min(pts.length - 1, i + 2)];
+        var c1x = p1[0] + (p2[0] - p0[0]) / 6;
+        var c1y = p1[1] + (p2[1] - p0[1]) / 6;
+        var c2x = p2[0] - (p3[0] - p1[0]) / 6;
+        var c2y = p2[1] - (p3[1] - p1[1]) / 6;
+        d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' +
+             c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' +
+             p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+      }
+      return d;
+    }
+
+    function daEsc(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // -----------------------------------------------------------------
+    // A1. CLIMALERT: Mirrored Luminous Rainfall & Outbreak Ribbon + Lag Arc
+    // -----------------------------------------------------------------
+    function daHoverClimMonth(mIdx, el) {
+      previewClimMonth(mIdx);
+      var svg = document.getElementById('daClimSvg');
+      if (!svg) return;
+      svg.classList.add('has-hover');
+      svg.querySelectorAll('.da-item').forEach(function(g, i) {
+        g.classList.toggle('is-hovered', i === mIdx);
+      });
+      var ch = document.getElementById('daClimCrosshair');
+      var hit = svg.querySelector('.da-item[data-m="' + mIdx + '"]');
+      if (ch && hit) {
+        var cx = hit.getAttribute('data-cx');
+        ch.setAttribute('x1', cx);
+        ch.setAttribute('x2', cx);
+        ch.style.opacity = '1';
+      }
+      var d = CLIMALERT_DATA[WB_STATE.climalert.disease] || CLIMALERT_DATA.Dengue;
+      var maxC = Math.max.apply(null, d.monthlyCases) || 1;
+      var cVal = d.monthlyCases[mIdx];
+      var rVal = d.monthlyRain[mIdx];
+      var pctPeak = Math.round((cVal / maxC) * 100);
+      var anchor = el || hit;
+      daShowTip(anchor, {
+        kicker: WB_STATE.climalert.disease + ' · ' + MONTHS_SHORT[mIdx] + (cVal === maxC ? ' · PEAK' : ''),
+        val: airNum(cVal) + ' cases',
+        delta: rVal + ' mm rain',
+        sub: pctPeak + '% of annual peak · ' + d.lag.split('(')[0].trim() + ' weather lag'
+      });
+    }
+
+    function daLeaveClimMonth() {
+      daHideTip();
+      var svg = document.getElementById('daClimSvg');
+      if (svg) {
+        svg.classList.remove('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
+      }
+      var ch = document.getElementById('daClimCrosshair');
+      if (ch) ch.style.opacity = '0';
+      previewClimMonth(WB_STATE.climalert.selectedMonth);
+    }
+
+    // -----------------------------------------------------------------
+    // A2. TRANSIT: Calibrated Silk-Filament Gap-Tension Plot
+    // -----------------------------------------------------------------
+    function daRenderTransitTension(container, filteredConstructs) {
+      var W = 680;
+      var leftX = 166;
+      var rightX = 602;
+      var spanW = rightX - leftX;
+      var topY = 28;
+      var rowH = 44;
+      var H = topY + filteredConstructs.length * rowH + 18;
+      var selIdx = WB_STATE.transit.selectedConstruct;
+
+      var xOf = function(score) { return leftX + (score / 5) * spanW; };
+
+      // Check if both Ease (3.60) and Satisfaction (1.57) are present to draw the Paradox Gap Bracket
+      var easeRow = -1, satRow = -1;
+      filteredConstructs.forEach(function(c, ri) {
+        if (c.id === 'ease') easeRow = ri;
+        if (c.id === 'satisfaction') satRow = ri;
+      });
+
+      var ticks = [0, 1, 2, 3, 4, 5].map(function(t) {
+        var tx = xOf(t);
+        return '<line class="da-grid-line" x1="' + tx.toFixed(1) + '" y1="' + (topY - 6) + '" x2="' + tx.toFixed(1) + '" y2="' + (H - 12) + '"/>' +
+               '<text class="da-mono" x="' + tx.toFixed(1) + '" y="14" text-anchor="middle">' + t.toFixed(1) + '</text>';
       }).join('');
+
+      var gapHtml = '';
+      if (easeRow >= 0 && satRow >= 0) {
+        var xSat = xOf(1.57);
+        var xEase = xOf(3.60);
+        var yEase = topY + easeRow * rowH + 22;
+        var ySat = topY + satRow * rowH + 22;
+        var midX = (xSat + xEase) * 0.5;
+        gapHtml =
+          '<rect x="' + xSat.toFixed(1) + '" y="' + (yEase - 2).toFixed(1) + '" width="' + (xEase - xSat).toFixed(1) + '" height="' + (ySat - yEase + 4).toFixed(1) + '" fill="url(#daTrGapGrad)" pointer-events="none"/>' +
+          '<line x1="' + xEase.toFixed(1) + '" y1="' + (yEase + 7).toFixed(1) + '" x2="' + xEase.toFixed(1) + '" y2="' + (ySat + 4).toFixed(1) + '" stroke="rgba(182,106,124,0.42)" stroke-width="1" stroke-dasharray="3 3" pointer-events="none"/>' +
+          '<line x1="' + (xSat + 10).toFixed(1) + '" y1="' + ySat.toFixed(1) + '" x2="' + (xEase - 4).toFixed(1) + '" y2="' + ySat.toFixed(1) + '" stroke="rgba(182,106,124,0.68)" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>' +
+          '<rect x="' + (midX - 66).toFixed(1) + '" y="' + (ySat - 11).toFixed(1) + '" width="132" height="22" rx="11" fill="rgba(26,16,20,0.92)" stroke="rgba(182,106,124,0.55)" stroke-width="1" pointer-events="none"/>' +
+          '<text class="da-mono-accent" x="' + midX.toFixed(1) + '" y="' + (ySat + 3.5).toFixed(1) + '" text-anchor="middle" pointer-events="none">−2.03 PT GAP</text>';
+      }
+
+      var rowsHtml = filteredConstructs.map(function(c, ri) {
+        var origIdx = TRANSIT_CONSTRUCTS.indexOf(c);
+        var isSel = origIdx === selIdx;
+        var isCoral = c.color === 'coral';
+        var cy = topY + ri * rowH + 22;
+        var ex = xOf(c.score);
+        var gradId = isCoral ? 'daTrCoral' : (c.color === 'ivory' ? 'daTrAlmond' : (c.color === 'taupe' ? 'daTrTaupe' : 'daTrSand'));
+        var nodeFill = isCoral ? '#D48A9B' : '#E7D4BB';
+        var glowFilter = isCoral || isSel ? ' filter="url(#daSoftGlow)"' : '';
+
+        // 3 delicate silk filament strands converging cleanly to the station node
+        var midX = leftX + (ex - leftX) * 0.56;
+        var sTop = 'M ' + leftX + ' ' + (cy - 4.2).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy - 3.6).toFixed(1) + ', ' + (ex - 16).toFixed(1) + ' ' + (cy - 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
+        var sBot = 'M ' + leftX + ' ' + (cy + 4.2).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy + 3.6).toFixed(1) + ', ' + (ex - 16).toFixed(1) + ' ' + (cy + 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
+
+        return (
+          '<g class="da-item da-hit' + (isSel ? ' is-selected' : '') + '" data-idx="' + origIdx + '" data-cx="' + ex.toFixed(1) + '" tabindex="0" role="button"' +
+            ' aria-label="' + daEsc(c.name + ': ' + c.score.toFixed(2) + ' out of 5') + '"' +
+            ' onclick="selectTransitConstruct(' + origIdx + ')"' +
+            ' onmouseenter="daHoverTransit(' + origIdx + ', this)"' +
+            ' onfocus="daHoverTransit(' + origIdx + ', this)">' +
+            '<rect class="da-focus-ring" x="2" y="' + (cy - 19).toFixed(1) + '" width="' + (W - 4) + '" height="38" rx="10" fill="' + (isSel ? 'rgba(182,106,124,0.08)' : 'transparent') + '" stroke="' + (isSel ? 'rgba(182,106,124,0.34)' : 'transparent') + '" stroke-width="1"/>' +
+            '<text class="da-label" x="14" y="' + (cy + 4.5).toFixed(1) + '">' + daEsc(c.name) + '</text>' +
+            '<line x1="' + leftX + '" y1="' + cy.toFixed(1) + '" x2="' + rightX + '" y2="' + cy.toFixed(1) + '" stroke="rgba(231,212,187,0.09)" stroke-width="5" stroke-linecap="round"/>' +
+            '<path d="' + sTop + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.15" opacity="0.64"/>' +
+            '<path d="' + sBot + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.15" opacity="0.64"/>' +
+            '<rect x="' + leftX + '" y="' + (cy - 2.6).toFixed(1) + '" width="' + Math.max(4, ex - leftX).toFixed(1) + '" height="5.2" rx="2.6" fill="url(#' + gradId + ')"' + glowFilter + '/>' +
+            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8.5" fill="' + nodeFill + '" opacity="' + (isCoral || isSel ? '0.26' : '0.16') + '"/>' +
+            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.5" fill="' + nodeFill + '" stroke="#090A09" stroke-width="1.6"/>' +
+            '<text class="da-mono-bright" x="' + (W - 10) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="end">' + c.score.toFixed(2) + ' / 5</text>' +
+          '</g>'
+        );
+      }).join('');
+
+      container.innerHTML =
+        '<div class="da-chart-wrap">' +
+          '<svg class="da-svg" id="daTransitSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveTransit()">' +
+            '<defs>' +
+              '<linearGradient id="daTrCoral" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B66A7C" stop-opacity="0.42"/><stop offset="100%" stop-color="#E094A6" stop-opacity="1"/></linearGradient>' +
+              '<linearGradient id="daTrSand" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B0A083" stop-opacity="0.38"/><stop offset="100%" stop-color="#E2D2B4" stop-opacity="1"/></linearGradient>' +
+              '<linearGradient id="daTrAlmond" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.36"/><stop offset="100%" stop-color="#F2E4CE" stop-opacity="0.98"/></linearGradient>' +
+              '<linearGradient id="daTrTaupe" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9A8C74" stop-opacity="0.34"/><stop offset="100%" stop-color="#CEC1A8" stop-opacity="0.90"/></linearGradient>' +
+              '<linearGradient id="daTrGapGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B66A7C" stop-opacity="0.13"/><stop offset="100%" stop-color="#B66A7C" stop-opacity="0.02"/></linearGradient>' +
+              '<filter id="daSoftGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+            '</defs>' +
+            ticks +
+            gapHtml +
+            '<line class="da-crosshair" id="daTrCrosshair" x1="0" y1="' + (topY - 4) + '" x2="0" y2="' + (H - 12) + '" style="opacity:0"/>' +
+            rowsHtml +
+          '</svg>' +
+        '</div>';
+    }
+
+    function daHoverTransit(idx, el) {
+      var c = TRANSIT_CONSTRUCTS[idx];
+      if (!c) return;
+      var svg = document.getElementById('daTransitSvg');
+      if (svg) {
+        svg.classList.add('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) {
+          g.classList.toggle('is-hovered', Number(g.getAttribute('data-idx')) === idx);
+        });
+      }
+      var ch = document.getElementById('daTrCrosshair');
+      if (ch && el) {
+        var cx = el.getAttribute('data-cx');
+        ch.setAttribute('x1', cx);
+        ch.setAttribute('x2', cx);
+        ch.style.opacity = '1';
+      }
+      var diff = c.score - 1.57;
+      var deltaStr = c.id === 'satisfaction' ? '−2.03 vs Ease' : (diff > 0 ? '+' + diff.toFixed(2) + ' vs Sat.' : '');
+      daShowTip(el, {
+        kicker: c.name,
+        val: c.score.toFixed(2) + ' / 5.0',
+        delta: deltaStr,
+        sub: c.stat
+      });
+      var t = document.getElementById('transitDetailTitle');
+      var b = document.getElementById('transitDetailBody');
+      if (t) t.textContent = 'SURVEY METRIC // ' + c.name.toUpperCase();
+      if (b) b.textContent = c.insight;
+    }
+
+    function daLeaveTransit() {
+      daHideTip();
+      var svg = document.getElementById('daTransitSvg');
+      if (svg) {
+        svg.classList.remove('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
+      }
+      var ch = document.getElementById('daTrCrosshair');
+      if (ch) ch.style.opacity = '0';
+      updateTransitReadout();
+    }
+
+    // -----------------------------------------------------------------
+    // A3. TOURMATE: Tapered Luminous Funnel Stream (150M -> 75M -> 2.25M)
+    // -----------------------------------------------------------------
+    function daRenderTourmateFunnel(container) {
+      var W = 680;
+      var H = 248;
+      var cy = 128;
+      var maxHalf = 66;
+      var h0 = maxHalf;          // 150M (100%)
+      var h1 = maxHalf * 0.52;   // 75M (50%)
+      var h2 = 6.5;              // 2.25M (3%, crisp glowing focus)
+
+      var x0 = 28, x1 = 236, x2 = 446, x3 = 648;
+      var stagePath = function(xa, ha, xb, hb) {
+        var mx = (xa + xb) * 0.5;
+        return 'M ' + xa + ' ' + (cy - ha).toFixed(1) +
+               ' C ' + mx.toFixed(1) + ' ' + (cy - ha).toFixed(1) + ', ' + mx.toFixed(1) + ' ' + (cy - hb).toFixed(1) + ', ' + xb + ' ' + (cy - hb).toFixed(1) +
+               ' L ' + xb + ' ' + (cy + hb).toFixed(1) +
+               ' C ' + mx.toFixed(1) + ' ' + (cy + hb).toFixed(1) + ', ' + mx.toFixed(1) + ' ' + (cy + ha).toFixed(1) + ', ' + xa + ' ' + (cy + ha).toFixed(1) + ' Z';
+      };
+      var silkLines = function(xa, ha, xb, hb, count, stroke, op) {
+        var mx = (xa + xb) * 0.5;
+        var out = '';
+        for (var k = 0; k < count; k++) {
+          var f = count === 1 ? 0 : (k / (count - 1)) * 2 - 1;
+          var ya = cy + f * ha * 0.86;
+          var yb = cy + f * hb * 0.86;
+          out += '<path d="M ' + xa + ' ' + ya.toFixed(1) + ' C ' + mx.toFixed(1) + ' ' + ya.toFixed(1) + ', ' + mx.toFixed(1) + ' ' + yb.toFixed(1) + ', ' + xb + ' ' + yb.toFixed(1) + '" fill="none" stroke="' + stroke + '" stroke-width="0.9" opacity="' + op + '"/>';
+        }
+        return out;
+      };
+
+      var stages = [
+        { idx: 1, tag: '01 · TAM', label: 'Urban Group Travelers', num: '৳150M', sub: '30,000 users × ৳5k', xa: x0, xb: x1, ha: h0, hb: h0 * 0.78, fill: 'url(#daTmTam)', stroke: '#C8B797', strands: 7, cx: (x0 + x1) * 0.5 },
+        { idx: 2, tag: '02 · SAM', label: 'Digitally Reachable', num: '৳75M', sub: '50% digital share', xa: x1, xb: x2, ha: h0 * 0.78, hb: h1, fill: 'url(#daTmSam)', stroke: '#E7D4BB', strands: 5, cx: (x1 + x2) * 0.5 },
+        { idx: 3, tag: '03 · YEAR-1 SOM', label: 'Realistic 3% Capture', num: '৳2.25M', sub: '~450 travelers · 0 credit risk', xa: x2, xb: x3, ha: h1, hb: h2, fill: 'url(#daTmSom)', stroke: '#E7D4BB', strands: 3, cx: (x2 + x3) * 0.5 }
+      ];
+
+      var stageSvg = stages.map(function(s) {
+        return (
+          '<g class="da-item da-hit" data-idx="' + s.idx + '" data-cx="' + s.cx.toFixed(1) + '" tabindex="0" role="button"' +
+            ' aria-label="' + daEsc(s.tag + ' ' + s.num + ' ' + s.label) + '"' +
+            ' onclick="inspectTourmateMarket(' + s.idx + ')"' +
+            ' onmouseenter="daHoverTourmate(' + s.idx + ', this)"' +
+            ' onfocus="daHoverTourmate(' + s.idx + ', this)">' +
+            '<path d="' + stagePath(s.xa, s.ha, s.xb, s.hb) + '" fill="' + s.fill + '" stroke="' + s.stroke + '" stroke-opacity="0.32" stroke-width="1"/>' +
+            silkLines(s.xa, s.ha, s.xb, s.hb, s.strands, s.stroke, s.idx === 3 ? '0.68' : '0.32') +
+            '<line class="da-grid-line" x1="' + s.xa + '" y1="36" x2="' + s.xa + '" y2="218"/>' +
+            '<text class="da-mono-accent" x="' + (s.xa + 10) + '" y="46">' + s.tag + '</text>' +
+            '<text class="da-big-num" x="' + (s.xa + 10) + '" y="226" font-size="25">' + s.num + '</text>' +
+            '<text class="da-mono" x="' + (s.xa + 10) + '" y="241">' + daEsc(s.sub) + '</text>' +
+          '</g>'
+        );
+      }).join('');
+
+      container.innerHTML =
+        '<div class="da-chart-wrap">' +
+          '<div class="da-meta-bar">' +
+            '<span class="da-hit" tabindex="0" role="button" onclick="inspectTourmateMarket(0)" onmouseenter="daHoverTourmate(0, this)" onfocus="daHoverTourmate(0, this)" onmouseleave="daHideTip()">Bangladesh Domestic Tourism · <b>97.7% Share</b></span>' +
+            '<span class="da-accent-val">BDT 910.7B TOTAL MARKET</span>' +
+          '</div>' +
+          '<svg class="da-svg" id="daTourmateSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveTourmate()">' +
+            '<defs>' +
+              '<linearGradient id="daTmTam" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B0A083" stop-opacity="0.16"/><stop offset="100%" stop-color="#C8B797" stop-opacity="0.34"/></linearGradient>' +
+              '<linearGradient id="daTmSam" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C8B797" stop-opacity="0.34"/><stop offset="100%" stop-color="#E7D4BB" stop-opacity="0.46"/></linearGradient>' +
+              '<linearGradient id="daTmSom" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.42"/><stop offset="100%" stop-color="#F6E9D5" stop-opacity="0.92"/></linearGradient>' +
+              '<filter id="daTmGlow" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+            '</defs>' +
+            '<line class="da-axis-line" x1="' + x0 + '" y1="' + cy + '" x2="' + x3 + '" y2="' + cy + '" stroke-dasharray="2 4" opacity="0.45"/>' +
+            stageSvg +
+            '<circle cx="' + x3 + '" cy="' + cy + '" r="10" fill="#E7D4BB" opacity="0.22" pointer-events="none"/>' +
+            '<circle cx="' + x3 + '" cy="' + cy + '" r="4.5" fill="#F6E9D5" stroke="#090A09" stroke-width="1.5" filter="url(#daTmGlow)" pointer-events="none"/>' +
+            '<line class="da-crosshair" id="daTmCrosshair" x1="0" y1="36" x2="0" y2="218" style="opacity:0"/>' +
+          '</svg>' +
+        '</div>';
+    }
+
+    function daHoverTourmate(idx, el) {
+      var m = TOURMATE_MARKET_DATA[idx];
+      if (!m) return;
+      var svg = document.getElementById('daTourmateSvg');
+      if (svg && idx > 0) {
+        svg.classList.add('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) {
+          g.classList.toggle('is-hovered', Number(g.getAttribute('data-idx')) === idx);
+        });
+        var ch = document.getElementById('daTmCrosshair');
+        if (ch && el) {
+          var cx = el.getAttribute('data-cx');
+          ch.setAttribute('x1', cx);
+          ch.setAttribute('x2', cx);
+          ch.style.opacity = '1';
+        }
+      }
+      var deltas = ['97.7% domestic', '100% of TAM', '50% of TAM', '3% of SAM'];
+      daShowTip(el, {
+        kicker: idx === 0 ? 'TOTAL MARKET CONTEXT' : ['TAM', 'SAM', 'YEAR-1 SOM'][idx - 1],
+        val: m.val,
+        delta: deltas[idx] || '',
+        sub: m.detail
+      });
+      inspectTourmateMarket(idx);
+    }
+
+    function daLeaveTourmate() {
+      daHideTip();
+      var svg = document.getElementById('daTourmateSvg');
+      if (svg) {
+        svg.classList.remove('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
+      }
+      var ch = document.getElementById('daTmCrosshair');
+      if (ch) ch.style.opacity = '0';
+    }
+
+    // -----------------------------------------------------------------
+    // A4. AIRLINE: Luminous Shared-Scale Cabin Gap + Compact 13-Driver Stem Plot
+    // -----------------------------------------------------------------
+    function daHoverAirCabin(i, el) {
+      var c = AIRLINE_CLASSES[i];
+      if (!c) return;
+      var pct = airPct(c.sat, c.total);
+      var svg = document.getElementById('daAirCabinSvg');
+      if (svg) {
+        svg.classList.add('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) {
+          g.classList.toggle('is-hovered', Number(g.getAttribute('data-idx')) === i);
+        });
+        var ch = document.getElementById('daAirCabCrosshair');
+        if (ch && el) {
+          var cx = el.getAttribute('data-cx');
+          ch.setAttribute('x1', cx);
+          ch.setAttribute('x2', cx);
+          ch.style.opacity = '1';
+        }
+      }
+      var diff = pct - 43.4;
+      daShowTip(el, {
+        kicker: cabinName(c) + ' Cabin',
+        val: pct.toFixed(1) + '%',
+        delta: i === 0 ? 'Overall Avg' : (diff >= 0 ? '+' + diff.toFixed(1) + ' pts' : diff.toFixed(1) + ' pts'),
+        sub: airNum(c.sat) + ' of ' + airNum(c.total) + ' passengers satisfied'
+      });
+      setAirDetail('CABIN CLASS // ' + cabinName(c).toUpperCase(), c.note);
+    }
+
+    function daLeaveAirCabin() {
+      daHideTip();
+      var svg = document.getElementById('daAirCabinSvg');
+      if (svg) {
+        svg.classList.remove('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
+      }
+      var ch = document.getElementById('daAirCabCrosshair');
+      if (ch) ch.style.opacity = '0';
+      var cur = AIRLINE_CLASSES[WB_STATE.airline.selectedClass] || AIRLINE_CLASSES[0];
+      setAirDetail('CABIN CLASS // ' + cabinName(cur).toUpperCase(), cur.note);
+    }
+
+    function daRenderAirlineDrivers(container, order, st) {
+      var W = 680;
+      var leftX = 186;
+      var rightX = 568;
+      var spanW = rightX - leftX;
+      var topY = 24;
+      var rowH = 22;
+      var H = topY + order.length * rowH + 10;
+      var isScore = st.driverSort === 'score';
+
+      var scaleTicks = isScore ? [1, 2, 3, 4, 5] : [0, 0.1, 0.2, 0.3, 0.4, 0.5];
+      var xOf = function(val) {
+        var frac = isScore ? (val / 5) : (val / 0.5);
+        return leftX + Math.max(0.015, Math.min(1, frac)) * spanW;
+      };
+
+      var gridHtml = scaleTicks.map(function(v) {
+        var gx = xOf(v);
+        var lbl = isScore ? v.toFixed(0) + '/5' : 'r=' + v.toFixed(1);
+        return '<line class="da-grid-line" x1="' + gx.toFixed(1) + '" y1="' + (topY - 4) + '" x2="' + gx.toFixed(1) + '" y2="' + (H - 6) + '"/>' +
+               '<text class="da-mono" x="' + gx.toFixed(1) + '" y="12" text-anchor="middle">' + lbl + '</text>';
+      }).join('');
+
+      var rowsHtml = order.map(function(origIdx, ri) {
+        var d = AIRLINE_DRIVERS[origIdx];
+        var cy = topY + ri * rowH + 11;
+        var ex = xOf(isScore ? d.score : d.r);
+        var isTop = d.r >= 0.30;
+        var isSel = origIdx === st.selectedDriver;
+        var grad = isTop ? 'daAirGreen' : 'daAirMuted';
+        var dotCol = isTop ? '#C5CEAE' : '#D6C3A9';
+
+        return (
+          '<g class="da-item da-hit' + (isSel ? ' is-selected' : '') + '" data-idx="' + origIdx + '" data-cx="' + ex.toFixed(1) + '" tabindex="0" role="button"' +
+            ' aria-label="' + daEsc(d.name + ' r=' + d.r.toFixed(2) + ' score ' + d.score.toFixed(2)) + '"' +
+            ' onclick="selectAirlineDriver(' + origIdx + ')"' +
+            ' onmouseenter="daHoverAirDriver(' + origIdx + ', this)"' +
+            ' onfocus="daHoverAirDriver(' + origIdx + ', this)">' +
+            '<rect class="da-focus-ring" x="2" y="' + (cy - 10).toFixed(1) + '" width="' + (W - 4) + '" height="20" rx="6" fill="' + (isSel ? 'rgba(154,168,125,0.11)' : 'transparent') + '" stroke="' + (isSel ? 'rgba(154,168,125,0.38)' : 'transparent') + '" stroke-width="1"/>' +
+            '<text class="da-label" x="10" y="' + (cy + 4).toFixed(1) + '" style="font-size:11.4px">' + daEsc(d.name) + '</text>' +
+            '<line x1="' + leftX + '" y1="' + cy.toFixed(1) + '" x2="' + rightX + '" y2="' + cy.toFixed(1) + '" stroke="rgba(231,212,187,0.06)" stroke-width="3" stroke-linecap="round"/>' +
+            '<rect x="' + leftX + '" y="' + (cy - (isTop ? 2.1 : 1.5)).toFixed(1) + '" width="' + Math.max(4, ex - leftX).toFixed(1) + '" height="' + (isTop ? '4.2' : '3') + '" rx="' + (isTop ? '2.1' : '1.5') + '" fill="url(#' + grad + ')"/>' +
+            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (isTop ? '4' : '3') + '" fill="' + dotCol + '" stroke="#090A09" stroke-width="1.3"/>' +
+            '<text class="da-mono-bright" x="' + (W - 8) + '" y="' + (cy + 3.5).toFixed(1) + '" text-anchor="end" style="font-size:9.2px">r=' + d.r.toFixed(2) + ' · ' + d.score.toFixed(2) + '</text>' +
+          '</g>'
+        );
+      }).join('');
+
+      container.innerHTML =
+        '<div class="da-chart-wrap">' +
+          '<svg class="da-svg" id="daAirDriverSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveAirDriver()">' +
+            '<defs>' +
+              '<linearGradient id="daAirGreen" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8B996E" stop-opacity="0.28"/><stop offset="100%" stop-color="#C5CEAE" stop-opacity="1"/></linearGradient>' +
+              '<linearGradient id="daAirMuted" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B0A083" stop-opacity="0.20"/><stop offset="100%" stop-color="#D6C3A9" stop-opacity="0.72"/></linearGradient>' +
+            '</defs>' +
+            gridHtml +
+            '<line class="da-crosshair" id="daAirDrvCrosshair" x1="0" y1="' + (topY - 4) + '" x2="0" y2="' + (H - 6) + '" style="opacity:0"/>' +
+            rowsHtml +
+          '</svg>' +
+        '</div>';
+    }
+
+    function daHoverAirDriver(idx, el) {
+      var d = AIRLINE_DRIVERS[idx];
+      if (!d) return;
+      var svg = document.getElementById('daAirDriverSvg');
+      if (svg) {
+        svg.classList.add('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) {
+          g.classList.toggle('is-hovered', Number(g.getAttribute('data-idx')) === idx);
+        });
+      }
+      var ch = document.getElementById('daAirDrvCrosshair');
+      if (ch && el) {
+        var cx = el.getAttribute('data-cx');
+        ch.setAttribute('x1', cx);
+        ch.setAttribute('x2', cx);
+        ch.style.opacity = '1';
+      }
+      daShowTip(el, {
+        kicker: d.name,
+        val: 'r = ' + d.r.toFixed(2),
+        delta: d.score.toFixed(2) + ' / 5.0',
+        sub: (d.r >= 0.3 ? 'Top satisfaction driver' : 'Secondary service factor') + ' across 129,880 passengers'
+      });
+      setAirDetail('SERVICE DRIVER // ' + d.name.toUpperCase(), d.name + ' correlates at r = ' + d.r.toFixed(2) + ' with satisfaction and averages ' + d.score.toFixed(2) + ' / 5.0.');
+    }
+
+    function daLeaveAirDriver() {
+      daHideTip();
+      var svg = document.getElementById('daAirDriverSvg');
+      if (svg) {
+        svg.classList.remove('has-hover');
+        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
+      }
+      var ch = document.getElementById('daAirDrvCrosshair');
+      if (ch) ch.style.opacity = '0';
+    }
+
+    function drawSeason(name, d) {
+      var maxCases = Math.max.apply(null, d.monthlyCases) || 1;
+      var maxRain = Math.max.apply(null, d.monthlyRain) || 1;
+      var lag = d.lag.split('(')[0].trim().replace(/Wks?/i, 'weeks');
       var peak = d.monthlyCases.indexOf(maxCases);
       var rainPeak = d.monthlyRain.indexOf(maxRain);
-      var peakPos = peak < 4 ? ' from-right' : '';
-      var peakLabel = '<span class="season-peak' + peakPos + '" aria-hidden="true" style="--peak:' + (peak / 12 * 100) + '%">' +
-        MONTHS_SHORT[peak] + ' peak · ' + airNum(maxCases) + '</span>';
-      var rainLabel = parseFloat(d.rainCorr) > 0.5
-        ? '<span class="season-peak rain-peak" aria-hidden="true" style="--peak:' + (rainPeak / 12 * 100) + '%">' +
-          MONTHS_SHORT[rainPeak] + ' rain · ' + maxRain + ' mm</span>'
-        : '';
+      var selM = WB_STATE.climalert.selectedMonth;
       var label = name === 'Dengue' ? 'Reported lag after heavy rain' : 'Reported weather lag';
       var ed = climSeasonEditorial(name, d, maxCases, peak);
+
+      var W = 680, H = 266;
+      var padL = 28, padR = 28;
+      var stepX = (W - padL - padR) / 11;
+      var axisTop = 122, axisBot = 148, axisMid = 135;
+      var rainMaxH = 88, caseMaxH = 92;
+
+      var rainPts = [], casePts = [];
+      for (var i = 0; i < 12; i++) {
+        var cx = padL + i * stepX;
+        var ry = axisTop - (d.monthlyRain[i] / maxRain) * rainMaxH;
+        var cy = axisBot + (d.monthlyCases[i] / maxCases) * caseMaxH;
+        rainPts.push([cx, ry]);
+        casePts.push([cx, cy]);
+      }
+
+      var rainLine = daSmoothPath(rainPts);
+      var rainArea = rainLine + ' L ' + rainPts[11][0].toFixed(1) + ' ' + axisTop + ' L ' + rainPts[0][0].toFixed(1) + ' ' + axisTop + ' Z';
+      var caseLine = daSmoothPath(casePts);
+      var caseArea = caseLine + ' L ' + casePts[11][0].toFixed(1) + ' ' + axisBot + ' L ' + casePts[0][0].toFixed(1) + ' ' + axisBot + ' Z';
+
+      // Glowing lag bridge connecting rain peak to outbreak peak when positively rain-correlated
+      var lagBridge = '';
+      if (parseFloat(d.rainCorr) > 0.5 && rainPeak !== peak) {
+        var rp = rainPts[rainPeak];
+        var cp = casePts[peak];
+        var ctrlX = (rp[0] + cp[0]) * 0.5 + 34;
+        var ctrlY = axisMid;
+        lagBridge =
+          '<path d="M ' + rp[0].toFixed(1) + ' ' + rp[1].toFixed(1) + ' Q ' + ctrlX.toFixed(1) + ' ' + ctrlY + ', ' + cp[0].toFixed(1) + ' ' + cp[1].toFixed(1) + '" fill="none" stroke="var(--plate-ink)" stroke-width="1.35" stroke-dasharray="3.5 3.5" opacity="0.82" pointer-events="none"/>' +
+          '<circle cx="' + rp[0].toFixed(1) + '" cy="' + rp[1].toFixed(1) + '" r="8.5" fill="none" stroke="var(--plate-ink)" stroke-width="1.1" opacity="0.55" pointer-events="none"/>' +
+          '<circle cx="' + cp[0].toFixed(1) + '" cy="' + cp[1].toFixed(1) + '" r="10" fill="var(--plate-ink)" opacity="0.18" pointer-events="none"/>';
+      }
+
+      var rainPeakCallout = parseFloat(d.rainCorr) > 0.5
+        ? '<text class="da-mono" x="' + Math.max(30, rainPts[rainPeak][0] - 12).toFixed(1) + '" y="' + Math.max(14, rainPts[rainPeak][1] - 12).toFixed(1) + '" text-anchor="end">' + MONTHS_SHORT[rainPeak] + ' RAIN · ' + maxRain + ' MM</text>'
+        : '';
+      var casePeakX = casePts[peak][0];
+      var casePeakAnchor = peak < 3 ? 'start' : 'end';
+      var casePeakDx = peak < 3 ? 12 : -12;
+      var casePeakCallout =
+        '<text class="da-mono-accent" x="' + (casePeakX + casePeakDx).toFixed(1) + '" y="' + Math.min(H - 6, casePts[peak][1] + 15).toFixed(1) + '" text-anchor="' + casePeakAnchor + '">' + MONTHS_SHORT[peak] + ' PEAK · ' + airNum(maxCases) + '</text>';
+
+      var colsSvg = d.monthlyCases.map(function(cases, idx) {
+        var rain = d.monthlyRain[idx];
+        var cx = rainPts[idx][0];
+        var ry = rainPts[idx][1];
+        var cy = casePts[idx][1];
+        var isSel = idx === selM;
+        var isPeak = idx === peak;
+        return (
+          '<g class="da-item da-hit' + (isSel ? ' is-selected' : '') + '" data-m="' + idx + '" data-cx="' + cx.toFixed(1) + '" tabindex="0" role="button"' +
+            ' aria-pressed="' + (isSel ? 'true' : 'false') + '"' +
+            ' aria-label="' + MONTHS_SHORT[idx] + ' · ' + rain + ' mm · ' + cases + ' cases"' +
+            ' onclick="selectClimMonth(' + idx + ')"' +
+            ' onmouseenter="daHoverClimMonth(' + idx + ', this)"' +
+            ' onfocus="daHoverClimMonth(' + idx + ', this)">' +
+            '<rect class="da-focus-ring" x="' + (cx - stepX * 0.46).toFixed(1) + '" y="14" width="' + (stepX * 0.92).toFixed(1) + '" height="' + (H - 22) + '" rx="8" fill="' + (isSel ? 'rgba(231,212,187,0.045)' : 'transparent') + '" stroke="' + (isSel ? 'rgba(231,212,187,0.12)' : 'transparent') + '"/>' +
+            '<line x1="' + cx.toFixed(1) + '" y1="' + ry.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + axisTop + '" stroke="rgba(200,183,151,' + (isSel ? '0.68' : '0.28') + ')" stroke-width="' + (isSel ? '1.8' : '1.1') + '"/>' +
+            '<line x1="' + cx.toFixed(1) + '" y1="' + axisBot + '" x2="' + cx.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="rgba(231,212,187,' + (isPeak || isSel ? '0.88' : '0.32') + ')" stroke-width="' + (isPeak || isSel ? '2' : '1.1') + '"/>' +
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + ry.toFixed(1) + '" r="' + (idx === rainPeak || isSel ? '3.8' : '2.4') + '" fill="' + (idx === rainPeak || isSel ? '#E7D4BB' : '#B0A083') + '" stroke="#090A09" stroke-width="1.2"/>' +
+            '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (isPeak || isSel ? '4.4' : '2.5') + '" fill="' + (isPeak || isSel ? '#F6E9D5' : '#C8B797') + '" stroke="#090A09" stroke-width="1.3"/>' +
+            (isSel ? '<rect x="' + (cx - 19).toFixed(1) + '" y="' + (axisTop + 4) + '" width="38" height="18" rx="9" fill="rgba(34,31,26,0.95)" stroke="color-mix(in srgb, var(--plate-ink) 62%, transparent)" stroke-width="1"/>' : '') +
+            '<text class="' + (isSel ? 'da-mono-bright' : 'da-mono') + '" x="' + cx.toFixed(1) + '" y="' + (axisMid + 3.5) + '" text-anchor="middle">' + MONTHS_SHORT[idx] + '</text>' +
+          '</g>'
+        );
+      }).join('');
+
       document.getElementById('climMonthChart').innerHTML =
         featureLead('Bangladesh · Monthly records', name + ' & rainfall', lag.replace(' weeks', ' <small>weeks</small>'), label) +
-        `<div class="season-label"><span>Rainfall · 0–${maxRain} mm</span><span id="rainReading"></span></div>
-         <div class="season-plot feature-plot" onmouseleave="previewClimMonth(WB_STATE.climalert.selectedMonth)">${columns}${rainLabel}${peakLabel}</div>
-         <div class="season-label"><span>Cases · 0–${airNum(maxCases)}</span><span id="caseReading"></span></div>` +
+        '<div class="da-chart-wrap">' +
+          '<div class="da-meta-bar"><span>Rainfall · 0–' + maxRain + ' mm</span><b id="rainReading"></b></div>' +
+          '<svg class="da-svg" id="daClimSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
+            '<defs>' +
+              '<linearGradient id="daClimRainFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8B797" stop-opacity="0.34"/><stop offset="100%" stop-color="#C8B797" stop-opacity="0.03"/></linearGradient>' +
+              '<linearGradient id="daClimCaseFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.06"/><stop offset="100%" stop-color="#E7D4BB" stop-opacity="0.46"/></linearGradient>' +
+              '<pattern id="daRainHatch" width="6" height="6" patternUnits="userSpaceOnUse"><line x1="0" y1="0" x2="0" y2="6" stroke="rgba(231,212,187,0.16)" stroke-width="1"/></pattern>' +
+            '</defs>' +
+            '<line class="da-grid-line" x1="' + padL + '" y1="' + (axisTop - rainMaxH * 0.5).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (axisTop - rainMaxH * 0.5).toFixed(1) + '"/>' +
+            '<line class="da-grid-line" x1="' + padL + '" y1="' + (axisBot + caseMaxH * 0.5).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (axisBot + caseMaxH * 0.5).toFixed(1) + '"/>' +
+            '<path d="' + rainArea + '" fill="url(#daClimRainFill)"/>' +
+            '<path d="' + rainArea + '" fill="url(#daRainHatch)" opacity="0.65"/>' +
+            '<path d="' + rainLine + '" fill="none" stroke="#C8B797" stroke-width="2" stroke-linecap="round"/>' +
+            '<path d="' + caseArea + '" fill="url(#daClimCaseFill)"/>' +
+            '<path d="' + caseLine + '" fill="none" stroke="#E7D4BB" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<line class="da-axis-line" x1="' + padL + '" y1="' + axisTop + '" x2="' + (W - padR) + '" y2="' + axisTop + '"/>' +
+            '<line class="da-axis-line" x1="' + padL + '" y1="' + axisBot + '" x2="' + (W - padR) + '" y2="' + axisBot + '"/>' +
+            lagBridge +
+            rainPeakCallout +
+            casePeakCallout +
+            '<line class="da-crosshair" id="daClimCrosshair" x1="0" y1="16" x2="0" y2="' + (H - 12) + '" style="opacity:0"/>' +
+            colsSvg +
+          '</svg>' +
+          '<div class="da-meta-bar" style="margin-top:4px;margin-bottom:0;"><span>Cases · 0–' + airNum(maxCases) + '</span><b id="caseReading"></b></div>' +
+        '</div>' +
         editorialMarkup(ed[0], ed[1]);
-      previewClimMonth(WB_STATE.climalert.selectedMonth);
+      previewClimMonth(selM);
     }
 
     function changeSplit() {
@@ -15402,22 +16315,85 @@
     }
 
     function drawCabins(selected) {
-      function cabin(i) {
-        var c = AIRLINE_CLASSES[i];
-        var pct = airPct(c.sat, c.total).toFixed(1);
-        var name = cabinName(c);
-        return `<button type="button" data-cabin="${i}" onclick="selectAirlineClass(${i})" aria-pressed="${selected === i}">
-          <span>${name}</span><strong>${pct}%</strong>
-          <i aria-hidden="true" style="--rate:${pct}%"></i>
-          <small>${airNum(c.sat)} of ${airNum(c.total)}</small>
-        </button>`;
-      }
       var gap = document.getElementById('studyCabinGap').innerHTML;
       var ed = airlineCabinEditorial(selected);
+      var W = 680, H = 248;
+      var leftX = 148, rightX = 582, spanW = rightX - leftX;
+      var topY = 26, rowH = 50;
+      var xOf = function(pct) { return leftX + (pct / 100) * spanW; };
+
+      // Order: Business (1), All passengers (0), Economy Plus (2), Economy (3)
+      var order = [1, 0, 2, 3];
+      var bizX = xOf(airPct(AIRLINE_CLASSES[1].sat, AIRLINE_CLASSES[1].total));
+      var ecoX = xOf(airPct(AIRLINE_CLASSES[3].sat, AIRLINE_CLASSES[3].total));
+      var yBiz = topY + 0 * rowH + 24;
+      var yEco = topY + 3 * rowH + 24;
+      var midGapX = (ecoX + bizX) * 0.5;
+
+      var gridHtml = [0, 25, 50, 75, 100].map(function(p) {
+        var gx = xOf(p);
+        return '<line class="da-grid-line" x1="' + gx.toFixed(1) + '" y1="' + (topY - 6) + '" x2="' + gx.toFixed(1) + '" y2="' + (H - 12) + '"/>' +
+               '<text class="da-mono" x="' + gx.toFixed(1) + '" y="14" text-anchor="middle">' + p + '%</text>';
+      }).join('');
+
+      var gapBridge =
+        '<rect x="' + ecoX.toFixed(1) + '" y="' + (yBiz - 4).toFixed(1) + '" width="' + (bizX - ecoX).toFixed(1) + '" height="' + (yEco - yBiz + 8).toFixed(1) + '" fill="url(#daAirGapGrad)" pointer-events="none"/>' +
+        '<line x1="' + bizX.toFixed(1) + '" y1="' + (yBiz + 8).toFixed(1) + '" x2="' + bizX.toFixed(1) + '" y2="' + (yEco + 4).toFixed(1) + '" stroke="rgba(167,181,134,0.44)" stroke-width="1" stroke-dasharray="3 3" pointer-events="none"/>' +
+        '<line x1="' + (ecoX + 10).toFixed(1) + '" y1="' + yEco.toFixed(1) + '" x2="' + (bizX - 4).toFixed(1) + '" y2="' + yEco.toFixed(1) + '" stroke="rgba(167,181,134,0.72)" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>' +
+        '<rect x="' + (midGapX - 64).toFixed(1) + '" y="' + (yEco - 11).toFixed(1) + '" width="128" height="22" rx="11" fill="rgba(18,20,16,0.94)" stroke="rgba(167,181,134,0.52)" stroke-width="1" pointer-events="none"/>' +
+        '<text class="da-mono-accent" x="' + midGapX.toFixed(1) + '" y="' + (yEco + 3.5).toFixed(1) + '" text-anchor="middle" pointer-events="none">+50.6 PT GAP</text>';
+
+      var rowsHtml = order.map(function(ci, ri) {
+        var c = AIRLINE_CLASSES[ci];
+        var pct = airPct(c.sat, c.total);
+        var ex = xOf(pct);
+        var cy = topY + ri * rowH + 24;
+        var isSel = selected === ci;
+        var isBiz = ci === 1;
+        var isEco = ci === 3;
+        var grad = isBiz ? 'daAirCabBiz' : (ci === 0 ? 'daAirCabAll' : 'daAirCabEco');
+        var dotCol = isBiz ? '#C5CEAE' : '#E7D4BB';
+        var midX = leftX + (ex - leftX) * 0.55;
+        var sTop = 'M ' + leftX + ' ' + (cy - 4.5).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy - 3.8).toFixed(1) + ', ' + (ex - 14).toFixed(1) + ' ' + (cy - 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
+        var sBot = 'M ' + leftX + ' ' + (cy + 4.5).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy + 3.8).toFixed(1) + ', ' + (ex - 14).toFixed(1) + ' ' + (cy + 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
+
+        return (
+          '<g class="da-item da-hit' + (isSel ? ' is-selected' : '') + '" data-idx="' + ci + '" data-cabin="' + ci + '" data-cx="' + ex.toFixed(1) + '" tabindex="0" role="button"' +
+            ' aria-pressed="' + (isSel ? 'true' : 'false') + '"' +
+            ' aria-label="' + daEsc(cabinName(c) + ': ' + pct.toFixed(1) + '% satisfied') + '"' +
+            ' onclick="selectAirlineClass(' + ci + ')"' +
+            ' onmouseenter="daHoverAirCabin(' + ci + ', this)"' +
+            ' onfocus="daHoverAirCabin(' + ci + ', this)">' +
+            '<rect class="da-focus-ring" x="2" y="' + (cy - 21).toFixed(1) + '" width="' + (W - 4) + '" height="42" rx="10" fill="' + (isSel ? 'rgba(167,181,134,0.08)' : 'transparent') + '" stroke="' + (isSel ? 'rgba(167,181,134,0.34)' : 'transparent') + '" stroke-width="1"/>' +
+            '<text class="da-label" x="14" y="' + (cy - 1).toFixed(1) + '">' + daEsc(cabinName(c)) + '</text>' +
+            '<text class="da-mono" x="14" y="' + (cy + 13).toFixed(1) + '" style="font-size:8.6px">' + airNum(c.sat) + ' / ' + airNum(c.total) + '</text>' +
+            '<line x1="' + leftX + '" y1="' + cy.toFixed(1) + '" x2="' + rightX + '" y2="' + cy.toFixed(1) + '" stroke="rgba(231,212,187,0.08)" stroke-width="6" stroke-linecap="round"/>' +
+            '<path d="' + sTop + '" fill="none" stroke="url(#' + grad + ')" stroke-width="1.15" opacity="0.62"/>' +
+            '<path d="' + sBot + '" fill="none" stroke="url(#' + grad + ')" stroke-width="1.15" opacity="0.62"/>' +
+            '<rect x="' + leftX + '" y="' + (cy - (isBiz || isEco ? 2.8 : 2.1)).toFixed(1) + '" width="' + Math.max(4, ex - leftX).toFixed(1) + '" height="' + (isBiz || isEco ? '5.6' : '4.2') + '" rx="' + (isBiz || isEco ? '2.8' : '2.1') + '" fill="url(#' + grad + ')"/>' +
+            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8.5" fill="' + dotCol + '" opacity="' + (isBiz || isSel ? '0.25' : '0.15') + '"/>' +
+            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.5" fill="' + dotCol + '" stroke="#090A09" stroke-width="1.5"/>' +
+            '<text class="da-big-num" x="' + (W - 10) + '" y="' + (cy + 7).toFixed(1) + '" text-anchor="end" font-size="22">' + pct.toFixed(1) + '%</text>' +
+          '</g>'
+        );
+      }).join('');
+
       document.getElementById('airClassBars').innerHTML =
         featureLead('Passenger survey · ' + airNum(AIRLINE_CLASSES[0].total), 'Cabin satisfaction', gap, 'Business vs. Economy') +
-        `<div class="cabin-pair feature-plot">${cabin(1)}${cabin(3)}</div>
-         <div class="cabin-context">${cabin(2)}${cabin(0)}</div>` +
+        '<div class="da-chart-wrap">' +
+          '<svg class="da-svg" id="daAirCabinSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveAirCabin()">' +
+            '<defs>' +
+              '<linearGradient id="daAirCabBiz" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8B996E" stop-opacity="0.42"/><stop offset="100%" stop-color="#CFD9B8" stop-opacity="1"/></linearGradient>' +
+              '<linearGradient id="daAirCabAll" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B0A083" stop-opacity="0.36"/><stop offset="100%" stop-color="#E2D2B4" stop-opacity="0.96"/></linearGradient>' +
+              '<linearGradient id="daAirCabEco" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.36"/><stop offset="100%" stop-color="#F2E4CE" stop-opacity="0.95"/></linearGradient>' +
+              '<linearGradient id="daAirGapGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9AA87D" stop-opacity="0.03"/><stop offset="100%" stop-color="#9AA87D" stop-opacity="0.14"/></linearGradient>' +
+            '</defs>' +
+            gridHtml +
+            gapBridge +
+            '<line class="da-crosshair" id="daAirCabCrosshair" x1="0" y1="' + (topY - 4) + '" x2="0" y2="' + (H - 12) + '" style="opacity:0"/>' +
+            rowsHtml +
+          '</svg>' +
+        '</div>' +
         editorialMarkup(ed[0], ed[1], 'airCabinEditorial');
     }
 
@@ -15660,21 +16636,7 @@
         state.selectedConstruct = 0;
       }
       if (cContainer) {
-        cContainer.innerHTML = filteredConstructs.map(function(c) {
-          var idx = TRANSIT_CONSTRUCTS.indexOf(c);
-          var isSel = idx === WB_STATE.transit.selectedConstruct;
-          return (
-            '<div class="ibar-row ' + (isSel ? 'selected' : '') + '" onclick="selectTransitConstruct(' + idx + ')" tabindex="0" role="button">' +
-              '<div class="ibar-top">' +
-                '<span class="ibar-name">' + c.name + '</span>' +
-                '<span class="ibar-score">' + c.score.toFixed(2) + ' / 5.0</span>' +
-              '</div>' +
-              '<div class="ibar-track">' +
-                '<div class="ibar-fill ' + c.color + '" style="width:' + c.pct + '%;"></div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
+        daRenderTransitTension(cContainer, filteredConstructs);
       }
 
       // Render View B: 4-Tier Matrix
@@ -16145,10 +17107,10 @@
 
     function selectClimMonth(mIdx) {
       WB_STATE.climalert.selectedMonth = mIdx;
-      previewClimMonth(mIdx);
-      document.querySelectorAll('#climMonthChart button').forEach(function(btn, i) {
-        btn.setAttribute('aria-pressed', i === mIdx);
-      });
+      var disKey = WB_STATE.climalert.disease;
+      var d = CLIMALERT_DATA[disKey];
+      if (d && WB_STATE.climalert.view === 'page1') drawSeason(disKey, d);
+      else previewClimMonth(mIdx);
     }
 
     function toggleClimGeoMode(mode) {
@@ -16482,25 +17444,10 @@
 
       drawSplit(preset, totalBudget, gSize);
 
-      // Render View 3: Market Sizing
+      // Render View 3: Market Sizing (v195 tapered luminous funnel stream)
       var mktEl = document.getElementById('tmMarketBars');
       if (mktEl) {
-        mktEl.innerHTML = TOURMATE_MARKET_DATA.map(function(m, i) {
-          var bar = '';
-          if (i > 0) {
-            var width = TOURMATE_MARKET_AMOUNTS[i - 1] / TOURMATE_MARKET_AMOUNTS[0] * 100;
-            bar = '<div class="ibar-track"><div class="ibar-fill ' + m.color +
-              '" style="width:' + width + '%;"></div></div>';
-          }
-          return (
-            '<div class="ibar-row" onclick="inspectTourmateMarket(' + i + ')" tabindex="0" role="button">' +
-              '<div class="ibar-top">' +
-                '<span class="ibar-name">' + m.name + '</span>' +
-                '<span class="ibar-score">' + m.val + '</span>' +
-              '</div>' + bar +
-            '</div>'
-          );
-        }).join('');
+        daRenderTourmateFunnel(mktEl);
       }
     }
 
@@ -16732,13 +17679,7 @@
             ? AIRLINE_DRIVERS[b].score - AIRLINE_DRIVERS[a].score
             : AIRLINE_DRIVERS[b].r - AIRLINE_DRIVERS[a].r;
         });
-        dEl.innerHTML = order.map(function(i) {
-          var d = AIRLINE_DRIVERS[i];
-          var width = st.driverSort === 'score' ? (d.score / 5) * 100 : (d.r / 0.5) * 100;
-          var color = d.r >= 0.3 ? '' : (d.score < 3.0 ? 'taupe' : 'ivory');
-          var note = (d.r >= 0.3 ? 'High impact' : 'Lower impact') + ' • ' + (d.score >= 3.2 ? 'above-average score' : 'below-average score');
-          return airBarRow(d.name, 'r = ' + d.r.toFixed(2) + ' • ' + d.score.toFixed(2) + ' / 5', width, color, note, 'selectAirlineDriver(' + i + ')', i === st.selectedDriver);
-        }).join('');
+        daRenderAirlineDrivers(dEl, order, st);
       }
 
       var seg = AIRLINE_SEGMENTS[st.segment];
