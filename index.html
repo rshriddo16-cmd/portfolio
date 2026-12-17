@@ -15099,10 +15099,39 @@
       var nearest = Math.round(position);
       var project = LEDGER_ORDER[nearest];
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
-      layoutLedgerDrumFloat(position);
+      layoutLedgerDrumFloat(position + (LEDGER_TOUCH.matches ? 0 : ledgerElastic.value));
       // Drive the desktop chart and type from the same frame, even on a slow laptop.
       setMorphTarget(position, !LEDGER_TOUCH.matches && MORPH.altCur === MORPH.altTarget);
       if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
+    }
+
+    // v206 · Extra pressure bends the cylinder without changing its data.
+    var ledgerElastic = { value: 0, goal: 0, velocity: 0, raf: 0, timer: 0 };
+    function pushLedgerElastic(direction, strength) {
+      if (prefersReducedMotion() || LEDGER_TOUCH.matches) return;
+      var spring = ledgerElastic;
+      spring.goal = direction * Math.min(.18, Math.abs(spring.goal) + Math.min(.025, strength * .00035));
+      clearTimeout(spring.timer);
+      spring.timer = setTimeout(function() { spring.goal = 0; }, 130);
+      if (spring.raf) return;
+      var lastFrame = 0;
+      function tick(now) {
+        var dt = lastFrame ? Math.min(.033, (now - lastFrame) / 1000) : .016;
+        lastFrame = now;
+        spring.velocity += ((spring.goal - spring.value) * 150 - spring.velocity * 22) * dt;
+        spring.value += spring.velocity * dt;
+        layoutLedgerDrumFloat(ledgerSlide.position + spring.value);
+        if (Math.abs(spring.value - spring.goal) < .0003 && Math.abs(spring.velocity) < .002 && spring.goal === 0) {
+          spring.value = spring.velocity = spring.raf = 0;
+          layoutLedgerDrumFloat(ledgerSlide.position);
+        } else spring.raf = requestAnimationFrame(tick);
+      }
+      spring.raf = requestAnimationFrame(tick);
+    }
+    function resetLedgerElastic() {
+      clearTimeout(ledgerElastic.timer);
+      cancelAnimationFrame(ledgerElastic.raf);
+      ledgerElastic.value = ledgerElastic.goal = ledgerElastic.velocity = ledgerElastic.raf = 0;
     }
 
     // v203 · One physical turn has one destination. Only a pause, a reversal
@@ -15111,7 +15140,7 @@
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
       var last = -Infinity, direction = 0, travel = 0, taken = false;
-      var turnAt = -Infinity, prev = 0, held = 0, drag = null, notchTimer = 0;
+      var turnAt = -Infinity, drag = null, notchTimer = 0;
       // v205 · The impulse after a turn, smoothed over three events.
       var recent = [], crest = 0, trough = Infinity;
       // A scroll Chrome no longer lets the page cancel (its first event was
@@ -15192,21 +15221,15 @@
         if (avg > crest) { crest = avg; trough = avg; } else trough = Math.min(trough, avg);
         var flick = taken && since > 180 && trough < crest * .5 && rising && avg >= Math.max(8, trough * 2);
 
-        // Steady scrolling holds its strength. Once the turn has landed it
-        // earns the next project instead of waiting for a pause.
-        // Steady scrolling holds near its own peak; a fading glide is far below
-        // it. Momentum arrives about 16 ms apart, notches further apart.
-        held = sign === direction && strength >= 2 && strength >= prev ? held + 1 : 0;
-        prev = strength;
-        var sustained = taken && since > 800 && held >= 2 && strength >= crest * .6 &&
-          (strength >= 24 || (gap >= 70 && strength >= 4));
-
-        if (gap > 210 || (direction !== sign && strength >= 5) || flick || sustained) {
+        // The same continuous gesture bends the barrel. A distinct new
+        // impulse or a pause starts the next turn.
+        if (gap > 210 || (direction !== sign && strength >= 5) || flick) {
           taken = false;
           travel = 0;
         }
         if (taken) {
           e.preventDefault();
+          pushLedgerElastic(direction, strength);
           return;
         }
         var next = destination(delta);
@@ -15227,8 +15250,8 @@
         if (next === null || taken) return;
         taken = true;
         turnAt = time;
-        held = 0;
         travel = 0;
+        resetLedgerElastic();
         resetImpulse();
         scrollToLedgerIndex(next);
       }
@@ -15258,6 +15281,7 @@
         if (!drag.active) {
           if (Math.abs(dy) < 6) return;
           drag.active = true;
+          resetLedgerElastic();
           drum.setPointerCapture(e.pointerId);
           cancelAnimationFrame(ledgerSlide.raf);
           hidePeek();
@@ -15316,6 +15340,7 @@
       function configure() {
         clearTimeout(SA_DETENT.timer);
         cancelAnimationFrame(ledgerSlide.raf);
+        resetLedgerElastic();
         drag = null;
         var idx = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
         updateSlideControls(idx);
@@ -15366,6 +15391,7 @@
 
     function scrollToLedgerIndex(idx, instant) {
       var clamped = Math.max(0, Math.min(LEDGER_ORDER.length - 1, idx));
+      if (!LEDGER_TOUCH.matches) resetLedgerElastic();
       var section = document.getElementById('selected-work');
       var track = document.getElementById('saScrollTrack');
       var stage = document.getElementById('saStickyStage');
