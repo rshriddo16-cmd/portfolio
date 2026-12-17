@@ -22,7 +22,7 @@
   <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta name="theme-color" content="#090A09" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23101211'/%3E%3Cg transform='translate(7 14)' fill-rule='evenodd'%3E%3Cpath fill='%23E7D4BB' d='M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z'/%3E%3Cpath fill='%23B66A7C' transform='translate(60 0)' d='M0 0H18V40H36V0H54V100H36V58H18V100H0Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 68'%3E%3Crect width='68' height='68' rx='12' fill='%23090A09'/%3E%3Cpath transform='translate(2 11)' fill='%23F3DFC5' fill-rule='evenodd' d='M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
@@ -245,20 +245,14 @@
     }
 
     .header-brand {
-      font-family: var(--font-display);
-      font-size: 1.55rem;
-      font-weight: 900;
-      letter-spacing: 0.01em;
+      width: 48px;
+      height: 44px;
+      padding: 0;
+      justify-content: center;
+      justify-self: start;
+      border-radius: 5px;
       color: var(--ink);
       text-decoration: none;
-      gap: 10px;
-    }
-
-    .header-brand .brand-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      background: var(--coral);
     }
 
     .header-coords {
@@ -3008,11 +3002,6 @@
         grid-template-columns: 1fr;
         grid-template-rows: 48px 39px;
         height: 87px;
-      }
-      .header-brand {
-        padding: 0 14px;
-        font-size: 1.25rem;
-        border-right: none;
       }
       .header-cta {
         padding: 0 14px;
@@ -6285,48 +6274,20 @@
       color: var(--bg-ivory);
     }
 
-    /* ====================================================================
-       v138 BESPOKE WORDMARK + RH TWO-PLATE MONOGRAM
-       ==================================================================== */
-    .header-brand { gap: 12px; }
-    .header-brand .brand-mono { display: block; height: 22px; width: auto; flex: none; overflow: visible; }
-    .brand-mono .m-r, .pb-mono .m-r { fill: var(--ink); }
-    .brand-mono .m-h, .pb-mono .m-h { fill: var(--coral); }
-    .site-header .brand-mono .m-r,
-    .site-header .brand-mono .m-h {
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    /* v189 — The R leg and the cut in the H share one diagonal. */
+    .brand-mono, .pb-mono { display: block; flex: none; height: auto; }
+    .brand-mono { width: 44px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .48)); }
+    .pb-mono { width: 21px; fill: currentColor; }
+    .header-brand:is(:hover, :focus-visible) .brand-mono {
+      filter: brightness(1.15) drop-shadow(0 2px 2px rgba(0, 0, 0, .48));
     }
-    .site-header:not(.is-visible) .brand-mono .m-r { transform: translate3d(-2.5px, 0, 0); }
-    .site-header:not(.is-visible) .brand-mono .m-h { transform: translate3d(2.5px, -1.5px, 0); }
-    .site-header.is-visible .brand-mono .m-r,
-    .site-header.is-visible .brand-mono .m-h {
-      transform: translate3d(0, 0, 0);
-      transition-delay: 0.06s;
+    @media (max-width: 720px) {
+      .brand-mono { width: 38px; }
     }
-    html.motion-off .site-header .brand-mono .m-r,
-    html.motion-off .site-header .brand-mono .m-h {
-      transform: none;
-      transition: none;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .site-header .brand-mono .m-r,
-      .site-header .brand-mono .m-h {
-        transform: none;
-        transition: none;
-      }
-    }
-    .header-brand .brand-name {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-soft);
-    }
-    .pb-name { gap: 9px; }
-    .pb-mono { display: block; height: 12px; width: auto; flex: none; }
-    @media (max-width: 760px) {
-      .header-brand .brand-mono { height: 20px; }
+    @media (forced-colors: active) {
+      .brand-mono .rh-face { fill: LinkText; stroke: none; }
+      .brand-mono .rh-edges { display: none; }
+      .pb-mono { fill: ButtonText; }
     }
 
     /* =================================================================
@@ -7828,7 +7789,6 @@
     .lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
     /* ---- the material ---- */
-    .header-brand,
     .header-nav,
     .ink-tabs,
     .sa-step-btn,
@@ -7865,12 +7825,12 @@
       box-shadow: var(--lg-rim), 0 4px 12px -6px rgba(0, 0, 0, 0.5) !important;
     }
     /* Chromium: a real lens. JS sets the per-size url(#lg-…) filter inline. */
-    html.lg-lens :is(.header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .lg-knob) {
+    html.lg-lens :is(.header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .lg-knob) {
       --lg-tint-base: rgba(16, 18, 17, 0.34);
     }
 
     /* Liquid press: the glass swells slightly and catches more light. */
-    :is(.header-brand, .sa-step-btn, .work-sheet-close, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary):active {
+    :is(.sa-step-btn, .work-sheet-close, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary):active {
       transform: scale(1.06);
       box-shadow: var(--lg-rim), inset 0 0 14px rgba(255, 246, 230, 0.10), var(--lg-drop) !important;
     }
@@ -7929,10 +7889,6 @@
       padding: 0 14px;
     }
     .site-header .header-cell { border-right: 0; }
-    .site-header .header-brand {
-      height: 40px;
-      padding: 0 16px 0 13px;
-    }
     .site-header .header-coords {
       padding: 0 6px;
       font-size: 0.66rem;
@@ -7973,7 +7929,6 @@
         padding: 3px 10px;
         align-content: center;
       }
-      .site-header .header-brand { height: 36px; justify-self: start; font-size: 1.2rem; }
       .site-header .header-nav {
         grid-column: 1 / -1;
         grid-row: 2;
@@ -8224,21 +8179,6 @@
     .li-copy-btn { padding: 0 14px !important; min-height: 32px; }
     .li-open-pill { padding: 0 16px !important; min-height: 32px; }
     .contact-li-row:hover .li-open-pill, .contact-li-row:focus-visible .li-open-pill { color: #F3E9DB !important; }
-    /* Header brand: only the RH mark, in a glass circle. */
-    .site-header .header-brand {
-      width: 42px;
-      height: 42px !important;
-      padding: 0 !important;
-      gap: 0 !important;
-      justify-content: center;
-      border-radius: 50% !important;
-    }
-    .site-header .header-brand .brand-name { display: none; }
-    .site-header .header-brand .brand-mono { height: 19px; }
-    @media (max-width: 720px) {
-      .site-header .header-brand { width: 38px; height: 38px !important; }
-      .site-header .header-brand .brand-mono { height: 17px; }
-    }
     #workSheet .btn-sm-brut.primary { --lg-prom: var(--plate-ink); color: #101211 !important; }
     #workSheet .study-opening-actions .study-explore { border-radius: 999px !important; padding: 8px 20px !important; }
     :is(.btn-brut, .btn-sm-brut, .li-copy-btn):hover {
@@ -8970,8 +8910,30 @@
   <header class="site-header">
     <div class="header-grid">
       <a href="#hero" class="header-cell header-brand" aria-label="Reshad Hriddo Home">
-        <svg class="brand-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><g transform="translate(60 0)"><path class="m-h" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></g></svg>
-        <span class="brand-name">Reshad Hriddo</span>
+        <svg class="brand-mono" viewBox="0 0 64 46" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="rh-mark" fill-rule="evenodd" d="M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z"/>
+            <linearGradient id="rh-glass" gradientUnits="userSpaceOnUse" x1="25" y1="0" x2="37" y2="46">
+              <stop stop-color="#fff7e7"/>
+              <stop offset=".31" stop-color="#e2c8a9"/>
+              <stop offset=".49" stop-color="#fff9ee"/>
+              <stop offset=".505" stop-color="#987657" stop-opacity=".84"/>
+              <stop offset=".72" stop-color="#e7d4bb"/>
+              <stop offset="1" stop-color="#fff2dc"/>
+            </linearGradient>
+            <linearGradient id="rh-rim" x2="0" y2="1">
+              <stop stop-color="#fffaf1"/>
+              <stop offset=".60" stop-color="#ffedd4" stop-opacity=".65"/>
+              <stop offset="1" stop-color="#fff4e1"/>
+            </linearGradient>
+          </defs>
+          <use href="#rh-mark" class="rh-face" fill="url(#rh-glass)" stroke="url(#rh-rim)" stroke-width=".95"/>
+          <g class="rh-edges">
+            <path fill="#624126" opacity=".38" d="M11 27V44L9 42V25Z M16 2C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44L36 42L19 26C31 22 31 5 16 2Z M42 2V19L40 21V4Z M62 2V44L60 42V4Z"/>
+            <path fill="#fffaf0" opacity=".7" d="M2 2H16L4 4V42L2 44Z M11 20H16Q20 20 21.5 16Q21 22 15 22H9Z M33 2H42L35 4V29.8L33 30.7Z M53 2H62L55 4V21L53 19Z M53 27H42L40 25H55Z"/>
+            <path fill="none" stroke="#fffaf0" stroke-width="1.1" d="M2 20V2H14 M11 27L28 44H36 M33 17V2H39 M53 14V2H61 M42 27H53"/>
+          </g>
+        </svg>
       </a>
       <div class="header-cell header-coords">
         <span>Dhaka, Bangladesh</span>
@@ -9036,7 +8998,7 @@
 
   <!-- v71: status bar along the foot of the page -->
   <div class="press-bar" id="pressBar">
-    <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><svg class="pb-mono" viewBox="0 0 114 100" aria-hidden="true" focusable="false"><path class="m-r" fill-rule="evenodd" d="M0 0H31C46 0 53 9 53 25V39C53 50 48 57 39 60L55 94L42 100H33L18 64V100H0Z M18 17V46H28C33 46 35 43 35 38V25C35 19 33 17 28 17Z"/><path class="m-h" transform="translate(60 0)" d="M0 0H18V40H36V0H54V100H36V58H18V100H0Z"/></svg></button>
+    <button type="button" class="pb-cell pb-name" onclick="pressBarToTop()" aria-label="Back to the top"><svg class="pb-mono" viewBox="0 0 64 46" aria-hidden="true" focusable="false"><use href="#rh-mark"/></svg></button>
     <div class="pb-cell pb-page">
       <span class="pb-pg" id="pbPage">Page 01</span>
       <span class="pb-sec" id="pbSec">Intro</span>
@@ -12687,8 +12649,8 @@
     // ribbon behind each control bend at its rim like light through glass.
     // =================================================================
     var LG = { on: false, lens: false, groups: [], lensEls: [], filters: {}, defs: null, ro: null, raf: 0 };
-    var LG_LENS_SEL = '.header-brand, .header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill, #ledgerViewSwitch';
-    var LG_GLOW_SEL = '#ledgerDrum .sa-title:not(.sa-ink), .modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-brand, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
+    var LG_LENS_SEL = '.header-nav, #saStickyStage .ink-tabs, #saStickyStage .sa-step-btn, .lg-knob, #workSheet .work-sheet-switcher, #workSheet .work-sheet-close, .hero-actions .btn-brut, #contact .btn-brut, #contact .btn-sm-brut, #about .btn-brut, .li-copy-btn, .li-open-pill, #ledgerViewSwitch';
+    var LG_GLOW_SEL = '#ledgerDrum .sa-title:not(.sa-ink), .modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
           var a = null;
