@@ -11116,6 +11116,7 @@
     var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
     var dengueRain = [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10];
     var TRANSIT_SCORES = [3.60, 3.55, 3.50, 2.90, 1.57];
+    var AIRLINE_LINKS = [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28];
     var MORPH_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
       function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
@@ -11138,8 +11139,9 @@
       ]);
 
       // v77: link of each service to satisfaction (r), top 7 of 13, on a full 0–1 scale
-      var av = [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28], ak = ['hi', 'bar', 'bar', 'bar', 'bar', 'bar', 'gold'];
-      var air = fill(av.map(function(v, i) { return vbar(5 + i * 40, 32, v * 115, ak[i]); }));
+      var air = fill(AIRLINE_LINKS.map(function(v,i) {
+        return vbar(6+i*42,32,v*130,i===0?'hi':i===6?'gold':'bar');
+      }));
 
       return [
         { bars: transit, line: flat, lineOn: 0 },
@@ -11150,7 +11152,7 @@
     })();
     // v69: each bar stands in a full-scale track (5 points, the August peak, the whole TAM, r = 1)
     (function addMorphTracks() {
-      var TOP = [10, 60, null, 25], N = [5, 12, 3, 7];
+      var TOP = [10, 60, null, 10], N = [5, 12, 3, 7];
       MORPH_SPECS.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -11323,21 +11325,14 @@
       '<text class="mc-lbl mc-lbl-hi" data-mark="target" x="24" y="137">Year 1</text>' +
       '<text class="mc-val" data-mark="target" x="149" y="161" text-anchor="end">BDT</text>',
 
-      // 04 Airline (v77): which services move satisfaction, online boarding vs Wi-Fi
-      '<text class="mc-in" x="61" y="133" text-anchor="middle">0.40</text>' +
-      '<text class="mc-in" x="101" y="133" text-anchor="middle">0.35</text>' +
-      '<text class="mc-in" x="141" y="133" text-anchor="middle">0.32</text>' +
-      '<text class="mc-in" x="181" y="133" text-anchor="middle">0.31</text>' +
-      '<text class="mc-in" x="221" y="133" text-anchor="middle">0.30</text>' +
-      '<text class="mc-in" data-mark="wifi" x="261" y="133" text-anchor="middle">0.28</text>' +
-      '<text class="mc-lbl mc-lbl-hi" data-mark="boarding" x="21" y="156" text-anchor="middle">Boarding</text>' +
-      '<text class="mc-lbl" x="61" y="156" text-anchor="middle">Media</text>' +
-      '<text class="mc-lbl" x="101" y="156" text-anchor="middle">Seat</text>' +
-      '<text class="mc-lbl" x="141" y="156" text-anchor="middle">Crew</text>' +
-      '<text class="mc-lbl" x="181" y="156" text-anchor="middle">Legroom</text>' +
-      '<text class="mc-lbl" x="221" y="156" text-anchor="middle">Clean</text>' +
-      '<text class="mc-lbl" data-mark="wifi" x="261" y="156" text-anchor="middle">Wi-Fi</text>' +
-      '<line class="mc-axis" data-mark="boarding wifi" x1="4" y1="140" x2="296" y2="140"/>'
+      // Leave the flight paths clear. All seven correlations share a baseline.
+      AIRLINE_LINKS.map((value,i)=>{
+        const b=MORPH_SPECS[3].bars[i], cx=b.x+b.w/2;
+        const label=['Boarding','Media','Seat','Crew','Legroom','Clean','Wi-Fi'][i];
+        const mark=i===0?'boarding':i===6?'wifi':'';
+        return `<text class="mc-in" data-mark="${mark}" x="${cx}" y="157" text-anchor="middle" style="font-size:15px">${value.toFixed(2)}</text>
+          <text class="mc-lbl${i===0?' mc-lbl-hi':''}" data-mark="${mark}" x="${cx}" y="171" text-anchor="middle">${label}</text>`;
+      }).join('')
     ];
 
     // Which bar slots each caption phrase points at, per project
@@ -13300,7 +13295,7 @@
       { kind: 'ratio', horiz: true, names: ['TAM', 'SAM', 'Year-one target'], vals: TOURMATE_MARKET_AMOUNTS,
         fmt: function(v) { return 'BDT ' + v + 'M'; } },
       { kind: 'rdiff', names: ['Online boarding', 'Entertainment', 'Seat comfort', 'On-board service', 'Leg room', 'Cleanliness', 'Wi-Fi'],
-        vals: [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28],
+        vals: AIRLINE_LINKS,
         fmt: function(v) { return 'r = ' + v.toFixed(2); } }
     ];
     var MORPH_ALT_READ = [
@@ -13577,7 +13572,7 @@
         var point = chartPoint(svg, e);
         var slot = nearestSlot(idx, point);
         var bar = activeMorphSpec(idx).bars[slot];
-        if (!prefersReducedMotion() && !PROBE.drag && (idx!==0 || MORPH.altTarget)) {
+        if (!prefersReducedMotion() && !PROBE.drag && ((idx!==0 && idx!==3) || MORPH.altTarget)) {
           lens.setAttribute('cx', Math.max(bar.x, Math.min(point.x, bar.x + bar.w)));
           lens.setAttribute('cy', Math.max(bar.y, Math.min(point.y, bar.y + bar.h)));
           gleam.setAttribute('x',bar.x); gleam.setAttribute('y',bar.y);
@@ -13621,7 +13616,7 @@
     // v185 · The same 210 filaments divide into five routes, two ridges,
     // one funnel and seven wakes. Sample the four resting forms once.
     function buildProjectCovers(defs) {
-      const [fare,climate,market,air] = MORPH_SPECS;
+      const [,climate,market,air] = MORPH_SPECS;
       const paper='#ffe9ca', rose='#ffaea9', N=210, steps=33, tau=2*Math.PI;
       function gradient(id, colors, across=false) {
         const stops=colors.map((color,i)=>
@@ -13639,8 +13634,8 @@
         gradient('caseSlope',['#db817e','#763547','#22121c']) +
         gradient('caseSky',['#ffe3c2','#f8aa9d','#c46175']) +
         gradient('spunGold',['#b08456','#ffdda4','#d1a571','#ffe7be','#bc966b'],true) +
-        gradient('cabin',['#8b9a77','#343e31','#151b15']) +
-        gradient('boarding',['#f6eacd','#b5be91','#424e35']) +
+        '<radialGradient id="flightLight"><stop stop-color="#ffeecc" stop-opacity=".7"/>' +
+          '<stop offset=".38" stop-color="#d6e7ad" stop-opacity=".25"/><stop offset="1" stop-color="#bccf90" stop-opacity="0"/></radialGradient>' +
         gradient('flightSky',['#fff0d7','#dfe0bb','#8e9e77']));
       function path(d,fill,stroke='none',width=.5,opacity=1) {
         return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}"/>`;
@@ -13665,45 +13660,48 @@
         forms[form].push({line,color,alpha,width});
         return `<polyline fill="none" points="${Array.from(line,n=>n.toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${width}" opacity="${alpha.toFixed(3)}"/>`;
       }
-      // Five survey routes. The projected silk folds around each centre
-      // line, while both ends stay pinned to the measured coordinates.
-      const routes=TRANSIT_SCORES.map((_,i)=>{
-        const {x,w,y,h,k}=fare.bars[i], cx=x+w/2, key=k==='hi';
-        const ink=key?'#ff8ca3':'#ecc5aa';
+      // Project the same folded silk around both sets of routes. The
+      // service scores and survey values stay at their measured heights.
+      function silkRoute(form,i) {
+        const flight=form===3;
+        const {x,w,y,h,k}=MORPH_SPECS[form].bars[i], cx=x+w/2, key=k==='hi';
+        const ink=flight?(key?paper:'#c5d3aa'):(key?'#ff8ca3':'#ecc5aa');
         const span=Math.min(h/62,1);
+        const count=flight?22:42;
         function rail(t) {
-          return cx-7*span*Math.sin(t*tau)*Math.sin(t*Math.PI);
+          return cx-(flight?5:7)*span*Math.sin(t*tau)*Math.sin(t*Math.PI);
         }
         let silk='', track='';
         for(let n=0;n<=steps;n++) {
           const t=n/steps;
           track+=(n?'L':'M')+rail(t).toFixed(2)+' '+(140-h*t).toFixed(2);
         }
-        for(let j=0;j<42;j++) {
-          const u=2*j/41-1;
+        for(let j=0;j<count;j++) {
+          const u=2*j/(count-1)-1;
           const shine=.5+.5*Math.cos(tau*(u*.62+i*.09));
-          silk+=filament(0,t=>{
+          const thread=flight ? (key || j%4===0 ? paper : '#c4d69b') : (key ? rose : j%4===0 ? paper : '#e59292');
+          silk+=filament(form,t=>{
             const open=Math.sin(Math.PI*t);
             const twist=Math.cos(Math.PI*(t*1.23-.15+u*.14+i*.018));
-            const spread=u*23*Math.sqrt(span)*Math.pow(open,.72)*twist;
+            const spread=u*(flight?19:23)*Math.sqrt(span)*Math.pow(open,.72)*twist;
             return [rail(t)+spread,140-h*t];
-          },key?rose:(j%4===0?paper:'#e59292'),.24+.44*shine,j%5===0?.56:.34);
+          },thread,(flight ? .34 : .24)+.44*shine,j%5===0?.56:.34);
         }
-        const radius=key?6:4.8;
+        const radius=flight?(key?5:3.8):(key?6:4.8);
         const station=`<g transform="translate(${cx} ${y})">
-          <circle r="${radius*3}" fill="url(#stationLight)"/>
+          <circle r="${radius*3}" fill="url(#${flight?'flightLight':'stationLight'})"/>
           <circle class="route-station" r="${radius}" stroke="${ink}" stroke-width="1.3" fill="#13100f"/>
-          <circle r="${radius*.46}" fill="${key?rose:paper}"/>
+          <circle r="${radius*.46}" fill="${key&&!flight?rose:paper}"/>
           <circle class="cover-fx route-arrival" r="${radius}" fill="none" stroke="${ink}" stroke-width=".8" opacity="0"/>
         </g>`;
-        const mark=['ease','','','','overall'][i];
-        return part(i,`<g class="cover-body">${silk}
-          ${path(track,'none','#28111c',2.75,.8)}
+        return `<g class="cover-body">${silk}
+          ${path(track,'none',flight?'#192016':'#28111c',2.75,.8)}
           ${path(track,'none',ink,key?1.55:1.1,.85)}
           <path class="cover-fx route-pulse" d="${track}" pathLength="100" fill="none"
             stroke="#fff4dc" stroke-linecap="round" stroke-width="2" stroke-dasharray="7 100" opacity="0"/>
-          ${dot(cx,140,2.1,ink)}${station}</g>`,mark);
-      }).join('');
+          ${dot(cx,140,2.1,ink)}${station}</g>`;
+      }
+      const routes=TRANSIT_SCORES.map((_,i)=>part(i,silkRoute(0,i),['ease','','','','overall'][i])).join('');
 
       // Monotone cubic interpolation through the 12 observations. A second
       // cross-section falls away from each ridge to give the surface depth.
@@ -13776,26 +13774,27 @@
           `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.082}" fill="none" stroke="url(#spunGold)" stroke-width="1.15"/>`+
           dot(cx+r,cy,1.8,paper),['tam','','target'][i])).join('');
 
-      const trails=number(5,69,75,'flightSky','0.50','boarding','start')+
-        air.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
-          const cx=x+w/2, key=k==='hi';
+      // Each of seven routes contributes 22 threads below the waypoint
+      // and eight contrail threads above it, preserving the 210-line turn.
+      let flightPath;
+      const trails=number(5,50,54,'flightSky',AIRLINE_LINKS[0].toFixed(2),'boarding','start')+
+        AIRLINE_LINKS.map((_,i)=>{
+          const {x,y,w,k}=air.bars[i], cx=x+w/2, key=k==='hi';
+          const ax=165+15*i, ay=89+i;
+          if(i===2) flightPath=`M${cx} ${y}C${cx} ${y-40} ${ax} ${ay} 265 24`;
+          const rise=silkRoute(3,i);
           let wake='';
-          for(let j=0;j<30;j++) {
-            const v=j/29-.5;
+          for(let j=0;j<8;j++) {
+            const v=j/7-.5;
             wake+=filament(3,t=>{
               const q=1-t, spread=4*t*q*v, theta=2.7*t+.23*i;
-              return [cx*q*q*(1+2*t)+(165+15*i)*3*q*t*t+265*t*t*t+10*spread*Math.cos(theta),
-                y*q*q*q+3*q*q*t*(y-43)+3*q*t*t*(92+i)+24*t*t*t+14*spread*Math.sin(theta)];
-            },key?paper:'#c7d7a4',j%6===0?.56:.16,.38);
+              return [cx*q*q*(1+2*t)+ax*3*q*t*t+265*t*t*t+9*spread*Math.cos(theta),
+                y*q*q*q+3*q*q*t*(y-40)+3*q*t*t*ay+24*t*t*t+11*spread*Math.sin(theta)];
+            },key?paper:'#c7d7a4',j%3===0 ? .68 : .27,.44);
           }
-          const body=`M${x+2} 140V${y+w/2-2}a${w/2-2} ${w/2-2} 0 0 1 ${w-4} 0V140Z`;
-          return part(i,'<g class="cover-body">' +
-            path(body,key?'url(#boarding)':'url(#cabin)') +
-            path(`M${x+5} 136V${y+w/2}a${w/2-5} ${w/2-5} 0 0 1 ${w-10} 0V136`,'none',paper,.4,.47) +
-            `<path class="cover-fx" d="${body}" fill="url(#coverLight)"/></g>` +
-            wake + dot(cx,y,2.05,paper),key?'boarding':i===6?'wifi':'');
+          return part(i,wake+rise,key?'boarding':i===6?'wifi':'');
         }).join('') + part(-1,
-          `<path class="cover-fx cover-route" d="M101 ${air.bars[2].y}c0 -43 94 ${94-air.bars[2].y} 164 ${24-air.bars[2].y}" pathLength="100" stroke-dasharray="18 100" stroke="#fff5d3" stroke-width="1.1" fill="none"/>` +
+          `<path class="cover-fx cover-route" d="${flightPath}" pathLength="100" stroke-dasharray="18 100" stroke="#fff5d3" stroke-width="1.1" fill="none"/>` +
           '<g class="cover-plane" transform="translate(278 16) rotate(-35) scale(1.35)">' +
           path('M12 0Q11 -1.4 8 -1.5H3L-4 -10H-6L-3 -1.5H-8L-10 -4H-11L-10 0L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z',paper) +
           path('M12 0H-10L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z','#a3ae88')+'</g>');
@@ -13851,8 +13850,9 @@
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const layers = MORPH.layers;
       const light = svg.querySelector('#coverLight');
-      const trains = Array.from(layers[0].querySelectorAll('.route-pulse'),pulse=>({
-        pulse, arrival:pulse.parentNode.querySelector('.route-arrival')
+      const signals=layers.map(layer=>Array.from(layer.querySelectorAll('.route-pulse'),pulse=>{
+        const arrival=pulse.parentNode.querySelector('.route-arrival');
+        return {pulse,arrival,radius:Number(arrival.getAttribute('r'))};
       }));
       const shower = layers[1].querySelector('.cover-rain');
       const crests = layers[1].querySelectorAll('.cover-crest');
@@ -13925,7 +13925,7 @@
           p.lift+=((selected?1:0)-p.lift)*ease;
           const back=p.slot===-1;
           const dot=current===1&&!back;
-          const width=1+p.lift*(dot ? .86 : current===2 ? .008 : current===0 ? .16 : .065);
+          const width=1+p.lift*(dot ? .86 : current===2 ? .008 : .16);
           const height=1+(dot ? .86*p.lift : current===2 ? .22*p.lift : 0);
           // A common shear keeps the sample dots aligned with their curves.
           const skew=(current===2 ? .042 : -.03)*x;
@@ -13939,18 +13939,21 @@
         });
       }
       function animate(t) {
-        if(current===0) {
-          // Light travels from the common baseline to each score in turn.
-          trains.forEach(({pulse,arrival},i)=>{
-            const u=(t%5.8-i*.53)/1.96;
+        const wave=t%8.8, interval=.28, climb=1.55;
+        if(signals[current].length) {
+          // Light rises to each score. Airline pulses precede the plane.
+          signals[current].forEach(({pulse,arrival,radius},i)=>{
+            const u=current===3 ? (wave-i*interval)/climb : (t%5.8-i*.53)/1.96;
             const progress=smooth(u);
             pulse.setAttribute('stroke-dashoffset',7-107*progress);
             pulse.setAttribute('opacity',fade(clamp(u),.23,.16));
             const ring=clamp((u-.80)*1.8);
-            arrival.setAttribute('r',(i===4?6:4.8)+10*ring);
+            arrival.setAttribute('r',radius+(current===3?7:10)*ring);
             arrival.setAttribute('opacity',fade(ring,.17,.83)*.86);
           });
-        } else if(current===1) {
+        }
+        if(current===0) return;
+        if(current===1) {
           const u=(t%7)/7;
           shower.setAttribute('opacity',fade(clamp(u/.48),.21,.32));
           shower.setAttribute('stroke-dashoffset',-u*390);
@@ -13965,10 +13968,10 @@
             thread.setAttribute('stroke-dashoffset',-(t*(17+i%7)+i*43)%100);
           });
         } else {
-          // The seat-comfort wake runs clear of the boarding figure.
-          const u=t%8.8;
-          if(u>5.15) return;
-          const flight=clamp((u-.75)/4.3);
+          // Launch when the seat-comfort pulse reaches its waypoint.
+          const u=wave, departure=2*interval+climb;
+          if(u>departure+4.4) return;
+          const flight=clamp((u-departure)/4.3);
           const pos=smooth(flight);
           if(!routeLength) routeLength=route.getTotalLength();
           const d=routeLength*pos;
@@ -13979,9 +13982,9 @@
           const size=.44+.91*smooth(flight);
           const angle=theta+(Math.PI*(-35/180)-theta)*smooth((flight-.82)/.18);
           const lead=11.3*size;
-          const alpha=u<.75?1-smooth(u/.55):smooth(flight/.14);
+          const alpha=u<departure?smooth((departure-u)/.65):smooth(flight/.14);
           plane.setAttribute('opacity',alpha);
-          if(u>=.75 && flight<1) {
+          if(u>=departure && flight<1) {
             plane.setAttribute('transform',`translate(${p.x+lead*Math.cos(angle)} ${p.y+lead*Math.sin(angle)}) rotate(${angle*180/Math.PI}) scale(${size})`);
           } else plane.setAttribute('transform',rest);
           route.setAttribute('stroke-dashoffset',18-100*pos);
@@ -14165,7 +14168,7 @@
       // geometry remains available for hit testing and the secondary views.
       var reveal = Math.max(0,Math.min(1,(MORPH_GROW.g-.53)/.37));
       // Routes fade in directly, without a flash of solid columns.
-      var cover = (i0===0 && t===0 ? 1 : reveal) * Math.max(0,1-5*altE);
+      var cover = ((i0===0 && t===0) || i0===3 ? 1 : reveal) * Math.max(0,1-5*altE);
       var travel = Math.min(1,Math.min(t,1-t)*5);
       MORPH.weave(i0,t,travel*cover);
       if(MORPH.syncCover) MORPH.syncCover();
@@ -14180,7 +14183,7 @@
         if (i0 === i1 && idx === i0) w = 1;
         var opProj = w > .5 ? 1-travel : 0;
         var op0 = opProj * baseFade;
-        if(idx===0) op0*=Math.min(1,MORPH_GROW.g*2);
+        if(idx===0 || idx===3) op0*=Math.min(1,MORPH_GROW.g*2);
         g.style.setProperty('--cover',cover.toFixed(3));
         g.style.opacity = op0.toFixed(3);
         g.style.visibility = op0 > 0.001 ? 'visible' : 'hidden';
