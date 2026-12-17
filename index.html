@@ -3413,6 +3413,12 @@
       backface-visibility: hidden;
       will-change: transform, opacity;
     }
+    /* The titles can also be turned directly with a mouse. */
+    @media (min-width:721px) and (pointer:fine) {
+      #ledgerDrum { cursor:grab; user-select:none; -webkit-user-select:none; }
+      #ledgerDrum.is-turning, #ledgerDrum.is-turning .sa-item { cursor:grabbing; }
+      #ledgerDrum.is-turning .sa-item { pointer-events:none !important; }
+    }
     .sa-item:focus-visible {
       outline: 1px dashed var(--coral);
       outline-offset: 6px;
@@ -7654,6 +7660,7 @@
       color: var(--ink-soft);
     }
     #saStickyStage .sa-step-btn:hover { color: var(--coral); }
+    #saStickyStage .sa-step-btn:disabled { opacity: .4 !important; cursor: default; }
     @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
       #saStickyStage .ink-tabs {
         height: 50px;
@@ -7676,7 +7683,6 @@
         clip-path:polygon(9% 45%, 72% 45%, 46% 19%, 53% 12%, 91% 50%, 53% 88%, 46% 81%, 72% 55%, 9% 55%);
       }
       #saStickyStage .sa-step-btn:first-of-type::after { transform:rotate(180deg); }
-      #saStickyStage .sa-step-btn:disabled { opacity: .4 !important; cursor: default; }
     }
     @media (max-width: 359px) {
       #saStickyStage .ink-tab i { display:none; }
@@ -14995,7 +15001,7 @@
       var idx = LEDGER_ORDER.indexOf(proj);
       if (!fromScroll) {
         cancelAnimationFrame(ledgerSlide.raf);
-        ledgerSlide.position = idx;
+        ledgerSlide.position = ledgerSlide.target = idx;
         layoutLedgerDrum(proj);
         setMorphTarget(idx);
         if (typeof updateFolioRail === 'function' && idx >= 0) updateFolioRail(idx / (LEDGER_ORDER.length - 1), idx);
@@ -15003,7 +15009,7 @@
         var counter = document.getElementById('ledgerDrumCounter');
         if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
       }
-      if (LEDGER_TOUCH.matches) updateSlideControls(idx);
+      updateSlideControls(idx);
       var stageEl = document.getElementById('ledgerStage');
       var reduced = prefersReducedMotion();
       if (!changed || instant || fromScroll || reduced || !stageEl) {
@@ -15080,70 +15086,137 @@
       var scrolled = headerH - track.getBoundingClientRect().top;
       var progress = runway > 0 ? Math.max(0, Math.min(1, scrolled / runway)) : 0;
       var floatIdx = progress * (LEDGER_ORDER.length - 1);
+      // A turn parks the page at its stop immediately. Its own scroll event
+      // must not cut the title and chart animation short.
+      if (Math.abs(floatIdx - ledgerSlide.target) < .005) return;
+      cancelAnimationFrame(ledgerSlide.raf);
+      ledgerSlide.position = ledgerSlide.target = floatIdx;
       paintLedgerPosition(floatIdx);
       scheduleLedgerDetent(progress, floatIdx);
     }
 
     function paintLedgerPosition(position) {
       var nearest = Math.round(position);
-      layoutLedgerDrumFloat(position);
-      setMorphTarget(position);
-      if (!LEDGER_TOUCH.matches) {
-        updateSightline();
-        updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
-      }
       var project = LEDGER_ORDER[nearest];
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
+      layoutLedgerDrumFloat(position);
+      // Drive the desktop chart and type from the same frame, even on a slow laptop.
+      setMorphTarget(position, !LEDGER_TOUCH.matches && MORPH.altCur === MORPH.altTarget);
+      if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
     }
 
-    // A wheel burst includes the trackpad's decaying tail. Catch the entry edge
-    // and each subsequent stop, but let a fresh outward scroll leave the gallery.
-    function initLedgerWheel(track, stage) {
-      var lastTime = -Infinity, direction = 0, distance = 0, taken = false;
-      var turnTime = -Infinity, lastDelta = 0;
-      window.addEventListener('wheel', function(e) {
-        if (LEDGER_TOUCH.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey ||
-            Math.abs(e.deltaX) >= Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
-        var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-        var now = performance.now();
-        var sign = Math.sign(delta);
-        var magnitude = Math.abs(delta);
-        // A deliberate second push can start before the first tail goes quiet.
-        var gap = now - lastTime;
-        var renewed = now - turnTime > 420 && magnitude >= 28 &&
-          (magnitude > lastDelta * 2 || (gap > 65 && magnitude === lastDelta));
-        if (gap > 180 || (direction !== sign && magnitude >= 5) || renewed) {
-          taken = false;
-          distance = 0;
-        }
-        lastTime = now;
-        lastDelta = magnitude;
-        if (taken) { e.preventDefault(); return; }
-        direction = sign;
+    // v203 · One physical turn has one destination. Only a pause, a reversal
+    // or a new push after the previous impulse faded can advance again.
+    function initLedgerDesktop(track, stage) {
+      var drum = document.getElementById('ledgerDrum');
+      var end = LEDGER_ORDER.length - 1;
+      var last = -Infinity, direction = 0, travel = 0, taken = false;
+      var peak = 0, low = Infinity, drag = null;
 
-        var runway = track.offsetHeight - stage.offsetHeight;
+      function available(e) {
+        return !LEDGER_TOUCH.matches && !e.defaultPrevented && !e.ctrlKey && !e.metaKey &&
+          !e.altKey && !document.querySelector('dialog[open]');
+      }
+
+      // Return null beyond either end so the page can leave in both directions.
+      function destination(delta) {
+        var span = track.offsetHeight - stage.offsetHeight;
         var offset = headerHeightPx() - track.getBoundingClientRect().top;
-        if (runway <= 0 || (sign < 0 && offset <= 1) || (sign > 0 && offset >= runway - 1)) return;
-        var entering = offset < -1 || offset > runway + 1;
-        if (entering && (sign > 0 ? offset + delta < 0 : offset + delta > runway)) return;
+        if (span <= 0) return null;
+        if (offset < -1) return offset + delta >= 0 ? 0 : null;
+        if (offset > span + 1) return offset + delta <= span ? end : null;
+        if (delta < 0 && offset <= 1 || delta > 0 && offset >= span - 1) return null;
+        return Math.round(offset * end / span) + Math.sign(delta);
+      }
+
+      window.addEventListener('wheel', function(e) {
+        if (!e.deltaY || e.shiftKey || !e.cancelable || !available(e)) return;
+        var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+        var strength = Math.abs(delta);
+        var sign = Math.sign(delta);
+        var gap = e.timeStamp - last;
+        last = e.timeStamp;
+        // Flat deltas are common on wheels. Repetition alone is never a new push.
+        var push = low < peak * .3 && strength >= Math.max(14, low * 3) && gap > 45;
+        if (gap > 210 || (direction !== sign && strength >= 5) || push) {
+          taken = false;
+          travel = peak = 0;
+          low = Infinity;
+        }
+        if (taken) {
+          low = Math.min(low, strength);
+          peak = Math.max(peak, strength);
+          e.preventDefault();
+          return;
+        }
+        var next = destination(delta);
+        if (next === null) return;
         e.preventDefault();
-        distance += magnitude;
-        if (!entering && distance < 24) return;
+        direction = sign;
+        travel += strength;
+        if (travel < 16) return;
         taken = true;
-        turnTime = now;
-        var end = LEDGER_ORDER.length - 1;
-        var target = entering ? (sign > 0 ? 0 : end) : Math.round(offset / runway * end) + sign;
-        scrollToLedgerIndex(target);
-      }, { passive: false });
+        peak = strength;
+        scrollToLedgerIndex(next);
+      }, { passive:false });
+
+      window.addEventListener('keydown', function(e) {
+        if (!available(e) || e.isComposing || e.target.isContentEditable ||
+            e.target.closest('input, textarea, select, [role="slider"]')) return;
+        var key = e.key;
+        if (key === ' ' && e.target.closest('button, a, [role="button"], summary')) return;
+        var dir = key === 'PageUp' || key === 'ArrowUp' || key === ' ' && e.shiftKey ? -1 :
+                  key === 'PageDown' || key === 'ArrowDown' || key === ' ' ? 1 : 0;
+        if (!dir || (e.shiftKey && key !== ' ')) return;
+        var next = destination(dir * (key.startsWith('Arrow') ? 40 : innerHeight * .875));
+        if (next === null) return;
+        e.preventDefault();
+        if (!e.repeat) scrollToLedgerIndex(next);
+      });
+
+      // Capture only after real vertical movement. A click still opens the study.
+      drum.addEventListener('pointerdown', function(e) {
+        if (e.button || !e.isPrimary || e.pointerType === 'touch' || !available(e)) return;
+        drag = { id:e.pointerId, y:e.clientY, index:Math.round(ledgerSlide.target) };
+      });
+      drum.addEventListener('pointermove', function(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var dy = drag.y - e.clientY;
+        if (!drag.active) {
+          if (Math.abs(dy) < 6) return;
+          drag.active = true;
+          drum.setPointerCapture(e.pointerId);
+          cancelAnimationFrame(ledgerSlide.raf);
+          hidePeek();
+          drum.classList.add('is-turning');
+        }
+        var step = innerWidth > 1020 ? 124 : 109;
+        var shift = Math.max(-1, Math.min(1, dy / step));
+        ledgerSlide.position = Math.max(0, Math.min(end, drag.index + shift));
+        paintLedgerPosition(ledgerSlide.position);
+      });
+      function release(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var d = drag;
+        drag = null;
+        if (!d.active) return;
+        drum.classList.remove('is-turning');
+        var dy = d.y - e.clientY;
+        var step = e.type === 'pointerup' && Math.abs(dy) > 36 ? Math.sign(dy) : 0;
+        scrollToLedgerIndex(d.index + step);
+      }
+      drum.addEventListener('pointerup', release);
+      drum.addEventListener('pointercancel', release);
+      drum.addEventListener('lostpointercapture', release);
     }
 
-    var ledgerSlide = { position: 0, raf: 0 };
+    var ledgerSlide = { position: 0, target: 0, raf: 0 };
     function updateSlideControls(idx) {
       var arrows = document.querySelectorAll('#saStickyStage .sa-step-btn');
       arrows[0].disabled = idx === 0;
       arrows[1].disabled = idx === LEDGER_ORDER.length - 1;
       document.querySelectorAll('#ledgerDrum .ledger-row').forEach(function(row, i) {
-        row.inert = i !== idx;
+        row.inert = LEDGER_TOUCH.matches && i !== idx;
       });
     }
 
@@ -15151,11 +15224,14 @@
       cancelAnimationFrame(ledgerSlide.raf);
       var start = ledgerSlide.position;
       var time = performance.now();
+      ledgerSlide.target = idx;
+      var mobile = LEDGER_TOUCH.matches;
       // Named tabs can jump across the set without flashing unrelated captions.
-      var snap = instant || prefersReducedMotion() || start === idx || Math.abs(idx - start) > 1;
+      var snap = instant || prefersReducedMotion() || start === idx || Math.abs(idx - start) > 1.01;
       function frame(now) {
-        var t = snap ? 1 : Math.min(1, Math.max(0, (now - time) / 270));
-        ledgerSlide.position = idx + (start - idx) * Math.pow(1 - t, 3);
+        var t = snap ? 1 : Math.min(1, Math.max(0, (now - time) / (mobile ? 270 : 390)));
+        var eased = mobile ? 1 - Math.pow(1 - t, 3) : t * t * (3 - 2 * t);
+        ledgerSlide.position = start + (idx - start) * eased;
         paintLedgerPosition(ledgerSlide.position);
         if (t < 1) ledgerSlide.raf = requestAnimationFrame(frame);
       }
@@ -15168,16 +15244,11 @@
         clearTimeout(SA_DETENT.timer);
         cancelAnimationFrame(ledgerSlide.raf);
         drag = null;
-        var mobile = LEDGER_TOUCH.matches;
-        stage.querySelectorAll('.sa-step-btn').forEach(function(btn) {
-          btn.disabled = false;
-        });
-        if (mobile) {
-          var idx = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
-          updateSlideControls(idx);
-          settleLedgerSlide(idx, true);
-        } else {
-          stage.querySelectorAll('.ledger-row').forEach(function(row) { row.inert = false; });
+        var idx = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
+        updateSlideControls(idx);
+        if (LEDGER_TOUCH.matches) settleLedgerSlide(idx, true);
+        else {
+          ledgerSlide.target = -1;
           syncLedgerCylinderOnScroll();
         }
       }
@@ -15240,15 +15311,20 @@
       var runway = Math.max(0, track.offsetHeight - stage.offsetHeight);
       var targetY = window.scrollY + track.getBoundingClientRect().top - headerH + (clamped / (LEDGER_ORDER.length - 1)) * runway;
       var useInstant = instant || prefersReducedMotion();
-      window.scrollTo({ top: targetY, behavior: useInstant ? 'instant' : 'smooth' });
-      if (useInstant) syncLedgerCylinderOnScroll();
+      var offset = headerH - track.getBoundingClientRect().top;
+      if (runway > 0 && offset >= -1 && offset <= runway + 1) {
+        // Only the scroll bar moves while the stage is pinned. The drum has
+        // its own timing, independent of native smooth-scroll interruptions.
+        window.scrollTo({ top: targetY, behavior: 'instant' });
+        settleLedgerSlide(clamped, useInstant);
+      } else {
+        window.scrollTo({ top: targetY, behavior: useInstant ? 'instant' : 'smooth' });
+        if (useInstant) syncLedgerCylinderOnScroll();
+      }
     }
 
     function stepLedgerDrum(delta) {
-      var cur = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
-      if (cur < 0) cur = 0;
-      var next = LEDGER_TOUCH.matches ? cur + delta : (cur + delta + LEDGER_ORDER.length) % LEDGER_ORDER.length;
-      scrollToLedgerIndex(next);
+      scrollToLedgerIndex(Math.round(ledgerSlide.target) + delta);
     }
 
     // v61: a quick click on the centred title shows the press for a beat, then opens
@@ -15285,7 +15361,7 @@
       fitLedgerStage();
       var stage = document.getElementById('saStickyStage');
       initLedgerSwipe(stage);
-      initLedgerWheel(document.getElementById('saScrollTrack'), stage);
+      initLedgerDesktop(document.getElementById('saScrollTrack'), stage);
       setMorphTarget(MORPH.target, true);
       initMorphGrow();
       window.addEventListener('resize', function() {
@@ -15300,8 +15376,7 @@
           if (e.key === forward || e.key === back) {
             e.preventDefault();
             var nextIdx = idx + (e.key === forward ? 1 : -1);
-            if (mobile && !rows[nextIdx]) return;
-            nextIdx = (nextIdx + rows.length) % rows.length;
+            if (!rows[nextIdx]) return;
             scrollToLedgerIndex(nextIdx, mobile);
             rows[nextIdx].focus({ preventScroll: true });
           }
