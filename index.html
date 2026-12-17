@@ -10969,8 +10969,13 @@
        PORTFOLIO DATA, SCROLLYTELLING ENGINE & DASHBOARD LOGIC
        ================================================================= -->
   <script>
-    // View and download the same original document.
-    var CV_FILE = document.querySelector('.cv-preview').getAttribute('href');
+    // Versioned local copies sit one directory above the published site.
+    var cvLink = document.querySelector('.cv-preview');
+    var CV_FILE = location.protocol === 'file:' &&
+      /^Reshad_Hriddo_Portfolio_v\d+\.html$/i.test(decodeURIComponent(location.pathname.split('/').pop()))
+      ? 'github-publish/Reshad_Sultan_Hriddo_CV.pdf'
+      : 'Reshad_Sultan_Hriddo_CV.pdf';
+    cvLink.setAttribute('href', CV_FILE);
 
     // Assemble external URLs and contact strings cleanly
     var LINKS = {
@@ -11018,7 +11023,7 @@
       try {
         var a = document.createElement('a');
         a.href = CV_FILE;
-        a.download = CV_FILE;
+        a.download = 'Reshad_Sultan_Hriddo_CV.pdf';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
