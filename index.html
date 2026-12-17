@@ -8821,6 +8821,14 @@
     #morphChart .cover-part polyline { stroke-linejoin:round; }
     #ledgerStage:is([data-plate="climalert"],[data-plate="tourmate"]) .mc-gleam { display:none; }
     #ledgerStage[data-plate="climalert"] .mc-lbl-hi { fill:#f5a6a3; }
+    /* v186 · Keep the original still illustration for Motion Off. */
+    #morphChart .cover-fx { visibility:hidden; pointer-events:none; }
+    #morphChart .cover-live .cover-fx { visibility:visible; }
+    #morphChart .cover-live .cover-part { transition:opacity .16s ease; }
+    #morphChart .cover-live .cover-body { transition:filter .2s ease; }
+    #morphChart .cover-live .is-probed .cover-body {
+      filter:drop-shadow(1px 2px 2px rgba(0,0,0,.54));
+    }
     /* v183 · Set each name to the available measure, with room for the sightline. */
     @supports (font-size:1cqw) {
       #ledgerDrum { container-type:inline-size; }
@@ -13621,6 +13629,12 @@
       }
       defs.insertAdjacentHTML('beforeend',
         `<clipPath id="fareMirror"><rect x="${fare.bars[4].x}" y="${fare.bars[4].y}" width="${fare.bars[4].w}" height="${fare.bars[4].h}"/></clipPath>` +
+        '<radialGradient id="coverLight" gradientUnits="userSpaceOnUse" cx="150" cy="85" r="116">' +
+          '<stop stop-color="#fff7e3" stop-opacity=".32"/><stop offset=".6" stop-color="#ffe2bd" stop-opacity=".04"/>' +
+          '<stop offset="1" stop-color="#09070a" stop-opacity=".14"/></radialGradient>' +
+        '<linearGradient id="towerBeam" gradientUnits="userSpaceOnUse" x1="0" x2="-4" y1="-23" y2="22">' +
+          '<stop stop-color="#fff2ce" stop-opacity="0"/><stop offset=".42" stop-color="#fff5d9" stop-opacity=".52"/>' +
+          '<stop offset=".49" stop-color="#fff5db" stop-opacity=".16"/><stop offset="1" stop-color="#ffe0c2" stop-opacity="0"/></linearGradient>' +
         gradient('fareFace',['#ce8b8a','#572333','#341924','#190f16']) +
         gradient('fareKey',['#ffddbd','#d46077','#712637']) +
         gradient('fareCap',['#fff1d8','#de938e','#6e3343','#fdb6a4'],true) +
@@ -13669,17 +13683,20 @@
           }
           const cap=`M${x} ${y}l${dx} -${dy}h${w}l-${dx} ${dy}Z`;
           const reflection = key ? '<g transform="translate(-9 138) scale(1 -.47)" opacity=".13">'+score+'</g>' : '';
-          return part(i,
+          return part(i,'<g class="cover-body">' +
             path(`M${x} ${y}h${w}v${h}h-${w}Z`,key?'url(#fareKey)':'url(#fareFace)') +
-            path(`M${x+w} ${y}l${dx} -${dy}v${h}l-${dx} ${dy}Z`,key?'#632437':'#351820','#c5737e',.3) +
+            '<g class="cover-side">'+path(`M${x+w} ${y}l${dx} -${dy}v${h}l-${dx} ${dy}Z`,key?'#632437':'#351820','#c5737e',.3)+'</g>' +
+            '<g class="cover-roof">'+
             path(cap,'url(#fareCap)',paper,.42) +
-            path(`M${x+3} ${y-1}l5 -6h${w-4}l-5 6Z`,key?'#fed1ab':'#6f3744',paper,.26,.75) +
+            path(`M${x+3} ${y-1}l5 -6h${w-4}l-5 6Z`,key?'#fed1ab':'#6f3744',paper,.26,.75)+'</g>' +
             ribs +
+            `<rect class="cover-fx" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#coverLight)"/>` +
+            `<rect class="cover-fx" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#towerBeam)"/>` +
             path(`M${x} ${y+1}H${x+w}V${y+h*(.08+i*.07)}L${x} ${y+h*(.46+i*.07)}Z`,paper,'none',0,.095) +
             path(`M${x+1} ${y+1}h5L${x+1} ${y+h*.8}Z`,paper,'none',0,.18) +
             (key ? '<g clip-path="url(#fareMirror)">'+reflection+'</g>' : '') +
             path(`M${x} 140V${y}h${w}V140`,'none',key?paper:'#ecaa9c',.62) +
-            path(`M${x+2} ${y+1}V138M${x+w-2} ${y+1}V138`,'none',paper,.32,.52),
+            path(`M${x+2} ${y+1}V138M${x+w-2} ${y+1}V138`,'none',paper,.32,.52)+'</g>',
             ['ease','','','','overall'][i]);
         }).join('');
 
@@ -13706,8 +13723,19 @@
             return [x+(rain?-1:1)*fold*h*.39,140-h*(1-v)*(1-.27*fold*Math.cos(tau*(u+v*.38)))];
           },color,(.12+.36*Math.pow(1-v,3))*(i%4===0?1:.48),i%4===0?.54:.32);
         }
-        return {body:path(d+'V140H15.5Z',rain?'url(#rainSlope)':'url(#caseSlope)','none',0,.88)+mesh,
-          edge:path(d,'none',color,1.15)};
+        const surface=d+'V140H15.5Z';
+        let drops='';
+        if(rain) for(let j=0;j<23;j++) {
+          const u=.055+.44*j/22, x=15.5+264*u, y=elevation(u);
+          const height=Math.min(y-54,22+(j*23)%62);
+          const gap=18+j%5*4;
+          drops+=`<path d="M${x+height*.13} ${y-height}L${x} ${y}" stroke-dasharray="3 ${gap}" opacity="${.32+j%4*.13}"/>`;
+        }
+        const shower=rain?`<g class="cover-fx cover-rain" stroke="${paper}" stroke-linecap="round" stroke-width=".62">${drops}</g>`:'';
+        return {body:path(surface,rain?'url(#rainSlope)':'url(#caseSlope)','none',0,.88)+mesh+
+            `<path class="cover-fx" d="${surface}" fill="url(#coverLight)"/>`,
+          edge:path(d,'none',color,1.15)+shower+
+            `<path class="cover-fx cover-crest" d="${d}" fill="none" stroke="#fff3d5" stroke-width="1.9" pathLength="100" stroke-dasharray="12 100" stroke-linecap="round"/>`};
       }
       const rain=ridge(climate.line,true), cases=ridge(climate.bars.map(b=>b.y),false);
       const peaks=number(295,57,60,'caseSky','2,890','august') +
@@ -13729,8 +13757,16 @@
           return [a.cx+(b.cx-a.cx)*s+r*Math.cos(theta), a.cy+(b.cy-a.cy)*u+.082*r*Math.sin(theta)];
         },i%5===0?'#fff0c9':'#edb475',.19+.61*glint,.46);
       }
+      // Reuse the exact projected paths for the travelling gold highlights.
+      let sparks='';
+      for(let i=0;i<N;i+=8) {
+        const line=forms[2][i].line;
+        const points=Array.from(line,n=>n.toFixed(1)).join(' ');
+        sparks+=`<polyline points="${points}" pathLength="100" stroke-width="${.86+(i%3)*.28}" stroke-dasharray=".12 ${10+i*37%77} .12 ${89.76-i*37%77}"/>`;
+      }
       const funnel=number(293,162,60,'spunGold','2.25M','target')+
-        part(-1,silk,'tam target')+
+        part(-1,silk+
+          `<g class="cover-fx cover-flow" fill="none" stroke="#fff5cd" stroke-linecap="round">${sparks}</g>`,'tam target')+
         cuts.map(({cx,cy,r},i)=>part(i,
           `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.082}" fill="none" stroke="url(#spunGold)" stroke-width="1.15"/>`+
           dot(cx+r,cy,1.8,paper),['tam','','target'][i])).join('');
@@ -13747,11 +13783,15 @@
                 y*q*q*q+3*q*q*t*(y-43)+3*q*t*t*(92+i)+24*t*t*t+14*spread*Math.sin(theta)];
             },key?paper:'#c7d7a4',j%6===0?.56:.16,.38);
           }
-          return part(i,
-            path(`M${x+2} 140V${y+w/2-2}a${w/2-2} ${w/2-2} 0 0 1 ${w-4} 0V140Z`,key?'url(#boarding)':'url(#cabin)') +
+          const body=`M${x+2} 140V${y+w/2-2}a${w/2-2} ${w/2-2} 0 0 1 ${w-4} 0V140Z`;
+          return part(i,'<g class="cover-body">' +
+            path(body,key?'url(#boarding)':'url(#cabin)') +
             path(`M${x+5} 136V${y+w/2}a${w/2-5} ${w/2-5} 0 0 1 ${w-10} 0V136`,'none',paper,.4,.47) +
+            `<path class="cover-fx" d="${body}" fill="url(#coverLight)"/></g>` +
             wake + dot(cx,y,2.05,paper),key?'boarding':i===6?'wifi':'');
-        }).join('') + part(-1,'<g transform="translate(278 16) rotate(-35) scale(1.35)">' +
+        }).join('') + part(-1,
+          `<path class="cover-fx cover-route" d="M101 ${air.bars[2].y}c0 -43 94 ${94-air.bars[2].y} 164 ${24-air.bars[2].y}" pathLength="100" stroke-dasharray="18 100" stroke="#fff5d3" stroke-width="1.1" fill="none"/>` +
+          '<g class="cover-plane" transform="translate(278 16) rotate(-35) scale(1.35)">' +
           path('M12 0Q11 -1.4 8 -1.5H3L-4 -10H-6L-3 -1.5H-8L-10 -4H-11L-10 0L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z',paper) +
           path('M12 0H-10L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z','#a3ae88')+'</g>');
 
@@ -13796,6 +13836,193 @@
           el.setAttribute('stroke-width',(.18*bend+a.width+u*(b.width-a.width)).toFixed(2));
         });
       };
+    }
+
+    // v186 · Light and movement on the four resting covers. Labels, bar
+    // anchors, the chart's coordinate system and the loupe stay stationary.
+    function initCoverMotion(svg) {
+      const stage = document.getElementById('saStickyStage');
+      const section = document.getElementById('selected-work');
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const layers = MORPH.layers;
+      const light = svg.querySelector('#coverLight');
+      const beam = svg.querySelector('#towerBeam');
+      const shower = layers[1].querySelector('.cover-rain');
+      const crests = layers[1].querySelectorAll('.cover-crest');
+      const flow = layers[2].querySelectorAll('.cover-flow polyline');
+      const plane = layers[3].querySelector('.cover-plane');
+      const route = layers[3].querySelector('.cover-route');
+      const rest = plane.getAttribute('transform');
+      let routeLength;
+      const parts = layers.map((layer,idx)=>Array.from(layer.querySelectorAll('.cover-part'),node=>{
+        const slot=+node.dataset.slot, bar=MORPH_SPECS[idx].bars[slot];
+        const x=bar ? bar.x+bar.w*(idx===2?1:.5) : 150;
+        const y=bar ? bar.y+(idx===2?bar.h/2:0) : 90;
+        const surface=idx===3 ? node.querySelector('.cover-body') : node;
+        const roof=node.querySelector('.cover-roof'), side=node.querySelector('.cover-side');
+        return {node:surface,slot,x,y,roof,side,lift:0};
+      }));
+      let frame=0, last=0, lastPaint=0, elapsed=0, current=-1, visible=false;
+      let lastX, lastY, aimX=0, aimY=0, x=0, y=0, focus=-1;
+      const clamp=v=>Math.max(0,Math.min(1,v));
+      const smooth=v=>{ v=clamp(v); return v*v*(3-2*v); };
+      const fade=(v,a,b)=>smooth(v/a)*smooth((1-v)/b);
+      function reset() {
+        if(current<0) return;
+        parts[current].forEach(p=>{
+          if(p.node) p.node.removeAttribute('transform');
+          if(p.roof) {
+            p.roof.removeAttribute('transform');
+            p.side.removeAttribute('transform');
+          }
+          p.lift=0; p.matrix='';
+        });
+        layers[current].classList.remove('cover-live');
+        plane.setAttribute('transform',rest);
+        plane.removeAttribute('opacity');
+        current=-1;
+        x=y=elapsed=last=lastPaint=0;
+        lastX=lastY=undefined;
+      }
+      function available() {
+        return visible && !document.hidden && !prefersReducedMotion() &&
+          !section.classList.contains('has-open-file') && MORPH_GROW.g>=.9 &&
+          MORPH.altTarget===0 && MORPH.altCur<.001 &&
+          Math.abs(MORPH.cur-Math.round(MORPH.cur))<=.2;
+      }
+      function sync() {
+        const next=available()?Math.round(MORPH.cur):-1;
+        if(next!==current) {
+          reset();
+          focus=-1;
+          current=next;
+          if(next>=0) layers[next].classList.add('cover-live');
+        }
+        if(next<0) {
+          if(frame) cancelAnimationFrame(frame);
+          frame=0;
+        } else if(!frame) frame=requestAnimationFrame(draw);
+      }
+      // Shift the view of each surface about its own data point. The
+      // horizontal scale of a tower changes, never its measured height.
+      function project(dt,reading) {
+        const ease=1-Math.exp(-dt*10);
+        const targetX=reading?0:aimX, targetY=reading?0:aimY;
+        x+=(targetX-x)*ease;
+        y+=(targetY-y)*ease;
+        if(Math.abs(targetX-x)<.001) x=targetX;
+        if(Math.abs(targetY-y)<.001) y=targetY;
+        if(x!==lastX || y!==lastY) {
+          light.setAttribute('cx',150+145*x);
+          light.setAttribute('cy',85+70*y);
+          if(current===0) parts[0].forEach(p=>{
+            // Change the extrusion vector, keeping the front face fixed.
+            const right=p.x+MORPH_SPECS[0].bars[p.slot].w/2;
+            const dx=-2.4*x, dy=2.6*y;
+            p.roof.setAttribute('transform',`translate(0 ${p.y}) matrix(1 0 ${-dx/8} ${1-dy/8} 0 0) translate(0 ${-p.y})`);
+            p.side.setAttribute('transform',`translate(${right} 0) matrix(${1+dx/7} ${dy/7} 0 1 0 0) translate(${-right} 0)`);
+          });
+          lastX=x; lastY=y;
+        }
+        parts[current].forEach(p=>{
+          if(!p.node) return;
+          const selected=!reading && p.slot>=0 && p.slot===focus;
+          p.lift+=((selected?1:0)-p.lift)*ease;
+          const back=p.slot===-1;
+          const dot=current===1&&!back;
+          const width=1+p.lift*(dot ? .86 : current===2 ? .008 : .065);
+          const height=1+(dot ? .86*p.lift : current===2 ? .22*p.lift : 0);
+          // A common shear keeps the sample dots aligned with their curves.
+          const skew=(current===2 ? .042 : -.03)*x;
+          const pivot=current===1 || current===2 ? 90 : p.y;
+          const tx=p.x*(1-width)-pivot*skew, ty=p.y*(1-height);
+          const transform=`matrix(${width.toFixed(4)} 0 ${skew.toFixed(4)} ${height.toFixed(4)} ${tx.toFixed(3)} ${ty.toFixed(3)})`;
+          if(transform!==p.matrix) {
+            p.matrix=transform;
+            p.node.setAttribute('transform',transform);
+          }
+        });
+      }
+      function animate(t) {
+        if(current===0) {
+          // A diagonal band climbs the five faces, with a quiet interval.
+          const lift=clamp((t%6)/3.8);
+          if(t%6<3.9) beam.setAttribute('gradientTransform',`translate(0 ${202-260*lift})`);
+        } else if(current===1) {
+          const u=(t%7)/7;
+          shower.setAttribute('opacity',fade(clamp(u/.48),.21,.32));
+          shower.setAttribute('stroke-dashoffset',-u*390);
+          crests.forEach((edge,i)=>{
+            const progress=clamp((u-.16-.15*i)/.55);
+            edge.setAttribute('stroke-dashoffset',12-118*progress);
+            edge.setAttribute('opacity',fade(progress,.16,.35));
+          });
+        } else if(current===2) {
+          // Path length is normalized; every point stays on its own strand.
+          flow.forEach((thread,i)=>{
+            thread.setAttribute('stroke-dashoffset',-(t*(17+i%7)+i*43)%100);
+          });
+        } else {
+          // The seat-comfort wake runs clear of the boarding figure.
+          const u=t%8.8;
+          if(u>5.15) return;
+          const flight=clamp((u-.75)/4.3);
+          const pos=smooth(flight);
+          if(!routeLength) routeLength=route.getTotalLength();
+          const d=routeLength*pos;
+          const a=route.getPointAtLength(Math.max(0,d-1));
+          const b=route.getPointAtLength(Math.min(routeLength,d+1));
+          const p=route.getPointAtLength(d);
+          const theta=Math.atan2(b.y-a.y,b.x-a.x);
+          const size=.44+.91*smooth(flight);
+          const angle=theta+(Math.PI*(-35/180)-theta)*smooth((flight-.82)/.18);
+          const lead=11.3*size;
+          const alpha=u<.75?1-smooth(u/.55):smooth(flight/.14);
+          plane.setAttribute('opacity',alpha);
+          if(u>=.75 && flight<1) {
+            plane.setAttribute('transform',`translate(${p.x+lead*Math.cos(angle)} ${p.y+lead*Math.sin(angle)}) rotate(${angle*180/Math.PI}) scale(${size})`);
+          } else plane.setAttribute('transform',rest);
+          route.setAttribute('stroke-dashoffset',18-100*pos);
+          route.setAttribute('opacity',fade(flight,.15,.14));
+        }
+      }
+      function draw(now) {
+        frame=0;
+        if(!available()) { sync(); return; }
+        const dt=last?Math.min(.06,(now-last)/1000):0;
+        last=now;
+        const reading=!!PROBE.drag || (PROBE.m.classList.contains('is-on') && !PROBE.m.classList.contains('is-auto'));
+        project(dt,reading);
+        const playing=!reading && !MARK_STATE.mark && PEEK.idx<0;
+        if(playing) elapsed+=dt;
+        if(!lastPaint || (playing && now-lastPaint>=1000/60-1)) {
+          animate(elapsed);
+          lastPaint=now;
+        }
+        frame=requestAnimationFrame(draw);
+      }
+      function leave() { aimX=aimY=0; focus=-1; }
+      stage.addEventListener('pointermove',e=>{
+        if(current<0 || e.pointerType==='touch') return;
+        const point=chartPoint(svg,e);
+        aimX=2*clamp(point.x/300)-1;
+        aimY=2*clamp(point.y/180)-1;
+        focus=svg.contains(e.target)?nearestSlot(current,point):-1;
+      },{passive:true});
+      stage.addEventListener('pointerleave',leave);
+      stage.addEventListener('pointercancel',leave);
+      document.addEventListener('visibilitychange',sync);
+      motion.addEventListener('change',sync);
+      const changes=new MutationObserver(sync);
+      changes.observe(section,{attributes:true,attributeFilter:['class']});
+      changes.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+      const observer=new IntersectionObserver(entries=>{
+        visible=entries[0].intersectionRatio>=.2;
+        if(!visible) leave();
+        sync();
+      },{threshold:.2});
+      observer.observe(svg);
+      return sync;
     }
 
     function buildMorphChart() {
@@ -13938,6 +14165,7 @@
       var cover = reveal * Math.max(0,1-5*altE);
       var travel = Math.min(1,Math.min(t,1-t)*5);
       MORPH.weave(i0,t,travel*cover);
+      if(MORPH.syncCover) MORPH.syncCover();
       MORPH.bars[0].parentNode.style.opacity = 1-cover;
       MORPH.tracks[0].parentNode.style.opacity = 1-cover;
       MORPH.line.style.opacity = (rainOpacity * (1-cover)).toFixed(3);
@@ -14249,6 +14477,7 @@
       buildMorphChart();
       initChartProbe();
       initPeek();
+      MORPH.syncCover=initCoverMotion(PROBE.svg);
       fitLedgerStage();
       syncLedgerCylinderOnScroll();
       setMorphTarget(MORPH.target, true);
