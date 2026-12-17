@@ -15080,6 +15080,9 @@
       var section = document.getElementById('selected-work');
       if (!track || !stage || !section) return;
       if (section.classList.contains('has-open-file')) return;
+      // The correction listener owns this scroll until uncancelable momentum stops.
+      // Avoid showing an intermediate project before the page is moved back.
+      if (ledgerWild.stop !== null && performance.now() <= ledgerWild.until) return;
       var headerEl = document.querySelector('.site-header');
       var headerH = headerEl ? headerEl.offsetHeight : 58;
       var runway = track.offsetHeight - stage.offsetHeight;
@@ -15099,10 +15102,18 @@
       var nearest = Math.round(position);
       var project = LEDGER_ORDER[nearest];
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
-      layoutLedgerDrumFloat(position + (LEDGER_TOUCH.matches ? 0 : ledgerElastic.value));
+      layoutLedgerWithElastic(position);
       // Drive the desktop chart and type from the same frame, even on a slow laptop.
       setMorphTarget(position, !LEDGER_TOUCH.matches && MORPH.altCur === MORPH.altTarget);
       if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
+    }
+
+    // v207 · Keep the elastic displacement in step with the selected title.
+    function layoutLedgerWithElastic(position) {
+      var remaining = Math.abs(ledgerSlide.target - position);
+      var weight = Math.max(0, Math.min(1, (0.25 - remaining) / 0.25));
+      var displacement = LEDGER_TOUCH.matches ? 0 : ledgerElastic.value * weight;
+      layoutLedgerDrumFloat(position + displacement);
     }
 
     // v206 · Extra pressure bends the cylinder without changing its data.
@@ -15120,7 +15131,7 @@
         lastFrame = now;
         spring.velocity += ((spring.goal - spring.value) * 150 - spring.velocity * 22) * dt;
         spring.value += spring.velocity * dt;
-        layoutLedgerDrumFloat(ledgerSlide.position + spring.value);
+        layoutLedgerWithElastic(ledgerSlide.position);
         if (Math.abs(spring.value - spring.goal) < .0003 && Math.abs(spring.velocity) < .002 && spring.goal === 0) {
           spring.value = spring.velocity = spring.raf = 0;
           layoutLedgerDrumFloat(ledgerSlide.position);
@@ -15136,6 +15147,7 @@
 
     // v203 · One physical turn has one destination. Only a pause, a reversal
     // or a new push after the previous impulse faded can advance again.
+    var ledgerWild = { until: -Infinity, dir: 0, stop: null };
     function initLedgerDesktop(track, stage) {
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
@@ -15145,7 +15157,7 @@
       var recent = [], crest = 0, trough = Infinity;
       // A scroll Chrome no longer lets the page cancel (its first event was
       // not ours). It is held at the gallery's edge stop instead.
-      var wild = { until: -Infinity, dir: 0, stop: null };
+      var wild = ledgerWild;
 
       function available(e) {
         return !LEDGER_TOUCH.matches && !e.defaultPrevented && !e.ctrlKey && !e.metaKey &&
@@ -15205,10 +15217,40 @@
         var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
         var strength = Math.abs(delta);
         var sign = Math.sign(delta);
-        clearTimeout(notchTimer);
-        if (!e.cancelable) { noteWild(e, sign); last = e.timeStamp; return; }
-        wild.stop = null;
         var gap = e.timeStamp - last;
+        if (!e.cancelable) {
+          var wildTarget = null;
+          // A tiny first event may have been cancelled while the rest of its
+          // sequence cannot be. Finish that pending turn before holding it.
+          if (notchTimer) {
+            clearTimeout(notchTimer);
+            notchTimer = 0;
+            if (!taken && sign === direction) {
+              wildTarget = destination(sign * 16);
+              turn(wildTarget, e.timeStamp);
+            }
+          } else if (gap > 210 || (direction !== sign && strength >= 5)) {
+            var g = geometry();
+            // A new uncancelable gesture inside the gallery still gets one
+            // turn. Momentum arriving from outside is caught at the edge.
+            if (g.span > 0 && g.offset >= -1 && g.offset <= g.span + 1) {
+              taken = false;
+              direction = sign;
+              wildTarget = destination(delta);
+              turn(wildTarget, e.timeStamp);
+            }
+          }
+          if (wildTarget !== null) {
+            wild.stop = wildTarget;
+            wild.dir = sign;
+            wild.until = e.timeStamp + 180;
+          } else noteWild(e, sign);
+          last = e.timeStamp;
+          return;
+        }
+        clearTimeout(notchTimer);
+        notchTimer = 0;
+        wild.stop = null;
         last = e.timeStamp;
         var since = e.timeStamp - turnAt;
 
@@ -15240,7 +15282,10 @@
         if (travel < 16) {
           // A slow notch on a Mac mouse can be only a few pixels. If nothing
           // follows it, it was a deliberate click of the wheel: turn anyway.
-          notchTimer = setTimeout(function() { turn(destination(sign * 16), performance.now()); }, 140);
+          notchTimer = setTimeout(function() {
+            notchTimer = 0;
+            turn(destination(sign * 16), performance.now());
+          }, 140);
           return;
         }
         turn(next, e.timeStamp);
