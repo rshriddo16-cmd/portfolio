@@ -4536,9 +4536,6 @@
       .ink-rest {
         display: none;
       }
-      #ledgerDrumCounter {
-        display: none;
-      }
       .sa-kicker-title {
         white-space: nowrap;
       }
@@ -5544,14 +5541,6 @@
         min-height: 36px;
         padding-inline: 0;
         font-size: 0.69rem;
-      }
-      #saStickyStage #ledgerDrumCounter {
-        display: block;
-        grid-column: 3;
-        grid-row: 1;
-        text-align: center;
-        color: var(--ink-soft);
-        font-variant-numeric: tabular-nums;
       }
       #saStickyStage .sa-step-btn:first-of-type { grid-area: 1 / 2; }
       #selected-work .sa-plate-svg {
@@ -8467,16 +8456,6 @@
     @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
       #saStickyStage .sa-sub { font-size:clamp(.72rem, 3.1vw, .9rem); }
       #selected-work #ledgerStage { border-top:0; padding-top:18px; }
-      /* One ink segment follows the finger across the four project positions. */
-      #ledgerStage .plate-track {
-        position:absolute; inset:0 0 auto; height:2px; pointer-events:none;
-        background:repeating-linear-gradient(to right,rgba(231,212,187,.22) 0 calc(25% - 4px),transparent calc(25% - 4px) 25%);
-      }
-      #ledgerStage .plate-track::after {
-        content:""; display:block; width:25%; height:100%;
-        background:linear-gradient(to right,var(--plate-ink) calc(100% - 4px), transparent 0);
-        transform:translateX(var(--slide, 0%));
-      }
       #selected-work #ledgerHead { min-height:2.6em; margin-bottom:16px; max-width:42ch; }
       #ledgerViewSwitch .sa-view-btn { min-height:36px; padding:6px 10px !important; font-size:.65rem; }
       #selected-work #ledgerOpenBtn { min-height:44px; padding-block:10px; }
@@ -8498,12 +8477,10 @@
       #saStickyStage .ink-tabs { grid-area:1 / 2; margin-inline:6px !important; height:44px; }
       #saStickyStage .ink-tab { font-size:.68rem !important; }
       #saStickyStage .sa-step-btn:first-of-type { grid-column:3; }
-      #saStickyStage #ledgerDrumCounter { grid-column:4; }
       #saStickyStage #ledgerDrum { grid-area:2 / 1; height:82px; }
       #saStickyStage .sa-item { max-width:100%; }
       #saStickyStage .sa-sub { font-size:.7rem; }
       #selected-work #ledgerStage { display:contents; }
-      #ledgerStage .plate-track { grid-area:3 / 1; position:relative; align-self:start; }
       #ledgerStageBody { grid-area:3 / 1; padding-top:12px; }
       #selected-work #ledgerHead { font-size:.96rem; margin:0; }
       #selected-work .sa-plate-foot { grid-area:4 / 1; justify-content:start; }
@@ -8559,6 +8536,13 @@
     html.study-flight::view-transition-new(cover-title) { animation:study-arrive .4s .24s both; }
     html.study-flight::view-transition-new(root) { animation:study-arrive .42s .12s both; }
     @keyframes study-depart { to {opacity:0} }
+    /* Keep both plots at their natural aspect ratios. Only the filaments travel. */
+    .study-thread-layer { position:fixed; pointer-events:none; view-transition-name:study-threads; }
+    html.study-flight::view-transition-group(study-threads) { z-index:3; }
+    html.study-flight::view-transition-new(study-threads) { animation:study-hold .68s both; }
+    @keyframes study-hold { from,to { opacity:1; } }
+    html.study-flight::view-transition-old(thread-source) { animation:study-depart .17s both; }
+    html.study-flight::view-transition-new(thread-target) { animation:study-arrive .22s .46s both; }
     #contact-heading { transform-origin:left center; }
     /* v193 · The opening figure is the first interactive view of each study. */
     .study-opening {
@@ -8599,8 +8583,6 @@
       background:var(--bg-ivory); border:2px solid currentColor; box-shadow:0 0 0 4px #0006,0 0 16px currentColor;
       pointer-events:none;
     }
-    .scene-art canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
-    .scene-art.is-forming > :not(canvas) { opacity:0; }
     .study-exhibit p { margin-top:14px; color:var(--ink-soft); font-size:clamp(.81rem,1.07vw,1.05rem); }
     .study-opening .study-route { gap:0; text-align:center; margin:16px 0 0; }
     .study-opening .study-route li { padding-top:0; gap:6px; }
@@ -9539,6 +9521,94 @@
     }
     html.motion-off .da-glass-tip { transition: none; transform: none; }
 
+
+    /* v208 · The finding occupies the same measure as the introduction. */
+    #hero { min-height:calc(100svh - var(--pb-h)); }
+    #hero .hero-availability-line { color:#d2c1aa; font-size:clamp(.76rem, 1vw, .94rem); letter-spacing:.04em; }
+    #hero .hero-bio-text { display:grid; min-height:6em; align-content:center; }
+    #ribbonIntro, #ribbonStory { grid-area:1/1; margin:0; align-self:center; }
+    #ribbonStory {
+      appearance:none; background:none; border:0; cursor:pointer; text-align:left;
+      padding:0; color:var(--ink); font:inherit; letter-spacing:inherit;
+    }
+    #ribbonStory:focus-visible { outline:2px solid var(--ink); outline-offset:5px; }
+    #ribbonByline {
+      display:block; font:700 .76rem/1.4 var(--font-mono); letter-spacing:.1em;
+      margin-bottom:.5em; filter:brightness(1.28);
+    }
+    #ribbonStory:hover #ribbonByline { filter:brightness(1.55); }
+    #saStickyStage .sa-sub, #selected-work #ledgerHead { color:#cebea8; }
+    #selected-work #ledgerHead .cap-key { color:color-mix(in srgb,var(--plate-ink) 73%,#fff1dc); }
+    #saStickyStage .ink-tab, #ledgerViewSwitch .sa-view-btn:not(.is-active) { color:#cbbba4; }
+    #saStickyStage .ink-tab { font-size:.72rem !important; }
+    #ledgerViewSwitch .sa-view-btn { font-size:.72rem; min-height:32px; }
+    #selected-work #ledgerOpenBtn {
+      font-size:clamp(.85rem,1vw,1rem); min-height:44px; letter-spacing:.06em;
+      color:color-mix(in srgb,var(--plate-ink) 52%,#fff5df);
+      border-color:var(--plate-ink); padding-block:9px;
+    }
+    #selected-work #ledgerOpenBtn:is(:hover,:focus-visible) { color:#fff4e0; }
+    #selected-work #ledgerOpenBtn .sa-open-arrow { font-size:1.25em; }
+    @media (min-width:721px) and (max-width:1020px) {
+      .site-header .header-grid { grid-template-columns:auto 1fr; }
+      .site-header .header-coords { display:none; }
+    }
+    @media (max-width:720px), (max-width:1020px) and (pointer:coarse) {
+      #saStickyStage .sa-step-btn { display:none; }
+      #saStickyStage .sa-top-bar { grid-template-columns:minmax(0,1fr); gap:10px; }
+      #saStickyStage .ink-tabs { height:52px; grid-area:2/1; grid-template-columns:repeat(4,minmax(0,1fr)); }
+      #saStickyStage .ink-tab { font-size:clamp(.67rem,3.25vw,.88rem) !important; }
+      #selected-work #ledgerStage { padding-top:0; }
+      #selected-work #ledgerHead { font-size:clamp(1.1rem,4.8vw,1.38rem); line-height:1.38; }
+      #ledgerViewSwitch .sa-view-btn { min-height:44px; font-size:clamp(.68rem,3.1vw,.81rem); }
+      #selected-work #ledgerOpenBtn { justify-content:space-between; width:100%; min-height:50px; }
+      #selected-work .sa-plate-foot { justify-content:stretch; }
+      #workSheet .work-sheet-switcher { height:52px; }
+      #workSheet .work-sheet-dot { min-height:44px; font-size:clamp(.65rem,3vw,.82rem); }
+      #workSheet .work-sheet-close { width:44px !important; height:44px !important; }
+    }
+    @media (max-width:720px) {
+      #hero .hero-narrative-zone { gap:12px; }
+      #hero .hero-actions { display:grid; grid-template-columns:1.18fr 1fr; gap:8px; }
+      #hero .hero-actions .btn-brut {
+        min-width:0; gap:4px; padding-inline:clamp(8px,3vw,16px);
+        font-size:clamp(.65rem,3vw,.79rem); letter-spacing:.025em;
+      }
+      #hero .hero-identity-col { gap:18px; padding-bottom:18px; }
+      #hero .hero-availability-line { font-size:clamp(.68rem,3.05vw,.84rem); letter-spacing:.01em; }
+      #hero .hero-bio-text { font-size:1.05rem; min-height:calc(4.5em + 26px); }
+      #heroRibbonBay { height:clamp(176px,24svh,234px); }
+      html:root { --header-h:60px; --pb-h:calc(44px + env(safe-area-inset-bottom)); }
+      .site-header .header-grid { grid-template:1fr / 44px minmax(0,1fr); gap:6px; padding:0 10px; }
+      .site-header .header-brand { width:44px; }
+      .site-header .brand-mono { width:38px; }
+      .site-header .header-nav { grid-area:1/2; height:52px; justify-content:space-between; }
+      .site-header .nav-long, .site-header .header-coords { display:none; }
+      .site-header .nav-link {
+        font-size:clamp(.65rem,3.05vw,.85rem); letter-spacing:.04em; min-height:44px;
+        justify-content:center; padding-inline:3px; flex:1 0 auto;
+      }
+      #workSheet { --sheet-bar-h:112px; }
+      #selected-work #ledgerChart { margin-inline:calc(10px - 5vw); width:auto; align-self:stretch; }
+      #selected-work #morphChart { width:100%; max-height:none; }
+      #pressBar { padding-bottom:env(safe-area-inset-bottom); }
+      #pressBar :is(.pb-pg,.pb-proj,.pb-ticks) { display:none; }
+      #pressBar .pb-cell { border:none; font-size:.69rem; color:#d0c1ab; }
+      #pressBar .pb-ruler { height:2px; align-self:center; background:#433e36; }
+      #pressBar .pb-sec { max-width:none; }
+      #pressBar .pb-fill { display:block; inset-inline:0; height:2px; background:var(--ink); }
+      #pressBar .pb-needle { display:none; }
+    }
+    @media (max-width:359px) {
+      #saStickyStage .ink-tab { padding-inline:0 !important; }
+      .site-header .nav-link { letter-spacing:0; }
+    }
+    @media (min-width:640px) and (max-width:1020px) and (max-height:520px) and (pointer:coarse) {
+      #saStickyStage .sa-top-bar { grid-template-columns:auto 1fr; }
+      #saStickyStage .ink-tabs { grid-area:1/2; }
+      #selected-work #ledgerHead { font-size:1rem; }
+      #selected-work #morphChart { max-height:clamp(148px,42svh,210px); }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -9626,8 +9696,8 @@
       </div>
       <nav class="header-nav" aria-label="Primary">
         <a href="#hero" class="nav-link active" data-sec="hero" aria-current="true"><span class="nav-num">01</span>INTRO</a>
-        <a href="#selected-work" class="nav-link" data-sec="selected-work"><span class="nav-num">02</span>SELECTED WORK</a>
-        <a href="#about" class="nav-link" data-sec="about"><span class="nav-num">03</span>TOOLKIT &amp; CV</a>
+        <a href="#selected-work" class="nav-link" data-sec="selected-work"><span class="nav-num">02</span><span><span class="nav-long">Selected </span>Work</span></a>
+        <a href="#about" class="nav-link" data-sec="about"><span class="nav-num">03</span><span>Toolkit<span class="nav-long"> &amp; CV</span></span></a>
         <a href="#contact" class="nav-link" data-sec="contact"><span class="nav-num">04</span>CONTACT</a>
       </nav>
     </div>
@@ -9726,7 +9796,7 @@
               </p>
               <div class="hero-availability-line">
                 <span class="avail-dot" aria-hidden="true"></span>
-                <span>Aftabnagar, Dhaka • Open to Analytics Internships</span>
+                <span>Business Analytics student · AIUB, Dhaka</span>
               </div>
             </div>
           </div>
@@ -9738,15 +9808,19 @@
                 <span>01 / INTRO</span>
               </div>
               <!-- v115 (A) + v130 (A+B+C): Frameless open sculptural bay with pure datum-to-3D ribbon transformation -->
-              <div class="hero-ribbon-bay" id="heroRibbonBay" role="group" aria-label="Interactive 3D sculpted data ribbon representing four projects; select any crest to jump to that study">
-                <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Jump to study."></button>
-                <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Jump to study."></button>
-                <button type="button" class="ribbon-crest-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: 450 Year-1 group trips, BDT 2.25M. Jump to study."></button>
-                <button type="button" class="ribbon-crest-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Jump to study."></button>
+              <div class="hero-ribbon-bay" id="heroRibbonBay" role="group" aria-label="Project findings. Choose a point to preview a finding or follow the link to Selected Work.">
+                <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Preview project." aria-controls="ribbonStory"></button>
+                <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Preview project." aria-controls="ribbonStory"></button>
+                <button type="button" class="ribbon-crest-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: BDT 2.25M in first-year bookings targeted. Preview project." aria-controls="ribbonStory"></button>
+                <button type="button" class="ribbon-crest-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Preview project." aria-controls="ribbonStory"></button>
               </div>
-              <p class="hero-bio-text">
-                I’m a BBA student in Business Analytics at American International University-Bangladesh. I build dashboards to explore questions like how rainfall relates to dengue outbreaks and why commuters hesitate to pay digitally.
-              </p>
+              <div class="hero-bio-text">
+                <p id="ribbonIntro">I turn surveys and public data into dashboards about transport, health and travel in Bangladesh and beyond.</p>
+                <button type="button" id="ribbonStory" hidden>
+                  <span id="ribbonByline"></span>
+                  <span id="ribbonFinding" aria-live="polite" aria-atomic="true"></span>
+                </button>
+              </div>
               <div class="hero-actions">
                 <a href="#selected-work" class="btn-brut primary">
                   <span>EXPLORE MY WORK</span>
@@ -9763,12 +9837,12 @@
 
         <div class="hero-spec-strip" role="list" aria-label="At a glance">
           <div class="hero-spec-cell" role="listitem">
-            <div class="spec-kicker">Looking for</div>
-            <div class="spec-val">A Business Analytics internship</div>
+            <div class="spec-kicker">Open to</div>
+            <div class="spec-val">Business Analytics internships</div>
           </div>
           <a class="hero-spec-cell" role="listitem" href="#selected-work">
             <div class="spec-kicker">Projects</div>
-            <div class="spec-val"><span class="spec-count" data-count-to="4" data-count-from="1">4</span> case studies, each with a dashboard you can try</div>
+            <div class="spec-val"><span class="spec-count" data-count-to="4" data-count-from="1">4</span> interactive case studies</div>
           </a>
           <div class="hero-spec-cell" role="listitem">
             <div class="spec-kicker">Biggest dataset</div>
@@ -9804,7 +9878,6 @@
               <button type="button" class="ink-tab" data-plate="tourmate" onclick="scrollToLedgerIndex(2)" aria-label="03 Tourmate" aria-pressed="false"><i></i><span>Tourmate</span></button>
               <button type="button" class="ink-tab" data-plate="airline" onclick="scrollToLedgerIndex(3)" aria-label="04 Airline" aria-pressed="false"><i></i><span>Airline</span></button>
             </div>
-            <span id="ledgerDrumCounter">01 / 04</span>
             <button type="button" class="sa-step-btn" aria-label="Previous project on cylinder" onclick="stepLedgerDrum(-1)">↑</button>
             <button type="button" class="sa-step-btn" aria-label="Next project on cylinder" onclick="stepLedgerDrum(1)">↓</button>
           </div>
@@ -9860,7 +9933,6 @@
         </div>
 
         <aside class="sa-plate" id="ledgerStage" data-plate="transit" aria-live="polite" onclick="openActiveLedgerProject()">
-          <span class="plate-track" aria-hidden="true"></span>
           <div class="sa-plate-body" id="ledgerStageBody">
             <div class="sa-plate-meta">
               <span id="ledgerTag"><span class="ink-band">Plate 01 · Plum Wine</span><span class="ink-rest">Capstone 2026–27</span></span>
@@ -11293,23 +11365,38 @@
         var r = el.getBoundingClientRect();
         return r.width && r.height && r.bottom > 60 && r.top < innerHeight - 40;
       }
-      if (!visible(chart) || !visible(title)) return false;
+      if (!visible(chart)) return false;
+      const carryTitle = visible(title);
       if (closing && !visible(figure)) figure = document.querySelector('.dashboard-pane.active .feature-plot');
       if (closing && !visible(figure)) return false;
       var root = document.documentElement;
+      const form = MORPH.forms?.[LEDGER_ORDER.indexOf(proj)];
+      const weave = form && !MORPH.altTarget && figure.classList.contains('scene-art') &&
+        figure.querySelector('.scene-line');
+      const chartMatrix = weave && chart.getScreenCTM();
+      let curves = weave && closing ? studyCurves(figure,form[0].line.length) : null;
+      let bridge;
       function mark(sheet) {
-        chart.style.viewTransitionName = sheet ? '' : 'cover-plot';
-        title.style.viewTransitionName = sheet ? '' : 'cover-title';
-        figure.style.viewTransitionName = sheet ? 'cover-plot' : '';
-        header.style.viewTransitionName = sheet ? 'cover-title' : '';
+        const name = weave ? (sheet === closing ? 'thread-source' : 'thread-target') : 'cover-plot';
+        chart.style.viewTransitionName = sheet ? '' : name;
+        title.style.viewTransitionName = carryTitle && !sheet ? 'cover-title' : '';
+        figure.style.viewTransitionName = sheet ? name : '';
+        header.style.viewTransitionName = carryTitle && sheet ? 'cover-title' : '';
       }
       root.classList.add('study-flight');
       mark(closing);
       coverFlight = document.startViewTransition(function() {
         change();
         mark(!closing);
+        if (weave) {
+          if (!closing) curves = studyCurves(figure,form[0].line.length);
+          bridge = studyThreads(form,chartMatrix,curves,closing);
+        }
       });
-      coverFlight.finished.finally(function() {
+      const flight = coverFlight;
+      flight.ready.then(() => bridge?.start(), () => {});
+      flight.finished.finally(function() {
+        bridge?.dispose();
         chart.style.viewTransitionName = title.style.viewTransitionName = '';
         figure.style.viewTransitionName = header.style.viewTransitionName = '';
         root.classList.remove('study-flight');
@@ -14917,9 +15004,6 @@
       var reduced = prefersReducedMotion();
       if (reduced) floatIdx = Math.round(floatIdx);
       var compact = LEDGER_TOUCH.matches;
-      if (compact) {
-        document.querySelector('#ledgerStage .plate-track').style.setProperty('--slide', (floatIdx * 100) + '%');
-      }
       var step1 = window.innerWidth > 1020 ? 124 : 109;
       var xStep = compact ? Math.round(window.innerWidth * 0.84) : 0;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
@@ -14966,7 +15050,7 @@
         var edge = Math.min(1, abs);
         var focus = 1 - edge * edge * (3 - 2 * edge);
         var scale = 0.54 + 0.46 * focus;
-        var op = Math.max(0, 1 - abs * 0.49);
+        var op = Math.max(0, 1 - abs * 0.38 - Math.max(0, abs - 1) * .24);
         row.style.transform =
           'translateX(' + (7 * (1 - focus)).toFixed(2) + '%) ' +
           'translateY(calc(-50% + ' + yOffset.toFixed(1) + 'px)) ' +
@@ -14982,10 +15066,6 @@
       var idx = LEDGER_ORDER.indexOf(proj);
       if (idx < 0) idx = 0;
       layoutLedgerDrumFloat(idx);
-      var counter = document.getElementById('ledgerDrumCounter');
-      if (counter) {
-        counter.textContent = '0' + (idx + 1) + ' / 04';
-      }
     }
 
     function previewLedgerProject(proj, instant, fromScroll) {
@@ -15005,9 +15085,6 @@
         layoutLedgerDrum(proj);
         setMorphTarget(idx);
         if (typeof updateFolioRail === 'function' && idx >= 0) updateFolioRail(idx / (LEDGER_ORDER.length - 1), idx);
-      } else {
-        var counter = document.getElementById('ledgerDrumCounter');
-        if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
       }
       updateSlideControls(idx);
       var stageEl = document.getElementById('ledgerStage');
@@ -20432,7 +20509,7 @@
           var above = (tk % 2 === 0);
           var tagY = above ? (bay.top + 18) : (bay.top + bay.height - 14);
           var tagX = ptMid.sx;
-          var lineEndY = above ? tagY + 16 : tagY - 21;
+          var lineEndY = above ? tagY + 19 : tagY - 26;
           var curLineY = ptMid.sy + (lineEndY - ptMid.sy) * cT;
           var baseAlpha = heroTagAlpha * (anyHov && focK < 0.2 ? 0.36 : 0.96);
 
@@ -20457,15 +20534,15 @@
           var lblAlpha = inMorph ? smoothstep01((cT - 0.18) / 0.65) : 1;
           if (lblAlpha > 0.02) {
             var yShift = inMorph ? ((1 - cT) * (above ? 5 : -5)) : 0;
-            ctx.globalAlpha = baseAlpha * lblAlpha;
+            ctx.globalAlpha = Math.max(baseAlpha,heroTagAlpha*.58) * lblAlpha;
             ctx.textAlign = 'center';
-            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.font = '700 ' + (bay.width < 370 ? 10 : 11) + 'px "JetBrains Mono", monospace';
             ctx.fillStyle = focK > 0.2 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.80)';
             ctx.fillText(tm.code + ' ' + tm.name, tagX, tagY + yShift);
 
-            ctx.font = '700 8px "JetBrains Mono", monospace';
-            ctx.fillStyle = tm.ink;
-            ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, (above ? tagY + 10.5 : tagY - 10.5) + yShift);
+            ctx.font = '700 10px "JetBrains Mono", monospace';
+            ctx.fillStyle = focK > .2 ? '#fff4df' : tm.ink;
+            ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, (above ? tagY + 13 : tagY - 13) + yShift);
           }
           ctx.restore();
         }
@@ -20556,38 +20633,75 @@
       }, { passive: true });
 
       if (bay) {
-        var hits = bay.querySelectorAll('.ribbon-crest-hit');
-        hits.forEach(function(btn) {
-          var idx = parseInt(btn.getAttribute('data-idx'), 10);
-          btn.addEventListener('pointerenter', function() {
-            HERO_STACK.hoverIdx = idx;
-            if (typeof wmSetStudy === 'function') wmSetStudy(idx);
-            if (prefersReducedMotion()) renderHeroStack(0, true);
+        const hits = bay.querySelectorAll('.ribbon-crest-hit');
+        const intro = document.getElementById('ribbonIntro');
+        const insights = [
+          'Riders rated payment ease 3.60 out of 5. The overall experience scored just 1.57.',
+          'Rainfall peaked in July. Dengue cases peaked a month later, at 2,890.',
+          'Tourmate’s first-year target was BDT 2.25M in bookings, or 3% of its reachable market.',
+          'Online boarding had a stronger link to satisfaction than Wi-Fi did (0.50 vs 0.28).'
+        ];
+        const story = document.getElementById('ribbonStory');
+        const byline = document.getElementById('ribbonByline');
+        const finding = document.getElementById('ribbonFinding');
+        const zone = bay.parentElement;
+        let pinned = -1;
+        function showFinding(idx) {
+          if (HERO_STACK.hoverIdx === idx) return;
+          HERO_STACK.hoverIdx = idx;
+          intro.style.visibility = idx < 0 ? '' : 'hidden';
+          story.hidden = idx < 0;
+          if (idx >= 0) {
+            const plate = STACK_PLATES[idx];
+            byline.style.color = plate.ink;
+            byline.textContent = plate.code + ' ' + plate.name + ' ↓';
+            finding.textContent = insights[idx];
+          }
+          if (typeof wmSetStudy === 'function') wmSetStudy(idx);
+          if (prefersReducedMotion()) renderHeroStack(0, true);
+        }
+        function jumpToProject(idx) {
+          if (idx < 0) return;
+          pinned = -1;
+          showFinding(-1);
+          if (LEDGER_TOUCH.matches) {
+            const track = document.getElementById('saScrollTrack');
+            window.scrollTo({top:scrollY + track.getBoundingClientRect().top - headerHeightPx(),
+              behavior:prefersReducedMotion() ? 'instant' : 'smooth'});
+          }
+          scrollToLedgerIndex(idx);
+          document.querySelectorAll('#saStickyStage .ink-tab')[idx].focus({preventScroll:true});
+        }
+        hits.forEach((btn, idx) => {
+          btn.addEventListener('pointerenter', e => {
+            if (e.pointerType === 'mouse') showFinding(idx);
           });
-          btn.addEventListener('pointerleave', function() {
-            HERO_STACK.hoverIdx = -1;
-            if (typeof wmSetStudy === 'function') wmSetStudy(-1);
-            if (prefersReducedMotion()) renderHeroStack(0, true);
+          btn.addEventListener('focus', () => showFinding(idx));
+          btn.addEventListener('click', e => {
+            // A tap previews. A second tap or the finding opens the selected plate.
+            if (e.detail && (e.pointerType === 'touch' || matchMedia('(hover:none)').matches) && pinned !== idx) {
+              pinned = idx;
+              showFinding(idx);
+            } else jumpToProject(idx);
           });
-          btn.addEventListener('focus', function() {
-            HERO_STACK.hoverIdx = idx;
-            if (typeof wmSetStudy === 'function') wmSetStudy(idx);
-            if (prefersReducedMotion()) renderHeroStack(0, true);
-          });
-          btn.addEventListener('blur', function() {
-            HERO_STACK.hoverIdx = -1;
-            if (typeof wmSetStudy === 'function') wmSetStudy(-1);
-            if (prefersReducedMotion()) renderHeroStack(0, true);
-          });
-          btn.addEventListener('click', function() {
-            if (!isNaN(idx) && typeof scrollToLedgerIndex === 'function') {
-              if (LEDGER_TOUCH.matches) {
-                var track = document.getElementById('saScrollTrack');
-                window.scrollTo({ top:scrollY + track.getBoundingClientRect().top - headerHeightPx(), behavior:prefersReducedMotion() ? 'instant' : 'smooth' });
-              }
-              scrollToLedgerIndex(idx);
-            }
-          });
+        });
+        story.addEventListener('click', () => jumpToProject(HERO_STACK.hoverIdx));
+        zone.addEventListener('pointerleave', e => {
+          if (e.pointerType === 'mouse' && !zone.querySelector(':focus-visible')) showFinding(-1);
+        });
+        zone.addEventListener('focusout', e => {
+          if (!bay.contains(e.relatedTarget) && e.relatedTarget !== story && pinned < 0) showFinding(-1);
+        });
+        function resetFinding() { pinned = -1; showFinding(-1); }
+        document.addEventListener('pointerdown', e => {
+          if (pinned >= 0 && !bay.contains(e.target) && !story.contains(e.target)) resetFinding();
+        }, {passive:true});
+        zone.addEventListener('keydown', e => {
+          if (e.key === 'Tab') pinned = -1;
+          if (e.key === 'Escape') {
+            if (e.target === story) hits[HERO_STACK.hoverIdx]?.focus({preventScroll:true});
+            resetFinding();
+          }
         });
       }
 
@@ -21017,7 +21131,7 @@
         }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
         sections.forEach(function(sec) { secObserver.observe(sec); });
 
-        // Include the 90px phone header when landing on Selected Work.
+        // Show navigation as the gallery reaches the header.
         var siteHeader = document.querySelector('.site-header');
         var heroEl = document.getElementById('hero');
         if (siteHeader && heroEl) {
@@ -21179,7 +21293,6 @@
         ? 'Estimated cashless delay is ' + route.hybridDelayMin.toFixed(1) + ' min.'
         : (route.cashDelayMin-delay).toFixed(1) + ' minutes saved compared with cash.';
       const art = document.getElementById('studyTransitArt');
-      art.classList.remove('is-forming');
       const previous = art.querySelector('svg');
       // The selected mode changes the wait at each transfer, not the fare.
       const y = cash ? 25 : 76;
@@ -21287,7 +21400,6 @@
       document.getElementById('studyTourmateShare').textContent = (rounded?'≈':'')+'৳'+share.toLocaleString('en-US');
       document.getElementById('studyTourmateShareNote').textContent = rounded?'Per traveler · rounded':'Per traveler';
       const art = document.getElementById('studyTourmateParts');
-      art.classList.remove('is-forming');
       let body='',pins=studySignal(3,50);
       for(let i=0;i<size;i++) {
         const y=12+i*156/(size-1);
@@ -21364,8 +21476,82 @@
       renderTransitStudyScenario();
     }
 
-    // Reuse the gallery's sampled lines. Each bundle converges on a real
-    // destination curve measured in plot coordinates before the first frame.
+    // Sample only once, while the sheet is visible. SVG matrices include the
+    // letterboxing and the individual axes of the two airline tracks.
+    function studyCurves(figure, count) {
+      return Array.from(figure.querySelectorAll('.scene-line'), path => {
+        const matrix = path.getScreenCTM(), length = path.getTotalLength();
+        const curve = new Float32Array(count);
+        for (let j=0; j<count; j+=2) {
+          const point = path.getPointAtLength(length*j/(count-2)).matrixTransform(matrix);
+          curve[j] = point.x;
+          curve[j+1] = point.y;
+        }
+        return curve;
+      });
+    }
+
+    function studyThreads(form, matrix, curves, closing) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx || !curves.length) return;
+      const density = Math.min(devicePixelRatio || 1, 2);
+      const scale = Math.hypot(matrix.a,matrix.b);
+      const lift = Math.min(innerWidth * .09, 78);
+      const strands = form.map(({line,color,alpha,width},i) => {
+        const start = new Float32Array(line.length);
+        for (let j=0; j<line.length; j+=2) {
+          start[j] = line[j]*matrix.a + line[j+1]*matrix.c + matrix.e;
+          start[j+1] = line[j]*matrix.b + line[j+1]*matrix.d + matrix.f;
+        }
+        const end = curves[Math.floor(i*curves.length/form.length)];
+        return {start, end, color, alpha, width:width*scale, phase:Math.sin(i*.063), twist:Math.cos(i*.09)};
+      });
+      // Only allocate the part of the viewport crossed by a filament.
+      let left=innerWidth, top=innerHeight, right=0, bottom=0;
+      for (const points of [...curves,...strands.map(s => s.start)]) {
+        for (let j=0; j<points.length; j+=2) {
+          left=Math.min(left,points[j]); right=Math.max(right,points[j]);
+          top=Math.min(top,points[j+1]); bottom=Math.max(bottom,points[j+1]);
+        }
+      }
+      const x=Math.max(0,Math.floor(left-lift)), y=Math.max(0,Math.floor(top-lift*1.6));
+      const w=Math.ceil(Math.min(innerWidth,right+lift)-x), h=Math.ceil(Math.min(innerHeight,bottom+lift)-y);
+      if (w<=0 || h<=0) return;
+      canvas.className='study-thread-layer';
+      canvas.setAttribute('aria-hidden','true');
+      Object.assign(canvas.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+      canvas.width=Math.ceil(w*density);
+      canvas.height=Math.ceil(h*density);
+      ctx.scale(density,density);
+      ctx.translate(-x,-y);
+      ctx.lineJoin='round';
+      (closing ? document.body : document.getElementById('workOverlay')).appendChild(canvas);
+      let raf, startTime;
+      function draw(now) {
+        startTime ??= now;
+        const progress=Math.min(1,(now-startTime)/680);
+        const u=closing ? 1-progress : progress;
+        const t=u*u*(3-2*u), bend=4*t*(1-t);
+        ctx.clearRect(x,y,w,h);
+        for (const {start,end,color,alpha,width,phase,twist} of strands) {
+          const p=t+.09*bend*phase;
+          ctx.beginPath();
+          ctx.strokeStyle=color;
+          ctx.lineWidth=width*(1-t)+t*.8;
+          ctx.globalAlpha=Math.min(1,alpha+.14*bend)*Math.min(1,u*7,(1-u)*5);
+          for (let j=0; j<start.length; j+=2) {
+            const v=j/(start.length-2), arc=4*v*(1-v)*bend*lift;
+            ctx.lineTo(start[j]+(end[j]-start[j])*p+arc*phase*.44,
+                       start[j+1]+(end[j+1]-start[j+1])*p+arc*(twist-.42));
+          }
+          ctx.stroke();
+        }
+        if (progress<1) raf=requestAnimationFrame(draw);
+      }
+      return {start(){raf=requestAnimationFrame(draw);},dispose(){cancelAnimationFrame(raf); canvas.remove();}};
+    }
+
     function animateStudyArt(scene) {
       const plot=scene.querySelector('.scene-art');
       const jet=plot.querySelector('.jet');
@@ -21389,79 +21575,14 @@
         if(jet) flyPlane(true);
         if(scene.dataset.project==='transit') pulseTransit();
       }
-      const form=MORPH.forms?.[LEDGER_ORDER.indexOf(scene.dataset.project)];
-      // Direct links and the in-sheet switcher have no departing cover.
-      if(!coverFlight || !form || !plot.clientWidth || !plot.clientHeight) {
+      if (coverFlight) {
+        coverFlight.finished.then(() => {
+          if (OPEN_PROJECT===scene.dataset.project && !prefersReducedMotion()) finish();
+        });
+      } else {
         plot.animate([{opacity:.35,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
         finish();
-        return;
       }
-      const box=plot.getBoundingClientRect();
-      const w=box.width,h=box.height,scaleX=w/300,scaleY=h/180;
-      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
-      if(!ctx) return;
-      const density=Math.min(window.devicePixelRatio||1,2);
-      canvas.width=Math.round(w*density);
-      canvas.height=Math.round(h*density);
-      ctx.scale(density,density);
-      ctx.lineWidth=1;
-      const targets=paths.map(path=>{
-        const matrix=path.getScreenCTM(),length=path.getTotalLength();
-        const end=new Float32Array(form[0].line.length);
-        for(let j=0;j<end.length;j+=2) {
-          const point=path.getPointAtLength(length*j/(end.length-2)).matrixTransform(matrix);
-          end[j]=point.x-box.left;
-          end[j+1]=point.y-box.top;
-        }
-        return end;
-      });
-      // The plane appears at the start of its path when the cover dissolves.
-      if(jet) jet.style.visibility='hidden';
-      const children=Array.from(plot.children);
-      canvas.setAttribute('aria-hidden','true');
-      plot.appendChild(canvas);
-      plot.classList.add('is-forming');
-      const exit=()=>{
-        if(jet) jet.style.removeProperty('visibility');
-        canvas.remove();
-        plot.classList.remove('is-forming');
-        children.forEach(el=>el.style.removeProperty('opacity'));
-      };
-      function paint(t) {
-        const bend=4*t*(1-t);
-        ctx.clearRect(0,0,w,h);
-        form.forEach(({line,color,alpha},n)=>{
-          const end=targets[Math.floor(n*targets.length/form.length)];
-          const p=t+.1*bend*Math.sin(n*.063);
-          ctx.beginPath();
-          ctx.strokeStyle=color;
-          ctx.globalAlpha=(alpha*.8+.1)*(1-t*t);
-          for(let j=0;j<line.length;j+=2) {
-            const x=line[j]*scaleX, y=line[j+1]*scaleY;
-            const wave=Math.sin(Math.PI*j/(line.length-2))*bend;
-            ctx.lineTo(x+(end[j]-x)*p, y+(end[j+1]-y)*p+wave*h*.14*Math.sin(n*.09));
-          }
-          ctx.stroke();
-        });
-      }
-      paint(0);
-      coverFlight.finished.then(()=>{
-        let start;
-        function draw(now) {
-          if(!canvas.isConnected || scene.hidden || OPEN_PROJECT!==scene.dataset.project ||
-              prefersReducedMotion() || document.documentElement.classList.contains('expanding-study')) {
-            exit(); return;
-          }
-          start ??= now;
-          const u=Math.min(1,(now-start)/650);
-          const t=u*u*(3-2*u);
-          paint(t);
-          if(t>.42) children.forEach(el=>el.style.opacity=Math.min(1,(t-.42)/.58));
-          if(u<1) requestAnimationFrame(draw);
-          else { exit(); finish(); }
-        }
-        requestAnimationFrame(draw);
-      },exit);
     }
 
     // Render the same radial wave per output pixel and sample the glass
