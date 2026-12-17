@@ -5910,24 +5910,14 @@
       grid-area: 1 / 2 / span 2;
       align-self: center;
       min-width: 0;
-      padding: 24px 0 20px;
       margin: 0;
-      border-top: 1px solid var(--plate-ink);
-      border-bottom: 1px solid var(--exhibit-line);
     }
     .study-exhibit-kicker,
-    .study-stop-meta,
-    .study-chart-label {
+    .study-stop-meta {
       display: block;
       color: var(--plate-ink);
       font: 600 0.68rem/1.28 var(--font-mono);
       letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .study-exhibit h3 {
-      margin: 4px 0 0;
-      color: var(--ink);
-      font: 800 clamp(1.65rem, 3vw, 3.2rem)/1 var(--font-display);
       text-transform: uppercase;
     }
     .study-route {
@@ -5939,35 +5929,12 @@
       padding: 0;
       list-style: none;
     }
-    .study-route::before {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 0;
-      right: 0;
-      height: 1px;
-      background: var(--exhibit-line);
-    }
     .study-route li {
       position: relative;
       display: grid;
       gap: 4px;
       align-content: start;
       padding-top: 22px;
-    }
-    .study-route li::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 8px;
-      height: 8px;
-      border: 1px solid var(--plate-ink);
-      border-radius: 50%;
-      background: var(--bg-ivory);
-    }
-    .transit-route[data-scenario="hybrid"] li::before {
-      background: var(--plate-ink);
     }
     .study-route strong {
       color: var(--ink);
@@ -5977,107 +5944,10 @@
       color: var(--ink-soft);
       font-size: clamp(0.76rem, 1.12vw, 0.94rem);
     }
-    .transit-route {
-      background: repeating-linear-gradient(90deg, var(--exhibit-line) 0 2px, transparent 2px 7px) top 4px left / 100% 1px no-repeat;
-    }
-    .transit-route::before { content: none; }
-    .transit-route[data-scenario="hybrid"] {
-      background: linear-gradient(var(--plate-ink), var(--plate-ink)) top 4px left / 100% 1px no-repeat;
-    }
-    .study-exhibit-result {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 4px 18px;
-      padding-top: 16px;
-      border-top: 1px solid var(--exhibit-line);
-    }
     .study-exhibit-result strong {
       color: var(--plate-ink);
-      font: 900 clamp(2.5rem, 5.8vw, 5.55rem)/0.84 var(--font-display);
+      font: 900 clamp(4.2rem,min(9vw,15vh),10rem)/0.84 var(--font-display);
       white-space: nowrap;
-    }
-    .study-exhibit-result small {
-      font: 600 0.75rem/1 var(--font-mono);
-    }
-    .study-exhibit-result > span {
-      flex: 1 1 16ch;
-      color: var(--ink-soft);
-      max-width: 36ch;
-      font-size: 0.86rem;
-    }
-    #studyClimatePlot {
-      margin: 20px 0 18px;
-    }
-    .study-chart-label {
-      display: flex;
-      justify-content: space-between;
-      color: var(--ink-soft);
-      margin-top: 6px;
-    }
-    .study-plot-grid {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 5px;
-    }
-    .study-month-bars {
-      height: clamp(48px, 9vh, 104px);
-      align-items: end;
-      border-bottom: 1px solid var(--exhibit-line);
-      background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), rgba(231, 212, 187, 0.10) calc(25% - 1px) 25%);
-    }
-    .study-month-bars i {
-      display: block;
-      width: min(60%, 48px);
-      min-height: 2px;
-      margin-inline: auto;
-      height: var(--level);
-      background: var(--ink-muted);
-    }
-    .study-month-bars .study-peak {
-      background: var(--plate-ink);
-      outline: 1px solid var(--ink);
-      outline-offset: -1px;
-    }
-    .study-months span {
-      text-align: center;
-      padding-top: 5px;
-      color: var(--ink-soft);
-      font: 600 0.6rem/1 var(--font-mono);
-    }
-    .study-cabins {
-      margin: 24px 0;
-      display: grid;
-      gap: 16px;
-    }
-    .study-cabins dt {
-      color: var(--ink-soft);
-      font: 600 0.74rem/1 var(--font-mono);
-    }
-    .study-cabins dd {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 5px 0 0;
-    }
-    .study-cabins dd > strong {
-      width: 5ch;
-      flex-shrink: 0;
-      color: var(--ink);
-      font: 900 clamp(1.65rem, 3.6vw, 3.3rem)/0.9 var(--font-display);
-    }
-    .study-seat-strip {
-      flex: 1;
-      height: 12px;
-      background: var(--exhibit-line);
-      mask-image: repeating-linear-gradient(90deg, #000 0 calc(5% - 2px), transparent calc(5% - 2px) 5%);
-    }
-    .study-seat-strip::before {
-      content: "";
-      display: block;
-      height: 100%;
-      width: var(--level);
-      background: var(--plate-ink);
     }
     /* v120: a single control and one live result per exhibit. */
     .study-payment-control {
@@ -6122,13 +5992,6 @@
       outline: 2px solid var(--ink);
       outline-offset: 2px;
     }
-    .study-payment-control + .study-route,
-    .tourmate-split-exhibit .study-route {
-      margin-block: 22px 17px;
-    }
-    .study-split-control {
-      padding-bottom: 16px;
-    }
     .study-split-label {
       display: flex;
       align-items: baseline;
@@ -6142,27 +6005,6 @@
     .study-split-label label span {
       color: var(--plate-ink);
       font-weight: 700;
-    }
-    .study-split-control input {
-      display: block;
-      width: 100%;
-      min-height: 28px;
-      margin: 4px 0 6px;
-      accent-color: var(--plate-ink);
-      cursor: pointer;
-    }
-    .study-split-parts {
-      height: 6px;
-      background: repeating-linear-gradient(90deg, var(--plate-ink) 0 calc(var(--part-size, 25%) - 2px),
-        transparent calc(var(--part-size, 25%) - 2px) var(--part-size, 25%));
-    }
-    @media (max-width: 720px) and (max-height: 660px) {
-      .study-payment-control { margin-top: 8px; }
-      .study-payment-control label span { min-height: 32px; }
-      .study-payment-control + .study-route,
-      .tourmate-split-exhibit .study-route { margin-block: 12px 9px; }
-      .study-split-control { padding-bottom: 8px; }
-      .study-split-control input { margin-bottom: 3px; }
     }
     #openFileArea { scroll-snap-align: start; }
     @media (prefers-reduced-motion: no-preference) {
@@ -6200,11 +6042,7 @@
       .study-opening-actions { grid-area: 3 / 1; }
       .study-route { margin: 19px 0 14px; gap: 8px; }
       .study-route li { padding-top: 16px; }
-      .study-exhibit-result { padding-top: 10px; gap: 5px 12px; }
-      .study-exhibit-result > span { font-size: 0.76rem; }
-      .study-exhibit-kicker, .study-stop-meta, .study-chart-label { font-size: 0.58rem; }
-      #studyClimatePlot { margin: 9px 0 11px; }
-      .study-cabins { margin: 13px 0; gap: 10px; }
+      .study-exhibit-kicker, .study-stop-meta { font-size: 0.62rem; }
     }
     @media (max-width: 720px) and (max-height: 660px) {
       .study-opening { padding-block: 14px; row-gap: 10px; }
@@ -6217,10 +6055,6 @@
       .study-route { margin-block: 12px 9px; }
       .study-route strong { font-size: 1.1rem; }
       .study-route li > span:last-child { font-size: 0.68rem; line-height: 1.35; }
-      .study-exhibit-result { padding-top: 7px; }
-      .study-exhibit-result strong { font-size: 2.24rem; }
-      .study-exhibit-result > span { font-size: 0.7rem; line-height: 1.4; }
-      .study-month-bars { height: 40px; }
     }
 
     /* v121: one accent for the active study, through the exhibit and workbench. */
@@ -8481,7 +8315,6 @@
     .sa-footnote,
     #skillDetailProjects,
     .season-label span,
-    #studyCabins dt,
     .study-split-label > label,
     .study-split-label > span,
     .delay-saved,
@@ -8508,7 +8341,6 @@
     #skillDetailProjects { font-weight: 600 !important; line-height: 1.6; color: var(--ink-soft) !important; }
     .detail-head { font-size: 0.68rem !important; font-weight: 700 !important; }
     #contact .arch-tag { font-size: 0.72rem !important; font-weight: 600 !important; }
-    .study-exhibit-result small { font-size: 0.62rem !important; }
 
     /* bold words inside sentences read as noise: same weight, full ink instead */
     .hero-bio-text :is(strong, b),
@@ -8891,32 +8723,182 @@
     html.study-flight::view-transition-new(cover-title) { animation:study-arrive .4s .24s both; }
     html.study-flight::view-transition-new(root) { animation:study-arrive .42s .12s both; }
     @keyframes study-depart { to {opacity:0} }
-    .study-route::before,.study-route li::before { display:none; }
-    #studyTransitRoute { background:none; }
     #contact-heading { transform-origin:left center; }
-    .study-opening .study-route { gap:0; text-align:center; margin-top:12px; }
-    .study-opening .study-route li { padding-top:0; }
-    .route-art,.flight-art,.season-art { width:100%; display:block; overflow:visible; color:var(--plate-ink); }
-    .route-art { height:clamp(45px,8vh,90px); }
-    .flight-art { height:clamp(28px,5vh,58px); flex:1; min-width:0; }
-    .season-art { height:clamp(52px,9vh,108px); }
-    .study-opening .study-route li strong { font-size:clamp(.95rem,2.15vw,2.1rem); }
-    .study-art-line { fill:none; stroke:currentColor; stroke-width:2.5; vector-effect:non-scaling-stroke; }
-    .study-art-track { fill:none; stroke:currentColor; opacity:.28; stroke-width:1; vector-effect:non-scaling-stroke; }
-    .study-art-node { fill:var(--bg-ivory); stroke:currentColor; stroke-width:2; vector-effect:non-scaling-stroke; }
-    .study-art-bead { fill:var(--ink); }
-    .season-art .study-art-node { fill:var(--plate-ink); }
-    .season-art .study-art-node[r="6"] { fill:var(--ink); }
-    @media(prefers-reduced-motion:no-preference) {
-      html:not(.motion-off) .study-opening:not([hidden]) .study-art-line {
-        animation:trace-art 1.05s .32s cubic-bezier(.35,0,.22,1) backwards;
-        stroke-dasharray:1;
-      }
-      html:not(.motion-off) .study-opening:not([hidden]) .study-exhibit-result {
-        animation:study-stop-in .55s .38s backwards;
-      }
-      @keyframes trace-art { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+    /* v193 · The opening figure is the first interactive view of each study. */
+    .study-opening {
+      grid-template-columns: minmax(0, 37fr) minmax(0, 63fr);
+      column-gap: clamp(30px, 5vw, 100px);
+      padding: clamp(26px, 4.4vw, 94px);
+      background: radial-gradient(ellipse 52% 58% at 73% 49%, color-mix(in srgb, var(--plate-ink) 7%, transparent), transparent);
     }
+    .study-opening-title h2 { max-width:none; font-size:clamp(2.5rem,5.35vw,7rem); }
+    .study-opening-title p { max-width:34ch; line-height:1.55; }
+    .study-exhibit-kicker { margin-bottom:18px; }
+    .study-exhibit {
+      --lit:color-mix(in srgb,var(--plate-ink) 70%,#fff2da);
+      --plot-height:clamp(175px,min(19vw,32vh),375px);
+      padding:0;
+    }
+    .study-exhibit-result {
+      display:flex; flex-direction:column; align-items:flex-start;
+      gap:10px; margin:0 0 12px; grid-area:score;
+    }
+    .study-exhibit-result > span, .scene-label, .weather-readings, .route-key, .study-months button {
+      color:var(--ink-soft); font:600 clamp(.64rem,.83vw,.8rem)/1.3 var(--font-mono);
+      text-transform:uppercase; letter-spacing:.08em;
+    }
+    .study-exhibit-kicker, .study-stop-meta { color:color-mix(in srgb,var(--plate-ink) 75%,#fff2da); }
+    .study-exhibit-result strong {
+      color:var(--lit); letter-spacing:-.025em;
+      background:linear-gradient(165deg,#fff1d9 2%,var(--lit) 48%,var(--plate-ink) 95%);
+      background-clip:text; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    #workSheet .study-exhibit-result small { font-size:clamp(.78rem,1.25vw,1.2rem)!important; letter-spacing:.03em!important; }
+    .scene-art { position:relative; isolation:isolate; min-width:0; color:var(--lit); }
+    .scene-art svg { display:block; width:100%; height:100%; overflow:visible; }
+    .scene-art path { vector-effect:non-scaling-stroke; }
+    .scene-line { fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; }
+    .scene-art .signal {
+      position:absolute; width:12px; height:12px; border-radius:50%; transform:translate(-50%,-50%);
+      background:var(--bg-ivory); border:2px solid currentColor; box-shadow:0 0 0 4px #0006,0 0 16px currentColor;
+      pointer-events:none;
+    }
+    .scene-art canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+    .scene-art.is-forming > :not(canvas) { opacity:0; }
+    .study-exhibit p { margin-top:14px; color:var(--ink-soft); font-size:clamp(.81rem,1.07vw,1.05rem); }
+    .study-opening .study-route { gap:0; text-align:center; margin:16px 0 0; }
+    .study-opening .study-route li { padding-top:0; gap:6px; }
+    .study-opening .study-route li strong { font-size:clamp(1.05rem,2.2vw,2.4rem); }
+    .study-opening .study-route li > span:last-child { font-variant-numeric:tabular-nums; }
+    .study-opening input[type=range] { width:100%; display:block; margin:0; min-height:42px; }
+    .study-opening input[type=range]:focus-visible, .study-exhibit button:focus-visible {
+      outline:2px solid var(--ink); outline-offset:3px;
+    }
+    .transit-exhibit { display:grid; grid-template-columns:auto 1fr; grid-template-areas:
+      "score control" "art art" "key key" "legs legs" "note note"; }
+    #studyTransitPayment { grid-area:control; justify-self:end; align-self:center; margin:0; }
+    #studyTransitArt { grid-area:art; height:calc(var(--plot-height)*.68); }
+    .route-key { grid-area:key; display:flex; justify-content:space-between; color:var(--lit); }
+    #studyTransitRoute { grid-area:legs; }
+    #studyTransitDelayNote { grid-area:note; text-align:center; }
+    .route-pulse-line { fill:none; stroke:#fff4db; stroke-width:4; stroke-linecap:round; stroke-dasharray:6 108; stroke-dashoffset:-101; }
+    .transit-exhibit .signal { width:17px; height:17px; border-width:3px; }
+    #studyClimatePlot { margin:20px 0 0; touch-action:pan-y; cursor:ew-resize; }
+    #studyClimateLines { height:var(--plot-height); position:relative; }
+    #studyClimateLines::after {
+      content:''; position:absolute; left:var(--month); top:0; bottom:0; width:1px;
+      background:linear-gradient(transparent,var(--ink-soft) 28%,var(--ink-soft) 78%,transparent); opacity:.55;
+    }
+    #studyClimateLines .signal { z-index:1; }
+    .weather-readings { display:flex; justify-content:space-between; gap:6px; margin-bottom:8px; }
+    .weather-readings span:first-child { color:#f2d4a4; }
+    .weather-readings span:last-child { color:#ffa69d; }
+    .weather-readings b { color:var(--ink); }
+    .weather-readings span::before { content:""; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:currentColor; }
+    .weather-scale { position:absolute; left:0; color:var(--ink-soft); font:500 clamp(.58rem,.76vw,.75rem)/1 var(--font-mono); }
+    .weather-scale.rain { top:3%; }
+    .weather-scale.cases { top:54%; }
+    .study-months { display:grid; grid-template-columns:repeat(6,1fr); }
+    .study-months button { border:0; padding:0; background:none; cursor:pointer; min-height:36px; }
+    .study-months button[aria-pressed=true] { color:var(--ink); background:var(--sheet-ink-wash); border-radius:24px; }
+    #studyMonth { width:calc(83.3333% + 28px); margin:0 auto; }
+    #studyTourmateParts { height:var(--plot-height); margin:0 0 6px; color:#f4c583; }
+    #studyTourmateParts .signal { width:9px; height:9px; background:currentColor; }
+    .study-opening .study-split-label { font-size:clamp(.72rem,1vw,.95rem); }
+    .tourmate-split-exhibit .study-route { margin-top:8px; }
+    .tourmate-split-exhibit .study-route li strong { font-size:clamp(1rem,1.7vw,1.8rem); }
+    #studyCabins { --label:22%; padding-top:8px; }
+    .cabin-path {
+      position:relative; width:100%; border:0; padding:0; background:transparent; text-align:left;
+      display:grid; grid-template-columns:var(--label) 1fr; align-items:end;
+      height:calc(var(--plot-height)*.49); color:var(--ink); cursor:pointer;
+    }
+    .cabin-path .scene-label { display:block; margin-bottom:6px; }
+    .cabin-path strong { font:900 clamp(1.8rem,4vw,4.4rem)/.9 var(--font-display); }
+    .cabin-track { min-width:0; position:relative; height:100%; color:var(--lit); }
+    .cabin-path[aria-pressed=true] .cabin-track, .cabin-path[aria-pressed=true] .scene-label { color:#efffc3; }
+    .cabin-track::after { content:''; position:absolute; inset:auto 0 8%; height:1px; background:currentColor; opacity:.28; }
+    .cabin-track .signal { top:92%; z-index:1; }
+    .cabin-track .jet { position:absolute; width:clamp(18px,2.7vw,42px); height:auto; transform:translate(-50%,-50%); }
+    .cabin-gap { height:34px; position:relative; margin-left:var(--label); }
+    .cabin-gap i {
+      position:absolute; top:15px; height:9px; border-inline:1px solid currentColor;
+      background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;
+    }
+    .cabin-gap span { position:absolute; top:13px; font:500 .68rem var(--font-mono); color:var(--ink-soft); }
+    .cabin-gap span:last-child { right:0; }
+    #studyCabinNote { min-height:2.8em; margin:12px 0 0 var(--label); }
+    .cabin-path[aria-pressed=true] .signal { background:currentColor; }
+    #studyCabins:is(:hover,:focus-within) .cabin-gap i {
+      color:#e6ffac; filter:drop-shadow(0 0 5px #cbe889);
+      background-size:100% 3px;
+    }
+    .cabin-path[aria-pressed=false] .cabin-track { opacity:.72; }
+    .cabin-path[aria-pressed=true] strong { color:#edf4ce; }
+    @media (prefers-reduced-motion:no-preference) {
+      .cabin-track { transition:opacity .22s, color .22s; }
+      .cabin-gap i { transition:background-size .24s, filter .24s; }
+    }
+    @media (min-width:721px) and (max-width:1040px) {
+      .study-opening { padding-inline:3.6vw; column-gap:3vw; }
+      .study-opening-actions { align-items:flex-start; flex-direction:column; }
+    }
+    @media (max-width:1000px) {
+      .transit-exhibit { grid-template-columns:1fr; grid-template-areas:"score" "control" "art" "key" "legs" "note"; }
+      #studyTransitPayment { justify-self:start; margin:8px 0; }
+    }
+    @media (min-width:721px) and (max-width:1040px) and (orientation:portrait) {
+      .study-opening { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto; padding-inline:7vw; row-gap:32px; }
+      .study-opening-title { display:grid; grid-template-columns:1fr 1fr; column-gap:24px; align-items:center; }
+      .study-exhibit-kicker { grid-column:1/-1; margin-bottom:10px; }
+      .study-opening-title p { margin-top:0; }
+      .study-opening-title h2 { font-size:6.35vw; }
+      .study-exhibit { grid-area:2 / 1; --plot-height:min(33vw,28vh); }
+      .study-exhibit-result strong { font-size:11vw; }
+      .transit-exhibit { grid-template-columns:auto 1fr; grid-template-areas:"score control" "art art" "key key" "legs legs" "note note"; }
+      #studyTransitPayment { justify-self:end; }
+      .study-opening-actions { grid-area:3 / 1; flex-direction:row; align-items:center; }
+    }
+    @media (max-width:720px) {
+      .study-opening { grid-template-columns:minmax(0,1fr); align-content:center; row-gap:24px; padding:24px 6vw; }
+      .study-opening-title h2 { font-size:clamp(2.2rem,10vw,3.7rem); }
+      .study-exhibit-kicker { margin-bottom:8px; }
+      .study-exhibit { --plot-height:clamp(142px,24vh,232px); }
+      .study-exhibit-result { gap:6px; margin-bottom:6px; }
+      .study-exhibit-result strong { font-size:clamp(3.4rem,16vw,5.2rem); }
+      .study-opening .study-route li strong { font-size:clamp(.96rem,4vw,1.45rem); }
+      .study-opening .study-route { margin-top:12px; }
+      .study-opening .study-route li { gap:3px; }
+      #studyCabins { --label:26%; }
+      #studyCabinNote { margin-left:0; }
+      .study-opening-actions { gap:8px 14px; }
+      .study-opening-actions .text-link { font-size:.72rem; }
+      .study-opening input[type=range] { min-height:36px; }
+    }
+    @media (max-height:740px) and (max-width:720px) {
+      .study-opening { padding-block:16px; row-gap:15px; }
+      .study-exhibit { --plot-height:134px; }
+      .study-opening-title h2 { font-size:2.05rem; }
+      .study-opening-title p { font-size:.8rem; }
+    }
+    @media (max-width:480px) {
+      .weather-scale { font-size:.52rem; }
+      .study-opening-actions { gap:8px 12px; }
+      #studyTransitDelayNote { min-height:2.8em; margin-top:10px; }
+    }
+    @media (max-width:360px) {
+      .study-opening { padding-inline:14px; row-gap:12px; }
+      #workSheet .study-opening-actions .study-explore { padding-inline:10px !important; }
+      .study-opening-actions .text-link { font-size:.67rem; }
+      .study-opening-actions { gap:8px; }
+      .study-exhibit-kicker { margin-bottom:5px; }
+      .study-opening .study-route li strong { font-size:.92rem; }
+    }
+    @media (forced-colors:active) {
+      .study-exhibit-result strong { background:none; -webkit-text-fill-color:CanvasText; }
+      .scene-art .scene-line { stroke:CanvasText; }
+    }
+
     #contact-heading {font-size:clamp(3.8rem,8.35vw,9.8rem); letter-spacing:-.025em;}
     /* v179 · The period falls into the reflection below the contact line. */
     #contact-heading span { position:relative; white-space:nowrap; vertical-align:top; }
@@ -8931,10 +8913,6 @@
     @media(max-width:720px) {
       #contact-heading { font-size:clamp(3rem,13vw,5.4rem); }
 
-      .route-art {height:42px;}
-      .study-opening .study-route li strong {font-size:clamp(.88rem,4vw,1.3rem);}
-      .season-art {height:48px;}
-      .flight-art {height:32px;}
     }
   </style>
   <script>
@@ -9312,21 +9290,17 @@
             <div id="studyOpenings">
               <section class="study-opening" data-project="transit" aria-labelledby="study-title-transit" hidden>
                 <header class="study-opening-title">
+                  <span class="study-exhibit-kicker">Dhaka · Fare simulation</span>
                   <h2 id="study-title-transit">One commute.<br>Three fares.</h2>
-                  <p>Try both ways to pay on the same Dhaka commute and compare the estimated payment delay.</p>
+                  <p>Same ৳90 fare. Switch payment methods to compare the estimated time spent paying.</p>
                 </header>
                 <figure class="study-exhibit transit-exhibit">
-                  <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Fare payment simulation</span>
-                    <h3>Mirpur 10 <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> Motijheel</h3>
-                  </div>
-                  <fieldset class="study-payment-control" id="studyTransitPayment">
-                    <legend class="visually-hidden">Payment scenario</legend>
-                    <div class="study-payment-options">
-                      <label><input type="radio" name="studyTransitScenario" value="cash" checked><span>Cash</span></label>
-                      <label><input type="radio" name="studyTransitScenario" value="hybrid"><span>Proposed cashless</span></label>
-                    </div>
-                  </fieldset>
+                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
+                    <span>Estimated payment delay</span>
+                    <strong><span id="studyTransitDelay">4.5</span> <small>min</small></strong>
+                  </figcaption>
+                  <div class="scene-art" id="studyTransitArt" aria-hidden="true"></div>
+                  <div class="route-key"><span>Mirpur 10</span><span>Motijheel</span></div>
                   <ol class="study-route transit-route" id="studyTransitRoute" data-scenario="cash" aria-label="Three transit legs">
                     <li>
                       <span class="study-stop-meta">Leg 1 · Cash</span>
@@ -9344,10 +9318,14 @@
                       <span>৳20</span>
                     </li>
                   </ol>
-                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
-                    <strong><span id="studyTransitDelay">4.5</span> <small>min</small></strong>
-                    <span id="studyTransitDelayNote">Estimated payment delay. The total fare stays at ৳90.</span>
-                  </figcaption>
+                  <fieldset class="study-payment-control" id="studyTransitPayment">
+                    <legend class="visually-hidden">Payment scenario</legend>
+                    <div class="study-payment-options">
+                      <label><input type="radio" name="studyTransitScenario" value="cash" checked><span>Cash</span></label>
+                      <label><input type="radio" name="studyTransitScenario" value="hybrid"><span>Proposed cashless</span></label>
+                    </div>
+                  </fieldset>
+                  <p id="studyTransitDelayNote" aria-live="polite"></p>
                 </figure>
                 <div class="study-opening-actions">
                   <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('transit')">Explore the data <span aria-hidden="true">→</span></button>
@@ -9357,19 +9335,24 @@
 
               <section class="study-opening" data-project="climalert" aria-labelledby="study-title-climalert" hidden>
                 <header class="study-opening-title">
+                  <span class="study-exhibit-kicker">Bangladesh · Monsoon</span>
                   <h2 id="study-title-climalert">Rain first.<br>Dengue later.</h2>
-                  <p>ClimAlert lines up monthly weather and case records to show when a warning might be useful.</p>
+                  <p>The study reports a 6–8 week lag after heavy rain. Drag across the months to compare rainfall and dengue cases.</p>
                 </header>
                 <figure class="study-exhibit climate-exhibit">
-                  <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">April–September · Bangladesh</span>
-                    <h3>The monsoon lag</h3>
-                  </div>
-                  <div id="studyClimatePlot"></div>
-                  <figcaption class="study-exhibit-result">
-                    <strong>6–8 <small>weeks</small></strong>
-                    <span>Reported lag after heavy rainfall. Dengue cases peaked at 2,890 in August.</span>
+                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
+                    <span id="studyClimateDate">August · Bangladesh</span>
+                    <strong><span id="studyCaseCount">2,890</span> <small>cases</small></strong>
                   </figcaption>
+                  <div class="scene-art" id="studyClimatePlot">
+                    <div class="weather-readings">
+                      <span>Rainfall <b id="studyRainCount"></b></span>
+                      <span>Dengue cases</span>
+                    </div>
+                    <div id="studyClimateLines" aria-hidden="true"></div>
+                  </div>
+                  <input id="studyMonth" type="range" min="3" max="8" step="1" value="7" aria-label="Month in Bangladesh">
+                  <div class="study-months"></div>
                 </figure>
                 <div class="study-opening-actions">
                   <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('climalert')">Explore the data <span aria-hidden="true">→</span></button>
@@ -9379,31 +9362,28 @@
 
               <section class="study-opening" data-project="tourmate" aria-labelledby="study-title-tourmate" hidden>
                 <header class="study-opening-title">
+                  <span class="study-exhibit-kicker">Cox’s Bazar · 3 days</span>
                   <h2 id="study-title-tourmate">One trip.<br>Split the cost.</h2>
-                  <p>See what each friend pays when you divide the same trip budget among more or fewer travelers.</p>
+                  <p>Change the group size to see each traveler’s share of the fixed trip budget.</p>
                 </header>
                 <figure class="study-exhibit tourmate-split-exhibit">
-                  <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Sample itinerary · 3 days</span>
-                    <h3>Cox’s Bazar</h3>
-                  </div>
-                  <ol class="study-route" aria-label="Suggested three-day itinerary">
-                    <li><span class="study-stop-meta">Day 1</span><strong>Laboni Beach</strong></li>
-                    <li><span class="study-stop-meta">Day 2</span><strong>Marine Drive</strong></li>
-                    <li><span class="study-stop-meta">Day 3</span><strong>Burmese Market</strong></li>
-                  </ol>
+                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
+                    <span id="studyTourmateShareNote">Per traveler</span>
+                    <strong id="studyTourmateShare">৳5,000</strong>
+                  </figcaption>
+                  <div class="scene-art" id="studyTourmateParts" aria-hidden="true"></div>
                   <div class="study-split-control">
                     <div class="study-split-label">
                       <label for="studyTourmateGroup">Travelers <span id="studyTourmateGroupCount" aria-hidden="true">4</span></label>
                       <span>Fixed budget <strong id="studyTourmateBudget">৳20,000</strong></span>
                     </div>
                     <input type="range" id="studyTourmateGroup" min="2" max="10" step="1" value="4">
-                    <div class="study-split-parts" id="studyTourmateParts" aria-hidden="true"></div>
                   </div>
-                  <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
-                    <strong id="studyTourmateShare">৳5,000</strong>
-                    <span id="studyTourmateShareNote">Per traveler with an even split.</span>
-                  </figcaption>
+                  <ol class="study-route" aria-label="Suggested three-day itinerary">
+                    <li><span class="study-stop-meta">Day 1</span><strong>Laboni Beach</strong></li>
+                    <li><span class="study-stop-meta">Day 2</span><strong>Marine Drive</strong></li>
+                    <li><span class="study-stop-meta">Day 3</span><strong>Burmese Market</strong></li>
+                  </ol>
                 </figure>
                 <div class="study-opening-actions">
                   <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('tourmate')">Explore the data <span aria-hidden="true">→</span></button>
@@ -9413,19 +9393,17 @@
 
               <section class="study-opening" data-project="airline" aria-labelledby="study-title-airline" hidden>
                 <header class="study-opening-title">
-                  <h2 id="study-title-airline">One survey.<br>Two very different cabins.</h2>
-                  <p>Look at where satisfaction changes most across 129,880 passenger survey responses.</p>
+                  <span class="study-exhibit-kicker">129,880 survey responses</span>
+                  <h2 id="study-title-airline">One survey.<br>Two cabins.</h2>
+                  <p>Business passengers reported higher satisfaction. Select a cabin to see how many were satisfied.</p>
                 </header>
                 <figure class="study-exhibit cabin-exhibit">
-                  <div class="study-exhibit-heading">
-                    <span class="study-exhibit-kicker">Passenger survey</span>
-                    <h3>Who was satisfied?</h3>
-                  </div>
-                  <dl class="study-cabins" id="studyCabins"></dl>
                   <figcaption class="study-exhibit-result">
-                    <strong id="studyCabinGap">50.6 <small>pts</small></strong>
-                    <span>Percentage point gap between Business and Economy in the survey.</span>
+                    <span>Passenger satisfaction gap</span>
+                    <strong id="studyCabinGap"></strong>
                   </figcaption>
+                  <div class="scene-art" id="studyCabins" role="group" aria-label="Share of satisfied passengers by cabin"></div>
+                  <p id="studyCabinNote" aria-live="polite"></p>
                 </figure>
                 <div class="study-opening-actions">
                   <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('airline')">Explore the data <span aria-hidden="true">→</span></button>
@@ -10694,7 +10672,7 @@
       if (!canMorphCharts() || coverFlight) return false;
       var chart = document.getElementById('morphChart');
       var title = document.querySelector('#cover-' + proj + ' .sa-title:not(.sa-ink)');
-      var figure = document.querySelector('.study-opening[data-project="' + proj + '"] .study-exhibit');
+      var figure = document.querySelector('.study-opening[data-project="' + proj + '"] .scene-art');
       var header = document.getElementById('openFileName');
       function visible(el) {
         if (!el) return false;
@@ -10781,7 +10759,7 @@
           overlay.showModal();
         }
         sc.scrollTop = 0;
-        animateStudyArt(document.querySelector('.study-opening:not([hidden])'));
+        if (!opts.explore) animateStudyArt(document.querySelector('.study-opening:not([hidden])'));
 
         LAST_SYNCED_PROJ = proj;
         LAST_SYNCED_STEP = 1;
@@ -13844,6 +13822,7 @@
           path('M12 0Q11 -1.4 8 -1.5H3L-4 -10H-6L-3 -1.5H-8L-10 -4H-11L-10 0L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z',paper) +
           path('M12 0H-10L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z','#a3ae88')+'</g>');
 
+      MORPH.forms=forms;
       MORPH.weave=buildCoverTurn(defs.ownerSVGElement,forms);
       return [routes,peaks,funnel,trails];
     }
@@ -14714,7 +14693,7 @@
       }
       var root = document.documentElement;
       var opening = document.querySelector('.study-opening:not([hidden])');
-      var source = opening.querySelector('#studyTransitRoute, #studyClimatePlot, #studyTourmateParts, #studyCabins');
+      var source = opening.querySelector('.scene-art');
       var number = opening.querySelector('.study-exhibit-result strong');
       source.style.viewTransitionName = 'study-plot';
       number.style.viewTransitionName = 'study-value';
@@ -14950,10 +14929,10 @@
       } else if (proj === 'climalert') {
         setClimAlertView('page1', false);
         selectClimDisease('Dengue', false);
-        selectClimMonth(7);
+        selectClimMonth(document.getElementById('studyMonth').valueAsNumber);
       } else if (proj === 'airline') {
         setAirlineView('class', false);
-        selectAirlineClass(1);
+        selectAirlineClass(Number(document.querySelector('#studyCabins [aria-pressed="true"]').dataset.index));
       }
       document.querySelectorAll('.study-options').forEach(function(el) { el.open = false; });
       document.querySelector('.wb-stage-body').scrollTop = 0;
@@ -19592,153 +19571,317 @@
       updateHeroScrollMotion();
     }
 
-    // v118: use the dashboard figures to draw the timeline and cabin comparison.
-    function studyLine(d, cls) {
-      return '<path class="' + (cls || 'study-art-line') + '" pathLength="1" d="' + d + '"/>';
+    // v193 · Study artwork uses the same values as the dashboard. The HTML
+    // controls and readouts remain usable independently of the SVG artwork.
+    function sceneSvg(body, height=180) {
+      return `<svg viewBox="0 0 600 ${height}" preserveAspectRatio="none" aria-hidden="true">${body}</svg>`;
     }
-    function studyArt(cls, body) {
-      return '<svg class="' + cls + '" aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none">' + body + '</svg>';
+    function studySignal(x, y, color='inherit') {
+      return `<i aria-hidden="true" class="signal" style="left:${x}%;top:${y}%;color:${color}"></i>`;
     }
-    function studyNode(x,y,r) {
-      return '<circle class="study-art-node" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
+    function studyStroke(d) {
+      return `<path d="${d}" class="scene-line" pathLength="100"/>`;
     }
-    function routeArt(route, transit) {
-      var path = transit ? 'M100 62 H192 L224 30 H376 L408 62 H500' :
-        'M100 65 C180 65 194 20 300 20 S420 65 500 65';
-      var y = transit ? 62 : 65;
-      var mid = transit ? 30 : 20;
-      var body = studyLine(path,'study-art-track') + studyLine(path) +
-        studyNode(100,y,7) + studyNode(300,mid,7) + studyNode(500,y,7) +
-        '<circle class="study-art-bead" r="5" cx="100" cy="' + y + '"/>';
-      route.insertAdjacentHTML('beforebegin',studyArt('route-art',body));
+    function studyTransitScenario() {
+      return document.querySelector('[name="studyTransitScenario"]:checked').value;
     }
-    function animateStudyArt(scene) {
+    function renderTransitStudyScenario() {
+      const route = TRANSIT_SIM_ROUTES[0], scenario = studyTransitScenario();
+      const cash = scenario === 'cash', methods = cash ? ['Cash','Cash','Cash'] : ['QR','Tap','Card'];
+      const stops = document.getElementById('studyTransitRoute');
+      stops.dataset.scenario = scenario;
+      stops.querySelectorAll('.study-stop-meta').forEach((label,i) => {
+        label.textContent = 'Leg ' + (i+1) + ' · ' + methods[i];
+      });
+      const delay = cash ? route.cashDelayMin : route.hybridDelayMin;
+      document.getElementById('studyTransitDelay').textContent = delay.toFixed(1);
+      document.getElementById('studyTransitDelayNote').textContent = cash
+        ? 'Estimated cashless delay is ' + route.hybridDelayMin.toFixed(1) + ' min.'
+        : (route.cashDelayMin-delay).toFixed(1) + ' minutes saved compared with cash.';
+      const art = document.getElementById('studyTransitArt');
+      art.classList.remove('is-forming');
+      const previous = art.querySelector('svg');
+      // The selected mode changes the wait at each transfer, not the fare.
+      const y = cash ? 25 : 76;
+      const routePath = v => `M0 136 H100 C${192+v} 136 ${181-v} ${y} 300 ${y} S${403+v} 136 500 136 H600`;
+      let body = '';
+      for (let n=-12; n<=12; n++) {
+        body += `<path d="${routePath(n*4)}" fill="none" stroke="currentColor" stroke-width=".8" opacity="${.12+.32*(1-Math.abs(n)/12)}"/>`;
+      }
+      art.innerHTML = sceneSvg(body + studyStroke(routePath(0)) +
+        `<path class="route-pulse-line" pathLength="100" d="${routePath(0)}"/>`) +
+        studySignal(100/6,136/1.8) + studySignal(50,y/1.8) + studySignal(500/6,136/1.8);
+      if (OPEN_PROJECT === 'transit') {
+        if (previous && !prefersReducedMotion()) {
+          const before = previous.querySelectorAll('path');
+          if(CSS.supports('d', 'path("M0 0")')) {
+            art.querySelectorAll('path').forEach((path,i)=>{
+              const keyframes=[before[i],path].map(el=>({d:'path("'+el.getAttribute('d')+'")'}));
+              path.animate(keyframes,{duration:420,easing:'ease-out'});
+            });
+            art.querySelectorAll('.signal')[1].animate(
+              [{top:(cash?76:25)/1.8+'%'},{top:y/1.8+'%'}],{duration:420,easing:'ease-out'});
+          }
+        }
+        pulseTransit();
+      }
+    }
+    function pulseTransit() {
       if (prefersReducedMotion()) return;
-      var curves = scene.querySelectorAll('.season-art');
-      if (curves.length === 2 && CSS.supports('d', 'path("M0 0")')) {
-        // Let a copy of the rainfall profile travel to the second axis and
-        // take on the case counts. Keep the original reference in view.
-        var from = curves[0].querySelector('.study-art-line');
-        var to = curves[1].querySelector('.study-art-line');
-        var lineCopy = to.cloneNode();
-        lineCopy.style.animation = 'none';
-        lineCopy.setAttribute('aria-hidden','true');
-        curves[1].appendChild(lineCopy);
-        var dy = curves[0].getBoundingClientRect().top - curves[1].getBoundingClientRect().top;
-        var morph = lineCopy.animate([
-          { d:'path("' + from.getAttribute('d') + '")', transform:'translateY(' + dy*100/curves[1].clientHeight + 'px)', opacity:0 },
-          { opacity:.85, offset:.22 },
-          { d:'path("' + to.getAttribute('d') + '")', transform:'translateY(0px)', opacity:0 }
-        ], {duration:950,delay:520,fill:'both',easing:'ease-in-out'});
-        morph.onfinish = morph.oncancel = function() { lineCopy.remove(); };
-        return;
+      const line = document.querySelector('#studyTransitArt .route-pulse-line');
+      const timing = studyTransitScenario() === 'cash' ? [0,.13,.31,.49,.65,.83,.94,1] : [0,.16,.19,.49,.52,.82,.85,1];
+      line.animate([6,-15,-15,-48,-48,-81,-81,-101].map((n,i)=>({
+        strokeDashoffset:n+'px',offset:timing[i]
+      })),{duration:studyTransitScenario()==='cash'?2450:1320});
+    }
+
+    function initStudyClimate() {
+      const plot = document.getElementById('studyClimatePlot');
+      const lines = document.getElementById('studyClimateLines');
+      const slider = document.getElementById('studyMonth');
+      const data = CLIMALERT_DATA.Dengue;
+      const months = MONTHS_SHORT.slice(3,9);
+      const ticks = document.querySelector('.study-months');
+      ticks.innerHTML = months.map((month,i)=>`<button type="button" data-month="${i+3}">${month}</button>`).join('');
+      const series = [
+        {values:data.monthlyRain, scale:450, color:'#f2d4a4', label:'rain'},
+        {values:data.monthlyCases, scale:3000, color:'#ffa69d', label:'cases'}
+      ];
+      let svg = '';
+      series.forEach((s,k)=>{
+        const bottom=110+126*k;
+        s.ys = s.values.slice(3,9).map(v=>bottom-100*v/s.scale);
+        function curve(depth) {
+          const ys=s.ys.map(v=>v+(bottom-v)*depth);
+          let line='M50 '+ys[0];
+          for(let i=1;i<ys.length;i++) {
+            const x=i*100;
+            line+=' C'+x+' '+ys[i-1]+' '+x+' '+ys[i]+' '+(x+50)+' '+ys[i];
+          }
+          return line;
+        }
+        const d=curve(0);
+        svg += `<g color="${s.color}"><path d="${d}V${bottom}H50Z" fill="currentColor" opacity=".08"/>`;
+        for(let i=1;i<17;i++) svg+=`<path d="${curve(i/17)}" fill="none" stroke="currentColor" stroke-width=".8" opacity="${.4-i*.019}"/>`;
+        svg += studyStroke(d) + '</g>';
+      });
+      lines.innerHTML = sceneSvg(svg,246)+series.map(s=>studySignal(0,0,s.color)+
+        '<span class="weather-scale '+s.label+'">'+s.scale+'</span>').join('');
+      const pins=lines.querySelectorAll('.signal');
+      function read() {
+        const month=slider.valueAsNumber, i=month-3, pct=(i+.5)*100/6;
+        lines.style.setProperty('--month',pct+'%');
+        series.forEach((s,k)=>{
+          pins[k].style.left=pct+'%';
+          pins[k].style.top=s.ys[i]*100/246+'%';
+        });
+        const name=['April','May','June','July','August','September'][i];
+        const cases=data.monthlyCases[month].toLocaleString('en-US'), rain=data.monthlyRain[month];
+        document.getElementById('studyClimateDate').textContent = name+' · Dengue';
+        document.getElementById('studyCaseCount').textContent = cases;
+        document.getElementById('studyRainCount').textContent = rain+' mm';
+        slider.setAttribute('aria-valuetext',name+', '+rain+' mm of rain, '+cases+' dengue cases');
+        Array.from(ticks.children).forEach((el,n)=>el.setAttribute('aria-pressed',n===i));
       }
-      var svg = scene.querySelector('.route-art');
-      if (!svg) return;
-      var bead = svg.querySelector('.study-art-bead');
-      var line = svg.querySelector('.study-art-line');
-      var length = line.getTotalLength();
-      var frames = [];
-      for (var i=0; i<=60; i++) {
-        var pt = line.getPointAtLength(length*i/60);
-        frames.push({transform:'translate(' + (pt.x-100) + 'px,' + (pt.y-bead.cy.baseVal.value) + 'px)'});
+      function choose(n) {
+        if(n!==slider.valueAsNumber) { slider.value=n; read(); }
       }
-      bead.getAnimations().forEach(function(a) {a.cancel();});
-      var route = scene.querySelector('.study-route');
-      bead.animate(frames, {duration:route.dataset.scenario === 'hybrid' ? 950 : 1950,
-        delay:320, easing:'ease-in-out', fill:'both'});
+      function scrub(e) {
+        const r=plot.getBoundingClientRect();
+        choose(3+Math.max(0,Math.min(5,Math.floor(6*(e.clientX-r.left)/r.width))));
+      }
+      ticks.addEventListener('click', e=>{ if(e.target.dataset.month) choose(+e.target.dataset.month); });
+      slider.addEventListener('input',read);
+      plot.addEventListener('pointerdown',e=>{plot.setPointerCapture(e.pointerId); scrub(e);});
+      plot.addEventListener('pointermove',e=>{if(plot.hasPointerCapture(e.pointerId)) scrub(e);});
+      read();
+    }
+
+    function renderTourmateStudySplit() {
+      const group = document.getElementById('studyTourmateGroup');
+      const size = group.valueAsNumber, budget = TOURMATE_PRESETS.cox.budget;
+      const share = Math.round(budget/size), rounded=budget%size!==0;
+      group.setAttribute('aria-valuetext',size+' travelers');
+      document.getElementById('studyTourmateGroupCount').textContent = size;
+      document.getElementById('studyTourmateBudget').textContent = '৳'+budget.toLocaleString('en-US');
+      document.getElementById('studyTourmateShare').textContent = (rounded?'≈':'')+'৳'+share.toLocaleString('en-US');
+      document.getElementById('studyTourmateShareNote').textContent = rounded?'Per traveler · rounded':'Per traveler';
+      const art = document.getElementById('studyTourmateParts');
+      art.classList.remove('is-forming');
+      let body='',pins=studySignal(3,50);
+      for(let i=0;i<size;i++) {
+        const y=12+i*156/(size-1);
+        const branch = v=>`M18 90 C255 ${90+v} 300 ${y-v} 582 ${y}`;
+        for(let t=-5;t<=5;t++) {
+          body+=`<path d="${branch(t*12/size)}" fill="none" stroke="currentColor" stroke-width=".9" opacity=".24"/>`;
+        }
+        body+=studyStroke(branch(0));
+        pins+=studySignal(97,y/1.8);
+      }
+      art.innerHTML=sceneSvg(body)+pins;
+      if(OPEN_PROJECT==='tourmate'&&!prefersReducedMotion()) {
+        art.querySelectorAll('.scene-line').forEach(line=>line.animate(
+          [{strokeDasharray:'100 102',strokeDashoffset:100},{strokeDasharray:'100 102',strokeDashoffset:0}],
+          {duration:320,easing:'ease-out'}));
+      }
+    }
+
+    function initStudyCabins() {
+      const chart=document.getElementById('studyCabins');
+      const cabins=[1,3].map(index=>{
+        const c=AIRLINE_CLASSES[index];
+        return {index, name:index===1?'Business':'Economy',rate: +(100*c.sat/c.total).toFixed(1),...c};
+      });
+      const gap=(cabins[0].rate-cabins[1].rate).toFixed(1);
+      document.getElementById('studyCabinGap').innerHTML=gap+' <small>pts</small>';
+      document.getElementById('studyCabinGap').setAttribute('aria-label',gap+' percentage points');
+      chart.innerHTML=cabins.map((c,k)=>{
+        const x=6*c.rate, height=k?38:85;
+        const arc=v=>`M0 92 Q${x/2} ${92-2*height+v} ${x} 92`;
+        let trails='';
+        for(let i=1;i<=20;i++) trails+=`<path d="${arc(i*height*.091)}" stroke="currentColor" fill="none" opacity="${.4-i*.017}" stroke-width="1"/>`;
+        return `<button class="cabin-path" data-index="${c.index}" type="button">
+          <span><span class="scene-label">${c.name}</span><strong>${c.rate.toFixed(1)}%</strong></span>
+          <span class="cabin-track" aria-hidden="true">${sceneSvg(trails+studyStroke(arc(0)),100)}
+            ${studySignal(c.rate,92)}
+          </span></button>`;
+      }).join('')+`<div class="cabin-gap" aria-hidden="true"><span>0%</span><i style="left:${cabins[1].rate}%;width:${gap}%"></i><span>100%</span></div>`;
+      const plane=document.querySelector('#morphChart .cover-plane');
+      if(plane) {
+        const jet=plane.cloneNode(true);
+        jet.removeAttribute('transform');
+        jet.removeAttribute('class');
+        jet.removeAttribute('style');
+        chart.querySelector('.cabin-track').insertAdjacentHTML('beforeend',
+          '<svg class="jet" viewBox="-13 -11 26 22" aria-hidden="true">'+jet.outerHTML+'</svg>');
+      }
+      const buttons=Array.from(chart.querySelectorAll('button'));
+      function highlight(i) {
+        const c=cabins[i];
+        if(buttons[i].getAttribute('aria-pressed')==='true') return;
+        buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));
+        const bracket=chart.querySelector('.cabin-gap i');
+        if (OPEN_PROJECT==='airline' && !prefersReducedMotion()) {
+          bracket.animate([{transform:'scaleX(.02)'},{transform:'scaleX(1)'}],
+            {duration:380,easing:'ease-out'});
+        }
+        bracket.style.transformOrigin=i===0?'right':'left';
+        document.getElementById('studyCabinNote').textContent =
+          airNum(c.sat)+' of '+airNum(c.total)+' '+c.name+' passengers were satisfied.';
+      }
+      buttons.forEach((btn,i)=>{
+        ['pointerenter','focus','click'].forEach(type=>btn.addEventListener(type,()=>highlight(i)));
+      });
+      highlight(0);
     }
 
     function initStudyExhibits() {
-      routeArt(document.getElementById('studyTransitRoute'), true);
-      routeArt(document.querySelector('.tourmate-split-exhibit .study-route'), false);
-      var months = MONTHS_SHORT.slice(3, 9);
-      var dengue = CLIMALERT_DATA.Dengue;
-      var climate = document.getElementById('studyClimatePlot');
-
-      function plot(series, label, unit, scale, highlight) {
-        var values = series.slice(3, 9);
-        var description = label + ' (' + unit + '): ' + values.map(function(value, i) {
-          return months[i] + ' ' + value.toLocaleString('en-US');
-        }).join(', ');
-        var ys = values.map(function(v) {return 98 - 92 * v / scale;});
-        var d = 'M50 ' + ys[0];
-        for (var j=1;j<ys.length;j++) {
-          var x = 100*j;
-          d += ' C' + x + ' ' + ys[j-1] + ' ' + x + ' ' + ys[j] + ' ' + (x+50) + ' ' + ys[j];
-        }
-        var area = '<path fill="currentColor" opacity=".14" d="' + d + ' V100 H50Z"/>';
-        var dots = ys.map(function(y,i) {return studyNode(i*100+50,y,i===highlight?6:3);}).join('');
-        var bars = studyArt('season-art', area + studyLine(d) + dots);
-        return '<div role="img" aria-label="' + description + '"><div class="study-chart-label" aria-hidden="true">' +
-          '<span>' + label + ' · 0–' + scale.toLocaleString('en-US') + ' ' + unit + '</span><span>' + months[highlight] + ' · ' + values[highlight].toLocaleString('en-US') +
-          '</span></div>' + bars + '</div>';
-      }
-
-      climate.innerHTML = plot(dengue.monthlyRain, 'Rainfall', 'mm', 450, 2) +
-        plot(dengue.monthlyCases, 'Dengue', 'cases', 3000, 4) +
-        '<div class="study-plot-grid study-months" aria-hidden="true">' + months.map(function(month) {
-          return '<span>' + month + '</span>';
-        }).join('') + '</div>';
-
-      var cabinRates = ['Business', 'Eco'].map(function(key) {
-        var cabin = AIRLINE_CLASSES.find(function(item) { return item.key === key; });
-        return (cabin.sat / cabin.total * 100).toFixed(1);
-      });
-      document.getElementById('studyCabins').innerHTML = cabinRates.map(function(rate, i) {
-        var end = 6 + 5.88 * rate;
-        var arc = 'M6 86 Q' + ((end+6)/2) + ' -53 ' + end + ' 86';
-        var chart = studyArt('flight-art',studyLine('M6 86 H594','study-art-track') +
-          studyLine(arc) + studyNode(6,86,5) + studyNode(end,86,7) +
-          '<path fill="currentColor" opacity=".22" d="M6 80 H' + end + ' V92 H6Z"/>');
-        return '<div><dt>' + (i === 0 ? 'Business' : 'Economy') + '</dt><dd><strong>' + rate +
-          '%</strong>' + chart + '</dd></div>';
-      }).join('');
-      document.getElementById('studyCabinGap').innerHTML = (cabinRates[0] - cabinRates[1]).toFixed(1) + ' <small>pts</small>';
-
-      var group = document.getElementById('studyTourmateGroup');
-      group.addEventListener('input', renderTourmateStudySplit);
-      document.getElementById('studyTransitPayment').addEventListener('change', renderTransitStudyScenario);
+      initStudyClimate();
+      initStudyCabins();
+      document.getElementById('studyTourmateGroup').addEventListener('input',renderTourmateStudySplit);
+      document.getElementById('studyTransitPayment').addEventListener('change',renderTransitStudyScenario);
       renderTourmateStudySplit();
       renderTransitStudyScenario();
     }
 
-    function studyTransitScenario() {
-      return document.querySelector('[name="studyTransitScenario"]:checked').value;
-    }
-
-    function renderTransitStudyScenario() {
-      var route = TRANSIT_SIM_ROUTES[0];
-      var scenario = studyTransitScenario();
-      var isCash = scenario === 'cash';
-      var el = document.getElementById('studyTransitRoute');
-      var methods = isCash ? ['Cash', 'Cash', 'Cash'] : ['QR', 'Tap', 'Card'];
-      el.dataset.scenario = scenario;
-      if (OPEN_PROJECT === 'transit') animateStudyArt(el.closest('.study-opening'));
-      el.querySelectorAll('.study-stop-meta').forEach(function(label, i) {
-        label.textContent = 'Leg ' + (i + 1) + ' · ' + methods[i];
+    // Reuse the gallery's sampled lines. Each bundle converges on a real
+    // destination curve measured in plot coordinates before the first frame.
+    function animateStudyArt(scene) {
+      const plot=scene.querySelector('.scene-art');
+      const jet=plot.querySelector('.jet');
+      const paths=Array.from(plot.querySelectorAll('.scene-line'));
+      function flyPlane(animate) {
+        const path=paths[0], track=jet.parentNode;
+        const length=path.getTotalLength(), width=track.clientWidth, height=track.clientHeight;
+        const frames=Array.from({length:41},(_,i)=>{
+          const p=path.getPointAtLength(length*(.04+.54*i/40));
+          const q=path.getPointAtLength(length*(.04+.54*i/40)+1);
+          const angle=Math.atan2((q.y-p.y)*height/100,(q.x-p.x)*width/600);
+          return {left:p.x/6+'%',top:p.y+'%',transform:'translate(-50%,-50%) rotate('+angle+'rad)'};
+        });
+        Object.assign(jet.style,frames[40]);
+        if(animate) jet.animate(frames,{duration:850,easing:'cubic-bezier(.2,.6,.3,1)'});
+      }
+      if(!paths.length) return;
+      if(jet) flyPlane(false);
+      if(prefersReducedMotion()) return;
+      function finish() {
+        if(jet) flyPlane(true);
+        if(scene.dataset.project==='transit') pulseTransit();
+      }
+      const form=MORPH.forms?.[LEDGER_ORDER.indexOf(scene.dataset.project)];
+      // Direct links and the in-sheet switcher have no departing cover.
+      if(!coverFlight || !form || !plot.clientWidth || !plot.clientHeight) {
+        plot.animate([{opacity:.35,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
+        finish();
+        return;
+      }
+      const box=plot.getBoundingClientRect();
+      const w=box.width,h=box.height,scaleX=w/300,scaleY=h/180;
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+      if(!ctx) return;
+      const density=Math.min(window.devicePixelRatio||1,2);
+      canvas.width=Math.round(w*density);
+      canvas.height=Math.round(h*density);
+      ctx.scale(density,density);
+      ctx.lineWidth=1;
+      const targets=paths.map(path=>{
+        const matrix=path.getScreenCTM(),length=path.getTotalLength();
+        const end=new Float32Array(form[0].line.length);
+        for(let j=0;j<end.length;j+=2) {
+          const point=path.getPointAtLength(length*j/(end.length-2)).matrixTransform(matrix);
+          end[j]=point.x-box.left;
+          end[j+1]=point.y-box.top;
+        }
+        return end;
       });
-      document.getElementById('studyTransitDelay').textContent = (isCash ? route.cashDelayMin : route.hybridDelayMin).toFixed(1);
-      var fare = ' Fare stays at ৳' + route.totalFare + '.';
-      document.getElementById('studyTransitDelayNote').textContent = (isCash
-        ? 'Estimated payment delay in this simulation.'
-        : 'Estimated payment delay, ' + (route.cashDelayMin - route.hybridDelayMin).toFixed(1) + ' min less than cash.') + fare;
-    }
-
-    function renderTourmateStudySplit() {
-      var group = document.getElementById('studyTourmateGroup');
-      var size = group.valueAsNumber;
-      var budget = TOURMATE_PRESETS.cox.budget;
-      var share = Math.round(budget / size);
-      var wasRounded = budget % size !== 0;
-      group.setAttribute('aria-valuetext', size + ' travelers');
-      document.getElementById('studyTourmateGroupCount').textContent = size;
-      document.getElementById('studyTourmateBudget').textContent = '৳' + budget.toLocaleString('en-US');
-      document.getElementById('studyTourmateParts').style.setProperty('--part-size', (100 / size) + '%');
-      document.getElementById('studyTourmateShare').textContent = (wasRounded ? '≈' : '') + '৳' + share.toLocaleString('en-US');
-      document.getElementById('studyTourmateShareNote').textContent = wasRounded
-        ? 'Per traveler, rounded to the nearest taka.'
-        : 'Per traveler with an even split.';
+      // The plane appears at the start of its path when the cover dissolves.
+      if(jet) jet.style.visibility='hidden';
+      const children=Array.from(plot.children);
+      canvas.setAttribute('aria-hidden','true');
+      plot.appendChild(canvas);
+      plot.classList.add('is-forming');
+      const exit=()=>{
+        if(jet) jet.style.removeProperty('visibility');
+        canvas.remove();
+        plot.classList.remove('is-forming');
+        children.forEach(el=>el.style.removeProperty('opacity'));
+      };
+      function paint(t) {
+        const bend=4*t*(1-t);
+        ctx.clearRect(0,0,w,h);
+        form.forEach(({line,color,alpha},n)=>{
+          const end=targets[Math.floor(n*targets.length/form.length)];
+          const p=t+.1*bend*Math.sin(n*.063);
+          ctx.beginPath();
+          ctx.strokeStyle=color;
+          ctx.globalAlpha=(alpha*.8+.1)*(1-t*t);
+          for(let j=0;j<line.length;j+=2) {
+            const x=line[j]*scaleX, y=line[j+1]*scaleY;
+            const wave=Math.sin(Math.PI*j/(line.length-2))*bend;
+            ctx.lineTo(x+(end[j]-x)*p, y+(end[j+1]-y)*p+wave*h*.14*Math.sin(n*.09));
+          }
+          ctx.stroke();
+        });
+      }
+      paint(0);
+      coverFlight.finished.then(()=>{
+        let start;
+        function draw(now) {
+          if(!canvas.isConnected || scene.hidden || OPEN_PROJECT!==scene.dataset.project ||
+              prefersReducedMotion() || document.documentElement.classList.contains('expanding-study')) {
+            exit(); return;
+          }
+          start ??= now;
+          const u=Math.min(1,(now-start)/650);
+          const t=u*u*(3-2*u);
+          paint(t);
+          if(t>.42) children.forEach(el=>el.style.opacity=Math.min(1,(t-.42)/.58));
+          if(u<1) requestAnimationFrame(draw);
+          else { exit(); finish(); }
+        }
+        requestAnimationFrame(draw);
+      },exit);
     }
 
     // Render the same radial wave per output pixel and sample the glass
