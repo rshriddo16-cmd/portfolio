@@ -8876,7 +8876,7 @@
     }
     .me-arrival { position:absolute; inset:0; }
     #saSightline { visibility:var(--sight-shift,visible); }
-    #ledgerStage[data-plate="transit"] .mc-gleam { rx:2px; }
+    #morphChart .is-probed .route-station { stroke-width:1.9; }
     #ledgerStage[data-plate="airline"] .mc-gleam { rx:12px; }
     html.motion-off .mc-gleam { display:none; }
     /* v178 · Shared chart and heading snapshots replace the sheet slide. */
@@ -11115,6 +11115,7 @@
     var MORPH_HI = [[182, 106, 124], [176, 160, 131], [231, 212, 187], [160, 163, 133]];
     var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
     var dengueRain = [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10];
+    var TRANSIT_SCORES = [3.60, 3.55, 3.50, 2.90, 1.57];
     var MORPH_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
       function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
@@ -11122,8 +11123,10 @@
       var flat = [], xs = [];
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
-      var tv = [3.60, 3.55, 3.50, 2.90, 1.57], tk = ['gold', 'bar', 'bar', 'bar', 'hi'];
-      var transit = fill(tv.map(function(v, i) { return vbar(6 + i * 52, 44, v / 5 * 115, tk[i]); }));
+      var transit = fill(TRANSIT_SCORES.map(function(v,i) {
+        // Keep extra space for the headline above the final station.
+        return vbar(6+i*52+(i===4?17:0),44,v/5*130,i===4?'hi':'bar');
+      }));
 
       var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
       var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 80, i === 7 ? 'hi' : 'bar'); });
@@ -11147,7 +11150,7 @@
     })();
     // v69: each bar stands in a full-scale track (5 points, the August peak, the whole TAM, r = 1)
     (function addMorphTracks() {
-      var TOP = [25, 60, null, 25], N = [5, 12, 3, 7];
+      var TOP = [10, 60, null, 25], N = [5, 12, 3, 7];
       MORPH_SPECS.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -11294,17 +11297,15 @@
     }
 
     var MORPH_LAYERS = [
-      // 01 Transit: survey scores, gap from Ease to Overall
-      '<text class="mc-in" data-mark="ease" x="28" y="133" text-anchor="middle">3.60</text>' +
-      '<text class="mc-in" x="80" y="133" text-anchor="middle">3.55</text>' +
-      '<text class="mc-in" x="132" y="133" text-anchor="middle">3.50</text>' +
-      '<text class="mc-in" x="184" y="133" text-anchor="middle">2.90</text>' +
-      '<text class="mc-lbl" data-mark="ease" x="28" y="156" text-anchor="middle">Ease</text>' +
-      '<text class="mc-lbl" x="80" y="156" text-anchor="middle">Time</text>' +
-      '<text class="mc-lbl" x="132" y="156" text-anchor="middle">Disputes</text>' +
-      '<text class="mc-lbl" x="184" y="156" text-anchor="middle">Drivers</text>' +
-      '<text class="mc-lbl mc-lbl-hi" data-mark="overall" x="236" y="156" text-anchor="middle">Overall</text>' +
-      '<line class="mc-axis" data-mark="ease overall" x1="4" y1="140" x2="296" y2="140"/>',
+      // Labels sit above the stations, outside the moving lines.
+      TRANSIT_SCORES.map((value,i)=>{
+        const b=MORPH_SPECS[0].bars[i], key=b.k==='hi', cx=b.x+b.w/2;
+        const mark=i===0?'ease':key?'overall':'';
+        const label=['Ease','Time','Disputes','Drivers','Overall'][i];
+        return `<text class="${key?'mc-big':'mc-in'}" data-mark="${mark}" x="${cx}" y="${b.y-(key?18:11)}"
+          text-anchor="middle" style="${key?'font-size:53px;fill:url(#fareSky)':'font-size:19px'}">${value.toFixed(2)}</text>
+          <text class="mc-lbl${key?' mc-lbl-hi':''}" data-mark="${mark}" x="${cx}" y="157" text-anchor="middle">${label}</text>`;
+      }).join(''),
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
       '<text class="mc-val" data-mark="rain" x="136" y="47" text-anchor="end">410 mm</text>' +
@@ -13291,7 +13292,7 @@
     // Tourmate market values in millions of taka, shared by the previews and dashboard.
     var TOURMATE_MARKET_AMOUNTS = [150, 75, 2.25];
     var MORPH_READ = [
-      { kind: 'diff', names: ['Ease', 'Time', 'Disputes', 'Drivers', 'Overall'], vals: [3.60, 3.55, 3.50, 2.90, 1.57],
+      { kind: 'diff', names: ['Ease', 'Time', 'Disputes', 'Drivers', 'Overall'], vals: TRANSIT_SCORES,
         fmt: function(v) { return v.toFixed(2) + ' / 5'; } },
       { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
@@ -13576,7 +13577,7 @@
         var point = chartPoint(svg, e);
         var slot = nearestSlot(idx, point);
         var bar = activeMorphSpec(idx).bars[slot];
-        if (!prefersReducedMotion() && !PROBE.drag) {
+        if (!prefersReducedMotion() && !PROBE.drag && (idx!==0 || MORPH.altTarget)) {
           lens.setAttribute('cx', Math.max(bar.x, Math.min(point.x, bar.x + bar.w)));
           lens.setAttribute('cy', Math.max(bar.y, Math.min(point.y, bar.y + bar.h)));
           gleam.setAttribute('x',bar.x); gleam.setAttribute('y',bar.y);
@@ -13617,7 +13618,7 @@
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { updateSightline(); });
 
-    // v185 · The same 210 filaments divide into five piers, two ridges,
+    // v185 · The same 210 filaments divide into five routes, two ridges,
     // one funnel and seven wakes. Sample the four resting forms once.
     function buildProjectCovers(defs) {
       const [fare,climate,market,air] = MORPH_SPECS;
@@ -13628,16 +13629,11 @@
         return `<linearGradient id="${id}" x2="${+across}" y2="${+!across}">${stops}</linearGradient>`;
       }
       defs.insertAdjacentHTML('beforeend',
-        `<clipPath id="fareMirror"><rect x="${fare.bars[4].x}" y="${fare.bars[4].y}" width="${fare.bars[4].w}" height="${fare.bars[4].h}"/></clipPath>` +
+        '<radialGradient id="stationLight"><stop stop-color="#ffab91" stop-opacity=".7"/>' +
+          '<stop offset=".38" stop-color="#fd8e92" stop-opacity=".23"/><stop offset="1" stop-color="#e46178" stop-opacity="0"/></radialGradient>' +
         '<radialGradient id="coverLight" gradientUnits="userSpaceOnUse" cx="150" cy="85" r="116">' +
           '<stop stop-color="#fff7e3" stop-opacity=".32"/><stop offset=".6" stop-color="#ffe2bd" stop-opacity=".04"/>' +
           '<stop offset="1" stop-color="#09070a" stop-opacity=".14"/></radialGradient>' +
-        '<linearGradient id="towerBeam" gradientUnits="userSpaceOnUse" x1="0" x2="-4" y1="-23" y2="22">' +
-          '<stop stop-color="#fff2ce" stop-opacity="0"/><stop offset=".42" stop-color="#fff5d9" stop-opacity=".52"/>' +
-          '<stop offset=".49" stop-color="#fff5db" stop-opacity=".16"/><stop offset="1" stop-color="#ffe0c2" stop-opacity="0"/></linearGradient>' +
-        gradient('fareFace',['#ce8b8a','#572333','#341924','#190f16']) +
-        gradient('fareKey',['#ffddbd','#d46077','#712637']) +
-        gradient('fareCap',['#fff1d8','#de938e','#6e3343','#fdb6a4'],true) +
         gradient('fareSky',['#ffddc3','#f29997','#a34258']) +
         gradient('rainSlope',['#9b8568','#43362a','#161412']) +
         gradient('caseSlope',['#db817e','#763547','#22121c']) +
@@ -13669,36 +13665,45 @@
         forms[form].push({line,color,alpha,width});
         return `<polyline fill="none" points="${Array.from(line,n=>n.toFixed(1)).join(' ')}" stroke="${color}" stroke-width="${width}" opacity="${alpha.toFixed(3)}"/>`;
       }
-      // Glass faces start at the exact survey scores. The roof returns
-      // into depth and the face carries a dim reflection of the figure.
-      const score = number(295,70,72,'fareSky','1.57','overall');
-      const piers = score +
-        fare.bars.filter(b=>b.h).map(({x,y,w,h,k},i)=>{
-          const key=k==='hi', dx=7, dy=8;
-          let ribs='';
-          for(let j=0;j<42;j++) {
-            const u=(j+.5)/42;
-            const shine=Math.pow(.5+.5*Math.cos(tau*(u*1.6+i*.08)),7);
-            ribs+=filament(0,t=>[x+w*u,140-h*t],j%3===0?paper:rose,.09+.44*shine,.45);
-          }
-          const cap=`M${x} ${y}l${dx} -${dy}h${w}l-${dx} ${dy}Z`;
-          const reflection = key ? '<g transform="translate(-9 138) scale(1 -.47)" opacity=".13">'+score+'</g>' : '';
-          return part(i,'<g class="cover-body">' +
-            path(`M${x} ${y}h${w}v${h}h-${w}Z`,key?'url(#fareKey)':'url(#fareFace)') +
-            '<g class="cover-side">'+path(`M${x+w} ${y}l${dx} -${dy}v${h}l-${dx} ${dy}Z`,key?'#632437':'#351820','#c5737e',.3)+'</g>' +
-            '<g class="cover-roof">'+
-            path(cap,'url(#fareCap)',paper,.42) +
-            path(`M${x+3} ${y-1}l5 -6h${w-4}l-5 6Z`,key?'#fed1ab':'#6f3744',paper,.26,.75)+'</g>' +
-            ribs +
-            `<rect class="cover-fx" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#coverLight)"/>` +
-            `<rect class="cover-fx" x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#towerBeam)"/>` +
-            path(`M${x} ${y+1}H${x+w}V${y+h*(.08+i*.07)}L${x} ${y+h*(.46+i*.07)}Z`,paper,'none',0,.095) +
-            path(`M${x+1} ${y+1}h5L${x+1} ${y+h*.8}Z`,paper,'none',0,.18) +
-            (key ? '<g clip-path="url(#fareMirror)">'+reflection+'</g>' : '') +
-            path(`M${x} 140V${y}h${w}V140`,'none',key?paper:'#ecaa9c',.62) +
-            path(`M${x+2} ${y+1}V138M${x+w-2} ${y+1}V138`,'none',paper,.32,.52)+'</g>',
-            ['ease','','','','overall'][i]);
-        }).join('');
+      // Five survey routes. The projected silk folds around each centre
+      // line, while both ends stay pinned to the measured coordinates.
+      const routes=TRANSIT_SCORES.map((_,i)=>{
+        const {x,w,y,h,k}=fare.bars[i], cx=x+w/2, key=k==='hi';
+        const ink=key?'#ff8ca3':'#ecc5aa';
+        const span=Math.min(h/62,1);
+        function rail(t) {
+          return cx-7*span*Math.sin(t*tau)*Math.sin(t*Math.PI);
+        }
+        let silk='', track='';
+        for(let n=0;n<=steps;n++) {
+          const t=n/steps;
+          track+=(n?'L':'M')+rail(t).toFixed(2)+' '+(140-h*t).toFixed(2);
+        }
+        for(let j=0;j<42;j++) {
+          const u=2*j/41-1;
+          const shine=.5+.5*Math.cos(tau*(u*.62+i*.09));
+          silk+=filament(0,t=>{
+            const open=Math.sin(Math.PI*t);
+            const twist=Math.cos(Math.PI*(t*1.23-.15+u*.14+i*.018));
+            const spread=u*23*Math.sqrt(span)*Math.pow(open,.72)*twist;
+            return [rail(t)+spread,140-h*t];
+          },key?rose:(j%4===0?paper:'#e59292'),.24+.44*shine,j%5===0?.56:.34);
+        }
+        const radius=key?6:4.8;
+        const station=`<g transform="translate(${cx} ${y})">
+          <circle r="${radius*3}" fill="url(#stationLight)"/>
+          <circle class="route-station" r="${radius}" stroke="${ink}" stroke-width="1.3" fill="#13100f"/>
+          <circle r="${radius*.46}" fill="${key?rose:paper}"/>
+          <circle class="cover-fx route-arrival" r="${radius}" fill="none" stroke="${ink}" stroke-width=".8" opacity="0"/>
+        </g>`;
+        const mark=['ease','','','','overall'][i];
+        return part(i,`<g class="cover-body">${silk}
+          ${path(track,'none','#28111c',2.75,.8)}
+          ${path(track,'none',ink,key?1.55:1.1,.85)}
+          <path class="cover-fx route-pulse" d="${track}" pathLength="100" fill="none"
+            stroke="#fff4dc" stroke-linecap="round" stroke-width="2" stroke-dasharray="7 100" opacity="0"/>
+          ${dot(cx,140,2.1,ink)}${station}</g>`,mark);
+      }).join('');
 
       // Monotone cubic interpolation through the 12 observations. A second
       // cross-section falls away from each ridge to give the surface depth.
@@ -13796,7 +13801,7 @@
           path('M12 0H-10L-11 4H-10L-8 1.5H-3L-6 10H-4L3 1.5H8Q11 1.4 12 0Z','#a3ae88')+'</g>');
 
       MORPH.weave=buildCoverTurn(defs.ownerSVGElement,forms);
-      return [piers,peaks,funnel,trails];
+      return [routes,peaks,funnel,trails];
     }
 
     // Reuse the resting coordinates between plates. No independent clock:
@@ -13846,7 +13851,9 @@
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       const layers = MORPH.layers;
       const light = svg.querySelector('#coverLight');
-      const beam = svg.querySelector('#towerBeam');
+      const trains = Array.from(layers[0].querySelectorAll('.route-pulse'),pulse=>({
+        pulse, arrival:pulse.parentNode.querySelector('.route-arrival')
+      }));
       const shower = layers[1].querySelector('.cover-rain');
       const crests = layers[1].querySelectorAll('.cover-crest');
       const flow = layers[2].querySelectorAll('.cover-flow polyline');
@@ -13859,8 +13866,7 @@
         const x=bar ? bar.x+bar.w*(idx===2?1:.5) : 150;
         const y=bar ? bar.y+(idx===2?bar.h/2:0) : 90;
         const surface=idx===3 ? node.querySelector('.cover-body') : node;
-        const roof=node.querySelector('.cover-roof'), side=node.querySelector('.cover-side');
-        return {node:surface,slot,x,y,roof,side,lift:0};
+        return {node:surface,slot,x,y,lift:0};
       }));
       let frame=0, last=0, lastPaint=0, elapsed=0, current=-1, visible=false;
       let lastX, lastY, aimX=0, aimY=0, x=0, y=0, focus=-1;
@@ -13871,10 +13877,6 @@
         if(current<0) return;
         parts[current].forEach(p=>{
           if(p.node) p.node.removeAttribute('transform');
-          if(p.roof) {
-            p.roof.removeAttribute('transform');
-            p.side.removeAttribute('transform');
-          }
           p.lift=0; p.matrix='';
         });
         layers[current].classList.remove('cover-live');
@@ -13904,7 +13906,7 @@
         } else if(!frame) frame=requestAnimationFrame(draw);
       }
       // Shift the view of each surface about its own data point. The
-      // horizontal scale of a tower changes, never its measured height.
+      // station centres stay on the exact scores as the strands spread.
       function project(dt,reading) {
         const ease=1-Math.exp(-dt*10);
         const targetX=reading?0:aimX, targetY=reading?0:aimY;
@@ -13915,13 +13917,6 @@
         if(x!==lastX || y!==lastY) {
           light.setAttribute('cx',150+145*x);
           light.setAttribute('cy',85+70*y);
-          if(current===0) parts[0].forEach(p=>{
-            // Change the extrusion vector, keeping the front face fixed.
-            const right=p.x+MORPH_SPECS[0].bars[p.slot].w/2;
-            const dx=-2.4*x, dy=2.6*y;
-            p.roof.setAttribute('transform',`translate(0 ${p.y}) matrix(1 0 ${-dx/8} ${1-dy/8} 0 0) translate(0 ${-p.y})`);
-            p.side.setAttribute('transform',`translate(${right} 0) matrix(${1+dx/7} ${dy/7} 0 1 0 0) translate(${-right} 0)`);
-          });
           lastX=x; lastY=y;
         }
         parts[current].forEach(p=>{
@@ -13930,7 +13925,7 @@
           p.lift+=((selected?1:0)-p.lift)*ease;
           const back=p.slot===-1;
           const dot=current===1&&!back;
-          const width=1+p.lift*(dot ? .86 : current===2 ? .008 : .065);
+          const width=1+p.lift*(dot ? .86 : current===2 ? .008 : current===0 ? .16 : .065);
           const height=1+(dot ? .86*p.lift : current===2 ? .22*p.lift : 0);
           // A common shear keeps the sample dots aligned with their curves.
           const skew=(current===2 ? .042 : -.03)*x;
@@ -13945,9 +13940,16 @@
       }
       function animate(t) {
         if(current===0) {
-          // A diagonal band climbs the five faces, with a quiet interval.
-          const lift=clamp((t%6)/3.8);
-          if(t%6<3.9) beam.setAttribute('gradientTransform',`translate(0 ${202-260*lift})`);
+          // Light travels from the common baseline to each score in turn.
+          trains.forEach(({pulse,arrival},i)=>{
+            const u=(t%5.8-i*.53)/1.96;
+            const progress=smooth(u);
+            pulse.setAttribute('stroke-dashoffset',7-107*progress);
+            pulse.setAttribute('opacity',fade(clamp(u),.23,.16));
+            const ring=clamp((u-.80)*1.8);
+            arrival.setAttribute('r',(i===4?6:4.8)+10*ring);
+            arrival.setAttribute('opacity',fade(ring,.17,.83)*.86);
+          });
         } else if(current===1) {
           const u=(t%7)/7;
           shower.setAttribute('opacity',fade(clamp(u/.48),.21,.32));
@@ -14162,7 +14164,8 @@
       // During project turns only the common filaments travel. The bar
       // geometry remains available for hit testing and the secondary views.
       var reveal = Math.max(0,Math.min(1,(MORPH_GROW.g-.53)/.37));
-      var cover = reveal * Math.max(0,1-5*altE);
+      // Routes fade in directly, without a flash of solid columns.
+      var cover = (i0===0 && t===0 ? 1 : reveal) * Math.max(0,1-5*altE);
       var travel = Math.min(1,Math.min(t,1-t)*5);
       MORPH.weave(i0,t,travel*cover);
       if(MORPH.syncCover) MORPH.syncCover();
@@ -14177,6 +14180,7 @@
         if (i0 === i1 && idx === i0) w = 1;
         var opProj = w > .5 ? 1-travel : 0;
         var op0 = opProj * baseFade;
+        if(idx===0) op0*=Math.min(1,MORPH_GROW.g*2);
         g.style.setProperty('--cover',cover.toFixed(3));
         g.style.opacity = op0.toFixed(3);
         g.style.visibility = op0 > 0.001 ? 'visible' : 'hidden';
