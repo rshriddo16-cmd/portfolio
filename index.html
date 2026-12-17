@@ -2452,6 +2452,7 @@
       position: fixed;
       bottom: 24px;
       right: 24px;
+      max-width: calc(100vw - 48px);
       background: var(--ink);
       color: var(--yellow);
       border: 1.5px solid var(--yellow);
@@ -11177,14 +11178,18 @@
       }
     }
 
-    function copyContactValue(type) {
-      var val = type === 'email' ? LINKS.email : (type === 'linkedin' ? LINKS.linkedin : LINKS.phone);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(val).then(function() {
-          showToast('COPIED ' + val.toUpperCase() + ' TO CLIPBOARD');
-        });
-      } else {
-        showToast(val);
+    async function copyContactValue(type) {
+      const val = type === 'email' ? LINKS.email : (type === 'linkedin' ? LINKS.linkedin : LINKS.phone);
+      try {
+        await navigator.clipboard.writeText(val);
+        showToast('Copied to clipboard');
+      } catch {
+        // Browsers can expose the clipboard API yet deny the actual write.
+        const selectors = {email:'#contactEmailText', phone:'#contactPhoneText', linkedin:'.li-handle'};
+        const label = document.querySelector(selectors[type]);
+        const selection = window.getSelection();
+        if (label && selection) selection.selectAllChildren(label);
+        showToast(selection?.toString() ? 'Copy the selected text manually' : 'Clipboard access blocked');
       }
     }
 
@@ -11332,6 +11337,7 @@
 
     function cleanupWorkOverlayState() {
       var section = document.getElementById('selected-work');
+      const closedProject = OPEN_PROJECT;
       OPEN_PROJECT = null;
       document.body.classList.remove('work-overlay-open');
       if (section) section.classList.remove('has-open-file');
@@ -11348,6 +11354,21 @@
       if (skillProjectOrigin) {
         skillProjectOrigin.focus({preventScroll:true});
         skillProjectOrigin = null;
+      } else if (closedProject) {
+        // The sheet's project switcher can change the drum without moving the
+        // underlying page. Keep the next wheel turn relative to the visible plate.
+        const stage = document.getElementById('saStickyStage');
+        const rect = stage.getBoundingClientRect();
+        const outside = rect.bottom <= headerHeightPx() || rect.top >= innerHeight;
+        if (!LEDGER_TOUCH.matches) {
+          scrollToLedgerIndex(LEDGER_ORDER.indexOf(closedProject), true);
+        } else if (outside) {
+          window.scrollTo({top:scrollY + rect.top - headerHeightPx(), behavior:'instant'});
+        }
+        const focus = document.activeElement;
+        if (outside || focus === document.body || (focus.matches('.ledger-row') && focus.dataset.proj !== closedProject)) {
+          document.getElementById('cover-' + closedProject).focus({preventScroll:true});
+        }
       }
     }
 
@@ -11476,11 +11497,14 @@
       }
 
       if (wasOpen && !opts.explore && typeof canMorphCharts === 'function' && canMorphCharts()) {
-        var vt = document.startViewTransition(applyProjectDOM);
+        var vt = document.startViewTransition(function() {
+          // A close can win the race with the browser's deferred update.
+          if (overlay.open) applyProjectDOM();
+        });
         if (vt && vt.finished) {
           vt.finished.finally(function() {
             var nameEl = document.getElementById('openFileName');
-            if (nameEl) nameEl.focus({ preventScroll: true });
+            if (nameEl && overlay.open && OPEN_PROJECT === proj) nameEl.focus({ preventScroll: true });
           });
         }
       } else if (opts.instant || opts.explore || !flyStudy(proj, false, applyProjectDOM)) {
@@ -12446,6 +12470,15 @@
       setMotion(document.documentElement.classList.contains('motion-off'), true);
     }
     setMotion(!document.documentElement.classList.contains('motion-off'), false);
+    const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    systemMotion.addEventListener('change', function() {
+      if (systemMotion.matches) {
+        window.__finishNameIntro?.();
+        coverFlight?.skipTransition();
+      }
+      // Respect the stored switch when the system preference is lifted.
+      setMotion(!document.documentElement.classList.contains('motion-off'), false);
+    });
     updatePressBar('hero', 0);
 
     // v129: Unified 1-to-1 smooth transformation bridge:
@@ -13895,12 +13928,14 @@
 
       function motionNow() { meUseStill(prefersReducedMotion()); }
       motionNow();
-      new MutationObserver(function() {
+      function syncPortraitMotion() {
         var was = ME.still;
         if (was !== prefersReducedMotion()) motionNow();
         // Also starts the animation when the press-run intro ends with the stage already in view.
         if (!ME.still && ME.inView && !ME.played && !document.documentElement.classList.contains('press-intro')) mePlay();
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+      systemMotion.addEventListener('change', syncPortraitMotion);
+      new MutationObserver(syncPortraitMotion).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function(en) {
@@ -15010,7 +15045,7 @@
       rows.forEach(function(row, i) {
         var diff = i - floatIdx;
         var abs = Math.abs(diff);
-        if (abs > (compact ? 1 : 2.2)) {
+        if (compact ? abs > 1 : abs >= 2) {
           row.style.opacity = '0';
           row.style.pointerEvents = 'none';
           row.style.zIndex = '1';
@@ -15435,7 +15470,10 @@
       arrows[0].disabled = idx === 0;
       arrows[1].disabled = idx === LEDGER_ORDER.length - 1;
       document.querySelectorAll('#ledgerDrum .ledger-row').forEach(function(row, i) {
-        row.inert = LEDGER_TOUCH.matches && i !== idx;
+        // Tab enters the drum once. Arrow keys turn it, and visible side
+        // titles remain clickable without exposing invisible buttons.
+        row.tabIndex = i === idx ? 0 : -1;
+        row.inert = Math.abs(i - idx) > (LEDGER_TOUCH.matches ? 0 : 1);
       });
     }
 
@@ -18537,6 +18575,8 @@
           }
         });
         dialog.addEventListener('close', function() {
+          // The close event is queued and may belong to a previous opening.
+          if (dialog.open) return;
           dialog.removeAttribute('data-closing');
           dialog.returnValue = '';
           if (dialog.id === 'workOverlay') {
