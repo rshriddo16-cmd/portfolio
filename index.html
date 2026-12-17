@@ -2068,128 +2068,57 @@
       padding-left: 18px;
     }
 
-    .about-three-col {
+    /* The portrait and bio share the same axes as the two résumé lists. */
+    .about-layout {
       display: grid;
-      grid-template-columns: minmax(0, .92fr) minmax(0, 1fr) minmax(0, 1.12fr);
-      max-width: 1580px;
+      grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      gap: clamp(36px, 4vw, 64px) clamp(48px, 7vw, 112px);
+      max-width: 1500px;
       margin-inline: auto;
-      padding: clamp(40px, 4vw, 68px) clamp(24px, 3.6vw, 56px);
-      gap: clamp(36px, 4vw, 64px);
+      padding: clamp(32px, 3.5vw, 56px) clamp(32px, 5vw, 80px) clamp(48px, 5vw, 84px);
     }
     .about-col { min-width: 0; }
-    .about-portrait { align-self: center; }
-    .profile-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .profile-summary, #skillDetailDesc {
-      color: var(--ink-soft);
-      font-size: .98rem;
-      line-height: 1.6;
-    }
-    .profile-summary { margin: 16px 0 32px; }
-
-    .col-heading {
-      font-family: var(--font-display);
-      font-size: 2.4rem;
-      font-weight: 900;
+    .about-portrait, .about-profile { align-self: center; }
+    .about-portrait #meStage { max-width: clamp(290px, 26vw, 408px); }
+    .profile-label {
+      color: #d78998;
+      font: 600 .79rem/1.4 var(--font-mono);
+      letter-spacing: .13em;
       text-transform: uppercase;
-      line-height: 0.95;
-      padding-bottom: 12px;
-      border-bottom: var(--grid-line);
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
     }
-
-    .col-heading span.mono-idx {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--coral);
+    .about-profile .profile-lead {
+      max-width: 19ch;
+      margin-block: 20px;
+      font: 500 clamp(2.35rem, 3.9vw, 3.7rem)/1.12 var(--font-sans);
+      letter-spacing: -.035em;
+      text-wrap: balance;
     }
-
-    /* Compact Toolkit Grid (Zero Arbitrary Percentages!) */
-    .toolkit-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-
-    .tool-module-btn {
-      background: var(--panel-bg);
-      color: var(--ivory-text);
-      border: 1.5px solid var(--ink);
-      border-radius: 18px;
-      padding: 16px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      text-align: center;
-    }
-    .tool-module-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--coral);
-    }
-    .tool-module-btn.active {
-      background: var(--coral);
-      color: var(--ink);
-      border-color: var(--ink);
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-
-    .tool-ring-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      border: 2.5px solid var(--yellow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      font-weight: 900;
-    }
-    .tool-module-btn.active .tool-ring-icon {
-      border-color: var(--ink);
-      background: var(--bg-ivory);
-      color: var(--ink);
-    }
-
-    .tool-name {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .toolkit-detail-box { margin-top: 20px; }
-    #skillDetailProjects {
-      display: flex;
-      flex-wrap: wrap;
-      column-gap: 22px;
-      margin-top: 4px;
+    .profile-summary {
+      max-width: 52ch;
+      color: var(--ink-soft);
+      font: 400 clamp(1rem, 1.27vw, 1.2rem)/1.62 var(--font-sans);
     }
     .skill-project, .cv-preview {
       appearance: none;
-      border: 0;
       background: none;
-      color: var(--ink);
-      font: 600 .88rem/1.4 var(--font-sans);
-      padding: 10px 0;
-      min-height: 44px;
+      border: 0;
+      color: var(--ink-soft);
+      padding: 0;
+      font: 500 .87rem/1.4 var(--font-sans);
       cursor: pointer;
       white-space: nowrap;
     }
+    .cv-preview {
+      margin-top: 16px;
+      min-height: 44px;
+      color: var(--ink);
+      font-size: 1rem;
+      font-weight: 600;
+    }
     .skill-project::after, .cv-preview::after {
       content: "↗";
-      margin-left: .3em;
       color: #d78998;
+      margin-left: .3em;
     }
     .skill-project:is(:hover,:focus-visible), .cv-preview:is(:hover,:focus-visible) {
       color: #ffb5be;
@@ -2198,29 +2127,70 @@
       outline: 2px solid var(--ink);
       outline-offset: 3px;
     }
-    .edu-timeline { margin-top: 6px; }
-    .edu-item {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 5px 12px;
-      align-items: baseline;
-      padding: 18px 0;
+    .resume-heading {
+      font: 800 clamp(1.95rem, 2.35vw, 2.35rem)/1.1 var(--font-display);
+      text-transform: uppercase;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgb(231 212 187 / .38);
     }
-    .edu-item + .edu-item { border-top: var(--grid-line); }
+    .edu-timeline, .tool-sheet { list-style: none; margin: 0; padding: 0; }
+    .edu-item, .tool-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 16px;
+      align-items: baseline;
+    }
+    .edu-item + .edu-item, .tool-row + .tool-row {
+      border-top: 1px solid rgb(231 212 187 / .13);
+    }
+    .edu-item { padding: 18px 0; row-gap: 6px; }
     .edu-year {
       grid-area: 1 / 2;
-      font: 500 .72rem/1.5 var(--font-mono);
+      font: 500 .8rem/1.4 var(--font-mono);
       color: var(--ink-soft);
       white-space: nowrap;
     }
-    .edu-degree {
-      font: 600 1.04rem/1.35 var(--font-sans);
-      color: var(--ink);
-    }
-    .edu-inst {
-      grid-column: 1 / -1;
-      font-size: .91rem;
+    .edu-degree, .tool-name { font: 600 1.04rem/1.4 var(--font-sans); }
+    .edu-inst, .tool-use {
+      font: 400 .9rem/1.45 var(--font-sans);
       color: var(--ink-soft);
+    }
+    .edu-inst { grid-column: 1 / -1; }
+    .tool-row {
+      min-height: 53px;
+      align-items: center;
+    }
+    .tool-info { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding-block: 10px; }
+    .tool-links { display: flex; justify-content: flex-end; gap: 16px; }
+    .skill-project { min-height: 44px; }
+    @media (max-width: 1199px) {
+      .about-layout { gap: 40px 4vw; padding-inline: 4vw; }
+      .tool-info { flex-direction: column; }
+      .edu-item { padding-block: 22px; }
+    }
+    @media (max-width: 959px) {
+      .about-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+      .about-education, .about-tools { grid-column: 1 / -1; }
+      .edu-item { padding-block: 15px; }
+      .tool-info { flex-direction: row; }
+      .about-profile .profile-lead { font-size: clamp(2rem, 4.6vw, 2.65rem); margin-block: 14px; }
+    }
+    @media (max-width: 680px) {
+      .about-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 18px 6vw 36px; }
+      .about-portrait #meStage { max-width: min(68vw, 280px); }
+      .about-profile { margin-top: -6px; }
+      .about-profile .profile-lead { font-size: clamp(2rem, 7.9vw, 2.6rem); }
+      .tool-row { display: block; padding-top: 14px; }
+      .tool-info { justify-content: space-between; padding: 0; }
+      .tool-links { justify-content: flex-start; flex-wrap: wrap; gap: 0 18px; }
+      .tool-use, .skill-project { font-size: .85rem; }
+      .edu-degree, .tool-name { font-size: 1rem; }
+      .edu-year { font-size: .73rem; }
+    }
+    @media (max-width: 359px) {
+      .edu-item { grid-template-columns: 1fr; }
+      .edu-year { grid-area: auto; }
+      .tool-links { column-gap: 12px; }
     }
 
     /* 6. CONTACT SECTION */
@@ -2935,7 +2905,6 @@
       .work-intro-grid,
       .scrolly-workspace,
       .about-statement-banner,
-      .about-three-col,
       .contact-grid {
         grid-template-columns: 1fr;
       }
@@ -2992,7 +2961,6 @@
       .transition-header-grid > *,
       .work-intro-grid > *,
       .about-statement-banner > *,
-      .about-three-col > *,
       .contact-grid > * {
         min-width: 0;
       }
@@ -3126,9 +3094,6 @@
       .itinerary-day-grid {
         grid-template-columns: 1fr;
       }
-      .toolkit-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
       .project-index-row {
         grid-template-columns: 70px 1fr;
         gap: 10px;
@@ -3215,9 +3180,7 @@
     .btn-brut:focus-visible,
     .btn-brut.primary,
     .btn-brut.primary:hover,
-    .btn-brut.secondary:hover,
-    .tool-module-btn.active,
-    .tool-module-btn:hover {
+    .btn-brut.secondary:hover {
       box-shadow: none !important;
     }
     .btn-brut,
@@ -4841,150 +4804,6 @@
       font-variant-numeric: tabular-nums;
       display: inline-block;
     }
-    /* =================================================================
-       v78 + v91 + v92 CORE EXPERTISE PRINTED SHEET WITH HATCHED LEVEL BARS
-       ================================================================= */
-    .tool-sheet { margin-top: 6px; }
-    .tool-sheet .ts-pct {
-      text-align: right;
-    }
-    .tool-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) min(34%, 176px) 42px;
-      align-items: center;
-      column-gap: 10px;
-      width: 100%;
-      padding: 14px 0;
-      background: none;
-      border: 0;
-      border-bottom: var(--grid-line);
-      border-radius: 0;
-      color: var(--ink);
-      text-align: left;
-      cursor: pointer;
-      transition: padding-left 0.2s ease, box-shadow 0.2s ease;
-    }
-    .tool-row .ts-tool {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-    .tool-row .ts-name {
-      font-family: var(--font-display);
-      font-size: 1.32rem;
-      font-weight: 800;
-      line-height: 1;
-      text-transform: uppercase;
-      letter-spacing: 0.01em;
-      transition: color 0.16s ease;
-    }
-    .tool-row .ts-role {
-      font: 400 .83rem/1.3 var(--font-sans);
-      color: var(--ink-soft);
-    }
-    .tool-row .ts-bar {
-      position: relative;
-      display: block;
-      width: 100%;
-      height: 16px;
-      background: repeating-linear-gradient(
-        45deg,
-        rgba(231, 212, 187, 0.16) 0 1.5px,
-        rgba(231, 212, 187, 0.03) 1.5px 6px
-      );
-      overflow: hidden;
-    }
-    .tool-row .ts-bar::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(
-        to right,
-        transparent calc(25% - 0.5px), rgba(231, 212, 187, 0.16) calc(25% - 0.5px), rgba(231, 212, 187, 0.16) calc(25% + 0.5px), transparent calc(25% + 0.5px),
-        transparent calc(50% - 0.5px), rgba(231, 212, 187, 0.22) calc(50% - 0.5px), rgba(231, 212, 187, 0.22) calc(50% + 0.5px), transparent calc(50% + 0.5px),
-        transparent calc(75% - 0.5px), rgba(231, 212, 187, 0.16) calc(75% - 0.5px), rgba(231, 212, 187, 0.16) calc(75% + 0.5px), transparent calc(75% + 0.5px)
-      );
-      pointer-events: none;
-    }
-    .tool-row .ts-bar-fill {
-      position: relative;
-      display: block;
-      height: 100%;
-      width: var(--lvl, 85%);
-      background-color: #857861;
-      background-image: radial-gradient(rgba(16, 18, 17, 0.28) 0.75px, transparent 0.75px);
-      background-size: 3px 3px;
-      border-right: 1.5px solid #E7D4BB;
-      transform-origin: left center;
-      transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .tool-row:hover .ts-bar-fill,
-    .tool-row:focus-visible .ts-bar-fill {
-      background-color: #B0A083;
-    }
-    .tool-row.is-active .ts-bar-fill {
-      background-color: #8E4A5E;
-      border-right-color: #E7D4BB;
-    }
-    .tool-row .ts-pct {
-      font-family: var(--font-display);
-      font-size: 1.42rem;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--ink);
-      transition: color 0.16s ease;
-    }
-    .tool-row .ts-pct small {
-      font-family: var(--font-mono);
-      font-size: 0.56rem;
-      font-weight: 700;
-      color: var(--ink-muted);
-      margin-left: 1px;
-    }
-    .tool-row:hover .ts-name,
-    .tool-row:focus-visible .ts-name {
-      color: var(--coral);
-    }
-    .tool-row:focus-visible {
-      outline: 2px solid var(--coral);
-      outline-offset: 2px;
-    }
-    .tool-row.is-active .ts-name,
-    .tool-row.is-active .ts-pct {
-      color: #d78998;
-    }
-    @media (min-width: 721px) and (max-width: 1120px) {
-      .about-three-col { grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr); }
-      .about-portrait #meStage { max-width: 370px; }
-      .about-tools {
-        grid-column: 1 / -1;
-        display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        column-gap: 5vw;
-      }
-      .about-tools .col-heading { grid-column: 1 / -1; }
-      .toolkit-detail-box { align-self: center; margin: 0; }
-    }
-    @media (max-width: 720px) {
-      .about-three-col { padding: 22px 20px 30px; gap: 24px; }
-      .about-portrait #meStage { max-width: 260px; }
-      .profile-summary { margin: 12px 0 26px; }
-      #skillDetailProjects { column-gap: 16px; }
-    }
-    @media (max-width: 360px) {
-      .edu-item { grid-template-columns: 1fr; }
-      .edu-year { grid-area: auto; }
-    }
-    @media (max-width: 480px) {
-      .tool-row .ts-name {
-        font-size: 1.15rem;
-      }
-      .tool-row .ts-pct {
-        font-size: 1.24rem;
-      }
-    }
-
     /* the one number each project comes down to, set at its Found step */
     .found-figure {
       display: flex;
@@ -5320,7 +5139,7 @@
 
     /* Option B: Kinetic 3D Editorial Plane perspective stages (strictly non-sticky containers!) */
     .hero-main-grid,
-    .about-three-col,
+    .about-layout,
     .contact-grid {
       perspective: 1450px;
     }
@@ -7009,15 +6828,6 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
-    /* About column headings: subtle machined registration notch */
-    .about-col .col-heading {
-      font-size: clamp(2rem, 2.6vw, 2.5rem);
-      padding: 0;
-      border: 0;
-      min-height: 44px;
-      align-items: center;
-    }
-
     /* 2. Compact Machined Hardware Controls (4.5px crisp industrial corners) */
     .btn-brut {
       border-radius: 4.5px;
@@ -8347,7 +8157,7 @@
     /* v160 About portrait: a transparent video of the move (AI in-betweens from the owner's own key poses:
        standing -> crouch -> pick up the laptop -> sit), then one slow dissolve into the owner's sharp typing pose.
        The framing eases in from the full figure to the seated one. Nothing clips, so there is never a box edge. */
-    .about-three-col {
+    .about-layout {
       position: relative;
       z-index: 5;
     }
@@ -8636,18 +8446,6 @@
         transform-origin:50% 96%;
         transform:translateY(var(--lift,0px)) scale(var(--framing,1));
       }
-      /* Light travels across the measured length, leaving the value intact. */
-      .ts-bar-fill::after {
-        content:""; position:absolute; inset:0;
-        background:linear-gradient(105deg,transparent 35%,#ffe8ca99 50%,transparent 65%) 100% 0 / 300% 100% no-repeat;
-      }
-      html:not(.motion-off) .tool-row.is-inview .ts-bar-fill::after {
-        animation:skillLight .95s cubic-bezier(.4,0,.2,1) var(--sr-delay,0ms) both;
-      }
-      @media (min-width:1021px) {
-        html:not(.motion-off) #about:has(.me-stage:not(.is-close)) .ts-bar-fill::after { animation:none; }
-      }
-      @keyframes skillLight { to {background-position:0% 0;} }
       @supports (background-clip:text) {
         html:not(.motion-off) .contact-headline span {
           background: linear-gradient(105deg,#101211 var(--ink-pass,100%),#E7D4BB var(--ink-pass,100%)),
@@ -10952,9 +10750,9 @@
          5. ABOUT, SKILLS, AND EDUCATION
          ================================================================= -->
     <section id="about" class="about-section" aria-labelledby="about-heading" tabindex="-1">
-      <h2 id="about-heading" class="visually-hidden">About, Core Expertise, and Education</h2>
+      <h2 id="about-heading" class="visually-hidden">About me, education and skills</h2>
 
-      <div class="about-three-col">
+      <div class="about-layout">
         <div class="about-col about-portrait">
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <!-- v161: transparent video of the move (5.25 s), settling into the owner's sitting picture -->
@@ -10968,85 +10766,89 @@
         </div>
 
         <div class="about-col about-profile">
-          <div class="profile-heading">
-            <h3 class="col-heading">About me</h3>
-            <button type="button" class="cv-preview" onclick="openCVPreviewModal()" aria-haspopup="dialog">View CV</button>
-          </div>
-          <p class="profile-summary">I’m studying Business Analytics at AIUB in Dhaka. I build dashboards that let people compare results and see what changes when they adjust the numbers.</p>
+          <p class="profile-label">About me</p>
+          <p class="profile-lead">I study Business Analytics at AIUB in Dhaka.</p>
+          <p class="profile-summary">I build dashboards to explore how people pay for bus rides, when dengue cases peak and what shapes a good flight.</p>
+          <button type="button" class="cv-preview" onclick="openCVPreviewModal()" aria-haspopup="dialog">View CV</button>
+        </div>
 
-          <h3 class="col-heading">Education</h3>
-          <div class="edu-timeline">
-            <div class="edu-item">
+        <div class="about-col about-education">
+          <h3 class="resume-heading">Education</h3>
+          <ul class="edu-timeline">
+            <li class="edu-item">
               <span class="edu-year">2023–2027</span>
               <div class="edu-degree">BBA in Business Analytics</div>
               <div class="edu-inst">American International University-Bangladesh (AIUB)</div>
-            </div>
+            </li>
 
-            <div class="edu-item">
+            <li class="edu-item">
               <span class="edu-year">2019–2021</span>
               <div class="edu-degree">HSC in Business Studies</div>
               <div class="edu-inst">Ideal College, Dhanmondi</div>
-            </div>
+            </li>
 
-            <div class="edu-item">
+            <li class="edu-item">
               <span class="edu-year">2011–2019</span>
               <div class="edu-degree">SSC in Science</div>
               <div class="edu-inst">Kushtia Zilla School, Kushtia</div>
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
 
         <div class="about-col about-tools">
-          <h3 class="col-heading">Core expertise</h3>
-          <div class="tool-sheet" role="group" aria-label="Select a tool to see related projects">
-            <button type="button" class="tool-row is-active" id="skillBtn-bi" onclick="selectSkillModule('bi')" aria-pressed="true" aria-label="Looker Studio — 95% expertise in BI dashboards" aria-controls="skillDetailBox">
-              <span class="ts-tool">
-                <span class="ts-name">Looker Studio</span>
-                <span class="ts-role">BI &amp; dashboards</span>
-              </span>
-              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:95%"></span></span>
-              <span class="ts-pct" aria-hidden="true">95<small>%</small></span>
-            </button>
-            <button type="button" class="tool-row" id="skillBtn-odm" onclick="selectSkillModule('odm')" aria-pressed="false" aria-label="Orange — 86% expertise in data mining" aria-controls="skillDetailBox">
-              <span class="ts-tool">
-                <span class="ts-name">Orange</span>
-                <span class="ts-role">Data mining</span>
-              </span>
-              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:86%"></span></span>
-              <span class="ts-pct" aria-hidden="true">86<small>%</small></span>
-            </button>
-            <button type="button" class="tool-row" id="skillBtn-ai" onclick="selectSkillModule('ai')" aria-pressed="false" aria-label="AI tools — 90% expertise in prompt design and QA" aria-controls="skillDetailBox">
-              <span class="ts-tool">
-                <span class="ts-name">AI tools</span>
-                <span class="ts-role">Prompting &amp; QA</span>
-              </span>
-              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:90%"></span></span>
-              <span class="ts-pct" aria-hidden="true">90<small>%</small></span>
-            </button>
-            <button type="button" class="tool-row" id="skillBtn-py" onclick="selectSkillModule('py')" aria-pressed="false" aria-label="Python — 84% expertise in pandas and modeling" aria-controls="skillDetailBox">
-              <span class="ts-tool">
-                <span class="ts-name">Python</span>
-                <span class="ts-role">pandas &amp; modeling</span>
-              </span>
-              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:84%"></span></span>
-              <span class="ts-pct" aria-hidden="true">84<small>%</small></span>
-            </button>
-            <button type="button" class="tool-row" id="skillBtn-xls" onclick="selectSkillModule('xls')" aria-pressed="false" aria-label="Excel and Sheets — 92% expertise in models and codebooks" aria-controls="skillDetailBox">
-              <span class="ts-tool">
-                <span class="ts-name">Excel &amp; Sheets</span>
-                <span class="ts-role">Models &amp; codebooks</span>
-              </span>
-              <span class="ts-bar" aria-hidden="true"><span class="ts-bar-fill" style="--lvl:92%"></span></span>
-              <span class="ts-pct" aria-hidden="true">92<small>%</small></span>
-            </button>
-          </div>
-
-          <div class="toolkit-detail-box" id="skillDetailBox" aria-live="polite">
-            <p id="skillDetailDesc"></p>
-            <div id="skillDetailProjects" role="group" aria-label="Open a related study"></div>
-          </div>
+          <h3 class="resume-heading">Skills</h3>
+          <ul class="tool-sheet">
+            <li class="tool-row" data-tool="bi">
+              <div class="tool-info">
+                <span class="tool-name">Looker Studio</span>
+                <span class="tool-use">Interactive dashboards</span>
+              </div>
+              <div class="tool-links">
+                <button type="button" class="skill-project" data-plate="climalert" aria-haspopup="dialog" aria-label="Open ClimAlert study for Looker Studio">ClimAlert</button>
+                <button type="button" class="skill-project" data-plate="airline" aria-haspopup="dialog" aria-label="Open Airline study for Looker Studio">Airline</button>
+              </div>
+            </li>
+            <li class="tool-row" data-tool="odm">
+              <div class="tool-info">
+                <span class="tool-name">Orange</span>
+                <span class="tool-use">Survey analysis</span>
+              </div>
+              <div class="tool-links">
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Orange">Transit</button>
+              </div>
+            </li>
+            <li class="tool-row" data-tool="ai">
+              <div class="tool-info">
+                <span class="tool-name">AI tools</span>
+                <span class="tool-use">Multilingual prompts</span>
+              </div>
+              <div class="tool-links">
+                <button type="button" class="skill-project" data-plate="tourmate" aria-haspopup="dialog" aria-label="Open Tourmate study for AI tools">Tourmate</button>
+              </div>
+            </li>
+            <li class="tool-row" data-tool="py">
+              <div class="tool-info">
+                <span class="tool-name">Python</span>
+                <span class="tool-use">Cleaning and modeling</span>
+              </div>
+              <div class="tool-links">
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Python">Transit</button>
+                <button type="button" class="skill-project" data-plate="climalert" aria-haspopup="dialog" aria-label="Open ClimAlert study for Python">ClimAlert</button>
+              </div>
+            </li>
+            <li class="tool-row" data-tool="xls">
+              <div class="tool-info">
+                <span class="tool-name">Excel &amp; Sheets</span>
+                <span class="tool-use">Survey codebooks</span>
+              </div>
+              <div class="tool-links">
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Excel &amp; Sheets">Transit</button>
+                <button type="button" class="skill-project" data-plate="climalert" aria-haspopup="dialog" aria-label="Open ClimAlert study for Excel &amp; Sheets">ClimAlert</button>
+                <button type="button" class="skill-project" data-plate="tourmate" aria-haspopup="dialog" aria-label="Open Tourmate study for Excel &amp; Sheets">Tourmate</button>
+              </div>
+            </li>
+          </ul>
         </div>
-
       </div>
     </section>
 
@@ -18056,67 +17858,14 @@
     }
 
     // =================================================================
-    // SECTION 5: TECHNICAL TOOLKIT INTERACTION
+    // SECTION 5: Direct study links in the résumé
     // =================================================================
-    var SKILLS_DATA = {
-      bi: {
-        desc: 'I built Looker Studio dashboards that let people compare dengue cases across regions and passenger satisfaction across cabin classes.',
-        projects: ['climalert', 'airline']
-      },
-      odm: {
-        desc: 'I used Orange to see whether riders who found digital payments easier also reported saving time. The survey covered 150 riders.',
-        projects: ['transit']
-      },
-      ai: {
-        desc: 'I wrote prompts for trip requests in Bangla, Banglish and English and checked how Tourmate handled currencies and group sizes.',
-        projects: ['tourmate']
-      },
-      py: {
-        desc: 'I used Python to clean the ClimAlert dataset and model how riders choose between cash and digital payments.',
-        projects: ['transit', 'climalert']
-      },
-      xls: {
-        desc: 'I used spreadsheets to code survey responses, build the ClimAlert master table and estimate the market for Tourmate.',
-        projects: ['transit', 'climalert', 'tourmate']
-      }
-    };
-
-    function renderSkillProjects(key) {
-      const projects = document.getElementById('skillDetailProjects');
-      const buttons = SKILLS_DATA[key].projects.map(function(project) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'skill-project';
-        button.dataset.plate = project;
-        button.setAttribute('aria-haspopup','dialog');
-        button.textContent = project === 'transit' ? 'Transit' : PROJECT_FILE_NAMES[project];
-        button.addEventListener('click', function() {
-          skillProjectOrigin = button;
-          openProjectFile(project, {instant:true});
-        });
-        return button;
-      });
-      projects.replaceChildren(...buttons);
-    }
-
-    function selectSkillModule(key) {
-      var d = SKILLS_DATA[key];
-      if (!d) return;
-      Object.keys(SKILLS_DATA).forEach(function(k) {
-        var b = document.getElementById('skillBtn-' + k);
-        if (b) {
-          b.classList.toggle('is-active', k === key);
-          b.setAttribute('aria-pressed', k === key ? 'true' : 'false');
-        }
-      });
-      document.getElementById('skillDetailDesc').textContent = d.desc;
-      renderSkillProjects(key);
-      if (typeof HERO_STACK !== 'undefined' && HERO_STACK) {
-        HERO_STACK.activeSkill = key;
-        HERO_STACK.orbitPulse = 1.0;
-        HERO_STACK.orbitPulseU = 0.0;
-      }
-    }
+    document.querySelector('.tool-sheet').addEventListener('click', function(event) {
+      const button = event.target.closest('.skill-project');
+      if (!button) return;
+      skillProjectOrigin = button;
+      openProjectFile(button.dataset.plate, {instant:true});
+    });
 
     // =================================================================
     // CASE STUDY & CV PREVIEW MODAL DRAWER
@@ -19160,7 +18909,7 @@
       RIBBON_DOM.bay = document.getElementById('heroRibbonBay');
       RIBBON_DOM.wordmark = document.getElementById('hero-title');
       RIBBON_DOM.globe = document.getElementById('meStage'); // v150: the About video stands where the globe was
-      RIBBON_DOM.aboutGrid = document.querySelector('#about .about-three-col');
+      RIBBON_DOM.aboutGrid = document.querySelector('#about .about-layout');
       RIBBON_DOM.saStage = document.getElementById('saStickyStage');
       RIBBON_DOM.runway = document.getElementById('saScrollTrack');
       RIBBON_DOM.contactInk = document.querySelector('#contact-heading span');
@@ -20424,11 +20173,11 @@
       // Bind About tool rows so hovering sends a warm Plum Wine resonance wave down the 3D ribbon!
       var toolRows = document.querySelectorAll('#about .tool-row');
       toolRows.forEach(function(row, idx) {
-        var rKey = (row.id || '').replace('skillBtn-', '') || null;
+        var rKey = row.dataset.tool;
         row.addEventListener('pointerenter', function() { HERO_STACK.toolHoverIdx = idx; HERO_STACK.toolHoverKey = rKey; });
         row.addEventListener('pointerleave', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
-        row.addEventListener('focus', function() { HERO_STACK.toolHoverIdx = idx; HERO_STACK.toolHoverKey = rKey; });
-        row.addEventListener('blur', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
+        row.addEventListener('focusin', function() { HERO_STACK.toolHoverIdx = idx; HERO_STACK.toolHoverKey = rKey; });
+        row.addEventListener('focusout', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
       });
 
       window.addEventListener('resize', sizeRibbonCanvas);
@@ -20822,9 +20571,13 @@
             link.setAttribute('aria-current', link === currentLink ? 'true' : 'false');
           });
         };
+        // Chrome can commit :target-current after the resize or scrollend event.
+        function syncAfterLayout() {
+          requestAnimationFrame(function() { requestAnimationFrame(syncAriaCurrent); });
+        }
         syncAriaCurrent();
-        document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
-        window.addEventListener('resize', syncAriaCurrent, { passive: true });
+        document.addEventListener('scrollend', syncAfterLayout, { passive: true });
+        window.addEventListener('resize', syncAfterLayout, { passive: true });
       }
 
       if ('IntersectionObserver' in window) {
@@ -20892,7 +20645,6 @@
         { selector: '.story-block-header', mode: 'up', stagger: 0 },
         { selector: '.narrative-step-card', mode: 'up', stagger: 70 },
         { selector: '.about-col:not(.about-portrait)', mode: 'up', stagger: 110 },
-        { selector: '.tool-row', mode: 'right', stagger: 60 },
         { selector: '.contact-left > *', mode: 'left', stagger: 90 },
         { selector: '.contact-row-cell', mode: 'right', stagger: 80 }
       ];
@@ -21711,7 +21463,6 @@
       runLandingCurtain();
       hydrateLinks();
       initStudyExhibits();
-      selectSkillModule('bi');
       initStudyControls();
       renderTransitDashboard();
       renderClimAlertDashboard();
