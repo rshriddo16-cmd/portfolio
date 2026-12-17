@@ -15111,18 +15111,25 @@
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
       var last = -Infinity, direction = 0, travel = 0, taken = false;
-      var turnAt = -Infinity, prev = 0, held = 0;
-      var peak = 0, low = Infinity, drag = null;
+      var turnAt = -Infinity, prev = 0, held = 0, drag = null, notchTimer = 0;
+      // v205 · The impulse after a turn, smoothed over three events.
+      var recent = [], crest = 0, trough = Infinity;
+      // A scroll Chrome no longer lets the page cancel (its first event was
+      // not ours). It is held at the gallery's edge stop instead.
+      var wild = { until: -Infinity, dir: 0, stop: null };
 
       function available(e) {
         return !LEDGER_TOUCH.matches && !e.defaultPrevented && !e.ctrlKey && !e.metaKey &&
           !e.altKey && !document.querySelector('dialog[open]');
       }
+      function geometry() {
+        return { span: track.offsetHeight - stage.offsetHeight,
+                 offset: headerHeightPx() - track.getBoundingClientRect().top };
+      }
 
       // Return null beyond either end so the page can leave in both directions.
       function destination(delta) {
-        var span = track.offsetHeight - stage.offsetHeight;
-        var offset = headerHeightPx() - track.getBoundingClientRect().top;
+        var g = geometry(), span = g.span, offset = g.offset;
         if (span <= 0) return null;
         if (offset < -1) return offset + delta >= 0 ? 0 : null;
         if (offset > span + 1) return offset + delta <= span ? end : null;
@@ -15130,28 +15137,75 @@
         return Math.round(offset * end / span) + Math.sign(delta);
       }
 
+      function resetImpulse() {
+        recent.length = 0;
+        crest = 0;
+        trough = Infinity;
+      }
+
+      // Uncancelable momentum: remember where the gallery must catch it.
+      function noteWild(e, sign) {
+        if (e.timeStamp > wild.until || wild.dir !== sign) {
+          var g = geometry();
+          wild.stop = g.span <= 0 ? null :
+            g.offset < -1 ? (sign > 0 ? 0 : null) :
+            g.offset > g.span + 1 ? (sign < 0 ? end : null) :
+            (sign > 0 && g.offset >= g.span - 1) || (sign < 0 && g.offset <= 1) ? null :
+            Math.max(0, Math.min(end, Math.round(ledgerSlide.target)));
+          wild.dir = sign;
+        }
+        wild.until = e.timeStamp + 180;
+      }
+      window.addEventListener('scroll', function() {
+        if (wild.stop === null || performance.now() > wild.until || !available({})) return;
+        var g = geometry();
+        if (g.span <= 0) return;
+        var stopOffset = wild.stop / end * g.span;
+        var past = wild.dir > 0 ? g.offset - stopOffset : stopOffset - g.offset;
+        if (past <= 1 || (wild.dir > 0 ? g.offset < -1 : g.offset > g.span + 1)) return;
+        window.scrollTo({ top: window.scrollY - (g.offset - stopOffset), behavior: 'instant' });
+        if (Math.abs(ledgerSlide.target - wild.stop) > .005) settleLedgerSlide(wild.stop, false);
+        taken = true;
+        turnAt = performance.now();
+        direction = wild.dir;
+        resetImpulse();
+      }, { passive: true });
+
       window.addEventListener('wheel', function(e) {
-        if (!e.deltaY || e.shiftKey || !e.cancelable || !available(e)) return;
+        if (!e.deltaY || e.shiftKey || !available(e)) return;
         var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
         var strength = Math.abs(delta);
         var sign = Math.sign(delta);
+        clearTimeout(notchTimer);
+        if (!e.cancelable) { noteWild(e, sign); last = e.timeStamp; return; }
+        wild.stop = null;
         var gap = e.timeStamp - last;
         last = e.timeStamp;
-        // v204 · A momentum tail only decays. Scrolling that holds or grows its
-        // strength is the visitor still turning, so after the turn has landed
-        // it earns the next project instead of being swallowed until a pause.
-        held = sign === direction && strength >= 4 && strength >= prev * .98 ? held + 1 : 0;
+        var since = e.timeStamp - turnAt;
+
+        // A momentum tail only decays. A new flick made while it is still
+        // gliding rises out of it again, and that rise is a new turn.
+        recent.push(strength);
+        if (recent.length > 3) recent.shift();
+        var avg = (recent[0] + recent[recent.length - 1] + recent[(recent.length - 1) >> 1]) / 3;
+        var rising = recent.length === 3 && recent[1] >= recent[0] * .9 && recent[2] >= recent[1] * .9 && recent[2] > recent[0];
+        if (avg > crest) { crest = avg; trough = avg; } else trough = Math.min(trough, avg);
+        var flick = taken && since > 180 && trough < crest * .5 && rising && avg >= Math.max(8, trough * 2);
+
+        // Steady scrolling holds its strength. Once the turn has landed it
+        // earns the next project instead of waiting for a pause.
+        // Steady scrolling holds near its own peak; a fading glide is far below
+        // it. Momentum arrives about 16 ms apart, notches further apart.
+        held = sign === direction && strength >= 2 && strength >= prev ? held + 1 : 0;
         prev = strength;
-        var push = low < peak * .3 && strength >= Math.max(14, low * 3) && gap > 45;
-        var sustained = taken && e.timeStamp - turnAt > 800 && held >= 2 && strength >= 20;
-        if (gap > 210 || (direction !== sign && strength >= 5) || push || sustained) {
+        var sustained = taken && since > 800 && held >= 2 && strength >= crest * .6 &&
+          (strength >= 24 || (gap >= 70 && strength >= 4));
+
+        if (gap > 210 || (direction !== sign && strength >= 5) || flick || sustained) {
           taken = false;
-          travel = peak = 0;
-          low = Infinity;
+          travel = 0;
         }
         if (taken) {
-          low = Math.min(low, strength);
-          peak = Math.max(peak, strength);
           e.preventDefault();
           return;
         }
@@ -15160,13 +15214,24 @@
         e.preventDefault();
         direction = sign;
         travel += strength;
-        if (travel < 16) return;
-        taken = true;
-        peak = strength;
-        turnAt = e.timeStamp;
-        held = 0;
-        scrollToLedgerIndex(next);
+        if (travel < 16) {
+          // A slow notch on a Mac mouse can be only a few pixels. If nothing
+          // follows it, it was a deliberate click of the wheel: turn anyway.
+          notchTimer = setTimeout(function() { turn(destination(sign * 16), performance.now()); }, 140);
+          return;
+        }
+        turn(next, e.timeStamp);
       }, { passive:false });
+
+      function turn(next, time) {
+        if (next === null || taken) return;
+        taken = true;
+        turnAt = time;
+        held = 0;
+        travel = 0;
+        resetImpulse();
+        scrollToLedgerIndex(next);
+      }
 
       window.addEventListener('keydown', function(e) {
         if (!available(e) || e.isComposing || e.target.isContentEditable ||
