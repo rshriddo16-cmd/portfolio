@@ -6281,6 +6281,21 @@
     .header-brand:is(:hover, :focus-visible) .brand-mono {
       filter: brightness(1.15) drop-shadow(0 2px 2px rgba(0, 0, 0, .48));
     }
+    /* v190 — A single pass of silk, contained inside the RH glass. */
+    .rh-silk path { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      html:not(.motion-off) .header-brand:is(:hover, :focus-visible) .rh-silk path {
+        stroke-dasharray: 76 150;
+        stroke-linecap: round;
+        animation: rh-thread 960ms cubic-bezier(.36, .08, .36, 1) var(--lag, 0ms) backwards;
+      }
+      .rh-silk path:nth-child(even) { stroke: #fff9eb; }
+      @keyframes rh-thread {
+        from { stroke-dashoffset: 78; opacity: 0; }
+        32%, 52% { opacity: .92; }
+        to { stroke-dashoffset: -101; opacity: 0; }
+      }
+    }
     @media (max-width: 720px) {
       .brand-mono { width: 38px; }
     }
@@ -8912,7 +8927,8 @@
       <a href="#hero" class="header-cell header-brand" aria-label="Reshad Hriddo Home">
         <svg class="brand-mono" viewBox="0 0 64 46" aria-hidden="true" focusable="false">
           <defs>
-            <path id="rh-mark" fill-rule="evenodd" d="M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z"/>
+            <path id="rh-mark" clip-rule="evenodd" fill-rule="evenodd" d="M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z"/>
+            <clipPath id="rh-clip"><use href="#rh-mark"/></clipPath>
             <linearGradient id="rh-glass" gradientUnits="userSpaceOnUse" x1="25" y1="0" x2="37" y2="46">
               <stop stop-color="#fff7e7"/>
               <stop offset=".31" stop-color="#e2c8a9"/>
@@ -8932,6 +8948,15 @@
             <path fill="#624126" opacity=".38" d="M11 27V44L9 42V25Z M16 2C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44L36 42L19 26C31 22 31 5 16 2Z M42 2V19L40 21V4Z M62 2V44L60 42V4Z"/>
             <path fill="#fffaf0" opacity=".7" d="M2 2H16L4 4V42L2 44Z M11 20H16Q20 20 21.5 16Q21 22 15 22H9Z M33 2H42L35 4V29.8L33 30.7Z M53 2H62L55 4V21L53 19Z M53 27H42L40 25H55Z"/>
             <path fill="none" stroke="#fffaf0" stroke-width="1.1" d="M2 20V2H14 M11 27L28 44H36 M33 17V2H39 M53 14V2H61 M42 27H53"/>
+          </g>
+          <g class="rh-silk" clip-path="url(#rh-clip)" fill="none" stroke="#984560" stroke-width="1.25">
+            <path pathLength="100" d="M-4 24C22 7 41 43 68 4"/>
+            <path pathLength="100" d="M-4 27C22 8 41 42 68 8" style="--lag: 14ms"/>
+            <path pathLength="100" d="M-4 30C22 9 41 41 68 12" style="--lag: 32ms"/>
+            <path pathLength="100" d="M-4 33C22 10 41 40 68 16" style="--lag: 53ms" stroke-width="2"/>
+            <path pathLength="100" d="M-4 36C22 11 41 39 68 20" style="--lag: 70ms"/>
+            <path pathLength="100" d="M-4 39C22 12 41 38 68 24" style="--lag: 84ms"/>
+            <path pathLength="100" d="M-4 42C22 13 41 37 68 28" style="--lag: 95ms"/>
           </g>
         </svg>
       </a>
