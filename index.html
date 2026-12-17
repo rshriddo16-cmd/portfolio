@@ -15111,6 +15111,7 @@
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
       var last = -Infinity, direction = 0, travel = 0, taken = false;
+      var turnAt = -Infinity, prev = 0, held = 0;
       var peak = 0, low = Infinity, drag = null;
 
       function available(e) {
@@ -15136,9 +15137,14 @@
         var sign = Math.sign(delta);
         var gap = e.timeStamp - last;
         last = e.timeStamp;
-        // Flat deltas are common on wheels. Repetition alone is never a new push.
+        // v204 · A momentum tail only decays. Scrolling that holds or grows its
+        // strength is the visitor still turning, so after the turn has landed
+        // it earns the next project instead of being swallowed until a pause.
+        held = sign === direction && strength >= 4 && strength >= prev * .98 ? held + 1 : 0;
+        prev = strength;
         var push = low < peak * .3 && strength >= Math.max(14, low * 3) && gap > 45;
-        if (gap > 210 || (direction !== sign && strength >= 5) || push) {
+        var sustained = taken && e.timeStamp - turnAt > 800 && held >= 2 && strength >= 20;
+        if (gap > 210 || (direction !== sign && strength >= 5) || push || sustained) {
           taken = false;
           travel = peak = 0;
           low = Infinity;
@@ -15157,6 +15163,8 @@
         if (travel < 16) return;
         taken = true;
         peak = strength;
+        turnAt = e.timeStamp;
+        held = 0;
         scrollToLedgerIndex(next);
       }, { passive:false });
 
