@@ -5508,14 +5508,20 @@
         border-color: var(--plate-ink);
       }
     }
-    @media (max-width: 720px) {
+    @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
       #saStickyStage.sa-sticky-stage {
-        padding-top: 86px;
+        position: relative;
+        top: auto;
+        min-height: 0;
+        padding: 16px clamp(16px, 5vw, 48px) 28px;
+        gap: 14px;
+        touch-action: pan-y pinch-zoom;
       }
       #saStickyStage .sa-top-bar {
+        position: static;
         display: grid;
-        grid-template-columns: 1fr auto auto;
-        gap: 0 3px;
+        grid-template-columns: 1fr auto auto auto;
+        gap: 6px;
       }
       #saStickyStage .sa-controls {
         display: contents;
@@ -5534,12 +5540,14 @@
         font-size: 0.69rem;
       }
       #saStickyStage #ledgerDrumCounter {
-        display: none;
+        display: block;
+        grid-column: 3;
+        grid-row: 1;
+        text-align: center;
+        color: var(--ink-soft);
+        font-variant-numeric: tabular-nums;
       }
-      #saStickyStage .sa-step-btn {
-        min-width: 30px;
-        min-height: 28px;
-      }
+      #saStickyStage .sa-step-btn:first-of-type { grid-area: 1 / 2; }
       #selected-work .sa-plate-svg {
         padding-block: 4px 8px;
         margin-bottom: 8px;
@@ -5553,11 +5561,9 @@
     }
     @media (max-width: 720px) and (max-height: 660px) {
       #saStickyStage.sa-sticky-stage {
-        padding-block: 74px 8px;
+        padding-block: 10px 14px;
         gap: 6px;
       }
-      #saStickyStage .sa-top-bar { top: 8px; }
-      #saStickyStage .sa-drum { height: 58px; }
       #saStickyStage .sa-sub,
       #selected-work .sa-footnote { display: none; }
       #selected-work .sa-plate[data-plate] { padding-top: 8px; }
@@ -6271,12 +6277,11 @@
         --sheet-bar-h: 96px;
       }
     }
-    @media (max-width: 720px) {
-      .sa-scroll-track {
-        --sa-step-h: 34vh;
-      }
+    /* v202 · A horizontal gallery in normal page flow, including landscape touch screens. */
+    @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
+      .sa-scroll-track { height: auto; }
       .sa-drum {
-        height: 92px;
+        height: clamp(96px, 26vw, 132px);
         perspective: 900px;
         perspective-origin: 50% 50%;
         -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 12%, #000 88%, transparent 100%);
@@ -6316,16 +6321,6 @@
         text-overflow: ellipsis;
         max-width: calc(100vw - 56px);
       }
-      .ledger-grid.sa-sticky-stage {
-        padding: 44px 16px 16px;
-        gap: 12px;
-        align-content: center;
-      }
-      .sa-top-bar {
-        left: 16px;
-        right: 16px;
-        top: 14px;
-      }
       .sa-kicker-sub {
         display: none;
       }
@@ -6347,6 +6342,8 @@
         gap: 4px 10px;
         margin-bottom: 8px;
       }
+    }
+    @media (max-width: 720px) {
       dialog.work-overlay {
         --sheet-top-gap: 0px;
         inset: 0;
@@ -6382,9 +6379,6 @@
     }
     @supports (height: 100svh) {
       @media (max-width: 720px) {
-        .sa-scroll-track {
-          --sa-step-h: 34svh;
-        }
         dialog.work-overlay {
           height: 100svh;
         }
@@ -7608,7 +7602,7 @@
       .site-header .nav-link { padding: 0 12px; }
     }
     @media (max-width: 480px) {
-      .site-header .nav-link { padding: 0 8px; }
+      .site-header .nav-link { padding: 0 clamp(4px, 10vw - 28px, 8px); }
     }
 
     /* ---- Selected Work: plate tabs + arrows ---- */
@@ -7660,19 +7654,32 @@
       color: var(--ink-soft);
     }
     #saStickyStage .sa-step-btn:hover { color: var(--coral); }
-    @media (max-width: 720px) {
+    @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
       #saStickyStage .ink-tabs {
-        height: 40px;
-        margin: 4px 0 0 !important;
+        height: 50px;
+        margin: 0 !important;
       }
       #saStickyStage .ink-tab {
         justify-content: center !important;
         padding: 0 4px !important;
-        font-size: 0.64rem !important;
+        font-size: clamp(.63rem, 2.95vw, .8rem) !important;
+        gap: 4px !important;
         letter-spacing: 0 !important;
         text-transform: none !important;
       }
-      #saStickyStage .sa-step-btn { width: 32px; height: 32px; min-width: 32px !important; min-height: 32px !important; }
+      #saStickyStage .sa-step-btn {
+        width: 44px; height: 44px; margin: 0;
+        font-size: 0;
+      }
+      #saStickyStage .sa-step-btn::after {
+        content:""; width:18px; height:18px; background:currentColor;
+        clip-path:polygon(9% 45%, 72% 45%, 46% 19%, 53% 12%, 91% 50%, 53% 88%, 46% 81%, 72% 55%, 9% 55%);
+      }
+      #saStickyStage .sa-step-btn:first-of-type::after { transform:rotate(180deg); }
+      #saStickyStage .sa-step-btn:disabled { opacity: .4 !important; cursor: default; }
+    }
+    @media (max-width: 359px) {
+      #saStickyStage .ink-tab i { display:none; }
     }
 
     /* ---- status bar Motion switch: a glass knob over a plum track ---- */
@@ -8444,12 +8451,70 @@
         font-size:min(var(--measure), 110px);
         white-space:nowrap;
       }
-      @media(max-width:720px) {
-        #saStickyStage #ledgerDrum .sa-title { font-size:min(calc(var(--measure) * .86), 52px); }
+      @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
+        #saStickyStage #ledgerDrum .sa-title { font-size:min(calc(var(--measure) * .88), 58px); }
       }
       @media(max-width:720px) and (max-height:660px) {
         #saStickyStage #ledgerDrum .sa-title { font-size:min(calc(var(--measure) * .86), 35px); }
       }
+    }
+    @media (max-width: 720px), (max-width: 1020px) and (pointer: coarse) {
+      #saStickyStage .sa-sub { font-size:clamp(.72rem, 3.1vw, .9rem); }
+      #selected-work #ledgerStage { border-top:0; padding-top:18px; }
+      /* One ink segment follows the finger across the four project positions. */
+      #ledgerStage .plate-track {
+        position:absolute; inset:0 0 auto; height:2px; pointer-events:none;
+        background:repeating-linear-gradient(to right,rgba(231,212,187,.22) 0 calc(25% - 4px),transparent calc(25% - 4px) 25%);
+      }
+      #ledgerStage .plate-track::after {
+        content:""; display:block; width:25%; height:100%;
+        background:linear-gradient(to right,var(--plate-ink) calc(100% - 4px), transparent 0);
+        transform:translateX(var(--slide, 0%));
+      }
+      #selected-work #ledgerHead { min-height:2.6em; margin-bottom:16px; max-width:42ch; }
+      #ledgerViewSwitch .sa-view-btn { min-height:36px; padding:6px 10px !important; font-size:.65rem; }
+      #selected-work #ledgerOpenBtn { min-height:44px; padding-block:10px; }
+      #selected-work #morphChart { max-height:clamp(200px, 34svh, 380px); }
+    }
+    @media (max-width:374px) {
+      #selected-work #ledgerHead { min-height:3.9em; }
+      #ledgerViewSwitch .sa-view-btn { padding-inline:6px !important; letter-spacing:.03em; }
+    }
+    /* Short landscape phones put the chart beside its finding. */
+    @media (min-width:640px) and (max-width:1020px) and (max-height:520px) and (pointer:coarse) {
+      #saStickyStage.sa-sticky-stage {
+        grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+        grid-template-rows:auto auto 1fr auto;
+        padding:10px max(20px, env(safe-area-inset-left), env(safe-area-inset-right)) 14px;
+        gap:6px 24px;
+      }
+      #saStickyStage .sa-top-bar { grid-column:1/-1; grid-template-columns:auto 1fr auto auto auto; }
+      #saStickyStage .ink-tabs { grid-area:1 / 2; margin-inline:6px !important; height:44px; }
+      #saStickyStage .ink-tab { font-size:.68rem !important; }
+      #saStickyStage .sa-step-btn:first-of-type { grid-column:3; }
+      #saStickyStage #ledgerDrumCounter { grid-column:4; }
+      #saStickyStage #ledgerDrum { grid-area:2 / 1; height:82px; }
+      #saStickyStage .sa-item { max-width:100%; }
+      #saStickyStage .sa-sub { font-size:.7rem; }
+      #selected-work #ledgerStage { display:contents; }
+      #ledgerStage .plate-track { grid-area:3 / 1; position:relative; align-self:start; }
+      #ledgerStageBody { grid-area:3 / 1; padding-top:12px; }
+      #selected-work #ledgerHead { font-size:.96rem; margin:0; }
+      #selected-work .sa-plate-foot { grid-area:4 / 1; justify-content:start; }
+      #selected-work #ledgerChart { grid-area:2 / 2 / 4; padding:0; }
+      #selected-work #morphChart { max-height:clamp(148px, 42svh, 210px); }
+      #selected-work #ledgerViewSwitch { grid-area:4 / 2; margin:0; justify-self:center; }
+    }
+    @media (max-width:374px) and (max-height:720px) {
+      #saStickyStage.sa-sticky-stage { padding-block:8px 14px; gap:6px; }
+      #saStickyStage .sa-drum { height:72px; }
+      #selected-work #ledgerHead { margin-bottom:8px; }
+    }
+    @media (min-width:640px) and (max-width:720px) and (max-height:520px) and (pointer:coarse) {
+      #saStickyStage.sa-sticky-stage { gap:4px 18px; padding-block:6px 8px; }
+      #saStickyStage #ledgerDrum { height:58px; }
+      #selected-work #morphChart { max-height:128px; }
+      #ledgerViewSwitch .sa-view-btn { padding-inline:6px !important; }
     }
     /* v177 · One scroll sequence, with the data held still while it is read. */
     @media (prefers-reduced-motion:no-preference) {
@@ -9748,7 +9813,7 @@
           <button type="button" class="sa-folio-stop" style="--stop-p:1" data-idx="3" onclick="scrollToLedgerIndex(3)" aria-label="Jump to 04 Airline Study"><span>04</span></button>
         </nav>
 
-        <div class="sa-drum" id="ledgerDrum" role="group" aria-label="Selected projects. Scroll, use arrow keys, or click to rotate.">
+        <div class="sa-drum" id="ledgerDrum" role="group" aria-label="Selected projects. Use the arrow keys or choose a project.">
           <span class="sa-sight" aria-hidden="true"></span>
 
           <button type="button" class="sa-item ledger-row chart-cover is-previewing" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('transit')">
@@ -9789,6 +9854,7 @@
         </div>
 
         <aside class="sa-plate" id="ledgerStage" data-plate="transit" aria-live="polite" onclick="openActiveLedgerProject()">
+          <span class="plate-track" aria-hidden="true"></span>
           <div class="sa-plate-body" id="ledgerStageBody">
             <div class="sa-plate-meta">
               <span id="ledgerTag"><span class="ink-band">Plate 01 · Plum Wine</span><span class="ink-rest">Capstone 2026–27</span></span>
@@ -11606,6 +11672,7 @@
       return block ? block.querySelector('.story-block-header') : null;
     }
 
+    var LEDGER_TOUCH = window.matchMedia('(max-width: 720px), (max-width: 1020px) and (pointer: coarse)');
     var ACTIVE_LEDGER_PROJ = 'transit';
     var LEDGER_SWAP_TIMER = null;
     var LEDGER_PREVIEW_DATA = {
@@ -12011,6 +12078,7 @@
       if (!stage || !svg || !drum) return;
       svg.style.maxHeight = '';
       drum.style.height = '';
+      if (LEDGER_TOUCH.matches) return;
       var pbEl = document.getElementById('pressBar');
       var avail = window.innerHeight - (headerEl ? headerEl.offsetHeight : 58) - (pbEl ? pbEl.offsetHeight : 0) - 6;
       var over = stage.offsetHeight - avail;
@@ -14842,14 +14910,17 @@
     function layoutLedgerDrumFloat(floatIdx) {
       var reduced = prefersReducedMotion();
       if (reduced) floatIdx = Math.round(floatIdx);
-      var compact = window.innerWidth <= 720;
+      var compact = LEDGER_TOUCH.matches;
+      if (compact) {
+        document.querySelector('#ledgerStage .plate-track').style.setProperty('--slide', (floatIdx * 100) + '%');
+      }
       var step1 = window.innerWidth > 1020 ? 124 : 109;
-      var xStep = compact ? Math.min(420, Math.round(window.innerWidth * 0.84)) : 0;
+      var xStep = compact ? Math.round(window.innerWidth * 0.84) : 0;
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
         var diff = i - floatIdx;
         var abs = Math.abs(diff);
-        if (abs > (compact ? 1.8 : 2.2)) {
+        if (abs > (compact ? 1 : 2.2)) {
           row.style.opacity = '0';
           row.style.pointerEvents = 'none';
           row.style.zIndex = '1';
@@ -14923,6 +14994,8 @@
       });
       var idx = LEDGER_ORDER.indexOf(proj);
       if (!fromScroll) {
+        cancelAnimationFrame(ledgerSlide.raf);
+        ledgerSlide.position = idx;
         layoutLedgerDrum(proj);
         setMorphTarget(idx);
         if (typeof updateFolioRail === 'function' && idx >= 0) updateFolioRail(idx / (LEDGER_ORDER.length - 1), idx);
@@ -14930,6 +15003,7 @@
         var counter = document.getElementById('ledgerDrumCounter');
         if (counter && idx >= 0) counter.textContent = '0' + (idx + 1) + ' / 04';
       }
+      if (LEDGER_TOUCH.matches) updateSlideControls(idx);
       var stageEl = document.getElementById('ledgerStage');
       var reduced = prefersReducedMotion();
       if (!changed || instant || fromScroll || reduced || !stageEl) {
@@ -14994,6 +15068,7 @@
     }
 
     function syncLedgerCylinderOnScroll() {
+      if (LEDGER_TOUCH.matches) return;
       var track = document.getElementById('saScrollTrack');
       var stage = document.getElementById('saStickyStage');
       var section = document.getElementById('selected-work');
@@ -15005,18 +15080,144 @@
       var scrolled = headerH - track.getBoundingClientRect().top;
       var progress = runway > 0 ? Math.max(0, Math.min(1, scrolled / runway)) : 0;
       var floatIdx = progress * (LEDGER_ORDER.length - 1);
-      layoutLedgerDrumFloat(floatIdx);
-      setMorphTarget(floatIdx);
-      updateSightline();
-      var nearestIdx = Math.round(floatIdx);
-      updateFolioRail(progress, nearestIdx);
+      paintLedgerPosition(floatIdx);
       scheduleLedgerDetent(progress, floatIdx);
-      var nearestProj = LEDGER_ORDER[nearestIdx];
-      var counter = document.getElementById('ledgerDrumCounter');
-      if (counter) counter.textContent = '0' + (nearestIdx + 1) + ' / 04';
-      if (nearestProj && nearestProj !== ACTIVE_LEDGER_PROJ) {
-        previewLedgerProject(nearestProj, false, true);
+    }
+
+    function paintLedgerPosition(position) {
+      var nearest = Math.round(position);
+      layoutLedgerDrumFloat(position);
+      setMorphTarget(position);
+      if (!LEDGER_TOUCH.matches) {
+        updateSightline();
+        updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
       }
+      var project = LEDGER_ORDER[nearest];
+      if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
+    }
+
+    // A wheel burst includes the trackpad's decaying tail. Catch the entry edge
+    // and each subsequent stop, but let a fresh outward scroll leave the gallery.
+    function initLedgerWheel(track, stage) {
+      var lastTime = -Infinity, direction = 0, distance = 0, taken = false;
+      var turnTime = -Infinity, lastDelta = 0;
+      window.addEventListener('wheel', function(e) {
+        if (LEDGER_TOUCH.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey ||
+            Math.abs(e.deltaX) >= Math.abs(e.deltaY) || document.querySelector('dialog[open]')) return;
+        var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+        var now = performance.now();
+        var sign = Math.sign(delta);
+        var magnitude = Math.abs(delta);
+        // A deliberate second push can start before the first tail goes quiet.
+        var gap = now - lastTime;
+        var renewed = now - turnTime > 420 && magnitude >= 28 &&
+          (magnitude > lastDelta * 2 || (gap > 65 && magnitude === lastDelta));
+        if (gap > 180 || (direction !== sign && magnitude >= 5) || renewed) {
+          taken = false;
+          distance = 0;
+        }
+        lastTime = now;
+        lastDelta = magnitude;
+        if (taken) { e.preventDefault(); return; }
+        direction = sign;
+
+        var runway = track.offsetHeight - stage.offsetHeight;
+        var offset = headerHeightPx() - track.getBoundingClientRect().top;
+        if (runway <= 0 || (sign < 0 && offset <= 1) || (sign > 0 && offset >= runway - 1)) return;
+        var entering = offset < -1 || offset > runway + 1;
+        if (entering && (sign > 0 ? offset + delta < 0 : offset + delta > runway)) return;
+        e.preventDefault();
+        distance += magnitude;
+        if (!entering && distance < 24) return;
+        taken = true;
+        turnTime = now;
+        var end = LEDGER_ORDER.length - 1;
+        var target = entering ? (sign > 0 ? 0 : end) : Math.round(offset / runway * end) + sign;
+        scrollToLedgerIndex(target);
+      }, { passive: false });
+    }
+
+    var ledgerSlide = { position: 0, raf: 0 };
+    function updateSlideControls(idx) {
+      var arrows = document.querySelectorAll('#saStickyStage .sa-step-btn');
+      arrows[0].disabled = idx === 0;
+      arrows[1].disabled = idx === LEDGER_ORDER.length - 1;
+      document.querySelectorAll('#ledgerDrum .ledger-row').forEach(function(row, i) {
+        row.inert = i !== idx;
+      });
+    }
+
+    function settleLedgerSlide(idx, instant) {
+      cancelAnimationFrame(ledgerSlide.raf);
+      var start = ledgerSlide.position;
+      var time = performance.now();
+      // Named tabs can jump across the set without flashing unrelated captions.
+      var snap = instant || prefersReducedMotion() || start === idx || Math.abs(idx - start) > 1;
+      function frame(now) {
+        var t = snap ? 1 : Math.min(1, Math.max(0, (now - time) / 270));
+        ledgerSlide.position = idx + (start - idx) * Math.pow(1 - t, 3);
+        paintLedgerPosition(ledgerSlide.position);
+        if (t < 1) ledgerSlide.raf = requestAnimationFrame(frame);
+      }
+      frame(time);
+    }
+
+    function initLedgerSwipe(stage) {
+      var drag = null, blockClick = false;
+      function configure() {
+        clearTimeout(SA_DETENT.timer);
+        cancelAnimationFrame(ledgerSlide.raf);
+        drag = null;
+        var mobile = LEDGER_TOUCH.matches;
+        stage.querySelectorAll('.sa-step-btn').forEach(function(btn) {
+          btn.disabled = false;
+        });
+        if (mobile) {
+          var idx = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
+          updateSlideControls(idx);
+          settleLedgerSlide(idx, true);
+        } else {
+          stage.querySelectorAll('.ledger-row').forEach(function(row) { row.inert = false; });
+          syncLedgerCylinderOnScroll();
+        }
+      }
+      configure();
+      LEDGER_TOUCH.addEventListener('change', configure);
+      stage.addEventListener('pointerdown', function(e) {
+        blockClick = false;
+        if (!LEDGER_TOUCH.matches || !e.isPrimary || e.pointerType !== 'touch') return;
+        drag = { id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, index:LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ) };
+      });
+      stage.addEventListener('pointermove', function(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var dx = drag.x - e.clientX, dy = drag.y - e.clientY;
+        if (!drag.active) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+          if (Math.abs(dx) <= Math.abs(dy) * 1.2) { drag = null; return; }
+          stage.setPointerCapture(e.pointerId);
+          cancelAnimationFrame(ledgerSlide.raf);
+          drag.active = true;
+          blockClick = true;
+        }
+        var shift = Math.max(-1, Math.min(1, dx / (innerWidth * .84)));
+        ledgerSlide.position = Math.max(0, Math.min(LEDGER_ORDER.length - 1, drag.index + shift));
+        paintLedgerPosition(ledgerSlide.position);
+      });
+      function release(e) {
+        if (!drag || drag.id !== e.pointerId) return;
+        var d = drag;
+        drag = null;
+        if (!d.active) return;
+        var dx = d.x - e.clientX;
+        var threshold = e.timeStamp - d.time < 220 ? 28 : Math.min(86, innerWidth * .16);
+        var step = e.type === 'pointerup' && Math.abs(dx) >= threshold ? Math.sign(dx) : 0;
+        scrollToLedgerIndex(d.index + step);
+      }
+      stage.addEventListener('pointerup', release);
+      stage.addEventListener('pointercancel', release);
+      stage.addEventListener('click', function(e) {
+        if (blockClick && e.detail) { e.preventDefault(); e.stopPropagation(); }
+      }, true);
     }
 
     function scrollToLedgerIndex(idx, instant) {
@@ -15029,6 +15230,10 @@
         return;
       }
       clearTimeout(SA_DETENT.timer);
+      if (LEDGER_TOUCH.matches) {
+        settleLedgerSlide(clamped, instant);
+        return;
+      }
       SA_DETENT.progUntil = Date.now() + 750;
       var headerEl = document.querySelector('.site-header');
       var headerH = headerEl ? headerEl.offsetHeight : 58;
@@ -15042,7 +15247,7 @@
     function stepLedgerDrum(delta) {
       var cur = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
       if (cur < 0) cur = 0;
-      var next = (cur + delta + LEDGER_ORDER.length) % LEDGER_ORDER.length;
+      var next = LEDGER_TOUCH.matches ? cur + delta : (cur + delta + LEDGER_ORDER.length) % LEDGER_ORDER.length;
       scrollToLedgerIndex(next);
     }
 
@@ -15078,16 +15283,26 @@
       initPeek();
       MORPH.syncCover=initCoverMotion(PROBE.svg);
       fitLedgerStage();
-      syncLedgerCylinderOnScroll();
+      var stage = document.getElementById('saStickyStage');
+      initLedgerSwipe(stage);
+      initLedgerWheel(document.getElementById('saScrollTrack'), stage);
       setMorphTarget(MORPH.target, true);
       initMorphGrow();
-      window.addEventListener('resize', function() { syncLedgerCylinderOnScroll(); });
+      window.addEventListener('resize', function() {
+        if (LEDGER_TOUCH.matches) layoutLedgerDrumFloat(ledgerSlide.position);
+        else syncLedgerCylinderOnScroll();
+      });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
-          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          var mobile = LEDGER_TOUCH.matches;
+          var forward = mobile ? 'ArrowRight' : 'ArrowDown';
+          var back = mobile ? 'ArrowLeft' : 'ArrowUp';
+          if (e.key === forward || e.key === back) {
             e.preventDefault();
-            var nextIdx = (idx + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length;
-            scrollToLedgerIndex(nextIdx);
+            var nextIdx = idx + (e.key === forward ? 1 : -1);
+            if (mobile && !rows[nextIdx]) return;
+            nextIdx = (nextIdx + rows.length) % rows.length;
+            scrollToLedgerIndex(nextIdx, mobile);
             rows[nextIdx].focus({ preventScroll: true });
           }
         });
@@ -20146,7 +20361,13 @@
             if (prefersReducedMotion()) renderHeroStack(0, true);
           });
           btn.addEventListener('click', function() {
-            if (!isNaN(idx) && typeof scrollToLedgerIndex === 'function') scrollToLedgerIndex(idx);
+            if (!isNaN(idx) && typeof scrollToLedgerIndex === 'function') {
+              if (LEDGER_TOUCH.matches) {
+                var track = document.getElementById('saScrollTrack');
+                window.scrollTo({ top:scrollY + track.getBoundingClientRect().top - headerHeightPx(), behavior:prefersReducedMotion() ? 'instant' : 'smooth' });
+              }
+              scrollToLedgerIndex(idx);
+            }
           });
         });
       }
@@ -20577,7 +20798,7 @@
         }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
         sections.forEach(function(sec) { secObserver.observe(sec); });
 
-        // Reveal fixed header once #hero leaves the top 80px band
+        // Include the 90px phone header when landing on Selected Work.
         var siteHeader = document.querySelector('.site-header');
         var heroEl = document.getElementById('hero');
         if (siteHeader && heroEl) {
@@ -20585,7 +20806,7 @@
             entries.forEach(function(entry) {
               siteHeader.classList.toggle('is-visible', !entry.isIntersecting);
             });
-          }, { rootMargin: '-80px 0px 0px 0px', threshold: 0 });
+          }, { rootMargin: '-92px 0px 0px 0px', threshold: 0 });
           heroObserver.observe(heroEl);
         }
       }
