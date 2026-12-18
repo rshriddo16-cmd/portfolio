@@ -9610,6 +9610,15 @@
       #selected-work #ledgerHead { font-size:1rem; }
       #selected-work #morphChart { max-height:clamp(148px,42svh,210px); }
     }
+    /* v210 · The header lens moves on its own compositor layer. */
+    .header-nav .lg-thumb { transition:opacity .16s; transform-origin:left center; }
+    .header-nav:active .lg-thumb { transform:none; }
+    @media (max-width:720px), (max-width:1020px) and (pointer:coarse) {
+      .site-header.is-visible.nav-away:not(:has(:focus-visible)) {
+        transform:translateY(-108%); opacity:0; pointer-events:none;
+      }
+      #workSheetScroll { overscroll-behavior-y:contain; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -11350,6 +11359,12 @@
         dot.classList.remove('is-active');
         dot.removeAttribute('aria-current');
       });
+      // Back/Forward can already have moved to another section while the
+      // dialog's close event was queued. Leave that destination in charge.
+      if (!location.hash.startsWith('#work-')) {
+        skillProjectOrigin = null;
+        return;
+      }
       if (history.replaceState) history.replaceState(null, '', skillProjectOrigin ? '#about' : '#selected-work');
       if (skillProjectOrigin) {
         skillProjectOrigin.focus({preventScroll:true});
@@ -12444,7 +12459,7 @@
       }
     }
     function pressBarToTop() {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+      glideToSection('hero',null,false);
     }
     function setMotion(on, save) {
       var d = document.documentElement;
@@ -13467,6 +13482,7 @@
     var LG_GLOW_SEL = '#ledgerDrum .sa-title:not(.sa-ink), .modal-close-btn, .study-payment-control, #ledgerViewSwitch, .btn-brut, .btn-sm-brut, .li-copy-btn, .li-open-pill, .header-nav, .ink-tabs, .sa-step-btn, .work-sheet-switcher, .work-sheet-close, .dash-view-tabs, .wb-mode-btn, .wb-reset-btn, .filter-pill, .study-options > summary';
     var LG_GROUPS = [
       { sel: '.site-header .header-nav', item: '.nav-link', active: function(g) {
+          if (navTrip) return g.querySelector('[data-sec="' + navTrip.id + '"]');
           var a = null;
           try { a = g.querySelector('.nav-link:target-current'); } catch (e) {}
           return a || g.querySelector('.nav-link.active') || g.querySelector('.nav-link[aria-current="true"]');
@@ -13579,7 +13595,11 @@
       var sig = left + '|' + right + '|' + top + '|' + bottom;
       if (G.last === sig) return;
       var prev = G.prevLeft;
-      if (prev != null && th.classList.contains('is-on')) {
+      const isNav = g.classList.contains('header-nav');
+      const moving = prev != null && th.classList.contains('is-on');
+      const old = isNav && moving ? th.getBoundingClientRect() : null;
+      if (G.glide) G.glide.cancel();
+      if (moving && !isNav) {
         var goingRight = left > prev;
         th.style.transitionDuration = goingRight ? '0.52s, 0.30s, 0.3s, 0.3s, 0.3s, 0.2s, 0.3s' : '0.30s, 0.52s, 0.3s, 0.3s, 0.3s, 0.2s, 0.3s';
       }
@@ -13591,6 +13611,21 @@
       var tint = G.def.tint ? G.def.tint() : (getComputedStyle(a).getPropertyValue('--plate-ink') || '').trim();
       if (tint) th.style.setProperty('--lg-tint', tint);
       th.classList.add('is-on');
+      if (old && old.width && !prefersReducedMotion() && th.animate) {
+        // Start at the rendered frame, including an interrupted stretch.
+        const dest = th.getBoundingClientRect();
+        const dx = old.left - dest.left;
+        if (dest.width && Math.abs(dx)>1) {
+          const stretch = Math.min(28,Math.abs(dx)*.18);
+          const width = (old.width+dest.width)/2;
+          const slid = .5*dx + (width-dest.width)/2 - stretch/2;
+          G.glide = th.animate([
+            {transform:'translateX('+dx+'px) scaleX('+old.width/dest.width+')'},
+            {transform:'translateX('+slid+'px) scale('+((width+stretch)/dest.width)+',.94)',offset:.5},
+            {transform:'none'}
+          ],{duration:Math.min(435,270+Math.abs(dx)*.55),easing:'cubic-bezier(.22,.66,.26,1)'});
+        }
+      }
       G.prevLeft = left;
       G.last = sig;
     }
@@ -13652,8 +13687,7 @@
         LG.groups.forEach(function(G) { if (!G.el.__lgLens) LG.ro.observe(G.el); G.el.querySelectorAll(G.def.item).forEach(function(it) { LG.ro.observe(it); }); });
       }
       window.addEventListener('resize', lgSchedule, { passive: true });
-      var lgScrollT = 0;
-      window.addEventListener('scroll', function() { if (!lgScrollT) lgScrollT = setTimeout(function() { lgScrollT = 0; lgSchedule(); }, 120); }, { passive: true }); // nav selection follows :target-current (v148: throttled)
+      // Section changes update aria-current. Only then is the lens measured.
       document.addEventListener('scrollend', lgSchedule, { passive: true });
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { LG.lensEls.forEach(function(el) { if (LG.lens) lgApplyLens(el); }); lgSchedule(); });
 
@@ -14606,15 +14640,15 @@
         return {el,phase:Math.sin(i*.036),depth:Math.cos(i*.054)};
       });
       const colors=[[246,150,157],[243,191,160],[252,201,137],[209,224,178]];
-      return function(from,t,visibility) {
+      return function(from,to,t,visibility) {
         const bend=4*t*(1-t);
         group.style.display=bend && visibility?'':'none';
         if(!bend || !visibility) return;
         group.style.opacity=visibility;
-        const color=colors[from].map((c,k)=>Math.round(c+(colors[from+1][k]-c)*t));
+        const color=colors[from].map((c,k)=>Math.round(c+(colors[to][k]-c)*t));
         group.setAttribute('stroke','rgb('+color.join(',')+')');
         strands.forEach(({el,phase,depth},i)=>{
-          const a=forms[from][i], b=forms[from+1][i];
+          const a=forms[from][i], b=forms[to][i];
           const u=t+.13*bend*phase;
           let points='';
           for(let j=0;j<a.line.length;j+=2) {
@@ -14886,14 +14920,16 @@
       MORPH.built = true;
     }
 
-    function renderMorph(f) {
+    function renderMorph(f, jump) {
       if (!MORPH.built) return;
       var last = MORPH_SPECS.length - 1;
       f = Math.max(0, Math.min(last, f));
-      var i0 = Math.floor(f), i1 = Math.min(last, i0 + 1);
+      var i0 = jump ? jump.from : Math.floor(f);
+      var i1 = jump ? jump.to : Math.min(last, i0 + 1);
+      var fraction = jump ? jump.progress : f-i0;
       // Hold each project for most of the turn and reshape in the middle,
       // so a paused scroll still shows one complete chart.
-      var t = Math.max(0, Math.min(1, (f - i0 - 0.21) / 0.58));
+      var t = Math.max(0, Math.min(1, (fraction - 0.21) / 0.58));
       t = t * t * (3 - 2 * t);
       var altE = Math.max(0, Math.min(1, MORPH.altCur));
       altE = altE * altE * (3 - 2 * altE);
@@ -14904,7 +14940,7 @@
       // Pull back toward the highlighted column, then open from the next one.
       // Leave the controls and the chart's layout box stationary.
       var chart = document.getElementById('morphChart');
-      var turn = Math.sin(Math.PI * (f - i0));
+      var turn = Math.sin(Math.PI * fraction);
       var depth = prefersReducedMotion() ? 0 : turn * turn;
       function anchor(spec) {
         var key = spec.bars.find(function(bar) { return bar.k === 'hi' && bar.h > 0; });
@@ -14958,7 +14994,7 @@
       // Routes fade in directly, without a flash of solid columns.
       var cover = ((i0===0 && t===0) || i0===3 ? 1 : reveal) * Math.max(0,1-5*altE);
       var travel = Math.min(1,Math.min(t,1-t)*5);
-      MORPH.weave(i0,t,travel*cover);
+      MORPH.weave(i0,i1,t,travel*cover);
       if(MORPH.syncCover) MORPH.syncCover();
       MORPH.bars[0].parentNode.style.opacity = 1-cover;
       MORPH.tracks[0].parentNode.style.opacity = 1-cover;
@@ -14999,14 +15035,14 @@
       if (MORPH.cur !== MORPH.target || MORPH.altCur !== MORPH.altTarget) MORPH.raf = requestAnimationFrame(morphTick);
     }
 
-    function setMorphTarget(f, instant) {
+    function setMorphTarget(f, instant, jump) {
       if (!MORPH.built || isNaN(f)) return;
       MORPH.target = f;
       if (instant || prefersReducedMotion()) {
         if (MORPH.raf) { cancelAnimationFrame(MORPH.raf); MORPH.raf = 0; }
         MORPH.cur = prefersReducedMotion() ? Math.round(f) : f;
         MORPH.target = MORPH.cur;
-        renderMorph(MORPH.cur);
+        renderMorph(MORPH.cur, jump);
         return;
       }
       if (!MORPH.raf) MORPH.raf = requestAnimationFrame(morphTick);
@@ -15035,7 +15071,7 @@
       io.observe(svg);
     }
 
-    function layoutLedgerDrumFloat(floatIdx) {
+    function layoutLedgerDrumFloat(floatIdx, jump) {
       var reduced = prefersReducedMotion();
       if (reduced) floatIdx = Math.round(floatIdx);
       var compact = LEDGER_TOUCH.matches;
@@ -15044,6 +15080,19 @@
       var rows = document.querySelectorAll('#ledgerDrum .ledger-row');
       rows.forEach(function(row, i) {
         var diff = i - floatIdx;
+        var visibility = 1;
+        if (jump) {
+          // Treat only the chosen pair as neighbours. Peripheral titles
+          // recede before the gap closes, without ever becoming active.
+          const {from,to,progress:p} = jump;
+          const dir = Math.sign(to-from);
+          if (i === from) { diff = -dir*p; visibility = Math.min(1,(1-p)*4); }
+          else if (i === to) { diff = dir*(1-p); visibility = Math.min(1,p*4); }
+          else {
+            diff = i - (p < .5 ? from : to);
+            visibility = Math.max(0,1-Math.min(p,1-p)*4);
+          }
+        }
         var abs = Math.abs(diff);
         if (compact ? abs > 1 : abs >= 2) {
           row.style.opacity = '0';
@@ -15068,7 +15117,7 @@
             'translate3d(calc(-50% + ' + xOffset.toFixed(1) + 'px), -50%, ' + zMob.toFixed(1) + 'px) ' +
             'rotateY(' + rotY.toFixed(1) + 'deg) ' +
             'scale(' + scMob.toFixed(3) + ')';
-          row.style.opacity = opMob.toFixed(3);
+          row.style.opacity = (visibility*opMob).toFixed(3);
           row.style.zIndex = String(10 - Math.round(abs * 2));
           return;
         }
@@ -15092,7 +15141,7 @@
           'translateZ(' + zOffset.toFixed(1) + 'px) ' +
           'rotateX(' + rotX.toFixed(1) + 'deg) ' +
           'scale(' + scale.toFixed(3) + ')';
-        row.style.opacity = op.toFixed(3);
+        row.style.opacity = (visibility*op).toFixed(3);
         row.style.zIndex = String(10 - Math.round(abs * 2));
       });
     }
@@ -15186,7 +15235,7 @@
     }
 
     function syncLedgerCylinderOnScroll() {
-      if (LEDGER_TOUCH.matches) return;
+      if (navTrip || LEDGER_TOUCH.matches) return;
       var track = document.getElementById('saScrollTrack');
       var stage = document.getElementById('saStickyStage');
       var section = document.getElementById('selected-work');
@@ -15210,13 +15259,14 @@
       scheduleLedgerDetent(progress, floatIdx);
     }
 
-    function paintLedgerPosition(position) {
+    function paintLedgerPosition(position, jump) {
       var nearest = Math.round(position);
       var project = LEDGER_ORDER[nearest];
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
-      layoutLedgerWithElastic(position);
-      // Drive the desktop chart and type from the same frame, even on a slow laptop.
-      setMorphTarget(position, !LEDGER_TOUCH.matches && MORPH.altCur === MORPH.altTarget);
+      if (jump) layoutLedgerDrumFloat(position,jump);
+      else layoutLedgerWithElastic(position);
+      // Touch and desktop both use the title's clock, including during a drag.
+      setMorphTarget(position, jump || MORPH.altCur === MORPH.altTarget, jump);
       if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
     }
 
@@ -15233,7 +15283,7 @@
     function pushLedgerElastic(direction, strength) {
       if (prefersReducedMotion() || LEDGER_TOUCH.matches) return;
       var spring = ledgerElastic;
-      spring.goal = direction * Math.min(.18, Math.abs(spring.goal) + Math.min(.025, strength * .00035));
+      spring.goal = direction * Math.min(.19, Math.abs(spring.goal) + .04 * (1 - Math.exp(-strength/85)));
       clearTimeout(spring.timer);
       spring.timer = setTimeout(function() { spring.goal = 0; }, 130);
       if (spring.raf) return;
@@ -15377,7 +15427,8 @@
 
         // The same continuous gesture bends the barrel. A distinct new
         // impulse or a pause starts the next turn.
-        if (gap > 210 || (direction !== sign && strength >= 5) || flick) {
+        const reverse = direction && direction !== sign && strength >= 3;
+        if (gap > 210 || reverse || flick) {
           taken = false;
           travel = 0;
         }
@@ -15391,13 +15442,13 @@
         e.preventDefault();
         direction = sign;
         travel += strength;
-        if (travel < 16) {
+        if (!reverse && travel < 16) {
           // A slow notch on a Mac mouse can be only a few pixels. If nothing
           // follows it, it was a deliberate click of the wheel: turn anyway.
           notchTimer = setTimeout(function() {
             notchTimer = 0;
-            turn(destination(sign * 16), performance.now());
-          }, 140);
+            if (!navTrip && available({})) turn(destination(sign * 16), performance.now());
+          }, 90);
           return;
         }
         turn(next, e.timeStamp);
@@ -15483,14 +15534,21 @@
       var time = performance.now();
       ledgerSlide.target = idx;
       var mobile = LEDGER_TOUCH.matches;
-      // Named tabs can jump across the set without flashing unrelated captions.
-      var snap = instant || prefersReducedMotion() || start === idx || Math.abs(idx - start) > 1.01;
+      const from = Math.round(start);
+      const far = Math.abs(idx-from)>1;
+      const duration = mobile ? (far ? 345 : 270) : (far ? 450 : 365);
       function frame(now) {
-        var t = snap ? 1 : Math.min(1, Math.max(0, (now - time) / (mobile ? 270 : 390)));
-        var eased = mobile ? 1 - Math.pow(1 - t, 3) : t * t * (3 - 2 * t);
-        ledgerSlide.position = start + (idx - start) * eased;
-        paintLedgerPosition(ledgerSlide.position);
-        if (t < 1) ledgerSlide.raf = requestAnimationFrame(frame);
+        const t = instant || prefersReducedMotion() || start===idx ? 1 :
+          Math.min(1,Math.max(0,(now-time)/duration));
+        const eased = mobile ? 1-Math.pow(1-t,3) : t*t*(3-2*t);
+        if (far && t<1) {
+          ledgerSlide.position = eased<.5 ? from : idx;
+          paintLedgerPosition(ledgerSlide.position,{from,to:idx,progress:eased});
+        } else {
+          ledgerSlide.position = t===1 ? idx : start+(idx-start)*eased;
+          paintLedgerPosition(ledgerSlide.position);
+        }
+        ledgerSlide.raf = t<1 ? requestAnimationFrame(frame) : 0;
       }
       frame(time);
     }
@@ -15515,7 +15573,8 @@
       stage.addEventListener('pointerdown', function(e) {
         blockClick = false;
         if (!LEDGER_TOUCH.matches || !e.isPrimary || e.pointerType !== 'touch') return;
-        drag = { id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, index:LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ) };
+        drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, last:0,
+                velocity:0, index:LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ)};
       });
       stage.addEventListener('pointermove', function(e) {
         if (!drag || drag.id !== e.pointerId) return;
@@ -15528,8 +15587,16 @@
           drag.active = true;
           blockClick = true;
         }
-        var shift = Math.max(-1, Math.min(1, dx / (innerWidth * .84)));
-        ledgerSlide.position = Math.max(0, Math.min(LEDGER_ORDER.length - 1, drag.index + shift));
+        const elapsed = Math.max(1,e.timeStamp-drag.time);
+        drag.velocity = (dx-drag.last)/elapsed;
+        drag.time = e.timeStamp;
+        drag.last = dx;
+        const shift = Math.max(-1, Math.min(1, dx / (innerWidth * .84)));
+        const raw = drag.index + shift;
+        const bounded = Math.max(0, Math.min(LEDGER_ORDER.length-1,raw));
+        // Resistance is visual only. The selected chart stays at its endpoint.
+        const extra = raw-bounded;
+        ledgerSlide.position = bounded + (prefersReducedMotion()?0:.17*Math.tanh(extra*3));
         paintLedgerPosition(ledgerSlide.position);
       });
       function release(e) {
@@ -15537,13 +15604,21 @@
         var d = drag;
         drag = null;
         if (!d.active) return;
-        var dx = d.x - e.clientX;
-        var threshold = e.timeStamp - d.time < 220 ? 28 : Math.min(86, innerWidth * .16);
-        var step = e.type === 'pointerup' && Math.abs(dx) >= threshold ? Math.sign(dx) : 0;
+        const dx = d.x - e.clientX;
+        const velocity = e.timeStamp-d.time<90 ? Math.max(-1,Math.min(1,d.velocity)) : 0;
+        const projected = dx + velocity*95;
+        const threshold = Math.min(90,innerWidth*.19);
+        const step = e.type==='pointerup' && Math.abs(dx)>20 && Math.abs(projected)>=threshold &&
+          Math.sign(projected)===Math.sign(dx) ? Math.sign(dx) : 0;
         scrollToLedgerIndex(d.index + step);
       }
       stage.addEventListener('pointerup', release);
       stage.addEventListener('pointercancel', release);
+      // The chart can lose its implicit capture *to* the stage. Ignore that
+      // bubbling event and only cancel when the stage itself loses capture.
+      stage.addEventListener('lostpointercapture', e => {
+        if (e.target === stage) release(e);
+      });
       stage.addEventListener('click', function(e) {
         if (blockClick && e.detail) { e.preventDefault(); e.stopPropagation(); }
       }, true);
@@ -15577,8 +15652,14 @@
         window.scrollTo({ top: targetY, behavior: 'instant' });
         settleLedgerSlide(clamped, useInstant);
       } else {
-        window.scrollTo({ top: targetY, behavior: useInstant ? 'instant' : 'smooth' });
-        if (useInstant) syncLedgerCylinderOnScroll();
+        if (useInstant) {
+          window.scrollTo({top:targetY,behavior:'instant'});
+          syncLedgerCylinderOnScroll();
+        } else {
+          // This is also the wheel's entry stop. Its momentum must not cancel
+          // the approach or move keyboard focus away from the current link.
+          window.scrollTo({top:targetY,behavior:'smooth'});
+        }
       }
     }
 
@@ -20704,13 +20785,7 @@
           if (idx < 0) return;
           pinned = -1;
           showFinding(-1);
-          if (LEDGER_TOUCH.matches) {
-            const track = document.getElementById('saScrollTrack');
-            window.scrollTo({top:scrollY + track.getBoundingClientRect().top - headerHeightPx(),
-              behavior:prefersReducedMotion() ? 'instant' : 'smooth'});
-          }
-          scrollToLedgerIndex(idx);
-          document.querySelectorAll('#saStickyStage .ink-tab')[idx].focus({preventScroll:true});
+          glideToSection('selected-work',idx,false);
         }
         hits.forEach((btn, idx) => {
           btn.addEventListener('pointerenter', e => {
@@ -21105,6 +21180,179 @@
     var SUPPORTS_SCROLL_TIMELINE = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()'));
     var SUPPORTS_SCROLL_TARGET_GROUP = !!(window.CSS && CSS.supports && CSS.supports('scroll-target-group', 'auto'));
 
+    // v210 · Only explicit navigation has a clock. Wheel and touch scrolling
+    // remain native outside the project drum, and interrupt a link immediately.
+    var navTrip = null;
+    function stopSectionGlide() {
+      if (!navTrip) return;
+      cancelAnimationFrame(navTrip.frame);
+      navTrip = null;
+      syncLedgerCylinderOnScroll();
+      lgSchedule();
+    }
+
+    function glideToSection(id, project, remember) {
+      const destination = document.getElementById(id);
+      if (!destination) return;
+      if (navTrip) cancelAnimationFrame(navTrip.frame);
+      clearTimeout(SA_DETENT.timer);
+      ledgerWild.stop = null;
+      resetLedgerElastic();
+      const header = document.querySelector('.site-header');
+      header.classList.remove('nav-away');
+      const trip = navTrip = {id, frame:0};
+      const start = scrollY;
+      const work = id === 'selected-work';
+      const track = document.getElementById('saScrollTrack');
+      const stage = document.getElementById('saStickyStage');
+      function landing() {
+        if (id === 'hero') return 0;
+        const target = work ? track : destination;
+        let y = scrollY + target.getBoundingClientRect().top - header.offsetHeight;
+        if (work && !LEDGER_TOUCH.matches && project != null) {
+          y += project / (LEDGER_ORDER.length - 1) * (track.offsetHeight - stage.offsetHeight);
+        }
+        return Math.min(y,document.documentElement.scrollHeight - innerHeight);
+      }
+      const distance = Math.abs(landing() - start);
+      const duration = Math.min(780, 245 + Math.sqrt(distance) * 9);
+      if (work && (project != null || !LEDGER_TOUCH.matches)) {
+        settleLedgerSlide(project ?? 0, distance > innerHeight);
+      }
+      lgSchedule();
+      let began;
+      function frame(now) {
+        if (navTrip !== trip) return;
+        began ??= now;
+        const t = prefersReducedMotion() || distance < 2 ? 1 : Math.max(0,Math.min(1,(now-began)/duration));
+        const ease = t*t*t*(10+t*(-15+6*t));
+        window.scrollTo({top:start+(landing()-start)*ease,behavior:'instant'});
+        if (t < 1) { trip.frame = requestAnimationFrame(frame); return; }
+        if (remember && location.hash !== '#' + id) history.pushState(null,'','#' + id);
+        const focus = project == null ? destination : document.querySelectorAll('#saStickyStage .ink-tab')[project];
+        focus.focus({preventScroll:true});
+        navTrip = null;
+        updateScrollProgress();
+        lgSchedule();
+      }
+      frame(performance.now());
+    }
+
+    function initSectionGlides() {
+      document.addEventListener('click', e => {
+        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest('.site-header a, #hero a, .footer-return');
+        if (!link || !/^#(hero|selected-work|about|contact)$/.test(link.getAttribute('href'))) return;
+        e.preventDefault();
+        glideToSection(link.hash.slice(1),null,true);
+      });
+      for (const event of ['wheel','touchstart','pointerdown']) {
+        window.addEventListener(event,stopSectionGlide,{passive:true,capture:true});
+      }
+      window.addEventListener('popstate',()=>{
+        stopSectionGlide();
+        const id = location.hash.slice(1) || 'hero';
+        if (id.startsWith('work-') && LEDGER_ORDER.includes(id.slice(5))) {
+          openProjectFile(id.slice(5),{instant:true});
+        } else if (['hero','selected-work','about','contact'].includes(id)) {
+          const overlay = document.getElementById('workOverlay');
+          if (overlay.open) overlay.close();
+          glideToSection(id,null,false);
+        }
+      });
+      window.addEventListener('keydown',e=>{
+        if (['Tab','Escape','ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) stopSectionGlide();
+      },true);
+
+      // Keep a stable header slot. Short direction changes and bounce at the
+      // ends of a phone's scroll range should not toggle the navigation.
+      const header = document.querySelector('.site-header');
+      let lastY = scrollY, travel = 0;
+      window.addEventListener('scroll',()=>{
+        const y = Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
+        const dy = y-lastY;
+        lastY = y;
+        if (navTrip || !LEDGER_TOUCH.matches || !header.classList.contains('is-visible') ||
+            prefersReducedMotion() || y < 80 || y >= document.documentElement.scrollHeight-innerHeight-2) {
+          travel = 0;
+          header.classList.remove('nav-away');
+          return;
+        }
+        travel = dy*travel < 0 ? dy : travel+dy;
+        if (travel < -10) header.classList.remove('nav-away');
+        if (travel > 64) header.classList.add('nav-away');
+      },{passive:true});
+      header.addEventListener('focusin',()=>header.classList.remove('nav-away'));
+    }
+
+    // Follow a downward finger only when the study is already at its top.
+    // Never take a scroll that started in a chapter or a dashboard control.
+    function initSheetPull() {
+      const overlay = document.getElementById('workOverlay');
+      const sheet = document.getElementById('workSheet');
+      const scroller = document.getElementById('workSheetScroll');
+      let pull, rebound;
+      function end(commit) {
+        if (!pull) return;
+        const y = pull.offset;
+        pull = null;
+        sheet.style.translate = '';
+        if (!y || !overlay.open) return;
+        if (commit) {
+          // Start the dialog's existing exit transition at the release point.
+          // Its close event can precede the final frame by several hundred ms.
+          if (!prefersReducedMotion()) {
+            overlay.style.transition = 'none';
+            overlay.style.transform = 'translateY(' + y + 'px)';
+            void overlay.offsetHeight;
+            overlay.style.transition = overlay.style.transform = '';
+          }
+          closeTopLayer(overlay);
+          return;
+        }
+        if (!prefersReducedMotion()) {
+          rebound = sheet.animate([{translate:'0 '+y+'px'},{translate:'0 0'}],
+            {duration:260,easing:'cubic-bezier(.17,.87,.25,1)'});
+        }
+      }
+      overlay.addEventListener('touchstart',e=>{
+        end(false);
+        if (!LEDGER_TOUCH.matches || e.touches.length!==1 || scroller.scrollTop>1 || coverFlight ||
+            e.target.closest('button,a,input,label,select,textarea,summary,[role="slider"],#studyClimatePlot')) return;
+        rebound?.cancel();
+        const finger=e.touches[0];
+        pull={x:finger.clientX,y:finger.clientY,offset:0,last:0,time:e.timeStamp,speed:0};
+      },{passive:true});
+      overlay.addEventListener('touchmove',e=>{
+        if (!pull) return;
+        if (e.touches.length!==1 || !e.cancelable || scroller.scrollTop>1) return end(false);
+        const dx=e.touches[0].clientX-pull.x, dy=e.touches[0].clientY-pull.y;
+        if (!pull.active) {
+          if (Math.max(Math.abs(dx),Math.abs(dy))<5) return;
+          if (dy<=Math.abs(dx)*1.3) return end(false);
+          pull.active=true;
+        }
+        e.preventDefault();
+        pull.speed=(dy-pull.last)/Math.max(1,e.timeStamp-pull.time);
+        pull.time=e.timeStamp;
+        pull.last=dy;
+        pull.offset=Math.max(0,dy)*.82;
+        if (!prefersReducedMotion()) sheet.style.translate='0 '+pull.offset+'px';
+      },{passive:false});
+      overlay.addEventListener('touchend',e=>{
+        if (!pull) return;
+        const flick=e.timeStamp-pull.time<90 && pull.speed>.65 && pull.offset>40;
+        end(flick || pull.offset>Math.min(132,innerHeight*.16));
+      },{passive:true});
+      overlay.addEventListener('touchcancel',()=>end(false),{passive:true});
+      overlay.addEventListener('close',()=>{
+        if (overlay.open) return;
+        pull=null;
+        sheet.style.translate='';
+        rebound?.cancel();
+      });
+    }
+
     function initNavigationObservers() {
       var navLinks = document.querySelectorAll('.header-nav .nav-link');
       var sectionIds = ['hero', 'selected-work', 'about', 'contact'];
@@ -21202,6 +21450,10 @@
       if (SUPPORTS_SCROLL_TARGET_GROUP) {
         var tc = document.querySelector('.header-nav .nav-link:target-current');
         if (tc && tc.getAttribute('data-sec')) sec = tc.getAttribute('data-sec');
+      }
+      if (sec !== ACTIVE_SCROLL_SEC && SUPPORTS_SCROLL_TARGET_GROUP) {
+        ACTIVE_SCROLL_SEC = sec;
+        lgSchedule();
       }
       if (typeof updatePressBar === 'function') updatePressBar(sec, ratio);
     }
@@ -22053,6 +22305,8 @@
       initScrollRevealChoreography();
       initScrollyObserver();
       initNavigationObservers();
+      initSectionGlides();
+      initSheetPull();
       updateScrollProgress();
       initTopoStage();
     });
