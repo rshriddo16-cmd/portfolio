@@ -2901,8 +2901,7 @@
       .project-story-block.steps-open .steps-toggle {
         margin-bottom: 18px;
       }
-      .project-story-block:not(.steps-open) > .narrative-steps-list,
-      .project-story-block:not(.wb-open) > .scrolly-right-track {
+      .project-story-block:not(.steps-open) > .narrative-steps-list {
         display: none;
       }
     }
@@ -5615,6 +5614,11 @@
     @media (max-width: 1120px) {
       #workSheet .project-story-block > .scrolly-right-track {
         scroll-snap-align: start;
+        min-height: calc(var(--sheet-body-h) - 64px);
+      }
+      #workSheet .narrative-step-card[data-step="3"] .step-phase-pill::after {
+        content: "↗";
+        font-size: 1rem;
       }
     }
     @media (max-width: 720px) {
@@ -10250,7 +10254,7 @@
                 </div>
                 <h4 class="step-card-title">Filter by disease and test weather thresholds</h4>
                 <p class="step-card-text">
-                  Pick a disease, hover over any month, or move the <strong>rainfall</strong> and <strong>temperature</strong> sliders to see which outbreaks would trigger an alert.
+                  Pick a disease, select a month, or move the <strong>rainfall</strong> and <strong>temperature</strong> sliders to see which outbreaks would trigger an alert.
                 </p>
               </div>
 
@@ -11498,6 +11502,7 @@
         sc.scrollTop = 0;
         if (!opts.explore) animateStudyArt(document.querySelector('.study-opening:not([hidden])'));
 
+        dashboardReturnStep = null;
         LAST_SYNCED_PROJ = proj;
         LAST_SYNCED_STEP = 1;
         SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
@@ -11651,10 +11656,25 @@
           tick.type = 'button';
           tick.className = 'rail-tick' + (k === 0 ? ' is-active' : '');
           tick.innerHTML = '<span class="rail-num">0' + (k + 1) + '</span><span class="rail-lbl">' + (RAIL_LABELS[k] || ('Step ' + (k + 1))) + '</span>';
-          tick.addEventListener('click', function() { scrollWheelTo(proj, k); });
+          // In a single column the third stop is only a description. Both
+          // entry points should take the reader to the real controls below it.
+          function chooseStep() {
+            if (k === 2 && window.innerWidth <= 1120) {
+              dashboardReturnStep = layoutStepWheel() || 3;
+              activateExploreModeFor(proj, true);
+            } else {
+              scrollWheelTo(proj, k);
+            }
+          }
+          if (k === 2) {
+            tick.setAttribute('aria-controls','stickyWorkbench');
+            card.setAttribute('aria-controls','stickyWorkbench');
+            card.setAttribute('aria-label','Open dashboard');
+          }
+          tick.addEventListener('click', chooseStep);
           railBody.appendChild(tick);
 
-          card.addEventListener('click', function() { scrollWheelTo(proj, k); });
+          card.addEventListener('click', chooseStep);
           card.addEventListener('focus', function() { scrollWheelTo(proj, k); });
         });
 
@@ -15831,12 +15851,7 @@
       }
     }
 
-    // Phones keep each project's dashboard closed until the reader asks for it
-    function openWorkbenchFor(proj) {
-      document.querySelectorAll('.project-story-block').forEach(function(b) {
-        b.classList.toggle('wb-open', b.getAttribute('data-project') === proj);
-      });
-    }
+    var dashboardReturnStep = null;
 
     function toggleStorySteps(proj) {
       var block = document.getElementById('project-block-' + proj);
@@ -15860,7 +15875,9 @@
     function setWorkbenchMode(mode) {
       var wb = document.getElementById('stickyWorkbench');
       if (!wb) return;
-      var story = mode === 'story';
+      // A stacked dashboard is always interactive, even when reached by
+      // scrolling past the last chapter rather than via Explore the data.
+      var story = mode === 'story' && window.innerWidth > 1120;
       var btn = document.getElementById('wbModeBtn');
       if (btn) btn.textContent = story ? 'Explore it yourself →' : '← Back to the story';
       if (wb.classList.contains('story-mode') === story) return;
@@ -15870,6 +15887,15 @@
 
     function toggleWorkbenchMode() {
       var wb = document.getElementById('stickyWorkbench');
+      if (OPEN_PROJECT && window.innerWidth <= 1120 && dashboardReturnStep) {
+        const index = dashboardReturnStep - 1;
+        dashboardReturnStep = null;
+        SCROLL_SYNC_SUPPRESS_UNTIL = 0;
+        const rail = document.querySelector('#project-block-' + OPEN_PROJECT + ' .step-rail');
+        rail.querySelectorAll('.rail-tick')[index].focus({preventScroll:true});
+        scrollWheelTo(OPEN_PROJECT,index);
+        return;
+      }
       if (wb && wb.classList.contains('story-mode')) {
         SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 900;
         setWorkbenchMode('explore');
@@ -15885,6 +15911,7 @@
 
     // v122: match the opening figure and its number to the live dashboard.
     function expandStudy(proj) {
+      dashboardReturnStep = null;
       if (!canMorphCharts()) {
         activateExploreModeFor(proj, true);
         return;
@@ -16781,7 +16808,6 @@
     }
 
     function activateExploreModeFor(proj, instant) {
-      openWorkbenchFor(proj);
       setWorkbenchMode('explore');
       LAST_SYNCED_PROJ = proj;
       LAST_SYNCED_STEP = 1;
@@ -18231,15 +18257,18 @@
     // =================================================================
     // SCROLLYTELLING ENGINE (INTERSECTION OBSERVER + STEP TRIGGERS)
     // =================================================================
-    function triggerStoryStep(proj, stepNum, isManualCardClick) {
-      setWorkbenchMode('story');
-      // Highlight active narrative card
+    function highlightStoryStep(proj, stepNum) {
       var allCards = document.querySelectorAll('.narrative-step-card');
       allCards.forEach(function(c) {
         var match = c.getAttribute('data-project') === proj && parseInt(c.getAttribute('data-step'), 10) === stepNum;
         c.classList.toggle('active-step', match);
       });
+    }
 
+    function triggerStoryStep(proj, stepNum, isManualCardClick) {
+      highlightStoryStep(proj, stepNum);
+      if (isManualCardClick && window.innerWidth <= 1120) return;
+      setWorkbenchMode('story');
       switchActiveProjectPane(proj, stepNum);
 
       if (proj === 'transit') {
@@ -18434,14 +18463,15 @@
 
       var track = document.getElementById('scrollyRightTrack');
       var wb = document.getElementById('stickyWorkbench');
-      var wbRect = wb ? wb.getBoundingClientRect() : null;
-      var mobileViewingWb = (window.innerWidth <= 1120 && wbRect && wbRect.top < window.innerHeight * 0.85 && wbRect.bottom > window.innerHeight * 0.15);
-
-      if (Date.now() >= SCROLL_SYNC_SUPPRESS_UNTIL && !mobileViewingWb) {
+      if (window.innerWidth <= 1120) {
+        // Scrolling the story must never replace a phone user's chart or filters.
+        if (wb.classList.contains('story-mode')) setWorkbenchMode('explore');
+        if (bestStep !== LAST_SYNCED_STEP) {
+          LAST_SYNCED_STEP = bestStep;
+          highlightStoryStep(activeProj, bestStep);
+        }
+      } else if (Date.now() >= SCROLL_SYNC_SUPPRESS_UNTIL) {
         if (activeProj !== LAST_SYNCED_PROJ || bestStep !== LAST_SYNCED_STEP) {
-          if (window.innerWidth <= 1120 && activeProj !== LAST_SYNCED_PROJ) {
-            placeWorkbenchForProject(activeProj);
-          }
           LAST_SYNCED_PROJ = activeProj;
           LAST_SYNCED_STEP = bestStep;
           triggerStoryStep(activeProj, bestStep, false);
