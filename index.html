@@ -9623,6 +9623,165 @@
       }
       #workSheetScroll { overscroll-behavior-y:contain; }
     }
+    /* v213 · Let the phone scroll the page and the open study natively. */
+    .phone-plot, .phone-metric { display:none; }
+    @media (max-width:720px), (max-width:1020px) and (max-height:520px) and (pointer:coarse) {
+      html { scroll-behavior:auto; -webkit-text-size-adjust:100%; }
+      html:has(dialog[open]) { overflow:hidden; }
+      #about, #contact { content-visibility:visible; }
+      #heroRibbonBay > canvas { position:absolute; inset:0; width:100%; height:100%; }
+      #hero .hero-main-grid { perspective:none; }
+      html:not(.name-intro) #hero :is(.hero-identity-col,.hero-context-col,.hero-spec-strip),
+      #about [data-scroll-reveal], #contact [data-scroll-reveal], #workSheet [data-scroll-reveal] {
+        transform:none !important; opacity:1 !important; transition:none !important; will-change:auto;
+      }
+      .site-header.is-visible { background:var(--bg-ivory); }
+      #contact :is(.btn-sm-brut,.li-copy-btn,.li-open-pill),
+      .site-footer a, #workSheet :is(.wb-mode-btn,.wb-reset-btn,.dash-subtab,.filter-pill,summary,.text-link,input[type=range]) {
+        min-height:44px !important;
+      }
+      .site-footer a { display:inline-flex; align-items:center; }
+      #workOverlay { --sheet-top-gap:0px; inset:0; width:100%; height:100%; height:100dvh; transition-duration:.25s; }
+      #workSheet { --sheet-top-gap:0px; min-height:0; }
+      #workSheetScroll {
+        scroll-snap-type:none; min-height:0; overscroll-behavior:contain;
+        padding-bottom:env(safe-area-inset-bottom);
+      }
+      #workSheet .step-wheel-track, #workSheet .step-wheel-stage,
+      #workSheet .step-wheel-stage .narrative-steps-list {
+        position:relative; display:block; top:auto; height:auto !important;
+        overflow:visible !important; mask-image:none !important; -webkit-mask-image:none !important;
+        perspective:none !important; padding:0 !important;
+      }
+      #workSheet .wheel-snap, #workSheet .wheel-backdrop, #workSheet .rail-num { display:none; }
+      #workSheet .step-rail {
+        position:sticky; top:0; padding:6px 0; background:var(--bg-ivory); z-index:120;
+      }
+      #workSheet .rail-body { margin:auto; width:100%; padding:3px !important; }
+      #workSheet .rail-tick {
+        height:44px !important; padding:0 2px !important; flex:1 1 auto; justify-content:center;
+        letter-spacing:.015em !important; font-size:clamp(.61rem,2.85vw,.76rem) !important;
+      }
+      #workSheet .step-wheel-stage .narrative-step-card {
+        position:relative; top:auto !important; opacity:1 !important; transform:none !important;
+        pointer-events:auto !important; will-change:auto; cursor:text; scroll-margin-top:70px;
+      }
+      #workSheet .narrative-step-card[data-step="3"] { cursor:pointer; }
+      #workSheet .step-card-text { font-size:1rem !important; line-height:1.55 !important; max-width:58ch; }
+      .phone-metric {
+        display:flex; align-items:center; gap:12px; margin:0 0 12px;
+        font:600 .7rem/1.4 var(--font-mono); letter-spacing:.04em; color:var(--ink-soft);
+      }
+      .phone-metric b { font:normal 2.1rem/1 var(--font-display); color:color-mix(in srgb,var(--plate-ink) 65%,var(--ink)); white-space:nowrap; }
+      #workSheet .project-story-block > .scrolly-right-track { min-height:0; }
+      #workSheet #stickyWorkbench .wb-stage-body { overflow:visible !important; padding:10px 12px 18px !important; }
+      #workSheet #wbActiveWorkHeader { justify-content:space-between !important; padding:8px 12px 0 !important; }
+      #workSheet .filter-pill { white-space:normal; }
+      #workSheet .viz-subtitle { font-size:.88rem; }
+      #workOverlay .da-glass-tip { display:none; }
+      .phone-plot { display:grid; width:100%; gap:2px; }
+      #stickyWorkbench .phone-row {
+        display:grid; grid-template-columns:1fr auto; align-items:center; gap:7px 10px;
+        text-align:left; padding:9px 0; min-height:52px; color:var(--ink); width:100%;
+        font:500 .91rem/1.3 var(--font-sans); background:none; border:none;
+      }
+      .phone-row b { font:600 .81rem/1.3 var(--font-mono); }
+      .phone-row small { font-size:.78rem; color:var(--ink-soft); }
+      .phone-row i { grid-column:1/-1; height:5px; background:#262420; border-radius:5px; }
+      .phone-row i::before {
+        content:""; display:block; width:var(--amount); height:100%; border-radius:inherit;
+        background:linear-gradient(90deg,color-mix(in srgb,var(--plate-ink) 35%,transparent),var(--plate-ink));
+      }
+      .phone-row[aria-pressed="true"] i::before { background:linear-gradient(90deg,var(--plate-ink),var(--ink)); }
+      .phone-row[aria-pressed="true"] b::before { content:'●'; font-size:.62rem; margin-right:6px; color:var(--plate-ink); }
+      .phone-months { grid-template-columns:repeat(6,1fr); gap:4px; margin-block:10px; }
+      .phone-months button {
+        border:1px solid #ffffff18; border-radius:8px; background:transparent;
+        color:var(--ink); font:600 .73rem/1 var(--font-mono); min-height:44px; padding:0;
+      }
+      .phone-months button[aria-pressed=true] { background:var(--ink); color:var(--bg-ivory); }
+      #daClimSvg text { display:none; }
+      #daClimSvg .da-item { pointer-events:none; }
+      #daClimSvg { max-height:190px; }
+      #workSheet .da-meta-bar { font-size:.71rem; gap:8px; letter-spacing:.025em; }
+      #workSheet button.da-meta-bar {
+        min-height:44px; background:none; border:none; color:var(--ink-soft); text-align:left;
+      }
+      #workSheet #stickyWorkbench .dash-view-tabs { flex-wrap:nowrap; }
+      #workSheet #stickyWorkbench .dash-view-tabs .dash-subtab {
+        padding-inline:4px !important; min-height:44px !important; font-size:clamp(.66rem,3.1vw,.78rem) !important; letter-spacing:.04em;
+      }
+      #workSheet :is(#wbModeBtn,.wb-reset-btn) { padding-inline:12px !important; }
+      #workSheet #stickyWorkbench .dash-detail-readout { font-size:.91rem !important; }
+      #contact a.contact-val { min-height:44px; display:inline-flex; align-items:center; }
+      #workSheet .step-card-title { text-wrap:pretty; }
+      #workSheet .lg-thumb, #selected-work .lg-thumb { transition-duration:.22s !important; }
+      #workSheet #airViewPane-drivers .viz-subtitle { display:none; }
+      #workSheet .phone-row small { grid-column:1/-1; }
+      #selected-work .ledger-row { min-height:44px; }
+      #workSheet .story-block-header { padding-top:16px; }
+      #portfolioModal { width:100%; max-height:100dvh; }
+      #portfolioModal .modal-sheet { max-height:100dvh; box-shadow:none; border:0; }
+      #portfolioModal .modal-header { padding:8px 16px; flex:none; }
+      #portfolioModal .modal-title { font-size:clamp(1.15rem,5.7vw,1.42rem); line-height:1.1; text-wrap:pretty; }
+      #portfolioModal .modal-close-btn {
+        flex:none; min-height:44px; color:var(--ink) !important; background:var(--bg-ivory) !important;
+      }
+      #modalSheetBody {
+        padding:20px max(18px,5vw) calc(24px + env(safe-area-inset-bottom));
+        overscroll-behavior:contain; overflow-wrap:anywhere;
+      }
+      #modalSheetBody > * { flex:none; }
+      #modalSheetBody > div:first-child > div { color:var(--ink-soft) !important; }
+      #modalSheetBody h4 { font-size:1.9rem !important; line-height:1.05; }
+      #modalSheetBody .btn-sm-brut { width:100%; white-space:normal; min-height:44px; padding:10px 16px; }
+      #modalSheetBody .cs-table, #modalSheetBody tbody, #modalSheetBody tr, #modalSheetBody td { display:block; }
+      #modalSheetBody thead { display:none; }
+      #modalSheetBody tr { border-top:var(--grid-line); padding:16px 0; }
+      #modalSheetBody td { padding:0; border:0; background:none; font:400 .95rem/1.5 var(--font-sans); }
+      #modalSheetBody td:first-child { font-size:1.1rem; font-weight:600; }
+      #modalSheetBody td + td::before {
+        content:attr(data-heading); display:block; margin:10px 0 2px; color:var(--ink-soft);
+        font:600 .7rem/1.45 var(--font-mono); text-transform:uppercase; letter-spacing:.04em;
+      }
+
+    }
+    @media (max-width:720px) {
+      #hero .hero-spec-strip { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      #hero .hero-spec-cell { padding:14px 5vw; border-bottom:var(--grid-line); }
+      #hero .hero-spec-cell:nth-child(odd) { border-right:var(--grid-line); }
+      #hero .spec-val { font-size:.88rem; line-height:1.45; }
+      #selected-work #ledgerHead { min-height:4.14em; margin-bottom:10px; }
+      #selected-work #ledgerDrum { height:86px; }
+      #workSheet .work-sheet-bar { gap:4px; padding:6px 12px 8px; }
+      #workSheet .work-sheet-switcher { margin:0; width:100%; }
+      #workSheet .work-sheet-dot { padding-inline:2px; }
+      .site-footer { gap:0; }
+    }
+    @media (max-height:520px) and (max-width:1020px) and (pointer:coarse) {
+      #workSheet .work-sheet-bar { display:flex; flex-flow:row nowrap; min-height:62px; height:62px; gap:10px; padding:4px 12px; }
+      #workSheet .work-sheet-title-wrap { display:none; }
+      #workSheet .work-sheet-close { position:static; order:2; }
+      #workSheet .work-sheet-switcher { margin:0; flex:1; width:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); order:1; }
+      #workSheet .work-sheet-dot { justify-content:center; }
+      #workSheet .step-rail { padding:3px 0; }
+      .site-header .nav-link { min-height:44px; }
+      #hero .hero-main-grid { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); }
+      #hero .hero-identity-col, #hero .hero-narrative-zone {
+        padding:18px 3vw; gap:10px; min-width:0; justify-content:center;
+      }
+      #hero .hero-name-display { width:100%; grid-template-columns:minmax(0,1fr); }
+      #hero .hero-name-line .wordmark-text { font-size:9vw; }
+      #hero .hero-greeting-line { margin-bottom:6px; }
+      #hero .hero-motto-block { gap:8px; }
+      #hero .hero-sub-motto { font-size:2.45vw; }
+      #hero .hero-availability-line { font-size:.67rem; }
+      #heroRibbonBay { height:clamp(140px,42svh,200px); }
+      #hero .hero-bio-text { font-size:.89rem; min-height:5em; }
+      #hero .hero-actions { display:flex; flex-wrap:wrap; gap:6px; }
+      #hero .hero-actions .btn-brut { font-size:.69rem; padding-inline:10px; flex:1; }
+      #hero .hero-spec-cell { padding:12px 3vw; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -11646,6 +11805,11 @@
             count.textContent = (k + 1) + ' / ' + cards.length;
             head.appendChild(count);
           }
+          const metric = WHEEL_METRICS[proj][k];
+          const stat = document.createElement('div');
+          stat.className = 'phone-metric';
+          stat.innerHTML = '<b>' + metric.num + '</b>' + metric.unit;
+          head.after(stat);
           var snap = document.createElement('div');
           snap.className = 'wheel-snap';
           snap.setAttribute('aria-hidden', 'true');
@@ -11674,8 +11838,25 @@
           tick.addEventListener('click', chooseStep);
           railBody.appendChild(tick);
 
-          card.addEventListener('click', chooseStep);
-          card.addEventListener('focus', function() { scrollWheelTo(proj, k); });
+          // On phones the text is a reading surface. Only Dashboard is actionable.
+          if (k !== 2) {
+            const label = card.getAttribute('aria-label');
+            function syncCardRole() {
+              if (phoneLayout.matches) {
+                card.removeAttribute('role');
+                card.removeAttribute('aria-label');
+                card.removeAttribute('tabindex');
+              } else {
+                card.setAttribute('role','button');
+                card.setAttribute('aria-label', label);
+                card.tabIndex = 0;
+              }
+            }
+            syncCardRole();
+            phoneLayout.addEventListener('change', syncCardRole);
+          }
+          card.addEventListener('click', () => { if (!phoneLayout.matches || k === 2) chooseStep(); });
+          card.addEventListener('focus', () => { if (!phoneLayout.matches) scrollWheelTo(proj, k); });
         });
 
         var next = NEXT_PROJECT[proj];
@@ -11704,6 +11885,14 @@
       if (!snaps[k]) return;
       var sc = document.getElementById('workSheetScroll');
       if (sc) {
+        if (phoneLayout.matches) {
+          const card = track.querySelectorAll('.narrative-step-card')[k];
+          const rail = track.querySelector('.step-rail');
+          const top = sc.scrollTop + card.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+          sc.scrollTo({top:top - rail.offsetHeight,
+                       behavior:prefersReducedMotion() ? 'instant' : 'smooth'});
+          return;
+        }
         var target = sc.scrollTop + snaps[k].getBoundingClientRect().top - sc.getBoundingClientRect().top;
         if (Math.abs(target - sc.scrollTop) < 2) return;
         sc.scrollTo({ top: target, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
@@ -11722,6 +11911,18 @@
       var snaps = track.querySelectorAll('.wheel-snap');
       var cards = track.querySelectorAll('.narrative-step-card');
       if (snaps.length < 2 || !cards.length) return null;
+      if (phoneLayout.matches) {
+        const line = sheetTopOffset() + track.querySelector('.step-rail').offsetHeight + 16;
+        let active = 0;
+        cards.forEach((card,i) => { if (card.getBoundingClientRect().top <= line) active = i; });
+        track.querySelectorAll('.rail-tick').forEach((tick,i) => {
+          if (tick.classList.contains('is-active') === (i === active) && tick.hasAttribute('aria-current') === (i === active)) return;
+          tick.classList.toggle('is-active', i === active);
+          if (i === active) tick.setAttribute('aria-current','step');
+          else tick.removeAttribute('aria-current');
+        });
+        return active + 1;
+      }
       var dist = snaps[1].offsetTop - snaps[0].offsetTop || 1;
       var p = (sheetTopOffset() - track.getBoundingClientRect().top) / dist;
       p = Math.max(0, Math.min(cards.length - 1, p));
@@ -11815,7 +12016,7 @@
     // The clicked cover chart grows into the dashboard (desktop) or the story header (phones).
     // Browsers without View Transitions get the plain unfold instead.
     function canMorphCharts() {
-      return typeof document.startViewTransition === 'function' && !prefersReducedMotion();
+      return !phoneLayout.matches && typeof document.startViewTransition === 'function' && !prefersReducedMotion();
     }
 
     function morphTargetFor(proj) {
@@ -11824,6 +12025,7 @@
       return block ? block.querySelector('.story-block-header') : null;
     }
 
+    const phoneLayout = matchMedia('(max-width:720px), (max-width:1020px) and (max-height:520px) and (pointer:coarse)');
     var LEDGER_TOUCH = window.matchMedia('(max-width: 720px), (max-width: 1020px) and (pointer: coarse)');
     var ACTIVE_LEDGER_PROJ = 'transit';
     var LEDGER_SWAP_TIMER = null;
@@ -13683,7 +13885,7 @@
         document.querySelectorAll(def.sel).forEach(function(g) { lgRegisterGroup(g, def); });
       });
 
-      LG.lens = lgIsChromium() && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#a)'));
+      LG.lens = !phoneLayout.matches && lgIsChromium() && !!(window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#a)'));
       if (LG.lens) {
         document.documentElement.classList.add('lg-lens');
         var NS = 'http://www.w3.org/2000/svg';
@@ -16160,7 +16362,23 @@
     // -----------------------------------------------------------------
     // A2. TRANSIT: Calibrated Silk-Filament Gap-Tension Plot
     // -----------------------------------------------------------------
+    function phoneRows(rows, select, selected) {
+      return '<div class="phone-plot">' + rows.map(({id,label,value,amount,note}) =>
+        `<button type="button" class="phone-row" onclick="${select}(${id})"
+          data-index="${id}" aria-pressed="${id === selected}">
+          <span>${daEsc(label)}</span><b>${value}</b>
+          <i style="--amount:${Math.max(0,Math.min(100,amount))}%" aria-hidden="true"></i>
+          ${note ? '<small>'+daEsc(note)+'</small>' : ''}
+        </button>`).join('') + '</div>';
+    }
+
     function daRenderTransitTension(container, filteredConstructs) {
+      if (phoneLayout.matches) {
+        container.innerHTML = phoneRows(filteredConstructs.map(c => ({
+          id:TRANSIT_CONSTRUCTS.indexOf(c), label:c.name, value:c.score.toFixed(2)+' / 5', amount:c.score*20
+        })), 'selectTransitConstruct', WB_STATE.transit.selectedConstruct);
+        return;
+      }
       var W = 680;
       var leftX = 166;
       var rightX = 602;
@@ -16334,6 +16552,14 @@
         { idx: 3, tag: '03 · YEAR-1 SOM', label: 'Realistic 3% Capture', num: '৳2.25M', sub: '~450 travelers · 0 credit risk', xa: x2, xb: x3, ha: h1, hb: h2, fill: 'url(#daTmSom)', stroke: '#E7D4BB', strands: 3, cx: (x2 + x3) * 0.5 }
       ];
 
+      if (phoneLayout.matches) {
+        const rows = stages.map((s,i) => ({
+          id:s.idx, label:s.tag+' · '+s.label, note:s.sub, value:s.num, amount:[100,50,1.5][i]
+        }));
+        container.innerHTML = '<button type="button" class="da-meta-bar" onclick="inspectTourmateMarket(0)">Domestic tourism · 97.7% · BDT 910.7B</button>' +
+          phoneRows(rows,'inspectTourmateMarket',1);
+        return;
+      }
       var stageSvg = stages.map(function(s) {
         return (
           '<g class="da-item da-hit" data-idx="' + s.idx + '" data-cx="' + s.cx.toFixed(1) + '" tabindex="0" role="button"' +
@@ -16456,6 +16682,20 @@
     }
 
     function daRenderAirlineDrivers(container, order, st) {
+      if (phoneLayout.matches) {
+        const scores = st.driverSort === 'score';
+        container.innerHTML = '<div class="da-meta-bar">' +
+          (scores ? 'Average rating out of 5' : 'Link to satisfaction · r from 0 to 0.50') + '</div>' +
+          phoneRows(order.map(id => {
+            const d = AIRLINE_DRIVERS[id];
+            const rating = d.score.toFixed(2)+' / 5';
+            const correlation = 'r = '+d.r.toFixed(2);
+            const detail = scores ? 'Correlation with satisfaction · '+correlation : 'Average rating · '+rating;
+            return {id, label:d.name, value:scores ? rating : correlation, amount:scores ? d.score*20 : d.r*200,
+                    note:id === st.selectedDriver ? detail : ''};
+          }), 'selectAirlineDriver', st.selectedDriver);
+        return;
+      }
       var W = 680;
       var leftX = 186;
       var rightX = 568;
@@ -16563,6 +16803,12 @@
       var selM = WB_STATE.climalert.selectedMonth;
       var label = name === 'Dengue' ? 'Reported lag after heavy rain' : 'Reported weather lag';
       var ed = climSeasonEditorial(name, d, maxCases, peak);
+      // Retain the continuous curve and give each month a full-sized tap target.
+      const months = phoneLayout.matches ? '<div class="phone-plot phone-months">' +
+        MONTHS_SHORT.map((month,i) =>
+          `<button type="button" aria-pressed="${selM === i}" onclick="selectClimMonth(${i})"
+              aria-label="${month}, ${d.monthlyRain[i]} mm, ${airNum(d.monthlyCases[i])} cases">${month}</button>`
+        ).join('') + '</div>' : '';
 
       var W = 680, H = 266;
       var padL = 28, padR = 28;
@@ -16635,7 +16881,7 @@
         featureLead('Bangladesh · Monthly records', name + ' & rainfall', lag.replace(' weeks', ' <small>weeks</small>'), label) +
         '<div class="da-chart-wrap">' +
           '<div class="da-meta-bar"><span>Rainfall · 0–' + maxRain + ' mm</span><b id="rainReading"></b></div>' +
-          '<svg class="da-svg" id="daClimSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
+          '<svg class="da-svg" id="daClimSvg" ' + (phoneLayout.matches ? 'aria-hidden="true" ' : '') + 'viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
             '<defs>' +
               '<linearGradient id="daClimRainFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8B797" stop-opacity="0.34"/><stop offset="100%" stop-color="#C8B797" stop-opacity="0.03"/></linearGradient>' +
               '<linearGradient id="daClimCaseFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.06"/><stop offset="100%" stop-color="#E7D4BB" stop-opacity="0.46"/></linearGradient>' +
@@ -16658,7 +16904,17 @@
           '</svg>' +
           '<div class="da-meta-bar" style="margin-top:4px;margin-bottom:0;"><span>Cases · 0–' + airNum(maxCases) + '</span><b id="caseReading"></b></div>' +
         '</div>' +
-        editorialMarkup(ed[0], ed[1]);
+        months + editorialMarkup(ed[0], ed[1]);
+      if (phoneLayout.matches) {
+        const chart = document.getElementById('daClimSvg');
+        chart.querySelectorAll('.da-item').forEach(g => g.removeAttribute('tabindex'));
+        chart.addEventListener('click', e => {
+          const matrix = chart.getScreenCTM();
+          if (!matrix) return;
+          const point = new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+          selectClimMonth(Math.max(0,Math.min(11,Math.round((point.x-padL)/stepX))));
+        });
+      }
       previewClimMonth(selM);
     }
 
@@ -16732,6 +16988,15 @@
 
       // Order: Business (1), All passengers (0), Economy Plus (2), Economy (3)
       var order = [1, 0, 2, 3];
+      if (phoneLayout.matches) {
+        document.getElementById('airClassBars').innerHTML =
+          featureLead('Passenger survey · '+airNum(AIRLINE_CLASSES[0].total),'Cabin satisfaction',gap,'Business vs. Economy') +
+          phoneRows(order.map(id => {
+            const c = AIRLINE_CLASSES[id], pct = airPct(c.sat,c.total);
+            return {id,label:cabinName(c),amount:pct,value:pct.toFixed(1)+'%',note:airNum(c.sat)+' of '+airNum(c.total)};
+          }), 'selectAirlineClass', selected) + editorialMarkup(ed[0],ed[1],'airCabinEditorial');
+        return;
+      }
       var bizX = xOf(airPct(AIRLINE_CLASSES[1].sat, AIRLINE_CLASSES[1].total));
       var ecoX = xOf(airPct(AIRLINE_CLASSES[3].sat, AIRLINE_CLASSES[3].total));
       var yBiz = topY + 0 * rowH + 24;
@@ -17516,7 +17781,11 @@
       WB_STATE.climalert.selectedMonth = mIdx;
       var disKey = WB_STATE.climalert.disease;
       var d = CLIMALERT_DATA[disKey];
-      if (d && WB_STATE.climalert.view === 'page1') drawSeason(disKey, d);
+      if (d && WB_STATE.climalert.view === 'page1') {
+        const restore = document.activeElement?.closest('.phone-months');
+        drawSeason(disKey, d);
+        if (restore) document.querySelector('.phone-months [aria-pressed=true]')?.focus({preventScroll:true});
+      }
       else previewClimMonth(mIdx);
     }
 
@@ -17918,6 +18187,9 @@
     }
 
     function inspectTourmateMarket(idx) {
+      document.querySelectorAll('#dashPane-tourmate .phone-row').forEach(btn => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.index) === idx);
+      });
       var m = TOURMATE_MARKET_DATA[idx];
       if (!m) return;
       document.getElementById('tmDetailTitle').textContent = 'MARKET MODEL // ' + m.name.toUpperCase();
@@ -18155,7 +18427,7 @@
       var ed = airlineCabinEditorial(idx);
       setEditorial('airCabinEditorial', ed[0], ed[1]);
       document.querySelectorAll('#airClassBars button').forEach(function(btn) {
-        btn.setAttribute('aria-pressed', Number(btn.dataset.cabin) === idx);
+        btn.setAttribute('aria-pressed', Number(btn.dataset.cabin ?? btn.dataset.index) === idx);
       });
     }
 
@@ -18264,6 +18536,7 @@
     }
 
     function triggerStoryStep(proj, stepNum, isManualCardClick) {
+      if (phoneLayout.matches && isManualCardClick) return;
       highlightStoryStep(proj, stepNum);
       if (isManualCardClick && window.innerWidth <= 1120) return;
       setWorkbenchMode('story');
@@ -18370,6 +18643,16 @@
     }
 
     function syncWorkbenchOnScroll() {
+      if (phoneLayout.matches) {
+        if (!OPEN_PROJECT) return;
+        if (document.getElementById('stickyWorkbench').classList.contains('story-mode')) setWorkbenchMode('explore');
+        const step = layoutStepWheel();
+        if (step && step !== LAST_SYNCED_STEP) {
+          LAST_SYNCED_STEP = step;
+          highlightStoryStep(OPEN_PROJECT, step);
+        }
+        return;
+      }
       var sc = document.getElementById('workSheetScroll');
       var scRect = (sc && OPEN_PROJECT) ? sc.getBoundingClientRect() : null;
       var headerEl = document.querySelector('.site-header');
@@ -18652,11 +18935,20 @@
       var title = document.getElementById('modalSheetTitle');
       var body = document.getElementById('modalSheetBody');
       if (!modal || !body) return;
-      title.textContent = 'CASE STUDY & DATA SPECIFICATION // ' + projKey.toUpperCase();
+      title.textContent = (phoneLayout.matches ? 'Case study · ' : 'CASE STUDY & DATA SPECIFICATION // ') + projKey.toUpperCase();
+      modal.querySelector('.modal-close-btn').textContent = phoneLayout.matches ? 'Close ×' : 'CLOSE [ESC] ✕';
       body.innerHTML = CASE_STUDIES_HTML[projKey] ? CASE_STUDIES_HTML[projKey]() : '';
-      body.scrollTop = 0;
+      const table = body.querySelector('.cs-table');
+      if (table) {
+        const headings = table.tHead.rows[0].cells;
+        table.querySelectorAll('td').forEach(cell => {
+          cell.dataset.heading = headings[cell.cellIndex].textContent;
+        });
+      }
       modal.removeAttribute('data-closing');
       if (!modal.open) modal.showModal();
+      // A closed dialog has no scroll box. Reset it after showModal creates one.
+      body.scrollTop = 0;
     }
 
     function closePortfolioModal() {
@@ -20013,7 +20305,11 @@
       var morphT = inMorph ? window.PRESS_3D.ribbonMorph : 1;
 
       var yClipTop, yClipBot, bay, gx, gy, gR, hasGlobe, cHy, cDivX;
-      if (inMorph && window.PRESS_3D.bayCache) {
+      if (phoneLayout.matches) {
+        bay = {left:0, top:0, width:W, height:H};
+        yClipTop = 0; yClipBot = H;
+        gx = gy = gR = cHy = cDivX = 0; hasGlobe = false;
+      } else if (inMorph && window.PRESS_3D.bayCache) {
         yClipTop = 0;
         yClipBot = H;
         bay = window.PRESS_3D.bayCache;
@@ -20642,7 +20938,7 @@
       }
 
       // Soft-feathered AABB-culled quiet shield (skips completely when ribbon is clear of text!)
-      if (!inMorph) applyRibbonQuietShield(ctx, W, H, sy, st.stageT, ribMinX, ribMaxX, ribMinY, ribMaxY);
+      if (!phoneLayout.matches && !inMorph) applyRibbonQuietShield(ctx, W, H, sy, st.stageT, ribMinX, ribMaxX, ribMinY, ribMaxY);
 
       // Hero Stage 0: The 4 jewel nodes sit on the exact 2D curve from m=0, then smoothly extend their plumb lines & labels!
       var heroTagAlpha = RIBBON_HERO_ONLY ? w[0] : w[0] * (1 - smoothstep01(sy / 180));
@@ -20701,13 +20997,14 @@
       ctx.restore(); // end viewport clip
 
       // v132: Strict READ -> DRAW -> WRITE order: apply 3D plane transforms AFTER all canvas reads & draws (zero forced reflow!)
-      updateKinetic3DPlanes(W, H, sy, mobile, isStatic);
+      if (!phoneLayout.matches) updateKinetic3DPlanes(W, H, sy, mobile, isStatic);
     }
 
     var heroStackLastT = 0;
     function heroStackLoop(ts) {
       HERO_STACK.raf = 0;
       if (prefersReducedMotion()) return;
+      if (phoneLayout.matches && (!HERO_STACK.vis || OPEN_PROJECT)) return;
       var dt = heroStackLastT ? Math.min(0.05, (ts - heroStackLastT) / 1000) : 0.016;
       heroStackLastT = ts;
       if (!document.documentElement.classList.contains('press-intro')) {
@@ -20726,9 +21023,17 @@
       HERO_STACK.smoothSy = initSy;
 
       function sizeRibbonCanvas() {
-        var w = window.innerWidth || 1280;
-        var h = window.innerHeight || 800;
+        const local = phoneLayout.matches;
+        if (local && cv.parentNode !== bay) {
+          bay.appendChild(cv);
+          updateKinetic3DPlanes(innerWidth,innerHeight,scrollY,true,true);
+        } else if (!local && cv.parentNode === bay) {
+          document.body.insertBefore(cv,document.querySelector('.site-header'));
+        }
+        var w = local ? bay.clientWidth : window.innerWidth || 1280;
+        var h = local ? bay.clientHeight : window.innerHeight || 800;
         var dpr = Math.min(perfCap('ribbon'), window.devicePixelRatio || 1);
+        if (local && HERO_STACK.w === w && HERO_STACK.h === h && cv.width === Math.round(w*dpr)) return;
         HERO_STACK.w = w;
         HERO_STACK.h = h;
         cv.width = Math.round(w * dpr);
@@ -20773,7 +21078,7 @@
       });
 
       window.addEventListener('scroll', function() {
-        if (prefersReducedMotion()) renderHeroStack(0, true);
+        if (!phoneLayout.matches && prefersReducedMotion()) renderHeroStack(0, true);
       }, { passive: true });
 
       window.addEventListener('pointermove', function(e) {
@@ -20858,6 +21163,20 @@
         row.addEventListener('focusout', function() { HERO_STACK.toolHoverIdx = -1; HERO_STACK.toolHoverKey = null; });
       });
 
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+          HERO_STACK.vis = !phoneLayout.matches || entry.isIntersecting;
+          if (phoneLayout.matches && HERO_STACK.vis) kickPrintSculptures();
+        }, {rootMargin:'80px 0px'}).observe(bay);
+      }
+      phoneLayout.addEventListener('change', () => {
+        HERO_STACK.vis = true;
+        sizeRibbonCanvas();
+        kickPrintSculptures();
+      });
+      document.getElementById('workOverlay').addEventListener('close', () => {
+        if (phoneLayout.matches) kickPrintSculptures();
+      });
       window.addEventListener('resize', sizeRibbonCanvas);
       if (!prefersReducedMotion()) {
         HERO_STACK.raf = requestAnimationFrame(heroStackLoop);
@@ -21313,6 +21632,76 @@
       header.addEventListener('focusin',()=>header.classList.remove('nav-away'));
     }
 
+    // A portrait page and its landscape layout have very different heights.
+    // Remember a reading position after scrolling settles, not on every frame.
+    function initPhoneRotation() {
+      const sheet = document.getElementById('workSheetScroll');
+      const overlay = document.getElementById('workOverlay');
+      let width = innerWidth, wide = innerWidth > innerHeight, pageMark, studyMark, timer, frame;
+      function mark(container, selector, line) {
+        let found;
+        for (const el of container.querySelectorAll(selector)) {
+          const box = el.getBoundingClientRect();
+          if (box.height && box.top <= line + 2) {
+            found = {el, fraction:Math.max(0,(line-box.top)/box.height)};
+          }
+        }
+        return found;
+      }
+      function remember() {
+        if (!phoneLayout.matches || innerWidth !== width || frame) return;
+        if (!OPEN_PROJECT) {
+          pageMark = mark(document,'#hero,#saScrollTrack,#about,.about-education,.about-tools,#contact,.contact-right',headerHeightPx());
+          studyMark = null;
+        } else {
+          const top = sheet.getBoundingClientRect().top;
+          const rail = sheet.querySelector('.is-open-file .step-rail');
+          const box = rail?.getBoundingClientRect();
+          const inStory = box && box.top <= top + 1 && box.bottom > top &&
+            document.getElementById('stickyWorkbench').getBoundingClientRect().top > top + box.height;
+          studyMark = mark(sheet,inStory ? '.is-open-file .narrative-step-card' :
+            '.study-opening:not([hidden]),.is-open-file .story-block-header,#stickyWorkbench',top+(inStory ? rail.offsetHeight : 0));
+        }
+      }
+      function settled() {
+        clearTimeout(timer);
+        if (phoneLayout.matches) timer = setTimeout(remember,100);
+      }
+      function restore(mark, scroller, line) {
+        if (!mark || !mark.el.isConnected) return;
+        const box = mark.el.getBoundingClientRect();
+        if (!box.height) return;
+        const old = scroller === window ? scrollY : scroller.scrollTop;
+        scroller.scrollTo({top:old+box.top-line+box.height*mark.fraction,behavior:'instant'});
+      }
+      window.addEventListener('scroll',settled,{passive:true});
+      sheet.addEventListener('scroll',settled,{passive:true});
+      overlay.addEventListener('close',settled);
+      overlay.addEventListener('beforetoggle', () => { studyMark = null; });
+      window.addEventListener('resize',()=>{
+        if (width === innerWidth) return; // Browser chrome and keyboard.
+        const turned = wide !== (innerWidth > innerHeight);
+        wide = innerWidth > innerHeight;
+        width = innerWidth;
+        if (!phoneLayout.matches || !turned || navTrip) {
+          settled();
+          return;
+        }
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(()=>{
+          frame = 0;
+          if (!scrollY && !OPEN_PROJECT) pageMark = null;
+          if (pageMark?.el.id !== 'hero') restore(pageMark,window,headerHeightPx());
+          if (OPEN_PROJECT && studyMark && studyMark.el.offsetHeight) {
+            const offset = studyMark.el.matches('.narrative-step-card') ?
+              sheet.querySelector('.is-open-file .step-rail').offsetHeight : 0;
+            restore(studyMark,sheet,sheet.getBoundingClientRect().top + offset);
+          }
+          settled();
+        });
+      });
+    }
+
     // Follow a downward finger only when the study is already at its top.
     // Never take a scroll that started in a chapter or a dashboard control.
     function initSheetPull() {
@@ -21322,6 +21711,7 @@
       let pull, rebound;
       function end(commit) {
         if (!pull) return;
+        overlay.removeEventListener('touchmove', movePull);
         const y = pull.offset;
         pull = null;
         sheet.style.translate = '';
@@ -21350,8 +21740,9 @@
         rebound?.cancel();
         const finger=e.touches[0];
         pull={x:finger.clientX,y:finger.clientY,offset:0,last:0,time:e.timeStamp,speed:0};
+        overlay.addEventListener('touchmove',movePull,{passive:false});
       },{passive:true});
-      overlay.addEventListener('touchmove',e=>{
+      function movePull(e) {
         if (!pull) return;
         if (e.touches.length!==1 || !e.cancelable || scroller.scrollTop>1) return end(false);
         const dx=e.touches[0].clientX-pull.x, dy=e.touches[0].clientY-pull.y;
@@ -21366,7 +21757,7 @@
         pull.last=dy;
         pull.offset=Math.max(0,dy)*.82;
         if (!prefersReducedMotion()) sheet.style.translate='0 '+pull.offset+'px';
-      },{passive:false});
+      }
       overlay.addEventListener('touchend',e=>{
         if (!pull) return;
         const flick=e.timeStamp-pull.time<90 && pull.speed>.65 && pull.offset>40;
@@ -21375,6 +21766,7 @@
       overlay.addEventListener('touchcancel',()=>end(false),{passive:true});
       overlay.addEventListener('close',()=>{
         if (overlay.open) return;
+        overlay.removeEventListener('touchmove',movePull);
         pull=null;
         sheet.style.translate='';
         rebound?.cancel();
@@ -21559,6 +21951,7 @@
       var heroRight = document.querySelector('.hero-context-col');
 
       function updateHeroScrollMotion() {
+        if (phoneLayout.matches) return;
         if (!heroSection || window.innerWidth <= 900 || prefersReducedMotion()) {
           if (heroLeft) { heroLeft.style.transform = ''; heroLeft.style.opacity = ''; }
           if (heroRight) { heroRight.style.transform = ''; heroRight.style.opacity = ''; }
@@ -22330,11 +22723,19 @@
       renderClimAlertDashboard();
       renderTourmateDashboard();
       renderAirlineDashboard();
+      phoneLayout.addEventListener('change', () => {
+        renderTransitDashboard();
+        renderClimAlertDashboard();
+        renderTourmateDashboard();
+        renderAirlineDashboard();
+        syncWorkbenchOnScroll();
+      });
       initScrollRevealChoreography();
       initScrollyObserver();
       initNavigationObservers();
       initSectionGlides();
       initSheetPull();
+      initPhoneRotation();
       updateScrollProgress();
       initTopoStage();
     });
