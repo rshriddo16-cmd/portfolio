@@ -15534,12 +15534,19 @@
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
       if (jump) layoutLedgerDrumFloat(position,jump);
       else layoutLedgerWithElastic(position);
-      // Phone swipes can pause halfway. Keep a whole chart under the title
-      // and only rebuild the SVG when crossing into the next project.
+      // Phone swipes glide the whole chart with the finger and switch cleanly
+      // at the midpoint instead of freezing half-morphed fragments.
       if (phoneLayout.matches) {
         const chart = document.getElementById('morphChart');
-        const turn = jump ? Math.min(jump.progress, 1-jump.progress) : Math.abs(position-nearest);
-        chart.style.opacity = prefersReducedMotion() || !turn ? '' : String(1 - 1.25*turn);
+        const offset = position - nearest;
+        const turn = jump ? Math.min(jump.progress, 1-jump.progress) : Math.abs(offset);
+        if (prefersReducedMotion() || !turn) {
+          chart.style.opacity = '';
+          chart.style.transform = '';
+        } else {
+          chart.style.opacity = String(Math.max(0.18, 1 - 1.15 * turn));
+          chart.style.transform = jump ? '' : 'translate3d(' + (-offset * 38).toFixed(1) + 'px,0,0)';
+        }
         if (MORPH.cur !== nearest || MORPH.target !== nearest ||
             (!turn && MORPH.altCur === MORPH.altTarget)) setMorphTarget(nearest,true);
       } else {
@@ -15548,54 +15555,35 @@
       if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
     }
 
-    // v207 · Keep the elastic displacement in step with the selected title.
+    // v215 · Single-clock layout (no competing elastic RAF loop during turns).
     function layoutLedgerWithElastic(position) {
-      var remaining = Math.abs(ledgerSlide.target - position);
-      var weight = Math.max(0, Math.min(1, (0.25 - remaining) / 0.25));
-      var displacement = LEDGER_TOUCH.matches ? 0 : ledgerElastic.value * weight;
-      layoutLedgerDrumFloat(position + displacement);
+      layoutLedgerDrumFloat(position);
     }
 
-    // v206 · Extra pressure bends the cylinder without changing its data.
     var ledgerElastic = { value: 0, goal: 0, velocity: 0, raf: 0, timer: 0 };
-    function pushLedgerElastic(direction, strength) {
-      if (prefersReducedMotion() || LEDGER_TOUCH.matches) return;
-      var spring = ledgerElastic;
-      spring.goal = direction * Math.min(.19, Math.abs(spring.goal) + .04 * (1 - Math.exp(-strength/85)));
-      clearTimeout(spring.timer);
-      spring.timer = setTimeout(function() { spring.goal = 0; }, 130);
-      if (spring.raf) return;
-      var lastFrame = 0;
-      function tick(now) {
-        var dt = lastFrame ? Math.min(.033, (now - lastFrame) / 1000) : .016;
-        lastFrame = now;
-        spring.velocity += ((spring.goal - spring.value) * 150 - spring.velocity * 22) * dt;
-        spring.value += spring.velocity * dt;
-        layoutLedgerWithElastic(ledgerSlide.position);
-        if (Math.abs(spring.value - spring.goal) < .0003 && Math.abs(spring.velocity) < .002 && spring.goal === 0) {
-          spring.value = spring.velocity = spring.raf = 0;
-          layoutLedgerDrumFloat(ledgerSlide.position);
-        } else spring.raf = requestAnimationFrame(tick);
-      }
-      spring.raf = requestAnimationFrame(tick);
-    }
+    function pushLedgerElastic() {}
     function resetLedgerElastic() {
       clearTimeout(ledgerElastic.timer);
       cancelAnimationFrame(ledgerElastic.raf);
       ledgerElastic.value = ledgerElastic.goal = ledgerElastic.velocity = ledgerElastic.raf = 0;
     }
 
-    // v203 · One physical turn has one destination. Only a pause, a reversal
-    // or a new push after the previous impulse faded can advance again.
+    // v215 · Clean single-clock Mac trackpad & mouse wheel handler.
+    // Zero 90ms timer lag, zero competing RAFs, consistent ease-out speed,
+    // reliable inertia filtering, and frictionless entry/exit at both ends.
     var ledgerWild = { until: -Infinity, dir: 0, stop: null };
     function initLedgerDesktop(track, stage) {
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
-      var last = -Infinity, direction = 0, travel = 0, held = null;
-      var turnAt = -Infinity, drag = null, notchTimer = 0;
-      // v205 · The impulse after a turn, smoothed over three events.
-      var recent = [], crest = 0, trough = Infinity;
-      // Native momentum can continue after the browser accepts a wheel turn.
+      var phase = 'idle';      // 'idle' | 'locked'
+      var lockDir = 0;
+      var lockAt = -Infinity;
+      var minDelta = Infinity;
+      var lastEvt = -Infinity;
+      var accum = 0;
+      var accumTimer = 0;
+      var heldStop = null;
+      var drag = null;
       var wild = ledgerWild;
 
       function available(e) {
@@ -15607,31 +15595,14 @@
                  offset: headerHeightPx() - track.getBoundingClientRect().top };
       }
 
-      // Return null beyond either end so the page can leave in both directions.
-      function destination(delta, g = geometry()) {
-        var span = g.span, offset = g.offset;
-        if (span <= 0) return null;
-        if (offset < -1) return offset + delta >= 0 ? 0 : null;
-        if (offset > span + 1) return offset + delta <= span ? end : null;
-        if (delta < 0 && offset <= 1 || delta > 0 && offset >= span - 1) return null;
-        return Math.max(0,Math.min(end,Math.round(offset * end / span) + Math.sign(delta)));
-      }
-
-      function resetImpulse() {
-        recent.length = 0;
-        crest = 0;
-        trough = Infinity;
-      }
-
-      // v212 · A gesture has one destination even when the browser stops
-      // allowing preventDefault halfway through a trackpad swipe.
-      const quiet = 210;
       function releaseWheel() {
-        clearTimeout(notchTimer);
-        notchTimer = 0;
-        held = wild.stop = null;
-        travel = direction = 0;
-        resetImpulse();
+        clearTimeout(accumTimer);
+        accumTimer = 0;
+        phase = 'idle';
+        lockDir = 0;
+        minDelta = Infinity;
+        accum = 0;
+        heldStop = wild.stop = null;
       }
       window.addEventListener('pointerdown', releaseWheel, {passive:true,capture:true});
       window.addEventListener('keydown', releaseWheel, true);
@@ -15640,27 +15611,29 @@
       function guardMomentum(index, sign) {
         wild.stop = index;
         wild.dir = sign;
-        wild.until = performance.now() + quiet;
+        wild.until = performance.now() + 180;
       }
+
+      // Catch non-cancelable browser momentum that crosses into Selected Work
+      // or tries to drift past the locked stop.
       window.addEventListener('scroll', function() {
         if (wild.stop === null || performance.now() > wild.until || !available({})) return;
         var g = geometry();
         if (g.span <= 0) return;
         var stopOffset = wild.stop / end * g.span;
         var drift = g.offset - stopOffset;
-        // Approaching the section is still native. Catch the very first
-        // crossing, including a landing exactly on the boundary.
-        if (held === null && wild.dir * drift < -1) return;
+        if (heldStop === null && wild.dir * drift < -1) return;
         if (Math.abs(drift) > 1) {
           window.scrollTo({ top: window.scrollY - drift, behavior: 'instant' });
         }
-        if (held === null) {
-          held = wild.stop;
-          turnAt = last;
-          direction = wild.dir;
-          resetImpulse();
+        if (heldStop === null) {
+          heldStop = wild.stop;
+          phase = 'locked';
+          lockDir = wild.dir;
+          lockAt = lastEvt;
+          minDelta = Infinity;
         }
-        if (Math.abs(ledgerSlide.target - held) > .005) settleLedgerSlide(held, false);
+        if (Math.abs(ledgerSlide.target - heldStop) > .005) settleLedgerSlide(heldStop, false);
       }, { passive: true });
 
       window.addEventListener('wheel', function(e) {
@@ -15668,68 +15641,88 @@
         var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
         var strength = Math.abs(delta);
         var sign = Math.sign(delta);
-        var gap = e.timeStamp - last;
-        last = e.timeStamp;
-        clearTimeout(notchTimer);
-        notchTimer = 0;
+        var now = e.timeStamp;
+        var gap = now - lastEvt;
+        lastEvt = now;
 
-        // Use the same impulse history for cancelable input and native
-        // momentum. Keep the first peak even when the tail is only 1px.
-        const reverse = direction && direction !== sign && strength >= 3;
-        if (gap > quiet || reverse) releaseWheel();
-        if (held !== null) {
-          recent.push(strength);
-          if (recent.length > 3) recent.shift();
-          var avg = recent.reduce((sum,n)=>sum+n,0) / recent.length;
-          if (avg > crest) { crest = avg; trough = avg; }
-          else trough = Math.min(trough,avg);
-          var rising = recent.length === 3 && recent[1] >= recent[0]*.9 &&
-                       recent[2] >= recent[1]*.9 && recent[2] > recent[0];
-          var flick = e.timeStamp-turnAt > 180 && trough < crest*.5 &&
-                      rising && avg >= Math.max(8,trough*2);
-          if (flick) releaseWheel();
+        // 1. If currently absorbing inertial tail from a recent turn, check
+        //    whether this event is a genuinely new gesture.
+        if (phase === 'locked') {
+          var elapsed = now - lockAt;
+          var paused = gap >= 115;
+          var reversed = sign !== lockDir && strength >= 5 && elapsed >= 110;
+          var newPush = elapsed >= 290 && minDelta < Infinity && strength >= Math.max(20, minDelta * 2.5);
+          if (paused || reversed || newPush) {
+            releaseWheel();
+          } else {
+            if (elapsed >= 120) minDelta = Math.min(minDelta, strength);
+            if (e.cancelable) e.preventDefault();
+            else if (heldStop !== null) guardMomentum(heldStop, lockDir);
+            return;
+          }
         }
-        if (held !== null) {
-          if (e.cancelable) e.preventDefault();
-          else guardMomentum(held,direction);
-          pushLedgerElastic(direction,strength);
+
+        var g = geometry();
+        if (g.span <= 0) return;
+        var inZone = g.offset >= -2 && g.offset <= g.span + 2;
+
+        // 2. Approaching Selected Work from Hero (above) or About (below):
+        //    let native scroll glide smoothly right up to the boundary, and
+        //    catch a fast fling so it lands cleanly on Transit (0) or Airline (end).
+        if (!inZone) {
+          if (g.offset < -2 && sign > 0 && g.offset + delta >= 0) {
+            if (e.cancelable) {
+              e.preventDefault();
+              commitTurn(0, sign, now);
+            } else {
+              guardMomentum(0, sign);
+            }
+          } else if (g.offset > g.span + 2 && sign < 0 && g.offset + delta <= g.span) {
+            if (e.cancelable) {
+              e.preventDefault();
+              commitTurn(end, sign, now);
+            } else {
+              guardMomentum(end, sign);
+            }
+          }
           return;
         }
 
-        const g = geometry();
-        // Let native momentum approach from outside without also starting a
-        // smooth scroll. The scroll listener catches the first crossing.
-        if (!e.cancelable && (g.offset < -1 || g.offset > g.span+1)) {
-          wild.stop = null;
-          if (sign > 0 && g.offset < -1) guardMomentum(0,sign);
-          if (sign < 0 && g.offset > g.span+1) guardMomentum(end,sign);
+        // 3. Inside Selected Work: exit natively at Transit (up) or Airline (down).
+        var current = Math.max(0, Math.min(end, Math.round(ledgerSlide.target)));
+        if ((sign < 0 && current === 0 && g.offset <= 2) ||
+            (sign > 0 && current === end && g.offset >= g.span - 2)) {
+          accum = 0;
           return;
         }
-        var next = destination(delta,g);
-        if (next === null) return;
+
+        // 4. Inside Selected Work: intercept cleanly and advance 1 project on
+        //    an immediate crisp threshold (0ms artificial delay).
         if (e.cancelable) e.preventDefault();
-        direction = sign;
-        travel += strength;
-        if (e.cancelable && !reverse && travel < 16) {
-          // A single small mouse notch still gets a turn.
-          notchTimer = setTimeout(function() {
-            notchTimer = 0;
-            if (!navTrip && available({})) turn(next,performance.now(),strength);
-          },90);
-          return;
-        }
-        turn(next,e.timeStamp,strength);
-        if (!e.cancelable) guardMomentum(held,sign);
-      }, { passive:false });
+        if (Math.sign(accum) !== sign) accum = 0;
+        accum += delta;
+        clearTimeout(accumTimer);
+        accumTimer = setTimeout(function() { accum = 0; accumTimer = 0; }, 180);
 
-      function turn(next,time,strength) {
-        if (held !== null) return;
-        held = next;
-        turnAt = time;
-        travel = 0;
+        var threshold = e.deltaMode >= 1 ? 1 : 16;
+        if (Math.abs(accum) < threshold) return;
+
+        var next = Math.max(0, Math.min(end, current + sign));
+        if (next === current) { accum = 0; return; }
+        commitTurn(next, sign, now);
+        if (!e.cancelable) guardMomentum(next, sign);
+      }, { passive: false });
+
+      function commitTurn(next, sign, now) {
+        clearTimeout(accumTimer);
+        accumTimer = 0;
+        phase = 'locked';
+        lockDir = sign;
+        lockAt = now;
+        minDelta = Infinity;
+        accum = 0;
+        heldStop = next;
         wild.stop = null;
-        resetImpulse();
-        crest = strength;
         scrollToLedgerIndex(next);
       }
 
@@ -15741,7 +15734,14 @@
         var dir = key === 'PageUp' || key === 'ArrowUp' || key === ' ' && e.shiftKey ? -1 :
                   key === 'PageDown' || key === 'ArrowDown' || key === ' ' ? 1 : 0;
         if (!dir || (e.shiftKey && key !== ' ')) return;
-        var next = destination(dir * (key.startsWith('Arrow') ? 40 : innerHeight * .875));
+        var g = geometry();
+        if (g.span <= 0) return;
+        var next = null;
+        if (g.offset < -1) next = g.offset + dir * innerHeight * .875 >= 0 ? 0 : null;
+        else if (g.offset > g.span + 1) next = g.offset + dir * innerHeight * .875 <= g.span ? end : null;
+        else if (!(dir < 0 && g.offset <= 1) && !(dir > 0 && g.offset >= g.span - 1)) {
+          next = Math.max(0, Math.min(end, Math.round(g.offset * end / g.span) + dir));
+        }
         if (next === null) return;
         e.preventDefault();
         if (!e.repeat) scrollToLedgerIndex(next);
@@ -15805,11 +15805,12 @@
       var mobile = LEDGER_TOUCH.matches;
       const from = Math.round(start);
       const far = Math.abs(idx-from)>1;
-      const duration = mobile ? (far ? 345 : 270) : (far ? 450 : 365);
+      const duration = mobile ? (far ? 320 : 250) : (far ? 400 : 310);
       function frame(now) {
         const t = instant || prefersReducedMotion() || start===idx ? 1 :
           Math.min(1,Math.max(0,(now-time)/duration));
-        const eased = mobile ? 1-Math.pow(1-t,3) : t*t*(3-2*t);
+        // Cubic ease-out on both desktop and phone for instant Frame-1 response.
+        const eased = 1 - Math.pow(1 - t, 3);
         if (far && t<1) {
           ledgerSlide.position = eased<.5 ? from : idx;
           paintLedgerPosition(ledgerSlide.position,{from,to:idx,progress:eased});
@@ -15822,13 +15823,21 @@
       frame(time);
     }
 
+    // v215 · Dedicated non-passive touch axis-lock swipe engine for phones/tablets.
+    // Locks horizontal at 7px and calls e.preventDefault() immediately so iOS Safari
+    // and Android Chrome never drift vertically or cancel mid-swipe.
     function initLedgerSwipe(stage) {
-      var drag = null, blockClick = false;
+      var touchDrag = null, blockClickUntil = 0;
+      function clearChartTransform() {
+        var c = document.getElementById('morphChart');
+        if (c) { c.style.opacity = ''; c.style.transform = ''; }
+      }
       function configure() {
         clearTimeout(SA_DETENT.timer);
         cancelAnimationFrame(ledgerSlide.raf);
         resetLedgerElastic();
-        drag = null;
+        touchDrag = null;
+        clearChartTransform();
         var idx = LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ);
         updateSlideControls(idx);
         if (LEDGER_TOUCH.matches) settleLedgerSlide(idx, true);
@@ -15839,61 +15848,95 @@
       }
       configure();
       LEDGER_TOUCH.addEventListener('change', configure);
-      phoneLayout.addEventListener('change', () => { document.getElementById('morphChart').style.opacity = ''; });
-      stage.addEventListener('pointerdown', function(e) {
-        blockClick = false;
-        if (!LEDGER_TOUCH.matches || !e.isPrimary || e.pointerType !== 'touch') return;
-        if (phoneLayout.matches && e.target.closest('.sa-top-bar,#ledgerViewSwitch,#ledgerOpenBtn')) return;
-        drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, last:0,
-                velocity:0, index:LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ)};
-      });
-      stage.addEventListener('pointermove', function(e) {
-        if (!drag || drag.id !== e.pointerId) return;
-        var dx = drag.x - e.clientX, dy = drag.y - e.clientY;
-        if (!drag.active) {
-          const phone = phoneLayout.matches;
-          if (Math.max(Math.abs(dx), Math.abs(dy)) < (phone ? 14 : 8)) return;
-          if (Math.abs(dx) <= Math.abs(dy) * (phone ? 1.6 : 1.2)) { drag = null; return; }
-          stage.setPointerCapture(e.pointerId);
-          cancelAnimationFrame(ledgerSlide.raf);
-          drag.active = true;
-          blockClick = true;
+      phoneLayout.addEventListener('change', clearChartTransform);
+
+      function findTouch(list, id) {
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].identifier === id) return list[i];
         }
-        const elapsed = Math.max(1,e.timeStamp-drag.time);
-        drag.velocity = (dx-drag.last)/elapsed;
-        drag.time = e.timeStamp;
-        drag.last = dx;
-        const shift = Math.max(-1, Math.min(1, dx / (innerWidth * .84)));
-        const raw = drag.index + shift;
-        const bounded = Math.max(0, Math.min(LEDGER_ORDER.length-1,raw));
-        // Resistance is visual only. The selected chart stays at its endpoint.
-        const extra = raw-bounded;
-        ledgerSlide.position = bounded + (prefersReducedMotion()?0:.17*Math.tanh(extra*3));
+        return null;
+      }
+
+      stage.addEventListener('touchstart', function(e) {
+        if (!LEDGER_TOUCH.matches || e.touches.length !== 1) { touchDrag = null; return; }
+        if (e.target.closest('.sa-top-bar,#ledgerViewSwitch,#ledgerOpenBtn')) return;
+        var t = e.touches[0];
+        touchDrag = {
+          id: t.identifier,
+          x: t.clientX,
+          y: t.clientY,
+          lastX: t.clientX,
+          lastTime: e.timeStamp,
+          vx: 0,
+          mode: 'pending', // 'pending' | 'horiz' | 'vert'
+          index: LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ)
+        };
+      }, { passive: true });
+
+      stage.addEventListener('touchmove', function(e) {
+        if (!touchDrag) return;
+        if (e.touches.length !== 1) {
+          if (touchDrag.mode === 'horiz') scrollToLedgerIndex(touchDrag.index);
+          touchDrag = null;
+          return;
+        }
+        var t = findTouch(e.touches, touchDrag.id);
+        if (!t) return;
+        var dx = touchDrag.x - t.clientX;
+        var dy = touchDrag.y - t.clientY;
+
+        if (touchDrag.mode === 'pending') {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+          if (Math.abs(dx) >= Math.abs(dy) * 0.95) {
+            touchDrag.mode = 'horiz';
+            cancelAnimationFrame(ledgerSlide.raf);
+            blockClickUntil = performance.now() + 450;
+          } else {
+            touchDrag.mode = 'vert';
+            return;
+          }
+        }
+        if (touchDrag.mode !== 'horiz') return;
+
+        // Lock vertical scrolling on iOS Safari & Android Chrome while swiping horizontally
+        if (e.cancelable) e.preventDefault();
+
+        var dt = Math.max(1, e.timeStamp - touchDrag.lastTime);
+        var instVx = (touchDrag.lastX - t.clientX) / dt; // positive = swipe left
+        touchDrag.vx = 0.65 * instVx + 0.35 * touchDrag.vx;
+        touchDrag.lastX = t.clientX;
+        touchDrag.lastTime = e.timeStamp;
+
+        var shift = Math.max(-1, Math.min(1, dx / (innerWidth * 0.72)));
+        var raw = touchDrag.index + shift;
+        var bounded = Math.max(0, Math.min(LEDGER_ORDER.length - 1, raw));
+        var extra = raw - bounded;
+        ledgerSlide.position = bounded + (prefersReducedMotion() ? 0 : 0.16 * Math.tanh(extra * 3));
         paintLedgerPosition(ledgerSlide.position);
-      });
-      function release(e) {
-        if (!drag || drag.id !== e.pointerId) return;
-        var d = drag;
-        drag = null;
-        if (!d.active) return;
-        const dx = d.x - e.clientX;
-        const velocity = e.timeStamp-d.time<90 ? Math.max(-1,Math.min(1,d.velocity)) : 0;
-        const projected = dx + velocity*95;
-        const threshold = Math.min(90,innerWidth*.19);
-        const deliberate = !phoneLayout.matches || Math.abs(dx) > Math.abs(d.y-e.clientY)*1.35;
-        const step = e.type==='pointerup' && deliberate && Math.abs(dx)>20 && Math.abs(projected)>=threshold &&
-          Math.sign(projected)===Math.sign(dx) ? Math.sign(dx) : 0;
+      }, { passive: false });
+
+      function endTouch(e) {
+        if (!touchDrag) return;
+        var d = touchDrag;
+        var t = findTouch(e.changedTouches, d.id);
+        if (!t && e.touches.length > 0) return;
+        touchDrag = null;
+        if (d.mode !== 'horiz') return;
+
+        blockClickUntil = performance.now() + 340;
+        var dx = t ? (d.x - t.clientX) : (d.x - d.lastX);
+        var flick = (e.timeStamp - d.lastTime) < 110 ? d.vx : 0;
+        var distThresh = Math.min(48, innerWidth * 0.13);
+        var byDist = Math.abs(dx) >= distThresh;
+        var byFlick = Math.abs(flick) >= 0.28 && Math.abs(dx) >= 14 && Math.sign(flick) === Math.sign(dx);
+        var step = (e.type === 'touchend' && (byDist || byFlick)) ? Math.sign(dx) : 0;
         scrollToLedgerIndex(d.index + step);
       }
-      stage.addEventListener('pointerup', release);
-      stage.addEventListener('pointercancel', release);
-      // The chart can lose its implicit capture *to* the stage. Ignore that
-      // bubbling event and only cancel when the stage itself loses capture.
-      stage.addEventListener('lostpointercapture', e => {
-        if (e.target === stage) release(e);
-      });
+
+      stage.addEventListener('touchend', endTouch, { passive: true });
+      stage.addEventListener('touchcancel', endTouch, { passive: true });
       stage.addEventListener('click', function(e) {
-        if (blockClick && e.detail) { e.preventDefault(); e.stopPropagation(); }
+        if (performance.now() < blockClickUntil) { e.preventDefault(); e.stopPropagation(); }
       }, true);
     }
 
