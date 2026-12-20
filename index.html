@@ -9583,30 +9583,14 @@
       #hero .hero-availability-line { font-size:clamp(.68rem,3.05vw,.84rem); letter-spacing:.01em; }
       #hero .hero-bio-text { font-size:1.05rem; min-height:calc(4.5em + 26px); }
       #heroRibbonBay { height:clamp(176px,24svh,234px); }
-      html:root { --header-h:60px; --pb-h:calc(44px + env(safe-area-inset-bottom)); }
-      .site-header .header-grid { grid-template:1fr / 44px minmax(0,1fr); gap:6px; padding:0 10px; }
       .site-header .header-brand { width:44px; }
       .site-header .brand-mono { width:38px; }
-      .site-header .header-nav { grid-area:1/2; height:52px; justify-content:space-between; }
-      .site-header .nav-long, .site-header .header-coords { display:none; }
-      .site-header .nav-link {
-        font-size:clamp(.65rem,3.05vw,.85rem); letter-spacing:.04em; min-height:44px;
-        justify-content:center; padding-inline:3px; flex:1 0 auto;
-      }
       #workSheet { --sheet-bar-h:112px; }
       #selected-work #ledgerChart { margin-inline:calc(10px - 5vw); width:auto; align-self:stretch; }
       #selected-work #morphChart { width:100%; max-height:none; }
-      #pressBar { padding-bottom:env(safe-area-inset-bottom); }
-      #pressBar :is(.pb-pg,.pb-proj,.pb-ticks) { display:none; }
-      #pressBar .pb-cell { border:none; font-size:.69rem; color:#d0c1ab; }
-      #pressBar .pb-ruler { height:2px; align-self:center; background:#433e36; }
-      #pressBar .pb-sec { max-width:none; }
-      #pressBar .pb-fill { display:block; inset-inline:0; height:2px; background:var(--ink); }
-      #pressBar .pb-needle { display:none; }
     }
     @media (max-width:359px) {
       #saStickyStage .ink-tab { padding-inline:0 !important; }
-      .site-header .nav-link { letter-spacing:0; }
     }
     @media (min-width:640px) and (max-width:1020px) and (max-height:520px) and (pointer:coarse) {
       #saStickyStage .sa-top-bar { grid-template-columns:auto 1fr; }
@@ -9635,7 +9619,48 @@
       #about [data-scroll-reveal], #contact [data-scroll-reveal], #workSheet [data-scroll-reveal] {
         transform:none !important; opacity:1 !important; transition:none !important; will-change:auto;
       }
-      .site-header.is-visible { background:var(--bg-ivory); }
+      /* v214 · One stationary row at thumb height. Reserve its full safe area. */
+      html:root {
+        --header-h:0px; --pb-h:calc(60px + env(safe-area-inset-bottom));
+        --motion-slot:calc(58px + env(safe-area-inset-right));
+        scroll-padding-bottom:var(--pb-h);
+      }
+      .site-header, .site-header.is-visible {
+        top:auto; bottom:0; right:var(--motion-slot); height:var(--pb-h);
+        transform:none; opacity:1; pointer-events:auto; transition:none; will-change:auto;
+      }
+      .site-header::before, .site-header .header-coords,
+      .site-header :is(.nav-long,.nav-num), #pressBar .pb-cell:not(.pb-motion) { display:none; }
+      .site-header .header-grid {
+        grid-template:1fr / 44px minmax(0,1fr); gap:4px; height:60px;
+        padding:0 0 0 max(6px,env(safe-area-inset-left));
+      }
+      .site-header .header-nav {
+        grid-area:1/2; height:52px; width:100%; max-width:500px; justify-self:center;
+        scroll-target-group:none;
+      }
+      .site-header .nav-link {
+        justify-content:center; flex:1 0 auto; min-width:44px; min-height:44px;
+        letter-spacing:.015em; padding-inline:2px; font-size:clamp(.65rem,3vw,.82rem);
+      }
+      .site-header .reading-progress-track { right:calc(-1 * var(--motion-slot)); pointer-events:none; }
+      #pressBar {
+        justify-content:flex-end; background:var(--bg-ivory);
+        padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+      }
+      #pressBar .pb-motion {
+        width:58px; padding:0; gap:4px; flex-direction:column; justify-content:center;
+        font-size:.6rem; letter-spacing:.025em; color:var(--ink-soft);
+      }
+      /* End the sticky range above the study link. The 56px clearance
+         affects the sticky limit only, without adding a gap before the title. */
+      #saStickyStage.sa-sticky-stage { grid-template-rows:84px auto auto; }
+      #saStickyStage .sa-top-bar {
+        position:sticky; top:-26px; left:auto; right:auto; z-index:20;
+        grid-template-rows:22px 52px; align-self:start; padding-bottom:6px; margin-bottom:56px;
+        background:var(--bg-ivory);
+      }
+      #saStickyStage :is(.sa-item,.sa-view-btn,.cap-link,#ledgerOpenBtn) { scroll-margin-top:68px; }
       #contact :is(.btn-sm-brut,.li-copy-btn,.li-open-pill),
       .site-footer a, #workSheet :is(.wb-mode-btn,.wb-reset-btn,.dash-subtab,.filter-pill,summary,.text-link,input[type=range]) {
         min-height:44px !important;
@@ -9758,6 +9783,21 @@
       #workSheet .work-sheet-dot { padding-inline:2px; }
       .site-footer { gap:0; }
     }
+    @media (max-width:420px) and (max-height:660px) {
+      #saStickyStage.sa-sticky-stage { grid-template-rows:52px auto auto; }
+      #saStickyStage .sa-top-bar { grid-template-rows:0 52px; gap:0; top:0; }
+      #saStickyStage .sa-kicker { position:absolute; clip-path:inset(50%); }
+      #selected-work #ledgerDrum { height:64px; }
+      #selected-work #ledgerHead { font-size:1rem; margin-bottom:6px; }
+    }
+    @media (max-width:359px) {
+      .site-header .header-brand { display:none; }
+      .site-header .header-grid { grid-template-columns:0 minmax(0,1fr); gap:0; }
+    }
+    @media (max-height:520px) and (min-width:640px) and (max-width:1020px) and (pointer:coarse) {
+      #saStickyStage.sa-sticky-stage { grid-template-rows:52px auto 1fr auto; }
+      #saStickyStage .sa-top-bar { grid-template-rows:auto; top:0; }
+    }
     @media (max-height:520px) and (max-width:1020px) and (pointer:coarse) {
       #workSheet .work-sheet-bar { display:flex; flex-flow:row nowrap; min-height:62px; height:62px; gap:10px; padding:4px 12px; }
       #workSheet .work-sheet-title-wrap { display:none; }
@@ -9765,7 +9805,6 @@
       #workSheet .work-sheet-switcher { margin:0; flex:1; width:auto; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); order:1; }
       #workSheet .work-sheet-dot { justify-content:center; }
       #workSheet .step-rail { padding:3px 0; }
-      .site-header .nav-link { min-height:44px; }
       #hero .hero-main-grid { grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); }
       #hero .hero-identity-col, #hero .hero-narrative-zone {
         padding:18px 3vw; gap:10px; min-width:0; justify-content:center;
@@ -10046,10 +10085,10 @@
             </div>
           <div class="sa-controls">
             <div class="ink-tabs" role="group" aria-label="Project plates">
-              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="scrollToLedgerIndex(0)" aria-label="01 Transit" aria-pressed="true"><i></i><span>Transit</span></button>
-              <button type="button" class="ink-tab" data-plate="climalert" onclick="scrollToLedgerIndex(1)" aria-label="02 ClimAlert" aria-pressed="false"><i></i><span>ClimAlert</span></button>
-              <button type="button" class="ink-tab" data-plate="tourmate" onclick="scrollToLedgerIndex(2)" aria-label="03 Tourmate" aria-pressed="false"><i></i><span>Tourmate</span></button>
-              <button type="button" class="ink-tab" data-plate="airline" onclick="scrollToLedgerIndex(3)" aria-label="04 Airline" aria-pressed="false"><i></i><span>Airline</span></button>
+              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="selectLedgerTab(0)" aria-label="01 Transit" aria-pressed="true"><i></i><span>Transit</span></button>
+              <button type="button" class="ink-tab" data-plate="climalert" onclick="selectLedgerTab(1)" aria-label="02 ClimAlert" aria-pressed="false"><i></i><span>ClimAlert</span></button>
+              <button type="button" class="ink-tab" data-plate="tourmate" onclick="selectLedgerTab(2)" aria-label="03 Tourmate" aria-pressed="false"><i></i><span>Tourmate</span></button>
+              <button type="button" class="ink-tab" data-plate="airline" onclick="selectLedgerTab(3)" aria-label="04 Airline" aria-pressed="false"><i></i><span>Airline</span></button>
             </div>
             <button type="button" class="sa-step-btn" aria-label="Previous project on cylinder" onclick="stepLedgerDrum(-1)">↑</button>
             <button type="button" class="sa-step-btn" aria-label="Next project on cylinder" onclick="stepLedgerDrum(1)">↓</button>
@@ -11745,6 +11784,7 @@
     var WHEEL_ANGLE = 34;
 
     function headerHeightPx() {
+      if (phoneLayout.matches) return 0;
       var headerEl = document.querySelector('.site-header');
       return headerEl ? headerEl.offsetHeight : 58;
     }
@@ -15494,8 +15534,17 @@
       if (project !== ACTIVE_LEDGER_PROJ) previewLedgerProject(project, false, true);
       if (jump) layoutLedgerDrumFloat(position,jump);
       else layoutLedgerWithElastic(position);
-      // Touch and desktop both use the title's clock, including during a drag.
-      setMorphTarget(position, jump || MORPH.altCur === MORPH.altTarget, jump);
+      // Phone swipes can pause halfway. Keep a whole chart under the title
+      // and only rebuild the SVG when crossing into the next project.
+      if (phoneLayout.matches) {
+        const chart = document.getElementById('morphChart');
+        const turn = jump ? Math.min(jump.progress, 1-jump.progress) : Math.abs(position-nearest);
+        chart.style.opacity = prefersReducedMotion() || !turn ? '' : String(1 - 1.25*turn);
+        if (MORPH.cur !== nearest || MORPH.target !== nearest ||
+            (!turn && MORPH.altCur === MORPH.altTarget)) setMorphTarget(nearest,true);
+      } else {
+        setMorphTarget(position, jump || MORPH.altCur === MORPH.altTarget, jump);
+      }
       if (!LEDGER_TOUCH.matches) updateFolioRail(position / (LEDGER_ORDER.length - 1), nearest);
     }
 
@@ -15790,9 +15839,11 @@
       }
       configure();
       LEDGER_TOUCH.addEventListener('change', configure);
+      phoneLayout.addEventListener('change', () => { document.getElementById('morphChart').style.opacity = ''; });
       stage.addEventListener('pointerdown', function(e) {
         blockClick = false;
         if (!LEDGER_TOUCH.matches || !e.isPrimary || e.pointerType !== 'touch') return;
+        if (phoneLayout.matches && e.target.closest('.sa-top-bar,#ledgerViewSwitch,#ledgerOpenBtn')) return;
         drag = {id:e.pointerId, x:e.clientX, y:e.clientY, time:e.timeStamp, last:0,
                 velocity:0, index:LEDGER_ORDER.indexOf(ACTIVE_LEDGER_PROJ)};
       });
@@ -15800,8 +15851,9 @@
         if (!drag || drag.id !== e.pointerId) return;
         var dx = drag.x - e.clientX, dy = drag.y - e.clientY;
         if (!drag.active) {
-          if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
-          if (Math.abs(dx) <= Math.abs(dy) * 1.2) { drag = null; return; }
+          const phone = phoneLayout.matches;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < (phone ? 14 : 8)) return;
+          if (Math.abs(dx) <= Math.abs(dy) * (phone ? 1.6 : 1.2)) { drag = null; return; }
           stage.setPointerCapture(e.pointerId);
           cancelAnimationFrame(ledgerSlide.raf);
           drag.active = true;
@@ -15828,7 +15880,8 @@
         const velocity = e.timeStamp-d.time<90 ? Math.max(-1,Math.min(1,d.velocity)) : 0;
         const projected = dx + velocity*95;
         const threshold = Math.min(90,innerWidth*.19);
-        const step = e.type==='pointerup' && Math.abs(dx)>20 && Math.abs(projected)>=threshold &&
+        const deliberate = !phoneLayout.matches || Math.abs(dx) > Math.abs(d.y-e.clientY)*1.35;
+        const step = e.type==='pointerup' && deliberate && Math.abs(dx)>20 && Math.abs(projected)>=threshold &&
           Math.sign(projected)===Math.sign(dx) ? Math.sign(dx) : 0;
         scrollToLedgerIndex(d.index + step);
       }
@@ -15842,6 +15895,23 @@
       stage.addEventListener('click', function(e) {
         if (blockClick && e.detail) { e.preventDefault(); e.stopPropagation(); }
       }, true);
+    }
+
+    function selectLedgerTab(idx) {
+      // A deliberate tab choice should reveal the result even when only the
+      // edge of the gallery is visible. Swipes never reposition the page.
+      if (phoneLayout.matches) {
+        const top = document.getElementById('saStickyStage').getBoundingClientRect().top;
+        const title = document.getElementById('ledgerDrum').getBoundingClientRect();
+        const tabs = document.querySelector('#saStickyStage .ink-tabs').getBoundingClientRect();
+        const open = document.getElementById('ledgerOpenBtn').getBoundingClientRect();
+        const dock = document.getElementById('pressBar').getBoundingClientRect();
+        if (title.top < tabs.bottom || (top > 1 && open.bottom > dock.top)) {
+          glideToSection('selected-work', idx, false);
+          return;
+        }
+      }
+      scrollToLedgerIndex(idx);
     }
 
     function scrollToLedgerIndex(idx, instant) {
@@ -21523,7 +21593,7 @@
     // =================================================================
     // READING PROGRESS BAR, NATIVE CSS SCROLLSPY & HEADER VISIBILITY (v107)
     // =================================================================
-    var ACTIVE_SCROLL_SEC = 'hero';
+    var ACTIVE_SCROLL_SEC = 'hero', syncPhoneSection;
     var SUPPORTS_SCROLL_TIMELINE = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'scroll()'));
     var SUPPORTS_SCROLL_TARGET_GROUP = !!(window.CSS && CSS.supports && CSS.supports('scroll-target-group', 'auto'));
 
@@ -21555,7 +21625,7 @@
       function landing() {
         if (id === 'hero') return 0;
         const target = work ? track : destination;
-        let y = scrollY + target.getBoundingClientRect().top - header.offsetHeight;
+        let y = scrollY + target.getBoundingClientRect().top - headerHeightPx();
         if (work && !LEDGER_TOUCH.matches && project != null) {
           y += project / (LEDGER_ORDER.length - 1) * (track.offsetHeight - stage.offsetHeight);
         }
@@ -21616,6 +21686,7 @@
       const header = document.querySelector('.site-header');
       let lastY = scrollY, travel = 0;
       window.addEventListener('scroll',()=>{
+        if (phoneLayout.matches) return;
         const y = Math.max(0,Math.min(scrollY,document.documentElement.scrollHeight-innerHeight));
         const dy = y-lastY;
         lastY = y;
@@ -21778,16 +21849,43 @@
       var sectionIds = ['hero', 'selected-work', 'about', 'contact'];
       var sections = sectionIds.map(function(id) { return document.getElementById(id); }).filter(Boolean);
 
+      // A phone can show the end of Intro, the gallery and the start of About
+      // at once. Pick one section at the reading line, even during toolbar resizes.
+      let phoneSection;
+      syncPhoneSection = function(atEnd) {
+        const line = innerHeight * .32;
+        const section = atEnd ? 'contact' : sections.reduce((id, el) =>
+          el.getBoundingClientRect().top <= line ? el.id : id, 'hero');
+        if (section !== phoneSection) {
+          phoneSection = section;
+          applyFallbackNav(section);
+          lgSchedule();
+        }
+        return section;
+      };
+      phoneLayout.addEventListener('change', () => {
+        phoneSection = null;
+        document.querySelector('.site-header').classList.remove('nav-away');
+        if (!phoneLayout.matches && SUPPORTS_SCROLL_TARGET_GROUP) {
+          navLinks.forEach(link => link.classList.remove('active'));
+          requestAnimationFrame(syncAriaCurrent);
+        }
+        updateScrollProgress();
+      });
+      window.addEventListener('resize', () => {
+        if (phoneLayout.matches) updateScrollProgress();
+      }, {passive:true});
+
       function applyFallbackNav(secId) {
         ACTIVE_SCROLL_SEC = secId;
-        if (!SUPPORTS_SCROLL_TARGET_GROUP) {
+        if (phoneLayout.matches || !SUPPORTS_SCROLL_TARGET_GROUP) {
           navLinks.forEach(function(link) {
             var isAct = link.getAttribute('data-sec') === secId;
             link.classList.toggle('active', isAct);
             link.setAttribute('aria-current', isAct ? 'true' : 'false');
           });
         }
-        if (typeof updatePressBar === 'function') {
+        if (!phoneLayout.matches && typeof updatePressBar === 'function') {
           var st = window.scrollY || document.documentElement.scrollTop;
           var dh = document.documentElement.scrollHeight - window.innerHeight;
           updatePressBar(secId, dh > 0 ? Math.min(1, Math.max(0, st / dh)) : 0);
@@ -21798,6 +21896,7 @@
         // Let native :target-current drive visual styling; mirror aria-current for screen readers
         navLinks.forEach(function(link) { link.classList.remove('active'); });
         var syncAriaCurrent = function() {
+          if (phoneLayout.matches) return;
           var currentLink = document.querySelector('.header-nav .nav-link:target-current');
           if (currentLink) {
             var sec = currentLink.getAttribute('data-sec');
@@ -21827,6 +21926,7 @@
         // A resize can deliver several sections together. Follow the header's
         // native target when available so a later entry cannot override it.
         var secObserver = new IntersectionObserver(function(entries) {
+          if (phoneLayout.matches) { updateScrollProgress(); return; }
           if (SUPPORTS_SCROLL_TARGET_GROUP) {
             syncAriaCurrent();
             return;
@@ -21866,7 +21966,12 @@
 
       if (typeof syncLedgerCylinderOnScroll === 'function') syncLedgerCylinderOnScroll();
 
-      var sec = (docHeight > 0 && scrollTop >= docHeight - 4) ? 'contact' : ACTIVE_SCROLL_SEC;
+      const atEnd = docHeight > 0 && scrollTop >= docHeight - 4;
+      if (phoneLayout.matches && syncPhoneSection) {
+        updatePressBar(syncPhoneSection(atEnd), ratio);
+        return;
+      }
+      var sec = atEnd ? 'contact' : ACTIVE_SCROLL_SEC;
       if (SUPPORTS_SCROLL_TARGET_GROUP) {
         var tc = document.querySelector('.header-nav .nav-link:target-current');
         if (tc && tc.getAttribute('data-sec')) sec = tc.getAttribute('data-sec');
