@@ -8626,12 +8626,50 @@
     .transit-exhibit { display:grid; grid-template-columns:auto 1fr; grid-template-areas:
       "score control" "art art" "key key" "legs legs" "note note"; }
     #studyTransitPayment { grid-area:control; justify-self:end; align-self:center; margin:0; }
-    #studyTransitArt { grid-area:art; height:calc(var(--plot-height)*.68); }
+    #studyTransitArt { grid-area:art; margin:0 0 9px; }
+    #studyTourmateParts { margin:0 0 16px; }
+    /* The plate is a single scale drawing, including the strokes and wheel spokes. */
+    :is(#studyTransitArt,#studyTourmateParts) {
+      aspect-ratio:5 / 2; width:100%; min-width:0; align-self:center;
+      mask-image:linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+    }
+    :is(#studyTransitArt,#studyTourmateParts) svg { overflow:hidden; }
+    :is(#studyTransitArt,#studyTourmateParts) path { vector-effect:none; }
+    @media (prefers-reduced-motion:no-preference) {
+      html:not(.motion-off) #studyTourmateParts.in-frame .breakers {
+        animation:beach-tide 4.8s ease-in-out infinite alternate;
+      }
+      html:not(.motion-off) #studyTourmateParts.in-frame .sampan {
+        animation:boat-rock 3.4s ease-in-out infinite alternate;
+      }
+      html:not(.motion-off) #studyTourmateParts.in-frame .marine-van {
+        animation:drive-coast 5.6s cubic-bezier(.25,.5,.42,1) both;
+      }
+      html:not(.motion-off) #studyTourmateParts.in-frame .beach-party > g {
+        transition:transform .32s cubic-bezier(.22,.8,.35,1);
+      }
+      html:not(.motion-off) #studyTourmateParts.in-frame .traveler {
+        animation:join-trip .35s ease-out;
+      }
+    }
+    @keyframes beach-tide {
+      from { transform:translate(-4px,-6px); opacity:.55; }
+      to { transform:translate(5px,1px); opacity:1; }
+    }
+    @keyframes boat-rock {
+      from { transform:translateY(2px) rotate(-2deg); }
+      to { transform:translateY(-2px) rotate(2deg); }
+    }
+    @keyframes drive-coast {
+      0% { transform:translate(-4px,-1px) scale(.78) rotate(14deg); }
+      30% { transform:translate(34px,7px) scale(.87) rotate(7deg); }
+      65% { transform:translate(92px,13px) scale(.95) rotate(4deg); }
+      100% { transform:translate(148px,16px) rotate(3deg); }
+    }
+    @keyframes join-trip { from { opacity:0; transform:translateY(6px); } }
     .route-key { grid-area:key; display:flex; justify-content:space-between; color:var(--lit); }
     #studyTransitRoute { grid-area:legs; }
     #studyTransitDelayNote { grid-area:note; text-align:center; }
-    .route-pulse-line { fill:none; stroke:#fff4db; stroke-width:4; stroke-linecap:round; stroke-dasharray:6 108; stroke-dashoffset:-101; }
-    .transit-exhibit .signal { width:17px; height:17px; border-width:3px; }
     #studyClimatePlot { margin:20px 0 0; touch-action:pan-y; cursor:ew-resize; }
     #studyClimateLines { height:var(--plot-height); position:relative; }
     #studyClimateLines::after {
@@ -8651,8 +8689,6 @@
     .study-months button { border:0; padding:0; background:none; cursor:pointer; min-height:36px; }
     .study-months button[aria-pressed=true] { color:var(--ink); background:var(--sheet-ink-wash); border-radius:24px; }
     #studyMonth { width:calc(83.3333% + 28px); margin:0 auto; }
-    #studyTourmateParts { height:var(--plot-height); margin:0 0 6px; color:#f4c583; }
-    #studyTourmateParts .signal { width:9px; height:9px; background:currentColor; }
     .study-opening .study-split-label { font-size:clamp(.72rem,1vw,.95rem); }
     .tourmate-split-exhibit .study-route { margin-top:8px; }
     .tourmate-split-exhibit .study-route li strong { font-size:clamp(1rem,1.7vw,1.8rem); }
@@ -8816,6 +8852,60 @@
       .study-opening-actions { gap:8px; }
       .study-exhibit-kicker { margin-bottom:5px; }
       .study-opening .study-route li strong { font-size:.92rem; }
+    }
+    /* Keep the drawing and its controls together on short screens. */
+    @media (max-width:720px) and (max-height:750px) {
+      .study-opening:is([data-project=transit],[data-project=tourmate]) {
+        row-gap:9px; padding-block:10px;
+      }
+      :is(#study-title-transit,#study-title-tourmate) { font-size:clamp(1.52rem,7.65vw,2.3rem); }
+      :is(#study-title-transit,#study-title-tourmate) br { display:none; }
+      :is(.transit-exhibit,.tourmate-split-exhibit) .study-exhibit-result {
+        flex-direction:row; align-items:center; justify-content:space-between; margin:0 0 4px;
+      }
+      :is(.transit-exhibit,.tourmate-split-exhibit) .study-exhibit-result strong { font-size:2.15rem; }
+      #studyTransitPayment { margin:3px 0 8px; }
+      #studyTransitDelayNote { min-height:0; margin-top:6px; }
+      #studyTransitArt, #studyTourmateParts { margin:0 0 6px; }
+      #studyTransitRoute, .tourmate-split-exhibit .study-route { margin-top:6px; }
+    }
+    @media (max-height:600px) and (max-width:480px) {
+      .study-opening[data-project=transit] .study-exhibit-kicker { display:none; }
+      .study-opening[data-project=transit] { row-gap:6px; }
+    }
+    @media (min-width:620px) and (max-height:520px) {
+      .study-opening:is([data-project=transit],[data-project=tourmate]) {
+        padding:10px 3vw; gap:6px 3vw; grid-template-columns:minmax(272px,4fr) minmax(0,6fr);
+        grid-template-rows:auto auto auto auto; align-items:center;
+        grid-template-areas:"title art" "score art" "control art" "actions stops";
+      }
+      .study-opening[data-project=transit] {
+        grid-template-rows:auto auto auto auto auto;
+        grid-template-areas:"title art" "score art" "control art" "note ends" "actions stops";
+      }
+      :is(.transit-exhibit,.tourmate-split-exhibit) { display:contents; }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .study-exhibit-result strong { font-size:clamp(1.6rem,4vw,2.25rem); }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .study-exhibit-result > span { font-size:.61rem; }
+      :is(#study-title-transit,#study-title-tourmate) { font-size:clamp(1.38rem,3.35vw,1.9rem); max-width:none; }
+      :is(.transit-exhibit,.tourmate-split-exhibit) .study-exhibit-result {
+        flex-direction:row; align-items:center; margin:0; justify-content:space-between;
+      }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .study-opening-title { grid-area:title; }
+      :is(#study-title-transit,#study-title-tourmate) br { display:none; }
+      :is(#study-title-transit,#study-title-tourmate) + p { font-size:.8rem; margin-top:6px; line-height:1.35; }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .study-exhibit-kicker { margin-bottom:6px; }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .study-opening-actions {
+        grid-area:actions; flex-direction:row; align-items:center; gap:6px 8px;
+      }
+      #workSheet .study-opening:is([data-project=transit],[data-project=tourmate]) .study-explore { padding-inline:9px !important; }
+      .study-opening:is([data-project=transit],[data-project=tourmate]) .text-link { font-size:.68rem; }
+      #studyTransitPayment { justify-self:start; margin:0; }
+      #studyTransitDelayNote { margin:0; text-align:left; font-size:.74rem; }
+      .transit-exhibit .route-key { grid-area:ends; }
+      .study-split-control { grid-area:control; }
+      .study-split-control .study-split-label { font-size:.67rem; }
+      #studyTransitRoute, .tourmate-split-exhibit .study-route { grid-area:stops; margin:0; }
+      #studyTransitArt, #studyTourmateParts { grid-area:art; margin:0; }
     }
     @media (forced-colors:active) {
       .study-exhibit-result strong { background:none; -webkit-text-fill-color:CanvasText; }
@@ -10301,7 +10391,7 @@
               <section class="study-opening" data-project="transit" aria-labelledby="study-title-transit" hidden>
                 <header class="study-opening-title">
                   <span class="study-exhibit-kicker">Dhaka · Fare simulation</span>
-                  <h2 id="study-title-transit">One commute.<br>Three fares.</h2>
+                  <h2 id="study-title-transit">One commute. <br>Three fares.</h2>
                   <p>Same ৳90 fare. Switch payment methods to compare the estimated time spent paying.</p>
                 </header>
                 <figure class="study-exhibit transit-exhibit">
@@ -10373,7 +10463,7 @@
               <section class="study-opening" data-project="tourmate" aria-labelledby="study-title-tourmate" hidden>
                 <header class="study-opening-title">
                   <span class="study-exhibit-kicker">Cox’s Bazar · 3 days</span>
-                  <h2 id="study-title-tourmate">One trip.<br>Split the cost.</h2>
+                  <h2 id="study-title-tourmate">One trip. <br>Split the cost.</h2>
                   <p>Change the group size to see each traveler’s share of the fixed trip budget.</p>
                 </header>
                 <figure class="study-exhibit tourmate-split-exhibit">
@@ -11760,6 +11850,7 @@
         return;
       }
 
+      mountJourney(proj);
       function applyProjectDOM() {
         ensureStepWheels();
         OPEN_PROJECT = proj;
@@ -12834,7 +12925,11 @@
       if (save) { try { localStorage.setItem('rhMotion', on ? 'on' : 'off'); } catch (e) {} }
       var btn = document.getElementById('pbMotion'), st = document.getElementById('pbMotionState');
       var live = on && !osReduced;
-      if (!live) releaseMagnet();
+      if (!live) {
+        releaseMagnet();
+        document.querySelectorAll('#studyTransitArt :is([data-ride],.axle)').forEach(el=>
+          el.getAnimations().forEach(a=>a.cancel()));
+      }
       if (btn) {
         btn.setAttribute('aria-pressed', live ? 'true' : 'false');
         btn.disabled = osReduced;
@@ -22296,6 +22391,288 @@
     function studyStroke(d) {
       return `<path d="${d}" class="scene-line" pathLength="100"/>`;
     }
+    // Original panoramic prints for the two journeys. Build each SVG once on first open.
+    function repeatMarks(count, draw) {
+      return Array.from({length:count},(_,i)=>draw(i)).join('');
+    }
+    function journeyPrint(id, body, sunX, sunY, sky) {
+      return `<svg viewBox="0 0 900 360" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="${id}-sky" x2="0" y2="1">${sky.map((color,i)=>`<stop offset="${i/3}" stop-color="${color}"/>`).join('')}</linearGradient>
+          <linearGradient id="${id}-sun" x2="0" y2="1"><stop stop-color="#fff4cd"/><stop offset="1" stop-color="#ffab6b"/></linearGradient>
+          <radialGradient id="${id}-haze"><stop stop-color="#ffb16f" stop-opacity=".5"/><stop offset="1" stop-color="#ff9676" stop-opacity="0"/></radialGradient>
+          <pattern id="${id}-lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M1 0v5" stroke="#f4ceb0" opacity=".45"/>
+          </pattern>
+          <pattern id="${id}-grain" width="6" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 1h6" stroke="#160f18" opacity=".23" stroke-width=".65"/>
+            <circle cx="2" cy="3" r=".48" fill="#ffe2bc" opacity=".37"/>
+          </pattern>
+        </defs>
+        <rect width="900" height="360" fill="url(#${id}-sky)"/>
+        <circle cx="${sunX}" cy="${sunY}" r="246" fill="url(#${id}-haze)"/>
+        <circle cx="${sunX}" cy="${sunY}" r="64" fill="url(#${id}-sun)"/>
+        <g fill="none" stroke="#ffd7a3" opacity=".55">
+          ${repeatMarks(32,i=>`<path d="M${(i*631)%1040-145} ${12+i*4}h${20+(i*51)%172}" stroke-width="${i%3===0?1.6:.65}"/>`)}
+        </g>
+        <g stroke="#261e26" fill="none" stroke-width="2.3">
+          ${[[0,0,1],[31,-11,.7],[62,9,.55],[-29,15,.47],[15,23,.4]].map(([x,y,s])=>`<path transform="translate(${sunX+x-110} ${sunY+y-21}) scale(${s})" d="M-13 -4Q-4 -5 0 2Q4 -6 12 -7"/>`).join('')}
+        </g>
+        ${body}
+        <rect width="900" height="360" fill="url(#${id}-grain)" pointer-events="none"/>
+      </svg>`;
+    }
+
+    function dhakaPrint() {
+      // Compact rows of flats with staggered roof tanks, screened balconies and lit windows.
+      function skyline(n,pitch,base,ink,windowInk) {
+        return repeatMarks(n,i=>{
+          const x=i*pitch, h=29+(i*47+i*i*29+base)%94, y=base-h;
+          return `<g transform="translate(${x} ${y})" fill="${ink}">
+            <path d="M0 0h${pitch+1}v${h}H0zM6 0v-9h10v9"/>
+            <path d="M0 1h${pitch}M5 -9h12" stroke="${windowInk}" opacity=".6"/>
+            <path d="M0 2h${pitch*.3}v${h}H0z" fill="url(#dk-lines)" opacity=".38"/>
+            ${repeatMarks(Math.floor(h/11),r=>`<path d="M5 ${r*11+7}h${pitch-9}" stroke="${windowInk}" stroke-width="4" stroke-dasharray="4 5" stroke-dashoffset="${(i+r)%3}" opacity="${(r*23+i*11)%5===0?.84:.22}"/>`)}
+          </g>`;
+        });
+      }
+      const elevated=`M0 174H900`;
+      const wheel=(x,y,r,spokes)=>`<g transform="translate(${x} ${y})">
+          <circle r="${r}" fill="${spokes?'none':'#15131a'}" stroke="#120f18" stroke-width="5"/>
+          <circle r="${r-2}" fill="none" stroke="#eac399" stroke-width="1.7"/>
+          <g class="axle" data-radius="${r}">
+            ${spokes?repeatMarks(10,i=>`<path d="M0 -19V19" stroke="#f3d29e" stroke-width=".95" transform="rotate(${i*18})"/>`):
+            `<circle r="9" fill="#817263" stroke="#302939" stroke-width="3"/><path d="M-5 0H5M0 -5V5" stroke="#eec698" stroke-width="3"/>`}
+          </g><circle r="3.3" fill="#261c29" stroke="#f6d2a8"/>
+        </g>`;
+      const carriage=(i)=>`<g transform="translate(${i*146} 0)">
+          <path d="M0 0h130${i===2?'q10 0 17 20l1 13H0Z':'h11v33H0Z'}" fill="#f2dbb5" stroke="#2b2127" stroke-width="2"/>
+          <path d="M2 4h130M0 26h141" stroke="#2b5150" stroke-width="4"/>
+          <path d="M0 29h141" stroke="#ae4840" stroke-width="2"/>
+          ${repeatMarks(7,k=>`<rect x="${5+k*18}" y="8" width="15" height="12" rx="2" fill="#242532"/><path d="M${7+k*18} 17h11" stroke="#ffa55d" stroke-width="5" opacity="${k%3?.94:.45}"/>`)}
+          ${[22,94].map(x=>`<path d="M${x} 32V7h18v25m-9-25v25" fill="none" stroke="#493746" stroke-width="1.4"/>`).join('')}
+          <path d="M6 35h124" stroke="#17161c" stroke-width="5"/>
+          ${i===2?'<path d="M130 5h9l8 14h-14z" fill="#1c2530"/><circle cx="144" cy="24" r="3" fill="#fff7bd"/>':'<path d="M142 5v26" stroke="#281d28" stroke-width="6"/>'}
+        </g>`;
+      return journeyPrint('dk',`
+        <g opacity=".64">${skyline(30,30,203,'#593444','#fbb782')}</g>
+        <g fill="#342331" stroke="#33212b">
+          <path d="M86 175V98Q54 72 116 39Q174 75 146 98V175ZM116 40V22" stroke-width="3"/>
+          <path d="M83 95h66M80 106h72M95 145v-20q5-14 10 0v20m15 0v-20q5-14 10 0v20M116 40Q65 76 93 93M116 40Q155 76 138 93" fill="none" stroke="#ce896d" stroke-width="2"/>
+          ${[64,168].map(x=>`<path transform="translate(${x} 0)" d="M-8 175V52L-12 44H-7V25L0 7L7 25V44H12L8 52V175Z"/>`).join('')}
+        </g>
+        ${skyline(20,45,242,'#342535','#ffc785')}
+        <g stroke="#352232" stroke-width="2" fill="none">
+          <path d="M0 21Q170 111 388 58T900 36M0 27Q171 112 388 58T900 48" opacity=".75"/>
+          ${repeatMarks(5,i=>`<path d="M${48+i*211} 177V88m-10 7h43l-33 21m-10-21h-6"/>`)}
+          <path d="M0 97H900" stroke-width="1"/>
+        </g>
+        <g transform="translate(234 133)">
+          <g data-ride="metro">
+            <path d="M159 0l-16-16 26-18h21m-56 0h39m-5 0 11 18-12 16" fill="none" stroke="#251c28" stroke-width="2.4"/>
+            <path d="M18 -2h46m147 0h43m50 0h24" stroke="#42303a" stroke-width="5"/>
+            ${repeatMarks(3,carriage)}
+          </g>
+        </g>
+        <g fill="#231f29">
+          ${[38,255,478,705,884].map(x=>`<g transform="translate(${x} 184)"><path d="M-55 0H55L15 25V131H-15V25Z"/><path d="M-55 0h42v131h-5V25Z" fill="url(#dk-lines)"/><path d="M-48 3l34 21v95" fill="none" stroke="#ba7f66" stroke-width="2"/></g>`).join('')}
+          <path d="M0 173h900v16H0Z"/><path d="${elevated}" class="scene-line" style="stroke:#e6ae86"/>
+          <path d="M0 182H900" stroke="#ab6e5a" stroke-dasharray="24 2" stroke-width="3"/>
+        </g>
+        <path d="M0 264h900v96H0Z" fill="#18161f"/>
+        <g fill="#1a1720">${repeatMarks(16,i=>`<g transform="translate(${i*60-10} 271)">
+          <rect y="-37" width="58" height="35"/><path d="M-3 -39l6-8h49l8 8Z" fill="${i%2?'#794353':'#45303b'}"/>
+          <path d="M1 -37h54" stroke="#ffc67a" stroke-width="2"/><path d="M4 -21h46" stroke="#d37e4f" stroke-width="23" stroke-dasharray="6 2 14 5" opacity=".48"/>
+        </g>`)}</g>
+        <g stroke="#231b24" stroke-width="4" fill="none">
+          <path d="M346 285V213q0-14 14-14h24M346 220q0-17-14-17h-19M804 266v-56q0-11 10-11h19"/>
+          <path d="M371 200h14m-73 4h12m495-4h14" stroke="#ffe5a0"/>
+        </g>
+        <g fill="url(#dk-haze)"><circle cx="380" cy="200" r="44"/><circle cx="825" cy="200" r="50"/></g>
+        <path d="M0 279H900M0 313H900" stroke="#976352" stroke-width="2"/>
+        ${repeatMarks(94,i=>`<path d="M${i*137%906} ${281+i*29%75}h${6+i*37%93}" stroke="${i%4?'#ad7162':'#f7bc7a'}" opacity="${i%5?.3:.76}" stroke-width="${1+i%2}"/>`)}
+        <g transform="translate(611 218)">
+          <g data-ride="bus">
+            <ellipse cx="111" cy="90" rx="134" ry="6" fill="#07080b"/>
+            <path d="M217 60l87 24v6l-87-17Z" fill="#ffdf96" opacity=".35"/>
+            <path d="M1 75V9Q2 1 16 1H186Q204 1 210 18L220 47V74Q218 78 212 78H6Z" fill="#af4950" stroke="#231c24" stroke-width="3"/>
+            <path d="M2 17V9Q3 2 19 2H186Q199 2 202 11H20L4 17Z" fill="#f1bb83"/>
+            <path d="M4 14H201L214 44H4Z" fill="#201d27"/>
+            ${repeatMarks(8,i=>`<path d="M${8+i*21} 17h18v21h-18Z" fill="${i%3?'#e9ac69':'#ffda95'}"/><path d="M${10+i*21} 40q-2-8 4-9a4 4 0 1 1 6 0q7 1 5 9" fill="#53303a"/>`)}
+            <path d="M180 16h20l10 24h-30Z" fill="#544050"/><path d="M197 17l-13 20m16-16-10 17" stroke="#fac796" opacity=".7" stroke-width="3"/>
+            <path d="M3 49Q57 82 113 55T218 54Q147 39 113 66T3 54" fill="#ffce87"/>
+            <path d="M4 73H218" stroke="#edb684" stroke-width="4"/><path d="M150 76V16h24v60m-12-60v60" fill="#342b32" stroke="#f5bc84" stroke-width="2"/>
+            <path d="M5 64v7m209-8v6" stroke="#ffecb2" stroke-width="6"/>
+            ${wheel(41,76,15,false)}${wheel(186,76,15,false)}
+          </g>
+        </g>
+        <g transform="translate(133 307)">
+          <g data-ride="cycle">
+            <ellipse cx="20" cy="26" rx="99" ry="5" fill="#07080b"/>
+            ${wheel(-34,0,23,true)}${wheel(75,0,23,true)}
+            <path d="M-34 0L-60-55L19-4L61-39L75 0M61-39L30-37L19-4H-34" stroke="#f5bf85" fill="none" stroke-width="4"/>
+            <path d="M-63-30Q-95-105-39-111Q-7-115 7-81L-9-74L-15-27Z" stroke="#ffc287" stroke-width="3" fill="#ab4551"/>
+            <path d="M-53-97Q-5-119 7-81L-10-74L-15-29H-30Z" fill="#301c2b"/>
+            <path d="M-63-30Q-86-91-44-108M-52-28Q-78-85-39-108M-40-28Q-66-89-35-104" stroke="#ffba72" fill="none" stroke-width="2"/>
+            <path d="M-61-62l35-12 10 39-43 6Z" fill="#2d5355" stroke="#ffd694" stroke-width="3"/>
+            ${repeatMarks(8,i=>`<ellipse cx="-40" cy="-60" rx="3.6" ry="7" fill="#ffbc72" transform="rotate(${45*i} -40 -51)"/>`)}
+            <circle cx="-40" cy="-51" r="6" fill="#b84048" stroke="#fff0b9"/>
+            <path d="M-62-29h56l15 8h-66Z" fill="#e7a84d" stroke="#692735" stroke-width="3"/>
+            <path d="M-55-18h45" stroke="#f18954" stroke-dasharray="2 6" stroke-width="6"/>
+            <path d="M18-39L38-28L22-3h-10M24-39L7-24l17 15" fill="none" stroke="#15141c" stroke-width="8"/>
+            <path d="M13-41Q12-65 36-75L47-66L32-35Z" fill="#deb16d" stroke="#261d29" stroke-width="2"/>
+            <path d="M35-67l9 22 21 3" stroke="#4e2a2b" stroke-width="6" fill="none"/>
+            <path d="M39-71q-9-14 7-17 13 1 6 17l-8 4Z" fill="#44252c"/>
+            <path d="M36-82q3-14 19-6l3 6Z" fill="#eed1a0"/>
+            <path d="M58-42h11m-59 6h22" stroke="#221721" stroke-width="4"/>
+          </g>
+        </g>
+      `,530,80,['#2b202f','#ac5256','#f3a66e','#30202e']);
+    }
+
+    function coastPrint() {
+      const surf='M-12 330C177 270 116 264 265 244S400 214 523 202S621 171 434 162';
+      const road='M423 153C548 153 727 160 629 179C494 202 589 220 931 224';
+      function fishingBoat(x,y,s) {
+        return `<g transform="translate(${x} ${y}) scale(${s})"><g class="sampan">
+          <path d="M-63-41Q-32 3 32 2Q52-3 66-32Q57 3 32 6H-33Q-55 0-63-41Z" fill="#251e24"/>
+          <path d="M-57-26Q-44 4 31 1L51-9" stroke="#c85e40" fill="none" stroke-width="3"/>
+          <path d="M-21-9v-18H9v23m-33-23L-17-36H5L14-26ZM19-6V-75" fill="#31242a" stroke="#281d23" stroke-width="3"/>
+          <path d="M-54-23L19-73L57-19M-43-17L19-53M23-7l-4-58" stroke="#34222a" fill="none" stroke-width="1.6"/>
+          <path d="M18-72L-9-68L18-62Z" fill="#b63736"/>
+          <path d="M-16-23h19" stroke="#ffb069" stroke-width="7" stroke-dasharray="5 3"/>
+          <path d="M-32 7h78m-90 6h72m-45 5h35" stroke="#39292a" stroke-width="3" opacity=".65"/>
+        </g></g>`;
+      }
+      function palm(x,y,s,lean) {
+        const fronds=[-22,3,31,64,106,139,177,207,233];
+        return `<g transform="translate(${x} ${y}) scale(${s}) rotate(${lean})" fill="#141c20">
+          <path d="M-12 4Q-4-125-40-225L-34-225Q5-134 13 4Z"/>
+          <path d="M-12 4Q-4-125-40-225" stroke="#d8985b" stroke-width="3" fill="none" stroke-dasharray="5 3"/>
+          <g transform="translate(-37 -222)">
+            ${fronds.map((a,i)=>`<g transform="rotate(${a}) scale(${.78+i%4*.1})">
+              <path d="M0 0Q57-52 119 24Q72-6 0 0"/>
+              ${repeatMarks(16,k=>{
+                const t=k/16, px=112*t, py=-83*t+100*t*t;
+                return `<path d="M${px} ${py}q${6+t*17} 4 ${4+18*t} ${23-12*t}l-12 -13Z"/>`;
+              })}
+            </g>`).join('')}
+            <circle r="12"/>
+          </g></g>`;
+      }
+      const mountains='M275 157L314 140L353 146L405 122L435 126L498 93L529 101L569 69L615 89L638 78L696 96L763 55L838 87L900 77V182H275Z';
+      const ridge='M380 155L463 137L478 138L512 118L543 126L596 94L624 109L656 96L711 101L794 74L900 114V180H380Z';
+      return journeyPrint('bay',`
+        <defs>
+          <linearGradient id="bay-water" x2="0" y2="1"><stop stop-color="#ae7170"/><stop offset=".37" stop-color="#4d6062"/><stop offset="1" stop-color="#193941"/></linearGradient>
+          <linearGradient id="bay-sand" x2=".24" y2="1"><stop stop-color="#fbc080"/><stop offset=".75" stop-color="#cf845e"/><stop offset="1" stop-color="#91504c"/></linearGradient>
+          <clipPath id="bay-surf"><path d="${surf}L0 162Z"/></clipPath>
+        </defs>
+        <path d="${mountains}" fill="#ab5d59"/>
+        <path d="${mountains}" fill="url(#bay-lines)" opacity=".45"/>
+        <path d="${ridge}" fill="#744450"/>
+        <path d="M456 160L530 140L566 144L679 104L719 117L770 95L865 118L900 92V195H456Z" fill="#483343"/>
+        <path d="M0 153H900V360H0Z" fill="url(#bay-water)"/>
+        <g stroke="#f5c48b" fill="none"><path d="M0 153h560" stroke-width="2"/>
+          ${repeatMarks(120,i=>`<path d="M${i*389%497} ${157+i*37%147}h${10+(i*17)%56}" stroke-width="${i%2+.75}" opacity="${.15+i%5*.09}"/>`)}
+          <g clip-path="url(#bay-surf)">
+            ${repeatMarks(64,i=>`<path d="M${205+i*757%118} ${155+i*29%112}h${i*61%73+10}" stroke="#ffe6ae" stroke-width="${1+i%3}"/>`)}
+          </g>
+        </g>
+        <path d="${surf}L900 166V360H-12Z" fill="url(#bay-sand)"/>
+        ${repeatMarks(42,i=>`<path d="M${121+i*177%784} ${274+i*31%85}h${5+i*13%55}" stroke="#fff0ba" opacity=".4"/>`)}
+        <path d="${surf}" stroke="#f2ca96" fill="none" stroke-width="9"/>
+        <g class="breakers" fill="none" stroke="#fff0bf">
+          ${[0,-9,-19].map((v,i)=>`<path d="${surf}" transform="translate(0 ${v})" stroke-width="${4-i}" stroke-dasharray="23 3 6 3 42 2 3 7"/>`).join('')}
+        </g>
+        <path d="M402 153Q495 150 636 155L677 142L731 151L780 134L827 120L900 113V233Q594 224 543 205Q518 191 629 177Q701 158 402 153Z" fill="#293035"/>
+        <path d="M423 153C552 149 751 160 634 185C519 207 602 209 923 208V244C586 230 456 203 625 173C705 159 515 155 423 153Z" fill="#493339" stroke="#eeb67d" stroke-width="2.5"/>
+        <path d="${road}" class="scene-line" stroke-dasharray="14 13" style="stroke:#edb374;stroke-width:1.6"/>
+        <path d="M393 153l46-14 24 5 36-10 45 13 47 9z" fill="#503241"/>
+        ${fishingBoat(108,224,1.08)}${fishingBoat(330,181,.46)}
+        <g transform="translate(570 202)">
+          <g class="marine-van">
+            <path d="M-35-3v-26q0-6 7-6H13Q22-34 28-17L36-13V-3Z" fill="#bd4940" stroke="#291e29" stroke-width="2"/>
+            <path d="M-34-17V-30Q-33-34-29-34H14L26-17Z" fill="#f7d496"/>
+            <path d="M-29-25H6" stroke="#39414a" stroke-width="10" stroke-dasharray="10 3"/>
+            <path d="M11-30H16L24-20H11Z" fill="#33313c"/>
+            <path d="M-30-38H13M-27-40h14" stroke="#391f28" stroke-width="4"/>
+            <path d="M-9-41H5" stroke="#e6a350" stroke-width="7"/>
+            <path d="M-33-14H26" stroke="#f8c680" stroke-width="3"/>
+            <circle cx="33" cy="-10" r="3" fill="#fff7bc"/>
+            <circle cx="-21" cy="-5" r="7" fill="#161720"/><circle cx="21" cy="-5" r="7" fill="#161720"/>
+            <path d="M-21-5h.1M21-5h.1" stroke="#d5ba92" stroke-width="5"/>
+          </g>
+        </g>
+        <g class="beach-party"></g>
+        ${palm(885,291,.77,15)}${palm(778,285,1.02,-7)}
+        <path d="M900 254Q812 253 734 293L685 312L725 312L628 344L590 360H900Z" fill="#1d2427"/>
+        <path d="M900 254Q812 253 734 293L685 312L725 312L628 344L590 360H900Z" fill="url(#bay-lines)" opacity=".58"/>
+        <g fill="#171c22">${repeatMarks(36,i=>`<path transform="translate(${718+i*6} ${318-i*.84}) rotate(${i*37%137-73})" d="M-9 0Q-5 -37 ${i%12} -${22+i*29%76}Q14 -37 8 0Z"/>`)}</g>
+      `,263,105,['#513144','#cd675a','#f9b86f','#ffd590']);
+    }
+
+    function placeTravelers(size) {
+      const beach=document.querySelector('#studyTourmateParts .beach-party');
+      if (!beach) return;
+      const coats=['#393349','#b33833','#f9c473','#216561','#fcdec0','#853e48'];
+      while (beach.childElementCount>size) beach.lastElementChild.remove();
+      for (let i=beach.childElementCount;i<size;i++) {
+        const hat=i%3===0, coat=coats[i%coats.length];
+        beach.insertAdjacentHTML('beforeend',`<g>
+          <g class="traveler">
+            <path d="M-8 0L22 24H34L7 0Z" fill="#582b32" opacity=".52"/>
+            <path d="M-6 0L-4-22H4L8 0" stroke="#2b2330" stroke-width="5" fill="none"/>
+            <path d="M-11-22L-7-41Q-1-45 7-41L12-22" stroke="#4d2b2e" stroke-width="4" fill="none"/>
+            <path d="M-9-19L-9-40Q-5-45 0-43Q6-46 9-40L8-19Z" fill="${coat}" stroke="#522f33" stroke-width="1.4"/>
+            <circle cy="-49" r="7" fill="#2a212a"/>
+            ${hat?'<path d="M-12-51h24l-6-3-2-5h-9l-2 5Z" fill="#ffdc93" stroke="#693c34"/>':''}
+            ${i%2?'':'<rect x="-6" y="-38" width="12" height="16" rx="4" fill="#573c37" stroke="#deb878"/><path d="M-4-30H4" stroke="#d19068" stroke-width="2"/>'}
+          </g></g>`);
+      }
+      Array.from(beach.children).forEach((person,i)=>{
+        const x=448+(i-(size-1)/2)*39;
+        person.style.transform=`translate(${x}px,${301+(i*17)%18}px) scale(${1+(i%3)*.07})`;
+      });
+    }
+
+    function mountJourney(proj) {
+      const city=proj==='transit';
+      if (!city && proj!=='tourmate') return;
+      const art=document.getElementById(city?'studyTransitArt':'studyTourmateParts');
+      if (art.firstElementChild) return;
+      art.innerHTML=city?dhakaPrint():coastPrint();
+      if (!city) {
+        placeTravelers(document.getElementById('studyTourmateGroup').valueAsNumber);
+        revealStudyFigure(art);
+      }
+    }
+
+    function runCommute(lead=0) {
+      const art=document.getElementById('studyTransitArt');
+      if (!art.firstElementChild || OPEN_PROJECT!=='transit') return;
+      const route=TRANSIT_SIM_ROUTES[0];
+      // Compress minutes for the demonstration. Only the dwell time varies.
+      const pause=260*(studyTransitScenario()==='cash'?route.cashDelayMin:route.hybridDelayMin);
+      const rides={cycle:[88,0],metro:[310,360],bus:[285,760]};
+      art.querySelectorAll('[data-ride]').forEach(ride=>{
+        const [distance,delay]=rides[ride.dataset.ride];
+        const duration=2200+pause;
+        const stops=[[0,1],[1280,.31],[1280+pause,.31],[duration,0]];
+        function travel(el,transform) {
+          el.getAnimations().forEach(a=>a.cancel());
+          if (prefersReducedMotion()) return;
+          const frames=stops.map(([time,remaining])=>({
+            offset:time/duration,transform:transform(distance*remaining),easing:'cubic-bezier(.33,.04,.5,1)'
+          }));
+          el.animate(frames,{duration,delay:delay+lead,fill:'backwards'});
+        }
+        travel(ride,d=>'translateX('+-d+'px)');
+        ride.querySelectorAll('.axle').forEach(axle=>
+          travel(axle,d=>'rotate('+-d/Number(axle.dataset.radius)+'rad)'));
+      });
+    }
+
     function studyTransitScenario() {
       return document.querySelector('[name="studyTransitScenario"]:checked').value;
     }
@@ -22312,40 +22689,7 @@
       document.getElementById('studyTransitDelayNote').textContent = cash
         ? 'Estimated cashless delay is ' + route.hybridDelayMin.toFixed(1) + ' min.'
         : (route.cashDelayMin-delay).toFixed(1) + ' minutes saved compared with cash.';
-      const art = document.getElementById('studyTransitArt');
-      const previous = art.querySelector('svg');
-      // The selected mode changes the wait at each transfer, not the fare.
-      const y = cash ? 25 : 76;
-      const routePath = v => `M0 136 H100 C${192+v} 136 ${181-v} ${y} 300 ${y} S${403+v} 136 500 136 H600`;
-      let body = '';
-      for (let n=-12; n<=12; n++) {
-        body += `<path d="${routePath(n*4)}" fill="none" stroke="currentColor" stroke-width=".8" opacity="${.12+.32*(1-Math.abs(n)/12)}"/>`;
-      }
-      art.innerHTML = sceneSvg(body + studyStroke(routePath(0)) +
-        `<path class="route-pulse-line" pathLength="100" d="${routePath(0)}"/>`) +
-        studySignal(100/6,136/1.8) + studySignal(50,y/1.8) + studySignal(500/6,136/1.8);
-      if (OPEN_PROJECT === 'transit') {
-        if (previous && !prefersReducedMotion()) {
-          const before = previous.querySelectorAll('path');
-          if(CSS.supports('d', 'path("M0 0")')) {
-            art.querySelectorAll('path').forEach((path,i)=>{
-              const keyframes=[before[i],path].map(el=>({d:'path("'+el.getAttribute('d')+'")'}));
-              path.animate(keyframes,{duration:420,easing:'ease-out'});
-            });
-            art.querySelectorAll('.signal')[1].animate(
-              [{top:(cash?76:25)/1.8+'%'},{top:y/1.8+'%'}],{duration:420,easing:'ease-out'});
-          }
-        }
-        pulseTransit();
-      }
-    }
-    function pulseTransit() {
-      if (prefersReducedMotion()) return;
-      const line = document.querySelector('#studyTransitArt .route-pulse-line');
-      const timing = studyTransitScenario() === 'cash' ? [0,.13,.31,.49,.65,.83,.94,1] : [0,.16,.19,.49,.52,.82,.85,1];
-      line.animate([6,-15,-15,-48,-48,-81,-81,-101].map((n,i)=>({
-        strokeDashoffset:n+'px',offset:timing[i]
-      })),{duration:studyTransitScenario()==='cash'?2450:1320});
+      runCommute();
     }
 
     function initStudyClimate() {
@@ -22419,23 +22763,7 @@
       document.getElementById('studyTourmateBudget').textContent = '৳'+budget.toLocaleString('en-US');
       document.getElementById('studyTourmateShare').textContent = (rounded?'≈':'')+'৳'+share.toLocaleString('en-US');
       document.getElementById('studyTourmateShareNote').textContent = rounded?'Per traveler · rounded':'Per traveler';
-      const art = document.getElementById('studyTourmateParts');
-      let body='',pins=studySignal(3,50);
-      for(let i=0;i<size;i++) {
-        const y=12+i*156/(size-1);
-        const branch = v=>`M18 90 C255 ${90+v} 300 ${y-v} 582 ${y}`;
-        for(let t=-5;t<=5;t++) {
-          body+=`<path d="${branch(t*12/size)}" fill="none" stroke="currentColor" stroke-width=".9" opacity=".24"/>`;
-        }
-        body+=studyStroke(branch(0));
-        pins+=studySignal(97,y/1.8);
-      }
-      art.innerHTML=sceneSvg(body)+pins;
-      if(OPEN_PROJECT==='tourmate'&&!prefersReducedMotion()) {
-        art.querySelectorAll('.scene-line').forEach(line=>line.animate(
-          [{strokeDasharray:'100 102',strokeDashoffset:100},{strokeDasharray:'100 102',strokeDashoffset:0}],
-          {duration:320,easing:'ease-out'}));
-      }
+      placeTravelers(size);
     }
 
     function initStudyCabins() {
@@ -22615,19 +22943,11 @@
 
     function animateStudyArt(scene) {
       const plot=scene.querySelector('.scene-art');
-      const paths=plot.querySelectorAll('.scene-line');
-      if(!paths.length) return;
-      if(prefersReducedMotion()) return;
-      function finish() {
-        if(scene.dataset.project==='transit') pulseTransit();
-      }
-      if (coverFlight) {
-        coverFlight.finished.then(() => {
-          if (OPEN_PROJECT===scene.dataset.project && !prefersReducedMotion()) finish();
-        });
-      } else {
+      if (!plot.querySelector('.scene-line') || prefersReducedMotion()) return;
+      // Hold the vehicles at their starting positions throughout the gallery handoff.
+      if (scene.dataset.project==='transit') runCommute(coverFlight?680:0);
+      if (!coverFlight) {
         plot.animate([{opacity:.35,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'});
-        finish();
       }
     }
 
