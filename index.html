@@ -7870,6 +7870,32 @@
       --lg-tint-base: rgba(16, 18, 17, 0.34);
     }
 
+    /* Measure from the fixed action row so the glass never chases its own position. */
+    @media (min-width:721px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+      :is(.hero-actions,.study-opening-actions) { position:relative; }
+      html:not(.motion-off) :is(.hero-actions .btn-brut,.study-explore) {
+        --pull-x:0px;
+        --pull-y:0px;
+        --pull-time:390ms var(--lg-spring);
+        translate:var(--pull-x) var(--pull-y);
+        transition:translate var(--pull-time), transform .18s ease, box-shadow .25s ease, color .2s ease !important;
+      }
+      html:not(.motion-off) :is(.hero-actions .btn-brut,.study-explore).is-magnetic {
+        --pull-time:115ms cubic-bezier(.2,.7,.25,1);
+      }
+      /* Keep the original hit area clickable even while the visible pill moves. */
+      html:not(.motion-off) :is(.hero-actions .btn-brut,.study-explore)::before {
+        content:''; position:absolute; inset:0; border-radius:inherit;
+        translate:calc(-1 * var(--pull-x)) calc(-1 * var(--pull-y));
+        transition:translate var(--pull-time);
+      }
+      html:not(.motion-off) :is(.hero-actions .btn-brut,.study-explore) > span:last-child {
+        display:inline-block;
+        translate:calc(.36 * var(--pull-x)) calc(.36 * var(--pull-y));
+        transition:translate var(--pull-time);
+      }
+    }
+
     /* ---- v143 (A): glass magnifier on the plate chart ---- */
     .mc-loupe { pointer-events: none; }
     .mc-probe.no-tag .mc-loupe { display: none; }
@@ -12808,6 +12834,7 @@
       if (save) { try { localStorage.setItem('rhMotion', on ? 'on' : 'off'); } catch (e) {} }
       var btn = document.getElementById('pbMotion'), st = document.getElementById('pbMotionState');
       var live = on && !osReduced;
+      if (!live) releaseMagnet();
       if (btn) {
         btn.setAttribute('aria-pressed', live ? 'true' : 'false');
         btn.disabled = osReduced;
@@ -13994,6 +14021,45 @@
       lgSchedule();
     }
 
+    var magneticButton = null;
+    const magneticPointer = matchMedia('(hover:hover) and (pointer:fine)');
+    function releaseMagnet() {
+      if (!magneticButton) return;
+      magneticButton.classList.remove('is-magnetic');
+      magneticButton.style.removeProperty('--pull-x');
+      magneticButton.style.removeProperty('--pull-y');
+      magneticButton = null;
+    }
+    function trackMagnet(e) {
+      if (e.pointerType !== 'mouse' || e.buttons || phoneLayout.matches ||
+          !magneticPointer.matches || prefersReducedMotion()) return releaseMagnet();
+      const zone = e.target.closest('.hero-narrative-zone,.contact-left,.study-opening');
+      const row = zone?.querySelector('.hero-actions,.study-opening-actions');
+      if (!row || !row.isConnected || e.target.closest('.text-link')) return releaseMagnet();
+      const bounds = row.getBoundingClientRect();
+      const x = e.clientX - bounds.left, y = e.clientY - bounds.top;
+      const radius = 24;
+      if (y < -radius || y > bounds.height + radius) return releaseMagnet();
+      let closest = radius, target = null, pullX, pullY;
+      for (const button of row.querySelectorAll('.btn-brut,.study-explore')) {
+        const w = button.offsetWidth / 2, h = button.offsetHeight / 2;
+        if (!w || !h || button.matches(':disabled,:focus-visible')) continue;
+        const dx = x - button.offsetLeft - w, dy = y - button.offsetTop - h;
+        const distance = Math.hypot(Math.max(0, Math.abs(dx)-w), Math.max(0, Math.abs(dy)-h));
+        if (distance >= closest) continue;
+        closest = distance;
+        target = button;
+        const strength = 1 - distance / radius;
+        pullX = 7 * strength * Math.max(-1, Math.min(1, dx/w));
+        pullY = 4 * strength * Math.max(-1, Math.min(1, dy/h));
+      }
+      if (target !== magneticButton) releaseMagnet();
+      if (!target) return;
+      magneticButton = target;
+      target.classList.add('is-magnetic');
+      target.style.setProperty('--pull-x', pullX.toFixed(2)+'px');
+      target.style.setProperty('--pull-y', pullY.toFixed(2)+'px');
+    }
     function initLiquidGlass() {
       if (LG.on) return;
       LG.on = true;
@@ -14033,12 +14099,26 @@
 
       // Pointer-lit specular: the highlight on the glass follows a fine pointer.
       var glowRaf = 0, glowEv = null;
+      function stopPull() {
+        glowEv = null;
+        releaseMagnet();
+      }
+      document.addEventListener('scroll',stopPull,{capture:true,passive:true});
+      document.addEventListener('keydown',stopPull);
+      document.addEventListener('pointercancel',stopPull);
+      document.addEventListener('pointerdown',function(e) {
+        if (e.pointerType !== 'mouse') stopPull();
+      },{passive:true});
+      window.addEventListener('blur',stopPull);
+      window.addEventListener('resize',stopPull);
+      magneticPointer.addEventListener('change',stopPull);
       document.addEventListener('pointermove', function(e) {
         if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
         glowEv = e;
         if (glowRaf) return;
         glowRaf = requestAnimationFrame(function() {
           glowRaf = 0;
+          if (glowEv) trackMagnet(glowEv);
           var t = glowEv && glowEv.target && glowEv.target.closest ? glowEv.target.closest(LG_GLOW_SEL) : null;
           if (!t) return;
           var b = t.getBoundingClientRect();
@@ -14047,6 +14127,7 @@
         });
       }, { passive: true });
       document.addEventListener('pointerout', function(e) {
+        if (!e.relatedTarget) stopPull();
         var t = e.target && e.target.closest ? e.target.closest(LG_GLOW_SEL) : null;
         if (t && !t.contains(e.relatedTarget)) { t.style.removeProperty('--lg-x'); t.style.removeProperty('--lg-y'); }
       }, { passive: true });
