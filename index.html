@@ -2079,55 +2079,7 @@
     }
     .about-col { min-width: 0; }
     .about-portrait, .about-profile { align-self: center; }
-    /* v219 · The studio shares the existing transparent character's framing. */
-    .about-portrait { position:relative; aspect-ratio:760/550; isolation:isolate; }
-    #nightStudio { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    .about-portrait #meStage {
-      position:absolute; left:8%; bottom:3%; width:45%; max-width:none;
-      touch-action:pan-y pinch-zoom;
-    }
-    .studio-switch {
-      position:absolute; z-index:1; bottom:0; right:5%; display:flex; align-items:center;
-      justify-content:center; gap:8px; min-height:44px; padding:0 8px; background:none;
-      color:var(--ink-soft); border:0; cursor:pointer; font:500 .74rem/1.2 var(--font-mono);
-    }
-    .studio-switch:is(:hover,:focus-visible,[aria-pressed=true]) { color:#ffc3aa; }
-    .studio-switch:focus-visible { outline:2px solid currentColor; }
-    .etch-layer {
-      --edge:-6%; display:none; position:absolute; inset:0;
-      clip-path:polygon(-12% -8%,var(--edge) -8%,calc(var(--edge) + 2%) 9%,calc(var(--edge) - 1%) 16%,calc(var(--edge) + 3%) 25%,var(--edge) 39%,calc(var(--edge) + 2%) 50%,calc(var(--edge) - 2%) 60%,calc(var(--edge) + 1%) 68%,var(--edge) 77%,calc(var(--edge) + 3%) 84%,var(--edge) 95%,calc(var(--edge) + 1%) 105%,-12% 105%);
-    }
-    .is-still .etch-layer, .me-pose[data-i="2"].is-on + .etch-layer { display:block; }
-    .etch-layer img {
-      position:absolute; left:-9.9622%; top:-25.7198%; width:150.5675%; max-width:none;
-      height:auto; filter:grayscale(1) contrast(1.25) brightness(1.1) sepia(.78);
-    }
-    .etch-layer img + img {
-      filter:grayscale(1) brightness(2.15) contrast(1.18) sepia(.8);
-      mask-image:repeating-linear-gradient(-29deg,#000 0 1px,transparent 1.35px 2.7px),
-                 repeating-linear-gradient(49deg,#0006 0 .8px,transparent 1.25px 4px);
-    }
-    #saStickyStage .sa-kicker { flex:1; min-width:0; }
-    #work-heading { flex:none; }
-    #workWeave {
-      width:0; flex:1; height:36px; pointer-events:none;
-      mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent);
-    }
-    #workWeave > g > rect { opacity:0; }
-    #saStickyStage[data-plate="transit"] .weave-transit,
-    #saStickyStage[data-plate="climalert"] .weave-climalert,
-    #saStickyStage[data-plate="tourmate"] .weave-tourmate,
-    #saStickyStage[data-plate="airline"] .weave-airline { opacity:1; }
-    @media (max-width:1020px) { #workWeave { height:20px; } }
-    @media (prefers-reduced-motion:no-preference) {
-      html:not(.motion-off) .etch-layer { transition:clip-path .22s ease-out; }
-      html:not(.motion-off) #nightStudio.in-frame .rain-gate { animation:rain-reader .85s steps(4,end) infinite; }
-      html:not(.motion-off) #workWeave > g > rect { transition:opacity .38s ease; }
-      html:not(.motion-off) #workWeave.in-frame .warp { animation:thread-draw 1s .08s ease-out both; }
-      html:not(.motion-off) #workWeave.in-frame .weft { animation:thread-draw .82s var(--delay) ease-out both; }
-    }
-    @keyframes rain-reader { to { transform:translateX(8px); } }
-    @keyframes thread-draw { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+    .about-portrait #meStage { max-width: clamp(290px, 26vw, 408px); }
     .profile-label {
       color: #d78998;
       font: 600 .79rem/1.4 var(--font-mono);
@@ -2228,6 +2180,7 @@
     }
     @media (max-width: 680px) {
       .about-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 18px 6vw 36px; }
+      .about-portrait #meStage { max-width: min(68vw, 280px); }
       .about-profile { margin-top: -6px; }
       .about-profile .profile-lead { font-size: clamp(2rem, 7.9vw, 2.6rem); }
       .tool-row { display: block; padding-top: 14px; }
@@ -2241,75 +2194,6 @@
       .edu-item { grid-template-columns: 1fr; }
       .edu-year { grid-area: auto; }
       .tool-links { column-gap: 12px; }
-    }
-
-    /* The project names head four columns. The original nine study buttons
-       keep their full accessible names and become text links on narrow screens. */
-    .edu-item {
-      grid-template-columns:clamp(44px,4.5vw,68px) 1fr;
-      align-items:center; gap:3px clamp(15px,1.4vw,24px); padding-block:16px;
-    }
-    .edu-plate { grid-area:1/1/4/2; width:100%; color:#d78998; }
-    .edu-item:nth-child(2) .edu-plate { color:#d4b787; }
-    .edu-item:nth-child(3) .edu-plate { color:#acb38b; }
-    .edu-year { grid-area:1/2; font-size:.75rem; letter-spacing:.06em; color:#c2ae95; }
-    .edu-inst { grid-column:2; }
-    .skills-heading h3 { font:inherit; margin:0; }
-    .skills-name { display:flex; gap:10px; align-items:baseline; justify-content:space-between; }
-    .skills-name span { text-transform:none; font:500 .72rem/1.6 var(--font-mono); color:var(--ink-soft); padding-right:8px; }
-    .skill-key, .skills-name span { display:none; }
-    @media (min-width:681px) {
-      .about-tools { --studies:clamp(320px,51%,400px); }
-      .skills-heading, .tool-row { display:grid; grid-template-columns:minmax(0,1fr) var(--studies); column-gap:8px; }
-      .skills-heading { align-items:end; }
-      .skills-name span { display:block; }
-      .skill-key, .tool-links {
-        display:grid; grid-template-columns:repeat(4,1fr); gap:0; text-align:center; align-items:center;
-      }
-      .skill-key { font:500 .74rem/1.6 var(--font-mono); text-transform:none; }
-      .tool-row { min-height:68px; }
-      .tool-info { display:grid; gap:1px; }
-      .tool-use { font-size:.85rem; }
-      .skill-key span:nth-child(1), .skill-project[data-plate="transit"] { color:#e794a7; grid-column:1; }
-      .skill-key span:nth-child(2), .skill-project[data-plate="climalert"] { color:#d6b981; grid-column:2; }
-      .skill-key span:nth-child(3), .skill-project[data-plate="tourmate"] { color:#f1d4bd; grid-column:3; }
-      .skill-key span:nth-child(4), .skill-project[data-plate="airline"] { color:#b6c290; grid-column:4; }
-      .tool-links {
-        background:radial-gradient(circle,currentColor 1.25px,transparent 1.6px) left center / 25% 100%;
-        color:#5a5145;
-      }
-      .tool-links .skill-project {
-        display:flex; grid-row:1; align-items:center; justify-content:center; font-size:0; min-height:54px;
-      }
-      .tool-links .skill-project::after {
-        content:""; color:inherit; width:24px; height:24px; margin:0;
-        background:currentColor;
-        clip-path:polygon(50% 0,62% 25%,83% 17%,75% 38%,100% 50%,75% 62%,83% 83%,62% 75%,50% 100%,38% 75%,17% 83%,25% 62%,0 50%,25% 38%,17% 17%,38% 25%,50% 0,50% 34%,34% 50%,50% 66%,66% 50%,50% 34%);
-      }
-      .tool-links .skill-project:is(:hover,:focus-visible)::after {
-        clip-path:none; background:none; content:"↗"; font:500 23px/1 var(--font-sans);
-      }
-      .tool-row:has(.skill-project:is(:hover,:focus-visible)) .tool-name { color:#fff4e6; }
-      .about-tools:has([data-plate="transit"]:is(:hover,:focus-visible)) .skill-key span:nth-child(1),
-      .about-tools:has([data-plate="climalert"]:is(:hover,:focus-visible)) .skill-key span:nth-child(2),
-      .about-tools:has([data-plate="tourmate"]:is(:hover,:focus-visible)) .skill-key span:nth-child(3),
-      .about-tools:has([data-plate="airline"]:is(:hover,:focus-visible)) .skill-key span:nth-child(4) { color:white; }
-    }
-    @media (min-width:960px) and (max-width:1120px) {
-      .about-layout { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); }
-      .about-tools { --studies:296px; }
-      .skills-name span { font-size:.65rem; padding:0; }
-      .skill-key { font-size:.69rem; }
-    }
-    @media (max-width:680px) {
-      .edu-plate { align-self:start; margin-top:9px; }
-      .edu-inst { font-size:.84rem; }
-      .tool-info { display:grid; }
-      .skill-project[data-plate="transit"] { color:#e794a7; }
-      .skill-project[data-plate="climalert"] { color:#d6b981; }
-      .skill-project[data-plate="tourmate"] { color:#f1d4bd; }
-      .skill-project[data-plate="airline"] { color:#b6c290; }
-      .skill-project::after { color:inherit; }
     }
 
     /* 6. CONTACT SECTION */
@@ -10388,7 +10272,6 @@
             <div class="sa-kicker">
               <h2 id="work-heading" class="sa-kicker-title">/ Selected Work</h2>
               <span class="sa-kicker-sub">· Scroll page or click to turn cylinder</span>
-              <svg id="workWeave" aria-hidden="true" focusable="false"></svg>
             </div>
           <div class="sa-controls">
             <div class="ink-tabs" role="group" aria-label="Project plates">
@@ -11428,21 +11311,13 @@
 
       <div class="about-layout">
         <div class="about-col about-portrait">
-          <svg id="nightStudio" viewBox="0 0 760 550" aria-hidden="true" focusable="false"></svg>
-          <button type="button" class="studio-switch" aria-controls="meStage" aria-pressed="false" aria-label="Engraved portrait">
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor">
-              <circle cx="9" cy="9" r="8"/><path d="m3 11 8-8M5 13l8-8M7 15l8-8M3 7l4-4m4 12 4-4"/>
-            </svg>
-            <span>Engrave</span>
-          </button>
           <!-- The still holds the composition while the animation loads and under reduced motion. -->
           <!-- v161: transparent video of the move (5.25 s), settling into the owner's sitting picture -->
-          <div class="me-stage" id="meStage" role="img" aria-label="Reshad with his laptop beside a rainy Dhaka window. A second screen shows his four project charts.">
+          <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop and sitting down cross-legged with it">
             <div class="me-arrival" aria-hidden="true"><div class="me-cam">
               <video class="me-move" id="meMove" muted playsinline preload="none" disablepictureinpicture></video>
               <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
-              <div class="etch-layer"><img alt="" draggable="false"><img alt="" draggable="false"></div>
             </div></div>
           </div>
         </div>
@@ -11458,21 +11333,18 @@
           <h3 class="resume-heading">Education</h3>
           <ul class="edu-timeline">
             <li class="edu-item">
-              <svg class="edu-plate" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="m3 21 29-13 29 13-29 13zM13 26v12q19 14 38 0V26M32 21l22 5v15m-2 8 2-8 2 8M19 34v6m4-4v6m4-5v6m4-5v5"/><ellipse cx="32" cy="21" rx="3" ry="1.6"/></svg>
               <span class="edu-year">2023–2027</span>
               <div class="edu-degree">BBA in Business Analytics</div>
               <div class="edu-inst">American International University-Bangladesh (AIUB)</div>
             </li>
 
             <li class="edu-item">
-              <svg class="edu-plate" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M32 18Q21 10 7 12v32q13-2 25 6 12-8 25-6V12Q43 10 32 18v32M7 17H3v32q16-2 29 3 13-5 29-3V17h-4M44 13v16l4-4 4 3V12M12 20q7 0 14 4m-14 3q7 0 14 4m-14 3q7 0 14 4m12 0q5-3 14-4"/></svg>
               <span class="edu-year">2019–2021</span>
               <div class="edu-degree">HSC in Business Studies</div>
               <div class="edu-inst">Ideal College, Dhanmondi</div>
             </li>
 
             <li class="edu-item">
-              <svg class="edu-plate" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="32" cy="32" rx="29" ry="11"/><ellipse cx="32" cy="32" rx="29" ry="11" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="29" ry="11" transform="rotate(-60 32 32)"/><g fill="currentColor"><circle cx="32" cy="32" r="3"/><circle cx="8" cy="26" r="2"/><circle cx="40" cy="7" r="2"/><circle cx="50" cy="48" r="2"/></g></svg>
               <span class="edu-year">2011–2019</span>
               <div class="edu-degree">SSC in Science</div>
               <div class="edu-inst">Kushtia Zilla School, Kushtia</div>
@@ -11481,10 +11353,7 @@
         </div>
 
         <div class="about-col about-tools">
-          <div class="resume-heading skills-heading">
-            <div class="skills-name"><h3>Skills</h3><span>Open study ↗</span></div>
-            <div class="skill-key" aria-hidden="true"><span>Transit</span><span>ClimAlert</span><span>Tourmate</span><span>Airline</span></div>
-          </div>
+          <h3 class="resume-heading">Skills</h3>
           <ul class="tool-sheet">
             <li class="tool-row" data-tool="bi">
               <div class="tool-info">
@@ -14534,7 +14403,6 @@
         var img = ME.pose[k];
         if (!img.getAttribute('src')) img.src = ME.prefix + img.getAttribute('data-src');
       });
-      ME.stage.querySelectorAll('.etch-layer img').forEach(img => { img.src = ME.pose[2].src; });
       if (ME.v) {
         // Apple WebKit (Safari and in-app views) decodes VP9 without its alpha, so it gets HEVC+Alpha.
         var appleWebKit = navigator.vendor === 'Apple Computer, Inc.' && /AppleWebKit/.test(navigator.userAgent);
@@ -14562,23 +14430,8 @@
       meSet(ME.pose[2], true);
       ME.timers.push(setTimeout(function() { meSet(ME.v, false, true); }, 600));
     }
-    // An explicit request to see the print finishes the entrance immediately.
-    function settlePortrait() {
-      if (ME.still || ME.pose[2].classList.contains('is-on')) return;
-      meLoad();
-      meClear();
-      ME.played=true;
-      ME.run++;
-      ME.v?.pause();
-      ME.stage.classList.add('no-anim','is-close');
-      meSet(ME.pose[0],false,true);
-      meSet(ME.v,false,true);
-      meSet(ME.pose[2],true,true);
-      ME.stage.classList.remove('no-anim');
-    }
     function mePlay() {
       if (!ME.stage || ME.still || ME.played) return;
-      if (ME.stage.classList.contains('print-held')) return settlePortrait();
       ME.played = true;
       meLoad();
       var v = ME.v;
@@ -23003,168 +22856,6 @@
       observer.observe(figure);
     }
 
-    // v219 · The woven border and the studio laptop share the plate chart data.
-    function mountWeave(svg) {
-      const inks = ['#dc8298','#d0ac6c','#e7c9ac','#a7b587'];
-      // Each diamond's span and number of stitches follow the next value.
-      function pattern(spec, plate) {
-        const series=spec.bars.filter(b=>b.h).map(b=>plate===2 ? b.w : b.h);
-        const peak=Math.max(...series);
-        const stitches=repeatMarks(series.length,i=>{
-          const size=2+Math.round(5*series[i]/peak);
-          return `<g transform="translate(${18+i*36} 18)">
-            <path d="M-17 0L0 -16 17 0 0 16Z" stroke-opacity=".36" stroke-dasharray="1 2"/>
-            <path d="M-18 0h4m28 0h4M0 -15v3M0 12v3" stroke="#cdb799"/>
-            ${repeatMarks(4,n=>`<path transform="rotate(${90*n})" d="M2 0${repeatMarks(size,j=>`M${2+j*1.4} -${1+Math.min(j,size-j-1)}v${2+2*Math.min(j,size-j-1)}`)}M5 5l2 2" stroke-width="1.1"/>`)}
-          </g>`;
-        });
-        return `<pattern id="loom-${plate}" patternUnits="userSpaceOnUse" width="${36*series.length}" height="36" stroke="${inks[plate]}" fill="none">${stitches}</pattern>`;
-      }
-      // Alternate shuttle directions. The single mask reveals all four inks.
-      svg.innerHTML=`<defs>
-          ${MORPH_SPECS.map(pattern).join('')}
-          <mask id="shuttle">
-            ${repeatMarks(9,i=>`<line class="weft" x1="${i%2?100:0}%" x2="${i%2?0:100}%" y1="${2+i*4}" y2="${2+i*4}"
-              style="--delay:${Math.abs(4-i)*60}ms" stroke="white" stroke-width="5" pathLength="1" stroke-dasharray="1"/>`)}
-          </mask>
-        </defs>
-        ${[2,18,34].map(y=>`<line class="warp" x2="100%" y1="${y}" y2="${y}" stroke="#c3a77e" stroke-opacity=".28" pathLength="1" stroke-dasharray="1"/>`).join('')}
-        <g mask="url(#shuttle)">
-          ${LEDGER_ORDER.map((name,i)=>`<rect class="weave-${name}" width="100%" height="36" fill="url(#loom-${i})"/>`).join('')}
-        </g>`;
-      new ResizeObserver(([{contentRect:box}])=>{
-        if (box.width && box.height) svg.setAttribute('viewBox',`0 0 ${36*box.width/box.height} 36`);
-      }).observe(svg);
-      revealStudyFigure(svg);
-    }
-
-    function studioBlocks(count, step, base, ink) {
-      return repeatMarks(count,i=>{
-        const y=base+Math.round(33*Math.sin(i*13.7+count)+21*Math.cos(i*8));
-        const windows=repeatMarks(5,j=>repeatMarks(3,k=>
-          (i*43+j*13+k*19)%11<4 ? `<rect x="${5+k*step*.28}" y="${8+j*14}" width="${step*.14}" height="7" fill="#ffc378" opacity="${.33+.13*((j+k+i)%5)}"/>` : ''));
-        return `<g transform="translate(${70+i*step} ${y})" fill="${ink}">
-          <path d="M0 200V0h6v-9h${step*.35}v9H${step+1}V200Z"/>
-          ${i%3===0?'<path d="M20 0v-37m-6 7h12m-10 7h8" stroke="'+ink+'" stroke-width="2"/>':'<rect x="9" y="-16" width="12" height="14" rx="3"/>'}
-          ${windows}</g>`;
-      });
-    }
-
-    function studioPrint() {
-      const plots=MORPH_SPECS.map((spec,i)=>`<g transform="translate(${14+i%2*80} ${12+Math.floor(i/2)*44}) scale(.226 .236)" fill="${['#e78297','#d5b777','#e7c9ac','#aab989'][i]}">
-        <path d="M0 145h300" stroke="#9a8f82" stroke-width="3"/>
-        ${spec.bars.filter(b=>b.h).map(b=>`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>`).join('')}
-        ${spec.lineOn?`<polyline points="${spec.line.map((v,k)=>spec.xs[k]+','+v).join(' ')}" stroke="#d78998" stroke-width="6" fill="none"/>`:''}</g>`).join('');
-      // Four interlaced rain exposures. A moving slit reads one exposure at a time.
-      const rain=repeatMarks(76,i=>repeatMarks(4,frame=>{
-        const x=i*8+frame*2+1, y=(i*37+i*i*53+frame*36)%144;
-        const length=9+i%5*4;
-        return `M${x} ${y}v${length}M${x} ${y-144}v${length}`;
-      }));
-      return `<defs>
-        <linearGradient id="studioSky" x2="0" y2="1">
-          <stop stop-color="#191b33"/><stop offset=".38" stop-color="#4b3a56"/><stop offset=".67" stop-color="#bd716e"/><stop offset="1" stop-color="#ffbc7a"/>
-        </linearGradient>
-        <radialGradient id="studioHalo"><stop stop-color="#ffcf87" stop-opacity=".62"/><stop offset="1" stop-color="#df8858" stop-opacity="0"/></radialGradient>
-        <linearGradient id="studioLight" x2="0" y2="1"><stop stop-color="#ffdf97" stop-opacity=".5"/><stop offset="1" stop-color="#f3b16d" stop-opacity=".02"/></linearGradient>
-        <linearGradient id="studioWood"><stop stop-color="#482f24"/><stop offset=".6" stop-color="#cb8760"/><stop offset="1" stop-color="#593632"/></linearGradient>
-        <path id="studioArch" d="M83 363V157C83 -24 676 -24 676 157V363Z"/>
-        <clipPath id="studioFrame"><use href="#studioArch"/></clipPath>
-        <pattern id="studioRain" width="608" height="144" patternUnits="userSpaceOnUse">
-          <path d="${rain}" stroke-width="1.55" stroke="#ffebd3"/>
-        </pattern>
-        <pattern id="studioSlits" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="2" height="8" fill="white"/></pattern>
-        <mask id="studioBarrier" maskUnits="userSpaceOnUse" x="0" y="0" width="760" height="400">
-          <rect class="rain-gate" x="-10" width="780" height="400" fill="url(#studioSlits)"/>
-        </mask>
-      </defs>
-      <ellipse cx="374" cy="298" rx="376" ry="250" fill="url(#studioHalo)" opacity=".48"/>
-      <use href="#studioArch" stroke="#a67a57" stroke-width="19" fill="none" opacity=".5"/>
-      <use href="#studioArch" stroke="#211a1a" stroke-width="14" fill="url(#studioSky)"/>
-      <g clip-path="url(#studioFrame)">
-        <circle cx="432" cy="115" r="95" fill="url(#studioHalo)"/>
-        <circle cx="432" cy="115" r="28" fill="#ffe3b4"/>
-        <path d="M322 130l134-7 37 6-113 5zm45-34 54 5-120 1zM465 153l145-7v8z" fill="#c07b7a" opacity=".53"/>
-        ${studioBlocks(25,25,254,'#64404d')}
-        <path d="M382 309v-88q2-14 22-24l2-13 2 13q21 11 22 24v88m4 0V202h-3v-6h4l2-31 4-11 4 11 2 31h4v6h-4v107" fill="#392937"/>
-        ${studioBlocks(16,40,296,'#281f2d')}
-        <g transform="skewX(-9)" mask="url(#studioBarrier)" opacity=".26">
-          <rect width="760" height="363" fill="url(#studioRain)"/>
-        </g>
-        <path d="M364 20v346M143 40v330m454-330v330M80 161h596" stroke="#211b20" stroke-width="10"/>
-        <path d="M359 20v346m233-320v330M80 166h596" stroke="#e8aa7d" opacity=".65" stroke-width="2"/>
-        <path d="M80 162L395 24l-56 90L80 228zm342 113L689 88v39L422 303z" fill="#fff0c7" opacity=".045"/>
-      </g>
-      <use href="#studioArch" fill="none" stroke="#db9c6e" stroke-width="2"/>
-      <path d="M65 361h630v10H65Z" fill="url(#studioWood)"/>
-      <circle cx="548" cy="127" r="104" fill="url(#studioHalo)"/>
-      <path d="M548 52v49" stroke="#181519" stroke-width="5"/>
-      <path d="M511 133q9-22 28-27v-9h18v9q21 6 28 27Z" fill="#362828" stroke="#c68f59" stroke-width="2"/>
-      <path d="M512 133h72l105 238H405Z" fill="url(#studioLight)"/>
-      <ellipse cx="548" cy="133" rx="37" ry="5" fill="#ffe1a4"/>
-      <path d="M406 373h262l32 28H366Z" fill="#744735"/>
-      <path d="M399 380l22 105h9l-6-105m213 1 18 76h10l-4-76" fill="#422b24"/>
-      <path d="M390 376h271l38 23H353Z" fill="url(#studioWood)"/>
-      <path d="M353 398h346v10H353z" fill="#452723"/>
-      <path d="M369 398h329m-292-9h260m-250 5h247" stroke="#f2bd80" opacity=".66" stroke-width="2"/>
-      <g transform="translate(441 263) skewX(5)">
-        <rect width="173" height="112" rx="8" fill="#201e22" stroke="#efba87" stroke-width="3"/>
-        <rect x="6" y="6" width="161" height="99" rx="3" fill="#0d1016"/>
-        ${plots}
-      </g>
-      <path d="M451 375h173l-20 13H411Z" fill="#dec09b"/>
-      <path d="M456 377h152l-10 6H438Z" fill="#453936"/>
-      <path d="M411 388h193" stroke="#594539" stroke-width="4"/>
-      <path d="M658 350q24-3 7 18h-10" fill="none" stroke="#e0b483" stroke-width="5"/>
-      <path d="M634 345h29l-5 33h-20Z" fill="#be8059"/>
-      <ellipse cx="648" cy="345" rx="15" ry="4" fill="#4b2b22" stroke="#ffdbab" stroke-width="2"/>
-      <ellipse cx="236" cy="509" rx="202" ry="21" fill="#090a09" opacity=".68"/>`;
-    }
-
-    function initPortfolioPrints() {
-      mountWeave(document.getElementById('workWeave'));
-      const studio=document.getElementById('nightStudio');
-      studio.innerHTML=studioPrint();
-      revealStudyFigure(studio);
-
-      const portrait=document.getElementById('meStage');
-      const toggle=document.querySelector('.studio-switch');
-      const layer=portrait.querySelector('.etch-layer');
-      let held=false;
-      function reveal(percent) {
-        layer.style.setProperty('--edge',percent+'%');
-      }
-      toggle.addEventListener('click',()=>{
-        held=!held;
-        portrait.classList.toggle('print-held',held);
-        toggle.setAttribute('aria-pressed',String(held));
-        toggle.querySelector('span').textContent=held?'Color':'Engrave';
-        if (held) settlePortrait();
-        reset();
-      });
-      let dragOrigin=null;
-      portrait.addEventListener('pointerdown',e=>{
-        if (e.pointerType!=='mouse' && e.isPrimary) dragOrigin=e.clientX;
-      });
-      portrait.addEventListener('pointermove',e=>{
-        if (!e.isPrimary || held || prefersReducedMotion()) return;
-        if (e.pointerType!=='mouse') {
-          if (dragOrigin===null || Math.abs(e.clientX-dragOrigin)<8) return;
-          settlePortrait();
-        }
-        const box=portrait.getBoundingClientRect();
-        reveal(112*(e.clientX-box.left)/box.width-6);
-      });
-      function reset() {
-        dragOrigin=null;
-        reveal(held?107:-6);
-      }
-      ['pointercancel','pointerleave','pointerup'].forEach(type=>portrait.addEventListener(type,reset));
-      systemMotion.addEventListener('change',reset);
-      document.getElementById('pbMotion').addEventListener('click',reset);
-    }
-
-
     function initStudyExhibits() {
       initStudyClimate();
       initStudyCabins();
@@ -23680,7 +23371,6 @@
       runLandingCurtain();
       hydrateLinks();
       initStudyExhibits();
-      initPortfolioPrints();
       initStudyControls();
       renderTransitDashboard();
       renderClimAlertDashboard();
