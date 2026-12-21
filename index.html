@@ -2098,7 +2098,7 @@
       color: var(--ink-soft);
       font: 400 clamp(1rem, 1.27vw, 1.2rem)/1.62 var(--font-sans);
     }
-    .skill-project, .cv-preview {
+    .skill-project {
       appearance: none;
       background: none;
       border: 0;
@@ -2108,25 +2108,16 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .cv-preview {
-      display: inline-flex;
-      align-items: center;
-      text-decoration: none;
-      margin-top: 16px;
-      min-height: 44px;
-      color: var(--ink);
-      font-size: 1rem;
-      font-weight: 600;
-    }
-    .skill-project::after, .cv-preview::after {
+    .cv-preview { margin-top: 22px; }
+    .skill-project::after {
       content: "↗";
       color: #d78998;
       margin-left: .3em;
     }
-    .skill-project:is(:hover,:focus-visible), .cv-preview:is(:hover,:focus-visible) {
+    .skill-project:is(:hover,:focus-visible) {
       color: #ffb5be;
     }
-    .skill-project:focus-visible, .cv-preview:focus-visible {
+    .skill-project:focus-visible {
       outline: 2px solid var(--ink);
       outline-offset: 3px;
     }
@@ -11414,7 +11405,10 @@
           <p class="profile-label">About me</p>
           <p class="profile-lead">I study Business Analytics at AIUB in Dhaka.</p>
           <p class="profile-summary">I build dashboards to explore how people pay for bus rides, when dengue cases peak and what shapes a good flight.</p>
-          <a class="cv-preview" href="Reshad_Sultan_Hriddo_CV.pdf" target="_blank" rel="noopener" aria-label="View CV (PDF, opens in a new tab)">View CV</a>
+          <a class="cv-preview btn-brut secondary" href="Reshad_Sultan_Hriddo_CV.pdf" target="_blank" rel="noopener" aria-label="View CV (PDF, opens in a new tab)">
+            <span>View CV</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
 
         <div class="about-col about-education">
