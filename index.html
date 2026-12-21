@@ -15864,9 +15864,9 @@
       var scrolled = headerH - track.getBoundingClientRect().top;
       var progress = runway > 0 ? Math.max(0, Math.min(1, scrolled / runway)) : 0;
       var floatIdx = progress * (LEDGER_ORDER.length - 1);
-      // A turn parks the page at its stop immediately. Its own scroll event
-      // must not cut the title and chart animation short.
-      if (Math.abs(floatIdx - ledgerSlide.target) < .005) return;
+      // A turn or analog glide owns the cylinder directly; don't let our own
+      // scrollY sync cut the animation short.
+      if (ledgerAnalog.active || Math.abs(floatIdx - ledgerSlide.target) < .005) return;
       cancelAnimationFrame(ledgerSlide.raf);
       ledgerSlide.position = ledgerSlide.target = floatIdx;
       paintLedgerPosition(floatIdx);
@@ -15919,21 +15919,28 @@
       ledgerElastic.value = ledgerElastic.goal = ledgerElastic.velocity = ledgerElastic.raf = 0;
     }
 
-    // v215 · Clean single-clock Mac trackpad & mouse wheel handler.
-    // Zero 90ms timer lag, zero competing RAFs, consistent ease-out speed,
-    // reliable inertia filtering, and frictionless entry/exit at both ends.
+    // v223 · Magnetic Analog Trackpad & Wheel Cylinder Engine.
+    // Every pixel of MacBook trackpad movement moves the cylinder & silk chart
+    // immediately at 60/120fps (zero 4-second lockouts, zero ignored touches),
+    // while soft magnetic notches & per-flick inertia capping prevent one fast
+    // flick from accidentally skipping multiple projects.
     var ledgerWild = { until: -Infinity, dir: 0, stop: null };
+    var ledgerAnalog = { active: false, raf: 0, stop: function() {} };
     function initLedgerDesktop(track, stage) {
       var drum = document.getElementById('ledgerDrum');
       var end = LEDGER_ORDER.length - 1;
-      var phase = 'idle';      // 'idle' | 'locked'
-      var lockDir = 0;
-      var lockAt = -Infinity;
-      var minDelta = Infinity;
+      var PX_PER_STEP = 155;       // physical trackpad pixels per full project turn
+      var NOTCH_BREAK = 160;       // deliberate continuous drag needed to break through a magnetic stop
+      var SNAP_COMMIT = 0.26;      // directional commit threshold (~40px) so light flicks never bounce back
+      var targetPos = 0;
+      var originIdx = 0;
+      var gestureDir = 0;
+      var peakDelta = 0;
+      var notchPush = 0;
+      var edgePush = 0;
       var lastEvt = -Infinity;
-      var accum = 0;
-      var accumTimer = 0;
-      var heldStop = null;
+      var snapTimer = 0;
+      var lastFrame = 0;
       var drag = null;
       var wild = ledgerWild;
 
@@ -15946,18 +15953,86 @@
                  offset: headerHeightPx() - track.getBoundingClientRect().top };
       }
 
-      function releaseWheel() {
-        clearTimeout(accumTimer);
-        accumTimer = 0;
-        phase = 'idle';
-        lockDir = 0;
-        minDelta = Infinity;
-        accum = 0;
-        heldStop = wild.stop = null;
+      function stopAnalog() {
+        clearTimeout(snapTimer);
+        snapTimer = 0;
+        cancelAnimationFrame(ledgerAnalog.raf);
+        ledgerAnalog.raf = 0;
+        ledgerAnalog.active = false;
+        lastFrame = 0;
+        notchPush = 0;
+        edgePush = 0;
+        gestureDir = 0;
+        peakDelta = 0;
+        wild.stop = null;
       }
-      window.addEventListener('pointerdown', releaseWheel, {passive:true,capture:true});
-      window.addEventListener('keydown', releaseWheel, true);
-      LEDGER_TOUCH.addEventListener('change', releaseWheel);
+      ledgerAnalog.stop = stopAnalog;
+
+      window.addEventListener('pointerdown', stopAnalog, {passive:true,capture:true});
+      window.addEventListener('keydown', stopAnalog, true);
+      LEDGER_TOUCH.addEventListener('change', stopAnalog);
+
+      function syncScrollToPos(pos) {
+        var g = geometry();
+        if (g.span <= 0) return;
+        var desiredOffset = (Math.max(0, Math.min(end, pos)) / end) * g.span;
+        var drift = desiredOffset - g.offset;
+        if (Math.abs(drift) > 0.75) {
+          window.scrollTo({ top: window.scrollY + drift, behavior: 'instant' });
+        }
+      }
+
+      function startAnalogLoop() {
+        ledgerAnalog.active = true;
+        cancelAnimationFrame(ledgerSlide.raf);
+        ledgerSlide.raf = 0;
+        if (ledgerAnalog.raf) return;
+        lastFrame = 0;
+        function tick(now) {
+          var dt = lastFrame ? Math.min(0.04, (now - lastFrame) / 1000) : 0.016;
+          lastFrame = now;
+          var diff = targetPos - ledgerSlide.position;
+          if (prefersReducedMotion() || Math.abs(diff) < 0.0012) {
+            ledgerSlide.position = targetPos;
+            ledgerSlide.target = Math.round(targetPos);
+            paintLedgerPosition(ledgerSlide.position);
+            syncScrollToPos(ledgerSlide.position);
+            ledgerAnalog.raf = 0;
+            // Release active flag once settled at an integer stop and no snap pending
+            if (!snapTimer && Math.abs(targetPos - Math.round(targetPos)) < 0.002) {
+              ledgerAnalog.active = false;
+            }
+            return;
+          }
+          // Silky frame-rate-independent exponential smoothing (identical on 60Hz & 120Hz ProMotion)
+          var alpha = 1 - Math.exp(-15 * dt);
+          ledgerSlide.position += diff * alpha;
+          ledgerSlide.target = Math.round(targetPos);
+          paintLedgerPosition(ledgerSlide.position);
+          syncScrollToPos(ledgerSlide.position);
+          ledgerAnalog.raf = requestAnimationFrame(tick);
+        }
+        ledgerAnalog.raf = requestAnimationFrame(tick);
+      }
+
+      function scheduleMagneticSnap(delayMs) {
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(function() {
+          snapTimer = 0;
+          var snapped;
+          var moved = targetPos - originIdx;
+          if (gestureDir && Math.sign(moved) === gestureDir && Math.abs(moved) >= SNAP_COMMIT && Math.abs(moved) < 0.99) {
+            snapped = Math.max(0, Math.min(end, originIdx + gestureDir));
+          } else {
+            snapped = Math.max(0, Math.min(end, Math.round(targetPos)));
+          }
+          targetPos = snapped;
+          originIdx = snapped;
+          notchPush = 0;
+          peakDelta = 0;
+          startAnalogLoop();
+        }, delayMs);
+      }
 
       function guardMomentum(index, sign) {
         wild.stop = index;
@@ -15965,30 +16040,25 @@
         wild.until = performance.now() + 180;
       }
 
-      // Catch non-cancelable browser momentum that crosses into Selected Work
-      // or tries to drift past the locked stop.
+      // Catch non-cancelable browser momentum crossing into Selected Work from Hero/About
       window.addEventListener('scroll', function() {
         if (wild.stop === null || performance.now() > wild.until || !available({})) return;
         var g = geometry();
         if (g.span <= 0) return;
         var stopOffset = wild.stop / end * g.span;
         var drift = g.offset - stopOffset;
-        if (heldStop === null && wild.dir * drift < -1) return;
+        if (wild.dir * drift < -1) return;
         if (Math.abs(drift) > 1) {
           window.scrollTo({ top: window.scrollY - drift, behavior: 'instant' });
         }
-        if (heldStop === null) {
-          heldStop = wild.stop;
-          phase = 'locked';
-          lockDir = wild.dir;
-          lockAt = lastEvt;
-          minDelta = Infinity;
-        }
-        if (Math.abs(ledgerSlide.target - heldStop) > .005) settleLedgerSlide(heldStop, false);
+        targetPos = originIdx = wild.stop;
+        ledgerSlide.position = ledgerSlide.target = wild.stop;
+        paintLedgerPosition(wild.stop);
       }, { passive: true });
 
       window.addEventListener('wheel', function(e) {
         if (!e.deltaY || e.shiftKey || !available(e)) return;
+        var isMouseWheel = e.deltaMode >= 1;
         var delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
         var strength = Math.abs(delta);
         var sign = Math.sign(delta);
@@ -15996,42 +16066,41 @@
         var gap = now - lastEvt;
         lastEvt = now;
 
-        // 1. If currently absorbing inertial tail from a recent turn, check
-        //    whether this event is a genuinely new gesture.
-        if (phase === 'locked') {
-          var elapsed = now - lockAt;
-          var paused = gap >= 115;
-          var reversed = sign !== lockDir && strength >= 5 && elapsed >= 110;
-          var newPush = elapsed >= 290 && minDelta < Infinity && strength >= Math.max(20, minDelta * 2.5);
-          if (paused || reversed || newPush) {
-            releaseWheel();
-          } else {
-            if (elapsed >= 120) minDelta = Math.min(minDelta, strength);
-            if (e.cancelable) e.preventDefault();
-            else if (heldStop !== null) guardMomentum(heldStop, lockDir);
-            return;
-          }
-        }
-
         var g = geometry();
         if (g.span <= 0) return;
         var inZone = g.offset >= -2 && g.offset <= g.span + 2;
 
-        // 2. Approaching Selected Work from Hero (above) or About (below):
-        //    let native scroll glide smoothly right up to the boundary, and
-        //    catch a fast fling so it lands cleanly on Transit (0) or Airline (end).
+        // 1. Approaching Selected Work from Hero (above) or About (below):
+        //    let native scrolling glide cleanly up to the boundary, and catch
+        //    only if a fling would overshoot straight past Transit (0) or Airline (end).
         if (!inZone) {
           if (g.offset < -2 && sign > 0 && g.offset + delta >= 0) {
             if (e.cancelable) {
               e.preventDefault();
-              commitTurn(0, sign, now);
+              targetPos = originIdx = 0;
+              gestureDir = sign;
+              peakDelta = strength;
+              notchPush = 0;
+              edgePush = 0;
+              ledgerSlide.position = ledgerSlide.target = 0;
+              syncScrollToPos(0);
+              paintLedgerPosition(0);
+              scheduleMagneticSnap(120);
             } else {
               guardMomentum(0, sign);
             }
           } else if (g.offset > g.span + 2 && sign < 0 && g.offset + delta <= g.span) {
             if (e.cancelable) {
               e.preventDefault();
-              commitTurn(end, sign, now);
+              targetPos = originIdx = end;
+              gestureDir = sign;
+              peakDelta = strength;
+              notchPush = 0;
+              edgePush = 0;
+              ledgerSlide.position = ledgerSlide.target = end;
+              syncScrollToPos(end);
+              paintLedgerPosition(end);
+              scheduleMagneticSnap(120);
             } else {
               guardMomentum(end, sign);
             }
@@ -16039,43 +16108,97 @@
           return;
         }
 
-        // 3. Inside Selected Work: exit natively at Transit (up) or Airline (down).
-        var current = Math.max(0, Math.min(end, Math.round(ledgerSlide.target)));
-        if ((sign < 0 && current === 0 && g.offset <= 2) ||
-            (sign > 0 && current === end && g.offset >= g.span - 2)) {
-          accum = 0;
+        // Sync starting targetPos from current visual position when starting fresh
+        var freshGesture = gap >= 120 || (gestureDir && gestureDir !== sign && strength >= 3);
+        if (!ledgerAnalog.active && !snapTimer) {
+          targetPos = Math.max(0, Math.min(end, ledgerSlide.position));
+        }
+        if (freshGesture) {
+          originIdx = Math.max(0, Math.min(end, Math.round(targetPos)));
+          gestureDir = sign;
+          peakDelta = strength;
+          notchPush = 0;
+          edgePush = 0;
+        } else {
+          if (strength > peakDelta) peakDelta = strength;
+        }
+
+        // 2. Clean exit at edges:
+        //    - If starting a fresh gesture while already at Transit (0) scrolling UP,
+        //      or Airline (end) scrolling DOWN -> exit immediately with 100% native scroll!
+        //    - If continuing a deliberate drag past the edge (not decaying inertia),
+        //      yield cleanly after a brief 90px cushion so you never feel trapped!
+        var atTopEdge = sign < 0 && targetPos <= 0.02 && g.offset <= 3;
+        var atBotEdge = sign > 0 && targetPos >= end - 0.02 && g.offset >= g.span - 3;
+        if (atTopEdge || atBotEdge) {
+          var alreadyAtEdge = (atTopEdge && originIdx === 0) || (atBotEdge && originIdx === end);
+          if (alreadyAtEdge && (freshGesture || edgePush >= 85)) {
+            stopAnalog();
+            return; // native scroll exits Selected Work smoothly!
+          }
+          // Absorbing momentum that just landed at Transit or Airline
+          if (e.cancelable) e.preventDefault();
+          var decayingEdge = !freshGesture && peakDelta >= 14 && strength < peakDelta * 0.45;
+          if (!decayingEdge) edgePush += Math.min(strength, 36);
+          scheduleMagneticSnap(110);
+          return;
+        }
+        edgePush = 0;
+
+        // 3. Inside Selected Work: intercept wheel so browser never fights our cylinder
+        if (e.cancelable) e.preventDefault();
+
+        // Discrete PC mouse wheel (line-mode): crisp 1-project step per click
+        if (isMouseWheel) {
+          var stepDest = Math.max(0, Math.min(end, Math.round(targetPos) + sign));
+          targetPos = originIdx = stepDest;
+          startAnalogLoop();
+          scheduleMagneticSnap(140);
           return;
         }
 
-        // 4. Inside Selected Work: intercept cleanly and advance 1 project on
-        //    an immediate crisp threshold (0ms artificial delay).
-        if (e.cancelable) e.preventDefault();
-        if (Math.sign(accum) !== sign) accum = 0;
-        accum += delta;
-        clearTimeout(accumTimer);
-        accumTimer = setTimeout(function() { accum = 0; accumTimer = 0; }, 180);
+        // 4. MacBook Trackpad Continuous Analog Control with Soft Magnetic Detent:
+        //    - Every event moves targetPos smoothly toward originIdx ± 1 immediately!
+        //    - Once targetPos reaches the next stop (originIdx ± 1):
+        //      * If this is a decaying inertial tail from a flick (strength dropping),
+        //        absorb it cleanly at originIdx ± 1 so 1 flick = 1 project.
+        //      * If the user is actively pushing/dragging their fingers (not decaying
+        //        tail), accumulate notchPush and smoothly break through into the
+        //        next project after NOTCH_BREAK px — NEVER freezing for 4 seconds!
+        var stepLimit = Math.max(0, Math.min(end, originIdx + sign));
+        var cappedDelta = sign * Math.min(strength, 54);
+        var nextPos = targetPos + cappedDelta / PX_PER_STEP;
 
-        var threshold = e.deltaMode >= 1 ? 1 : 16;
-        if (Math.abs(accum) < threshold) return;
+        var crossedLimit = (sign > 0 && nextPos >= stepLimit && stepLimit > originIdx) ||
+                           (sign < 0 && nextPos <= stepLimit && stepLimit < originIdx);
+        if (crossedLimit) {
+          var isDecayingTail = peakDelta >= 18 && strength <= peakDelta * 0.48;
+          if (isDecayingTail) {
+            // Pure macOS inertia tail from the same flick: hold softly at the stop
+            targetPos = stepLimit;
+          } else {
+            // User's fingers are actively scrolling: soft tactile notch, then roll on!
+            notchPush += Math.min(strength, 32);
+            if (notchPush >= NOTCH_BREAK) {
+              originIdx = stepLimit;
+              notchPush = 0;
+              peakDelta = strength;
+              var overflowLimit = Math.max(0, Math.min(end, originIdx + sign));
+              targetPos = sign > 0 ? Math.min(overflowLimit, nextPos) : Math.max(overflowLimit, nextPos);
+            } else {
+              // Subtle physical give against the notch so it feels alive, never dead
+              var give = (notchPush / NOTCH_BREAK) * 0.045 * sign;
+              targetPos = Math.max(0, Math.min(end, stepLimit + give));
+            }
+          }
+        } else {
+          targetPos = Math.max(0, Math.min(end, nextPos));
+        }
 
-        var next = Math.max(0, Math.min(end, current + sign));
-        if (next === current) { accum = 0; return; }
-        commitTurn(next, sign, now);
-        if (!e.cancelable) guardMomentum(next, sign);
+        startAnalogLoop();
+        scheduleMagneticSnap(125);
+        if (!e.cancelable) guardMomentum(Math.round(targetPos), sign);
       }, { passive: false });
-
-      function commitTurn(next, sign, now) {
-        clearTimeout(accumTimer);
-        accumTimer = 0;
-        phase = 'locked';
-        lockDir = sign;
-        lockAt = now;
-        minDelta = Infinity;
-        accum = 0;
-        heldStop = next;
-        wild.stop = null;
-        scrollToLedgerIndex(next);
-      }
 
       window.addEventListener('keydown', function(e) {
         if (!available(e) || e.isComposing || e.target.isContentEditable ||
@@ -16101,6 +16224,7 @@
       // Capture only after real vertical movement. A click still opens the study.
       drum.addEventListener('pointerdown', function(e) {
         if (e.button || !e.isPrimary || e.pointerType === 'touch' || !available(e)) return;
+        stopAnalog();
         drag = { id:e.pointerId, y:e.clientY, index:Math.round(ledgerSlide.target) };
       });
       drum.addEventListener('pointermove', function(e) {
@@ -16310,7 +16434,10 @@
 
     function scrollToLedgerIndex(idx, instant) {
       var clamped = Math.max(0, Math.min(LEDGER_ORDER.length - 1, idx));
-      if (!LEDGER_TOUCH.matches) resetLedgerElastic();
+      if (!LEDGER_TOUCH.matches) {
+        resetLedgerElastic();
+        if (typeof ledgerAnalog !== 'undefined' && ledgerAnalog.stop) ledgerAnalog.stop();
+      }
       var section = document.getElementById('selected-work');
       var track = document.getElementById('saScrollTrack');
       var stage = document.getElementById('saStickyStage');
