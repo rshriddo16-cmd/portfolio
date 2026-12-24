@@ -8,8 +8,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rshriddo16-cmd.github.io/portfolio/" />
   <meta name="twitter:title" content="Reshad Hriddo - Portfolio" />
-  <meta name="description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
-  <meta property="og:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta name="description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta property="og:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta property="og:site_name" content="Reshad Hriddo" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=196" />
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across four studies." />
   <meta name="twitter:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=196" />
   <meta name="twitter:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across four studies." />
-  <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: Dhaka cashless transit, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta name="theme-color" content="#090A09" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 68'%3E%3Crect width='68' height='68' rx='12' fill='%23090A09'/%3E%3Cpath transform='translate(2 11)' fill='%23F3DFC5' fill-rule='evenodd' d='M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z'/%3E%3C/svg%3E" />
@@ -8702,9 +8702,50 @@
     .study-opening input[type=range]:focus-visible, .study-exhibit button:focus-visible {
       outline:2px solid var(--ink); outline-offset:3px;
     }
+    /* EkPass · open data plate */
+    html.study-expanded #dashPane-transit.active #ekPlot { view-transition-name:study-plot; }
+    html.study-expanded #dashPane-transit.active #ekMetrics { view-transition-name:study-value; }
+    #dashPane-transit [hidden], #stickyWorkbench.story-mode #ekControls { display:none; }
+    #dashPane-transit section { min-width:0; margin:auto 0; padding:0; }
+    #dashPane-transit h4 { font:700 clamp(2rem,3vw,3rem)/1.05 var(--font-display); text-transform:uppercase; }
+    #dashPane-transit p { color:var(--ink-soft); font-size:.92rem; line-height:1.45; }
+    #ekSamples h5, .ek-dateline, #ekMetrics dt {
+      font:600 .76rem/1.4 var(--font-mono); letter-spacing:.06em; text-transform:uppercase;
+    }
+    #ekSamples h5 { margin:1.25rem 0 .4rem; color:#e891a5; }
+    .ek-answer { display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; margin:0 0 .8rem; }
+    .ek-answer b { font:700 1.8rem/1 var(--font-display); }
+    .ek-answer i { grid-column:1/-1; height:7px; background:#e7d4bb19; }
+    .ek-answer i::before { content:""; display:block; height:100%; width:var(--share); background:linear-gradient(90deg,#843c52,#e891a5 85%,#efd8b3); }
+    .ek-dateline { margin-bottom:5px; color:#e891a5; }
+    #ekMetrics { display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:5px; margin:14px 0 6px; }
+    #ekMetrics dd { margin:3px 0 0; font:700 clamp(1.6rem,3.1vw,3.3rem)/1 var(--font-display); }
+    #ekMetrics div:first-child { color:#e891a5; }
+    #ekPlot svg { display:block; width:100%; max-height:clamp(150px,24vh,310px); margin:0 auto 8px; }
+    #ekPlot text { font:14px var(--font-mono); fill:var(--ink-soft); }
+    #ekControls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 24px; margin-top:14px; border-top:var(--rule); padding-top:12px; }
+    #ekControls label { display:grid; grid-template-columns:1fr auto; align-items:center; font-size:.9rem; gap:2px; }
+    #ekControls output { color:#e891a5; font:600 .9rem var(--font-mono); }
+    #ekControls input { grid-column:1/-1; width:100%; margin:0; accent-color:#e891a5; min-height:28px; cursor:pointer; }
+    #ekMetrics dd.ek-long-value { font-size:clamp(1.1rem,2.3vw,2rem); }
+    .ek-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    @media(max-width:600px) {
+      #ekControls { gap:6px 14px; }
+      #ekControls label { grid-template-columns:1fr; }
+      #ekMetrics dt, .ek-dateline { font-size:.69rem; }
+      #ekPlot text { font-size:16px; }
+      .ek-foot .text-link { font-size:.72rem; }
+    }
+    .study-opening[data-project="transit"] .ek-short { display:none; }
+    @media(max-width:1120px) {
+      .study-opening[data-project="transit"] .ek-long { display:none; }
+      .study-opening[data-project="transit"] .ek-short { display:inline; }
+      .study-opening[data-project="transit"] .study-opening-actions { flex-direction:row; align-items:center; }
+    }
+
     .transit-exhibit { display:grid; grid-template-columns:auto 1fr; grid-template-areas:
       "score control" "art art" "key key" "legs legs" "note note"; }
-    #studyTransitPayment { grid-area:control; justify-self:end; align-self:center; margin:0; }
+    #ekRollout { grid-area:control; justify-self:end; align-self:center; margin:0; }
     #studyTransitArt { grid-area:art; margin:0 0 9px; }
     #studyTourmateParts { margin:0 0 16px; }
     /* The plate is a single scale drawing, including the strokes and wheel spokes. */
@@ -8748,7 +8789,7 @@
     @keyframes join-trip { from { opacity:0; transform:translateY(6px); } }
     .route-key { grid-area:key; display:flex; justify-content:space-between; color:var(--lit); }
     #studyTransitRoute { grid-area:legs; }
-    #studyTransitDelayNote { grid-area:note; text-align:center; }
+    #ekRolloutNote { grid-area:note; text-align:center; }
     #studyClimatePlot { margin:20px 0 0; touch-action:pan-y; cursor:ew-resize; }
     #studyClimateLines { height:var(--plot-height); position:relative; }
     #studyClimateLines::after {
@@ -8885,7 +8926,7 @@
     }
     @media (max-width:1000px) {
       .transit-exhibit { grid-template-columns:1fr; grid-template-areas:"score" "control" "art" "key" "legs" "note"; }
-      #studyTransitPayment { justify-self:start; margin:8px 0; }
+      #ekRollout { justify-self:start; margin:8px 0; }
     }
     @media (min-width:721px) and (max-width:1040px) and (orientation:portrait) {
       .study-opening { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto; padding-inline:7vw; row-gap:32px; }
@@ -8896,7 +8937,7 @@
       .study-exhibit { grid-area:2 / 1; --plot-height:min(33vw,28vh); }
       .study-exhibit-result strong { font-size:11vw; }
       .transit-exhibit { grid-template-columns:auto 1fr; grid-template-areas:"score control" "art art" "key key" "legs legs" "note note"; }
-      #studyTransitPayment { justify-self:end; }
+      #ekRollout { justify-self:end; }
       .study-opening-actions { grid-area:3 / 1; flex-direction:row; align-items:center; }
     }
     @media (max-width:720px) {
@@ -8922,7 +8963,7 @@
     @media (max-width:480px) {
       .weather-scale { font-size:.52rem; }
       .study-opening-actions { gap:8px 12px; }
-      #studyTransitDelayNote { min-height:2.8em; margin-top:10px; }
+      #ekRolloutNote { min-height:2.8em; margin-top:10px; }
     }
     @media (max-width:360px) {
       .study-opening { padding-inline:14px; row-gap:12px; }
@@ -8943,8 +8984,8 @@
         flex-direction:row; align-items:center; justify-content:space-between; margin:0 0 4px;
       }
       :is(.transit-exhibit,.tourmate-split-exhibit) .study-exhibit-result strong { font-size:2.15rem; }
-      #studyTransitPayment { margin:3px 0 8px; }
-      #studyTransitDelayNote { min-height:0; margin-top:6px; }
+      #ekRollout { margin:3px 0 8px; }
+      #ekRolloutNote { min-height:0; margin-top:6px; }
       #studyTransitArt, #studyTourmateParts { margin:0 0 6px; }
       #studyTransitRoute, .tourmate-split-exhibit .study-route { margin-top:6px; }
     }
@@ -8978,8 +9019,8 @@
       }
       #workSheet .study-opening:is([data-project=transit],[data-project=tourmate]) .study-explore { padding-inline:9px !important; }
       .study-opening:is([data-project=transit],[data-project=tourmate]) .text-link { font-size:.68rem; }
-      #studyTransitPayment { justify-self:start; margin:0; }
-      #studyTransitDelayNote { margin:0; text-align:left; font-size:.74rem; }
+      #ekRollout { justify-self:start; margin:0; }
+      #ekRolloutNote { margin:0; text-align:left; font-size:.74rem; }
       .transit-exhibit .route-key { grid-area:ends; }
       .study-split-control { grid-area:control; }
       .study-split-control .study-split-label { font-size:.67rem; }
@@ -10226,7 +10267,7 @@
           <path id="prTeleWave" class="pr-tele-wave" d="M 0 24 L 35 8 L 59 9 L 83 10 L 107 13 L 131 19 L 190 25 L 276 25 L 316 20 L 336 12 L 356 4 L 376 7 L 396 15 L 430 24 L 560 12 L 640 22 L 769 5 L 795 14 L 821 21 L 920 24 L 1200 24"/>
           <path id="prTelePeak" class="pr-tele-peak" d="M 336 12 L 356 4 L 376 7 M 756 12 L 769 5 L 786 12"/>
         </svg>
-        <span class="pr-tele-readout" id="prTeleReadout">PLATE 01 · 1.57 / 5</span>
+        <span class="pr-tele-readout" id="prTeleReadout">PLATE 01 · 29.0% IRR</span>
       </div>
       <span class="pr-veil" aria-hidden="true"></span>
     </div>
@@ -10290,7 +10331,7 @@
               </div>
               <!-- v115 (A) + v130 (A+B+C): Frameless open sculptural bay with pure datum-to-3D ribbon transformation -->
               <div class="hero-ribbon-bay" id="heroRibbonBay" role="group" aria-label="Project findings. Choose a point to preview a finding or follow the link to Selected Work.">
-                <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 Cashless Transit: 1.57 out of 5 overall satisfaction. Preview project." aria-controls="ribbonStory"></button>
+                <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 EkPass: 29.0% projected IRR. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: BDT 2.25M in first-year bookings targeted. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Preview project." aria-controls="ribbonStory"></button>
@@ -10354,7 +10395,7 @@
             </div>
           <div class="sa-controls">
             <div class="ink-tabs" role="group" aria-label="Project plates">
-              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="selectLedgerTab(0)" aria-label="01 Transit" aria-pressed="true"><i></i><span>Transit</span></button>
+              <button type="button" class="ink-tab is-active" data-plate="transit" onclick="selectLedgerTab(0)" aria-label="01 EkPass" aria-pressed="true"><i></i><span>EkPass</span></button>
               <button type="button" class="ink-tab" data-plate="climalert" onclick="selectLedgerTab(1)" aria-label="02 ClimAlert" aria-pressed="false"><i></i><span>ClimAlert</span></button>
               <button type="button" class="ink-tab" data-plate="tourmate" onclick="selectLedgerTab(2)" aria-label="03 Tourmate" aria-pressed="false"><i></i><span>Tourmate</span></button>
               <button type="button" class="ink-tab" data-plate="airline" onclick="selectLedgerTab(3)" aria-label="04 Airline" aria-pressed="false"><i></i><span>Airline</span></button>
@@ -10367,7 +10408,7 @@
         <nav class="sa-folio-rail" id="saFolioRail" aria-label="Selected work folio index">
           <span class="sa-folio-ticks" aria-hidden="true"></span>
           <span class="sa-folio-needle" aria-hidden="true"></span>
-          <button type="button" class="sa-folio-stop is-active" style="--stop-p:0" data-idx="0" onclick="scrollToLedgerIndex(0)" aria-label="Jump to 01 Cashless Transit"><span>01</span></button>
+          <button type="button" class="sa-folio-stop is-active" style="--stop-p:0" data-idx="0" onclick="scrollToLedgerIndex(0)" aria-label="Jump to 01 EkPass"><span>01</span></button>
           <button type="button" class="sa-folio-stop" style="--stop-p:0.3333" data-idx="1" onclick="scrollToLedgerIndex(1)" aria-label="Jump to 02 ClimAlert"><span>02</span></button>
           <button type="button" class="sa-folio-stop" style="--stop-p:0.6667" data-idx="2" onclick="scrollToLedgerIndex(2)" aria-label="Jump to 03 Tourmate AI"><span>03</span></button>
           <button type="button" class="sa-folio-stop" style="--stop-p:1" data-idx="3" onclick="scrollToLedgerIndex(3)" aria-label="Jump to 04 Airline Study"><span>04</span></button>
@@ -10379,9 +10420,9 @@
           <button type="button" class="sa-item ledger-row chart-cover is-previewing" data-proj="transit" id="cover-transit" aria-expanded="false" aria-controls="openFileArea" onclick="handleLedgerRowClick('transit')">
             <span class="sa-idx">01</span>
             <span class="sa-name">
-              <span class="sa-title">Cashless Transit</span>
-              <span class="sa-title sa-ink" aria-hidden="true">Cashless Transit</span>
-              <span class="sa-sub">Dhaka · Digital fare payments</span>
+              <span class="sa-title">EkPass</span>
+              <span class="sa-title sa-ink" aria-hidden="true">EkPass</span>
+              <span class="sa-sub">Dhaka · Bus &amp; CNG capstone</span>
             </span>
           </button>
 
@@ -10419,14 +10460,14 @@
               <span id="ledgerTag"><span class="ink-band">Plate 01 · Plum Wine</span><span class="ink-rest">Capstone 2026–27</span></span>
               <span>4-Step Study</span>
             </div>
-            <div class="sa-plate-num" id="ledgerBig">1.57 / 5</div>
-            <p class="sa-plate-cap" id="ledgerHead">Riders rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">3.60 for ease</span> but give the overall experience <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.</p>
+            <div class="sa-plate-num" id="ledgerBig">29.0% IRR</div>
+            <p class="sa-plate-cap" id="ledgerHead">In Dhaka, <span class="cap-link" data-mark="pass" tabindex="0">78 of 111 riders</span> would use one pass. <span class="cap-link cap-key" data-mark="free" tabindex="0">37 of 55 operators</span> would take digital fares if free.</p>
           </div>
 
           <div class="sa-view-switch" id="ledgerViewSwitch" role="tablist" aria-label="Plate chart view" onclick="event.stopPropagation()">
-            <button type="button" class="sa-view-btn is-active" role="tab" aria-selected="true" data-view="0" onclick="event.stopPropagation(); setPlateView(0)">Survey 1–5</button>
+            <button type="button" class="sa-view-btn is-active" role="tab" aria-selected="true" data-view="0" onclick="event.stopPropagation(); setPlateView(0)">Survey</button>
             <span class="sa-view-sep" aria-hidden="true">/</span>
-            <button type="button" class="sa-view-btn" role="tab" aria-selected="false" data-view="1" onclick="event.stopPropagation(); setPlateView(1)">4-Tier Readiness</button>
+            <button type="button" class="sa-view-btn" role="tab" aria-selected="false" data-view="1" onclick="event.stopPropagation(); setPlateView(1)">Revenue</button>
           </div>
 
           <div class="sa-plate-svg" id="ledgerChart" aria-hidden="true">
@@ -10434,9 +10475,9 @@
           </div>
 
           <div class="sa-plate-foot">
-            <span class="sa-footnote" id="ledgerInteractive">Includes 3-leg Dhaka fare splitter</span>
+            <span class="sa-footnote" id="ledgerInteractive">Test the ten-year model</span>
             <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
-              <span class="sa-open-label">Open Transit study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
+              <span class="sa-open-label">Open EkPass study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
             </button>
           </div>
         </aside>
@@ -10453,7 +10494,7 @@
             </div>
             <div class="work-sheet-actions">
               <nav class="work-sheet-switcher" aria-label="Switch project plate">
-                <button type="button" class="work-sheet-dot" data-proj="transit" onclick="openProjectFile('transit')"><span class="ws-dot-num">01</span><span>Transit</span></button>
+                <button type="button" class="work-sheet-dot" data-proj="transit" onclick="openProjectFile('transit')"><span class="ws-dot-num">01</span><span>EkPass</span></button>
                 <button type="button" class="work-sheet-dot" data-proj="climalert" onclick="openProjectFile('climalert')"><span class="ws-dot-num">02</span><span>ClimAlert</span></button>
                 <button type="button" class="work-sheet-dot" data-proj="tourmate" onclick="openProjectFile('tourmate')"><span class="ws-dot-num">03</span><span>Tourmate</span></button>
                 <button type="button" class="work-sheet-dot" data-proj="airline" onclick="openProjectFile('airline')"><span class="ws-dot-num">04</span><span>Airline</span></button>
@@ -10469,46 +10510,35 @@
             <div id="studyOpenings">
               <section class="study-opening" data-project="transit" aria-labelledby="study-title-transit" hidden>
                 <header class="study-opening-title">
-                  <span class="study-exhibit-kicker">Dhaka · Fare simulation</span>
-                  <h2 id="study-title-transit">One commute. <br>Three fares.</h2>
-                  <p>Same ৳90 fare. Switch payment methods to compare the estimated time spent paying.</p>
+                  <span class="study-exhibit-kicker">Dhaka · BBA capstone</span>
+                  <h2 id="study-title-transit">EkPass. <br>Can one pass <br>pay off?</h2>
+                  <p>A digital fare service for Dhaka. Start with buses, then add QR payments for CNGs.</p>
                 </header>
                 <figure class="study-exhibit transit-exhibit">
                   <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
-                    <span>Estimated payment delay</span>
-                    <strong><span id="studyTransitDelay">4.5</span> <small>min</small></strong>
+                    <span id="ekFleetYear">2027 pilot</span>
+                    <strong><span id="ekBusCount">20</span> <small>buses</small></strong>
                   </figcaption>
                   <div class="scene-art" id="studyTransitArt" aria-hidden="true"></div>
-                  <div class="route-key"><span>Mirpur 10</span><span>Motijheel</span></div>
-                  <ol class="study-route transit-route" id="studyTransitRoute" data-scenario="cash" aria-label="Three transit legs">
-                    <li>
-                      <span class="study-stop-meta">Leg 1 · Cash</span>
-                      <strong>Rickshaw</strong>
-                      <span>৳30</span>
-                    </li>
-                    <li>
-                      <span class="study-stop-meta">Leg 2 · Cash</span>
-                      <strong>MRT Line 6</strong>
-                      <span>৳40</span>
-                    </li>
-                    <li>
-                      <span class="study-stop-meta">Leg 3 · Cash</span>
-                      <strong>Feeder bus</strong>
-                      <span>৳20</span>
-                    </li>
+                  <div class="route-key"><span>Dhaka</span><span>Base case · 2027–36</span></div>
+                  <ol class="study-route transit-route" id="studyTransitRoute" aria-label="Base projections">
+                    <li><span class="study-stop-meta">IRR</span><strong>29.0%</strong></li>
+                    <li><span class="study-stop-meta">NPV · Tk cr</span><strong>2.96</strong></li>
+                    <li><span class="study-stop-meta">Payback</span><strong>2033</strong></li>
                   </ol>
-                  <fieldset class="study-payment-control" id="studyTransitPayment">
-                    <legend class="visually-hidden">Payment scenario</legend>
+                  <fieldset class="study-payment-control" id="ekRollout">
+                    <legend class="visually-hidden">Rollout stage</legend>
                     <div class="study-payment-options">
-                      <label><input type="radio" name="studyTransitScenario" value="cash" checked><span>Cash</span></label>
-                      <label><input type="radio" name="studyTransitScenario" value="hybrid"><span>Proposed cashless</span></label>
+                      <label><input type="radio" name="ekRolloutStage" value="pilot" checked><span>Pilot</span></label>
+                      <label><input type="radio" name="ekRolloutStage" value="target"><span>Target</span></label>
                     </div>
                   </fieldset>
-                  <p id="studyTransitDelayNote" aria-live="polite"></p>
+                  <p id="ekRolloutNote" aria-live="polite"></p>
                 </figure>
                 <div class="study-opening-actions">
-                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('transit')">Explore the data <span aria-hidden="true">→</span></button>
-                  <button type="button" class="text-link" onclick="scrollToStudyContent()">Read the study <span aria-hidden="true">↓</span></button>
+                  <button type="button" class="btn-sm-brut primary study-explore" onclick="expandStudy('transit')">Test the model <span aria-hidden="true">→</span></button>
+                  <a class="text-link" href="https://rshriddo16-cmd.github.io/ekpass-story/" target="_blank" rel="noopener noreferrer"><span class="ek-long">Open interactive EkPass story ↗</span><span class="ek-short">EkPass story ↗</span></a>
+
                 </div>
               </section>
 
@@ -10599,18 +10629,16 @@
           <article class="project-story-block" id="project-block-transit" data-project="transit">
             <div class="story-block-header">
               <span class="story-course-badge">2026–2027, FALL • CAPSTONE PROJECT</span>
-              <h3 class="story-project-title">Multimodal Cashless Public Transit</h3>
-              <p class="story-project-summary">
-                Dhaka commuters often switch between metro, bus, CNG and rickshaw on a single trip, but only the metro takes cards. This capstone asks what it would take to pay for the whole trip without cash.
-              </p>
+              <h3 class="story-project-title">EkPass for Dhaka</h3>
+              <p class="story-project-summary">A cashless ticket service for buses, with QR payments for CNGs in a later phase.</p>
               <dl class="project-facts">
-                <div><dt>What I did</dt><dd>Designed the commuter and operator surveys, analysed the responses, proposed a cashless payment plan for each type of vehicle, and built an interactive web report on GitHub Pages.</dd></div>
+                <div><dt>What I did</dt><dd>I designed commuter and operator surveys and tested a ten-year rollout in Excel.</dd></div>
                 <div><dt>Tools</dt><dd>Python • Orange Data Mining • Excel • GitHub Pages</dd></div>
-                <div><dt>Result</dt><dd>Riders find cashless payment easy (3.60/5), yet overall satisfaction is only 1.57/5, because cards work on the metro and almost nowhere else.</dd></div>
+                <div><dt>Result</dt><dd>We proposed a 20-bus pilot to test whether enough riders would switch.</dd></div>
               </dl>
               <div class="story-cta-links">
-                <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Read the case study &amp; data</button>
-                <a id="extLink-transit-report" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the full web report ↗</a>
+                <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Study notes &amp; assumptions</button>
+                <a id="extLink-transit-report" href="https://rshriddo16-cmd.github.io/ekpass-story/" target="_blank" rel="noopener noreferrer" class="text-link">Open interactive EkPass story ↗</a>
               </div>
             </div>
 
@@ -10625,10 +10653,8 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">THE PROBLEM</span>
                 </div>
-                <h4 class="step-card-title">Cash slows down every leg of the trip</h4>
-                <p class="step-card-text">
-                  Only the metro takes cards, so every other leg of a Dhaka commute needs exact change. Commuters rate cashless payment easy (<strong>3.60/5</strong>), yet overall satisfaction is just <strong>1.57/5</strong>.
-                </p>
+                <h4 class="step-card-title">Who has the change?</h4>
+                <p class="step-card-text">78 of 111 commuters struggled to find exact change. 47 of 55 operators had trouble with change every day. We surveyed both groups in November 2026.</p>
               </div>
 
               <!-- Step 2: My Contribution -->
@@ -10636,10 +10662,8 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">WHAT I DID</span>
                 </div>
-                <h4 class="step-card-title">A payment method matched to each vehicle</h4>
-                <p class="step-card-text">
-                  I proposed a payment method for each vehicle (tap cards on the metro, card readers on buses, QR codes on CNGs and rickshaws) and designed the commuter and operator surveys.
-                </p>
+                <h4 class="step-card-title">Start with one fleet</h4>
+                <p class="step-card-text">I used the surveys to design a pilot for 20 BRTC buses in 2027. Riders could pay digitally or keep using cash. We would add CNGs in 2031 if the bus service proved viable.</p>
               </div>
 
               <!-- Step 3: Key Interaction -->
@@ -10647,10 +10671,8 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">THE DASHBOARD</span>
                 </div>
-                <h4 class="step-card-title">A 3-leg trip, cash vs. cashless</h4>
-                <p class="step-card-text">
-                  Pick a commute in the dashboard and compare paying cash with the cashless options: how the fare is split, and the time saved. It illustrates the proposed model, not live data.
-                </p>
+                <h4 class="step-card-title">How many fares need to go digital?</h4>
+                <p class="step-card-text">Change the fleet size and the share of bus fares paid digitally. Try 24% instead of 40% to see whether the project still clears a 15% return.</p>
               </div>
 
               <!-- Step 4: Insight or Outcome -->
@@ -10658,11 +10680,9 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
-                <h4 class="step-card-title">What we found</h4>
-                <div class="found-figure"><span class="ff-num">1.57<small> / 5</small></span><span class="ff-unit">Overall readiness for cashless fares, even though ease scored 3.60</span></div>
-                <p class="step-card-text">
-                  Riders who found it easy also said it saved time (<strong>r = +0.70</strong>), but drivers were split because of cash-out fees. Cashless payment only works if it suits drivers too.
-                </p>
+                <h4 class="step-card-title">Test before expanding</h4>
+                <div class="found-figure"><span class="ff-num">29.0%</span><span class="ff-unit">Projected IRR at 40% digital fares</span></div>
+                <p class="step-card-text">The base case needs Tk 5.38 crore in funding and pays back in 2033. At 24% digital use, NPV falls below zero. We still need to test what owners will pay.</p>
               </div>
             </div>
           </article>
@@ -10891,130 +10911,40 @@
           <!-- WORKBENCH BODY -->
           <div class="wb-stage-body">
 
-            <!-- =========================================================
-                 DASHBOARD 01: MULTIMODAL CASHLESS PUBLIC TRANSIT
-                 ========================================================= -->
-            <div class="dashboard-pane active" id="dashPane-transit">
-              <!-- Control Bar: Sub-Tabs + Filters -->
-              <div class="dash-control-bar">
-                <div class="dash-tabs-row">
-                  <div class="dash-view-tabs" role="group" aria-label="Dhaka Transit Views">
-                    <button type="button" class="dash-subtab active" id="trSubTab-paradox" onclick="setTransitView('paradox', true)">Survey</button>
-                    <button type="button" class="dash-subtab" id="trSubTab-tiers" onclick="setTransitView('tiers', true)">Tiers</button>
-                    <button type="button" class="dash-subtab" id="trSubTab-sim" onclick="setTransitView('sim', true)">Trip simulator</button>
-                  </div>
-                  <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">AIUB CAPSTONE &amp; GROUP 8 RESEARCH</span>
-                </div>
-
-                <!-- Dynamic Filters for Transit Dashboard -->
-                <details class="study-options">
-                  <summary>Transport modes</summary>
-                  <div class="dash-filters-row" id="transitFilterRow">
-                    <span class="filter-label">FILTER COHORT / TIER:</span>
-                    <div class="filter-pill-group">
-                      <button type="button" class="filter-pill active" data-tfilter="all" onclick="filterTransitTier('all', true)">All Modes (4 Tiers)</button>
-                      <button type="button" class="filter-pill" data-tfilter="tier1" onclick="filterTransitTier('tier1', true)">Tier 1: MRT-6</button>
-                      <button type="button" class="filter-pill" data-tfilter="tier2" onclick="filterTransitTier('tier2', true)">Tier 2: Bus &amp; Water Taxi</button>
-                      <button type="button" class="filter-pill" data-tfilter="tier3" onclick="filterTransitTier('tier3', true)">Tier 3: CNG</button>
-                      <button type="button" class="filter-pill" data-tfilter="tier4" onclick="filterTransitTier('tier4', true)">Tier 4: Rickshaw</button>
+                <div class="dashboard-pane active featured" id="dashPane-transit">
+                  <div class="dash-control-bar">
+                    <div class="dash-tabs-row">
+                      <div class="dash-view-tabs" role="group" aria-label="EkPass views">
+                        <button type="button" class="dash-subtab active" data-ek-view="survey" onclick="setEkView('survey')">Survey</button>
+                        <button type="button" class="dash-subtab" data-ek-view="fleet" onclick="setEkView('fleet')">Fleet</button>
+                        <button type="button" class="dash-subtab" data-ek-view="cash" onclick="setEkView('cash')">Returns</button>
+                      </div>
                     </div>
                   </div>
-                </details>
-              </div>
-
-              <!-- 4 KPI Readout Cards -->
-              <div class="dash-kpi-grid">
-                <div class="dash-kpi-card highlighted" id="trKpi-sat" onclick="inspectTransitMetric('sat')">
-                  <span class="kpi-micro">OVERALL SATISFACTION</span>
-                  <span class="kpi-value coral" id="trKpiVal-sat">1.57<small style="font-size:0.5em">/5</small></span>
-                  <span class="kpi-sub" id="trKpiSub-sat">Cards work on Metro only</span>
-                </div>
-                <div class="dash-kpi-card" id="trKpi-ease" onclick="inspectTransitMetric('ease')">
-                  <span class="kpi-micro">EASE OF USE SCORE</span>
-                  <span class="kpi-value yellow" id="trKpiVal-ease">3.60<small style="font-size:0.5em">/5</small></span>
-                  <span class="kpi-sub" id="trKpiSub-ease">Riders find digital pay easy</span>
-                </div>
-                <div class="dash-kpi-card" id="trKpi-fee" onclick="inspectTransitMetric('fee')">
-                  <span class="kpi-micro">DRIVER CASH-OUT FEE</span>
-                  <span class="kpi-value" id="trKpiVal-fee">18.5<small style="font-size:0.45em"> Tk</small></span>
-                  <span class="kpi-sub" id="trKpiSub-fee">Lost per 1,000 Tk cashed out</span>
-                </div>
-                <div class="dash-kpi-card" id="trKpi-sample" onclick="inspectTransitMetric('sample')">
-                  <span class="kpi-micro">SURVEY RESPONSES</span>
-                  <span class="kpi-value" id="trKpiVal-sample">150 + 87</span>
-                  <span class="kpi-sub" id="trKpiSub-sample">Two separate surveys</span>
-                </div>
-              </div>
-
-              <!-- TRANSIT VIEW A: THE 1.57 PARADOX & SURVEY EVIDENCE -->
-              <div class="dash-viz-card" id="trViewPane-paradox">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title">Survey Findings: Why Riders Want It, Yet Stay Unsatisfied</div>
-                    <div class="viz-subtitle">Click any bar to inspect what riders and drivers experience (1–5 scale)</div>
-                  </div>
-                  <span class="wb-data-badge">SURVEY DATA (N=150 &amp; N=87)</span>
-                </div>
-
-                <div class="chart-editorial compact" id="trParadoxEditorial"></div>
-
-                <div class="interactive-bar-list" id="transitConstructBars">
-                  <!-- Populated dynamically via JS -->
-                </div>
-              </div>
-
-              <!-- TRANSIT VIEW B: 4-TIER MODAL & HUB MATRIX -->
-              <div class="dash-viz-card" id="trViewPane-tiers" style="display:none;">
-                <div class="viz-header">
-                  <div>
-                    <div class="viz-title">4-Tier Payment Architecture Across Dhaka Transport</div>
-                    <div class="viz-subtitle">Click any transport tier to see its recommended payment method</div>
-                  </div>
-                  <span class="wb-data-badge">PROPOSED PAYMENT PLAN</span>
-                </div>
-
-                <div class="chart-editorial compact" id="trTiersEditorial"></div>
-
-                <div class="interactive-bar-list" id="transitTierBars">
-                  <!-- Populated dynamically via JS -->
-                </div>
-              </div>
-
-              <!-- TRANSIT VIEW C: CLEARINGHOUSE TRIP SIMULATOR -->
-              <div class="dash-viz-card feature-chart" id="trViewPane-sim" style="display:none;">
-                <div class="sim-slider-grid">
-                  <div class="sim-control-box">
-                    <div class="sim-control-top">
-                      <span>Route</span>
-                    </div>
-                    <div class="filter-pill-group" style="margin-top:6px;">
-                      <button type="button" class="filter-pill active" id="simRoute-0" onclick="setTransitSimRoute(0)">Mirpur 10 → Motijheel</button>
-                      <button type="button" class="filter-pill" id="simRoute-1" onclick="setTransitSimRoute(1)">Aftabnagar → Gulshan</button>
-                      <button type="button" class="filter-pill" id="simRoute-2" onclick="setTransitSimRoute(2)">Dhanmondi → Agargaon</button>
-                    </div>
-                  </div>
-
-                  <div class="sim-control-box">
-                    <div class="sim-control-top">
-                      <span>Payment</span>
-                    </div>
-                    <div class="filter-pill-group" style="margin-top:6px;">
-                      <button type="button" class="filter-pill" id="simPkg-cash" onclick="setTransitSimPkg('cash')">Cash</button>
-                      <button type="button" class="filter-pill active" id="simPkg-hybrid" onclick="setTransitSimPkg('hybrid')">Tap + QR</button>
-                      <button type="button" class="filter-pill" id="simPkg-bonus" onclick="setTransitSimPkg('bonus')">Tap + QR + 2% bonus</button>
-                    </div>
+                  <section id="ekSurvey">
+                    <h4>Two sides of the fare</h4>
+                    <div id="ekSamples"></div>
+                    <p>Dhaka, November 2026. Students made up 87% of the commuter sample. Stated interest may differ from actual use.</p>
+                  </section>
+                  <section id="ekProjection" hidden>
+                    <div class="ek-dateline" id="ekScenario"></div>
+                    <h4 id="ekTitle"></h4>
+                    <dl id="ekMetrics" aria-live="polite"></dl>
+                    <div id="ekPlot"></div>
+                    <p id="ekReading"></p>
+                    <form id="ekControls" aria-label="EkPass model assumptions">
+                      <label>Bus target <output for="ekBus"></output><input type="range" id="ekBus" name="reach" min="40" max="100" step="5" value="100"></label>
+                      <label>CNG target <output for="ekCng"></output><input type="range" id="ekCng" name="cngShare" min="0" max="100" step="5" value="100"></label>
+                      <label>Digital bus fares <output for="ekCap"></output><input type="range" id="ekCap" name="cap" min="24" max="50" value="40"></label>
+                      <label>Collection lag <output for="ekLate"></output><input type="range" id="ekLate" name="late" min="0" max="9" value="3"></label>
+                    </form>
+                  </section>
+                  <div class="ek-foot">
+                    <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Assumptions</button>
+                    <a class="text-link" href="https://rshriddo16-cmd.github.io/ekpass-story/" target="_blank" rel="noopener noreferrer">Full story ↗</a>
                   </div>
                 </div>
 
-                <div class="feature-body" id="transitSimBreakdown"></div>
-              </div>
-
-              <!-- Interactive Detail Tooltip / Callout Box -->
-              <div class="dash-detail-readout" id="transitDetailBox" aria-live="polite">
-                <span class="detail-head" id="transitDetailTitle">KEY TAKEAWAY // THE 1.57 PARADOX</span>
-                <span id="transitDetailBody">Riders rate digital payments easy (3.6/5) and fast (3.55/5), yet overall satisfaction is 1.57/5 because buses and rickshaws still require cash.</span>
-              </div>
-            </div>
 
             <!-- =========================================================
                  DASHBOARD 02: CLIMALERT PUBLIC HEALTH SURVEILLANCE
@@ -11468,7 +11398,7 @@
                 <span class="tool-use">Survey analysis</span>
               </div>
               <div class="tool-links">
-                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Orange">Transit</button>
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open EkPass study for Orange">EkPass</button>
               </div>
             </li>
             <li class="tool-row" data-tool="ai">
@@ -11486,7 +11416,7 @@
                 <span class="tool-use">Cleaning and modeling</span>
               </div>
               <div class="tool-links">
-                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Python">Transit</button>
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open EkPass study for Python">EkPass</button>
                 <button type="button" class="skill-project" data-plate="climalert" aria-haspopup="dialog" aria-label="Open ClimAlert study for Python">ClimAlert</button>
               </div>
             </li>
@@ -11496,7 +11426,7 @@
                 <span class="tool-use">Survey codebooks</span>
               </div>
               <div class="tool-links">
-                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open Transit study for Excel &amp; Sheets">Transit</button>
+                <button type="button" class="skill-project" data-plate="transit" aria-haspopup="dialog" aria-label="Open EkPass study for Excel &amp; Sheets">EkPass</button>
                 <button type="button" class="skill-project" data-plate="climalert" aria-haspopup="dialog" aria-label="Open ClimAlert study for Excel &amp; Sheets">ClimAlert</button>
                 <button type="button" class="skill-project" data-plate="tourmate" aria-haspopup="dialog" aria-label="Open Tourmate study for Excel &amp; Sheets">Tourmate</button>
               </div>
@@ -11626,9 +11556,7 @@
       phone: '+8801701024913',
       phoneDisplay: '+8801701024913',
       linkedin: 'https://www.linkedin.com/in/reshadhriddo',
-      transitReport: ['https:', '', 'rshriddo16-cmd.github.io', 'dhaka-transit-report', '#/story'].join('/'),
-      transitSlides: ['https:', '', 'docs.google.com', 'presentation', 'd', '17CfGwmLlTE5Q6lEs2Uk3pU4OLsvaM6FHvViyo5wGVF4', 'edit'].join('/'),
-      transitSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1nB9MaUMA5K0zI8kYiK6JT07VXWoCcf_n5Ap0GsdOUtg', 'edit'].join('/'),
+      transitReport: 'https://rshriddo16-cmd.github.io/ekpass-story/',
       climalertApp: ['https:', '', 'datastudio.google.com', 'reporting', '5dfa4131-6aed-4473-a6f7-514aeb64510c', 'page', 'TlJ0C'].join('/'),
       climalertSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1UMfHj5aMfMdtYlPLUf2XVaTngtbWR6u50FTvZNmFMWI', 'edit'].join('/'),
       tourmateApp: ['https:', '', 'ai.studio', 'apps', 'drive', '1B_r1xn4XCep8YmKGr7H5aze1dXKRvDWk?fullscreenApplet=true'].join('/'),
@@ -11765,7 +11693,7 @@
     var OPEN_PROJECT = null;
     var skillProjectOrigin = null;
     var PROJECT_FILE_NAMES = {
-      transit: 'Cashless Transit',
+      transit: 'EkPass',
       climalert: 'ClimAlert',
       tourmate: 'Tourmate',
       airline: 'Airline Satisfaction'
@@ -11994,7 +11922,7 @@
         SCROLL_SYNC_SUPPRESS_UNTIL = Date.now() + 60;
         placeWorkbenchForProject(proj);
         triggerStoryStep(proj, 1, false);
-        if (history.replaceState) history.replaceState(null, '', '#work-' + proj);
+        if (history.replaceState) history.replaceState(null, '', '#work-' + (proj==='transit'?'ekpass':proj));
 
         layoutStepWheel();
         if (typeof syncWorkbenchOnScroll === 'function') syncWorkbenchOnScroll();
@@ -12041,14 +11969,14 @@
     // =================================================================
     var STEP_WHEEL_READY = false;
     var NEXT_PROJECT = { transit: 'climalert', climalert: 'tourmate', tourmate: 'airline', airline: 'transit' };
-    var PROJECT_SHORT = { transit: 'Cashless transit', climalert: 'ClimAlert', tourmate: 'Tourmate', airline: 'Airline satisfaction' };
+    var PROJECT_SHORT = { transit: 'EkPass', climalert: 'ClimAlert', tourmate: 'Tourmate', airline: 'Airline satisfaction' };
     var RAIL_LABELS = ['Problem', 'What I did', 'Dashboard', 'Found'];
     var WHEEL_METRICS = {
       transit: [
-        { num: '1.57', unit: 'OVERALL SATISFACTION / 5' },
-        { num: '4 TIERS', unit: 'MATCHED VEHICLE MODES' },
-        { num: '3 LEGS', unit: 'CASH VS. CASHLESS SIM' },
-        { num: '+0.70', unit: 'EASE ↔ TIME CORRELATION' }
+        { num: '78', unit: 'OF 111 RIDERS NEED CHANGE' },
+        { num: '20', unit: 'BUSES IN THE PROPOSED PILOT' },
+        { num: '40%', unit: 'BASE DIGITAL BUS FARE SHARE' },
+        { num: '29.0%', unit: 'BASE CASE · PROJECTED IRR' }
       ],
       climalert: [
         { num: '2,890', unit: 'AUGUST DENGUE PEAK' },
@@ -12365,11 +12293,11 @@
       transit: {
         plate: '01',
         tag: 'Plate 01 · Capstone 2026–27',
-        big: '1.57 / 5',
-        head: 'Riders rate digital payments 3.60 for ease but give the overall experience 1.57 out of 5.',
-        headHtml: 'Riders rate digital payments <span class="cap-link" data-mark="ease" tabindex="0">3.60 for ease</span> but give the overall experience <span class="cap-link cap-key" data-mark="overall" tabindex="0">1.57 out of 5</span>.',
-        interactive: 'Includes 3-leg Dhaka fare splitter',
-        cta: 'Open Transit study'
+        big: '29.0% IRR',
+        head: 'In Dhaka, 78 of 111 riders would use one pass. 37 of 55 operators would take digital fares if free.',
+        headHtml: 'In Dhaka, <span class="cap-link" data-mark="pass" tabindex="0">78 of 111 riders</span> would use one pass. <span class="cap-link cap-key" data-mark="free" tabindex="0">37 of 55 operators</span> would take digital fares if free.',
+        interactive: 'Test the ten-year model',
+        cta: 'Open EkPass study'
       },
       climalert: {
         plate: '02',
@@ -12438,7 +12366,7 @@
     // =================================================================
     var MORPH = { cur: 0, target: 0, altCur: 0, altTarget: 0, raf: 0, built: false, bars: [], line: null, layers: [], altLayers: [] };
     var PLATE_VIEWS = {
-      transit: ['Survey 1–5', '4-Tier Readiness'],
+      transit: ['Survey', 'Revenue'],
       climalert: ['Dengue (Monsoon)', 'Pneumonia (Winter)'],
       tourmate: ['Market Funnel', 'Traveler Share'],
       airline: ['Service Drivers', 'Cabin Satisfaction']
@@ -12449,7 +12377,65 @@
     var MORPH_HI = [[182, 106, 124], [176, 160, 131], [231, 212, 187], [160, 163, 133]];
     var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
     var dengueRain = [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10];
-    var TRANSIT_SCORES = [3.60, 3.55, 3.50, 2.90, 1.57];
+    // EkPass business plan, 2027–36 project cash flows in Tk crore. Keep
+    // the original bus ramps and collection lag. The extra CNG lever
+    // scales vehicle targets and drops CNG setup costs only at zero.
+    const EK = (() => {
+      const YEARS=[2027,2028,2029,2030,2031,2032,2033,2034,2035,2036];
+      const BASE={reach:1,cap:.40,ticket:1,monthly:3000,late:3,infl:.07,cngShare:1};
+      // Digital use ramps up to the chosen share. 24%, 40% and 50% are the plan's own bad, base and good ramps.
+      const LOW=[.1,.12,.16,.2,.24,.24,.24,.24,.24,.24],MID=[.15,.2,.25,.32,.38,.4,.4,.4,.4,.4],TOP=[.15,.22,.3,.38,.45,.5,.5,.5,.5,.5];
+      const ramp=c=>c<=.4?MID.map((m,i)=>LOW[i]+(m-LOW[i])*(c-.24)/.16):MID.map((m,i)=>m+(TOP[i]-m)*(c-.4)/.1);
+      function plan(o){
+        const p={...BASE,...o},cr=1e7,up=Math.ceil;
+        const brtc=[20,100,180,240,300,300,300,300,300,300].map(n=>Math.round(n*p.reach));
+        const priv=[0,30,180,480,820,1200,1200,1200,1200,1200].map(n=>Math.round(n*p.reach));
+        const dig=ramp(p.cap);
+        const cng=[0,0,0,0,200,800,1500,2200,2700,3000].map(n=>Math.round(n*p.cngShare)),cdig=[0,0,0,0,.1,.15,.2,.25,.25,.25];
+        const team=[6,6,8,9,11,12,12,12,12,12],tech=[.2,.25,.3,.35,.45,.55,.55,.55,.55,.55];
+        const off=[.1,.12,.15,.2,.25,.3,.3,.3,.3,.3],capp=[0,0,0,0,.1,.05,.05,.05,.05,.05];
+        const r={income:[],cost:[],profit:[],fcf:[],raised:[],cash:[],buses:[]};
+        let kept=0,b0=0,v0=0,c0=0,u0=0,owe0=0,dep0=0,loss=0,cash=0,cum=0,npv=0,pay=null;const fresh=[],repl=[],spend=[];
+        for(let y=0;y<10;y++){
+          const g=1.05**y,px=(1+p.infl)**y,b=brtc[y],v=priv[y],c=cng[y];
+          const avg=(b+b0+v+v0)/2,ca=(c+c0)/2;
+          const bm=b0*12+(b-b0)*3,vm=v0*12+(v-v0)*3,cm=c0*12+(c-c0)*3;
+          const tix=8500*26*dig[y]/25,fares=avg*tix*12*25*g/cr,users=avg*tix*.3/40,nu=Math.max(0,users-u0*.8);
+          const ct=20*26*cdig[y],cf=ca*ct*12*100*g/cr;
+          const tf=(bm+vm)*tix*p.ticket*g/cr;
+          const income=(bm+vm)*p.monthly*g/cr+tf+users*36/cr+cm*(100+ct)*g/cr;
+          const run=(avg*308*12+avg*4400+Math.max(1,up(avg/100-1e-9))*260000+Math.max(1,up(users/15000-1e-9))*208000+nu*75)*px/cr
+            +fares*(.3*.0035+.001)+tf*.2+(team[y]*910000/cr+tech[y]+off[y])*px
+            +((c-c0)*300+ca*ct*12*.25*.4)*px/cr+cf*(.3*.0035+.001+.0025)+cm*ct*g/cr*.2+up(ca/750-1e-9)*260000*px/cr+capp[y]*px*(p.cngShare>0?1:0);
+          fresh[y]=b-b0+v-v0;repl[y]=y<4?0:fresh[y-4]+repl[y-4];
+          spend[y]=(fresh[y]*.75+repl[y])*44000*px/cr;
+          let dep=0;for(let k=Math.max(0,y-3);k<=y;k++)dep+=spend[k]/4;
+          const pbt=income-run-dep,tax=Math.max(Math.max(0,pbt-loss)*.275,income*.01),np=pbt-tax;
+          loss=Math.max(0,loss-pbt);
+          const fee=(p.monthly+tix*p.ticket)*g/cr,owe=bm*fee*p.late/12,sd=b*fee*12*.1;
+          const fcf=np+dep-(owe+sd-owe0-dep0)-spend[y];
+          const raise=Math.max(0,.4-(cash+fcf)),div=y>=5?Math.max(0,Math.min(np*.4,kept+np,cash+fcf-.4)):0;kept+=np-div;
+          cash+=fcf+raise-div;
+          const prev=cum;cum+=fcf;if(prev<0&&cum>=0)pay=y-prev/fcf;
+          npv+=fcf/1.15**(y+1);
+          r.income.push(income);r.cost.push(run+dep+tax);r.profit.push(np);r.fcf.push(fcf);r.raised.push(raise);r.cash.push(cash);r.buses.push(b+v);
+          b0=b;v0=v;c0=c;u0=users;owe0=owe;dep0=sd;
+        }
+        let irr=null;
+        if(cum>0){let lo=-.95,hi=3;const f=i=>r.fcf.reduce((s,x,k)=>s+x/(1+i)**k,0);
+          if(f(lo)>0 && f(hi)<0){for(let k=0;k<64;k++){const m=(lo+hi)/2;f(m)>0?lo=m:hi=m}irr=lo}}
+        const first=r.profit.findIndex((x,i)=>x>0&&r.profit.slice(i).every(z=>z>0));
+        return{...r,cng,funding:r.raised.reduce((a,b)=>a+b),npv,irr,payback:cum<0?null:pay,first:first<0?null:YEARS[first]};
+      }
+      const survey = [
+        ['Need change','Trouble finding exact change',78,111],
+        ['One pass','Would use one card or app',78,111],
+        ['Run short','Short of change every day',47,55],
+        ['If free','Would accept digital fares if free',37,55]
+      ];
+      return {plan, years:YEARS, base:plan({}), survey};
+    })();
+    const EK_RATES = EK.survey.map(([, ,yes,total])=>100*yes/total);
     var AIRLINE_LINKS = [0.50, 0.40, 0.35, 0.32, 0.31, 0.30, 0.28];
     var MORPH_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
@@ -12458,10 +12444,7 @@
       var flat = [], xs = [];
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
-      var transit = fill(TRANSIT_SCORES.map(function(v,i) {
-        // Keep extra space for the headline above the final station.
-        return vbar(6+i*52+(i===4?17:0),44,v/5*130,i===4?'hi':'bar');
-      }));
+      var transit = fill(EK_RATES.map((v,i)=>vbar(12+i*74,53,v*1.15,i===3?'hi':'bar')));
 
       var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
       var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 80, i === 7 ? 'hi' : 'bar'); });
@@ -12486,7 +12469,7 @@
     })();
     // v69: each bar stands in a full-scale track (5 points, the August peak, the whole TAM, r = 1)
     (function addMorphTracks() {
-      var TOP = [10, 60, null, 10], N = [5, 12, 3, 7];
+      var TOP = [25, 60, null, 10], N = [4, 12, 3, 7];
       MORPH_SPECS.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -12504,9 +12487,8 @@
       var flat = [], xs = [];
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
-      // 01 Transit: 4-Tier Digital Readiness (Metro 92%, Bus 78%, CNG 68%, Rickshaw 85% on 100% scale = 94px)
-      var trv = [92, 78, 68, 85], trk = ['hi', 'bar', 'bar', 'gold'];
-      var transitAlt = fill(trv.map(function(v, i) { return vbar(20 + i * 68, 56, v / 100 * 94, trk[i]); }));
+      // Annual revenue is the same series used by the dashboard.
+      var transitAlt = fill(EK.base.income.map((v,i)=>vbar(6+i*29,23,v*5.2,i===9?'hi':'bar')));
 
       // 02 ClimAlert: Pneumonia winter curve (Jan–Dec, peak 76,000 in Dec; inverse to monsoon Dengue)
       var pneu = [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000];
@@ -12533,7 +12515,7 @@
         { bars: airAlt, line: flat, lineOn: 0 }
       ].map(function(sp) { sp.xs = xs; return sp; });
 
-      var TOP = [46, 36, null, 38], N = [4, 12, 4, 4];
+      var TOP = [36, 36, null, 38], N = [10, 12, 4, 4];
       specs.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -12545,16 +12527,11 @@
     })();
 
     var MORPH_ALT_LAYERS = [
-      // 01 Transit View 1: 4-Tier Digital Readiness
-      '<text class="mc-big" x="48" y="46" text-anchor="middle">92%</text>' +
-      '<text class="mc-in" x="116" y="133" text-anchor="middle">78%</text>' +
-      '<text class="mc-in" x="184" y="133" text-anchor="middle">68%</text>' +
-      '<text class="mc-in" x="252" y="133" text-anchor="middle">85%</text>' +
-      '<text class="mc-lbl mc-lbl-hi" x="48" y="156" text-anchor="middle">Metro</text>' +
-      '<text class="mc-lbl" x="116" y="156" text-anchor="middle">Bus</text>' +
-      '<text class="mc-lbl" x="184" y="156" text-anchor="middle">CNG</text>' +
-      '<text class="mc-lbl" x="252" y="156" text-anchor="middle">Rickshaw</text>' +
-      '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
+      EK.base.income.map((v,i)=>{
+        const b=MORPH_ALT_SPECS[0].bars[i], x=b.x+b.w/2;
+        return `<text class="mc-in" style="font-size:12px" text-anchor="middle" x="${x}" y="${b.y-6}">${v.toFixed(i===0?2:1)}</text>
+          <text class="mc-lbl" x="${x}" y="156" text-anchor="middle">’${EK.years[i]%100}</text>`;
+      }).join('')+'<text class="mc-lbl" x="6" y="20">Projected revenue · Tk crore</text>',
 
       // 02 ClimAlert View 1: Pneumonia Winter Surge
       '<text class="mc-big" x="296" y="31" text-anchor="end">76,000</text>' +
@@ -12600,7 +12577,7 @@
     }
 
     var altFindings = {
-      transit: 'Digital readiness ranges from 68% for CNGs to 92% for the metro.',
+      transit: 'Projected revenue reaches Tk 19.58 crore in 2036. At 40% digital bus fares, the model returns a 29.0% IRR.',
       climalert: 'Pneumonia cases peak in December at 76,000, up from 25,000 in June.',
       tourmate: 'Domestic travel accounts for 97.7% of the market. About 70% of travelers go in groups.',
       airline: 'Satisfaction reaches 69.4% in business class and 18.8% in economy.'
@@ -12633,15 +12610,13 @@
     }
 
     var MORPH_LAYERS = [
-      // Labels sit above the stations, outside the moving lines.
-      TRANSIT_SCORES.map((value,i)=>{
-        const b=MORPH_SPECS[0].bars[i], key=b.k==='hi', cx=b.x+b.w/2;
-        const mark=i===0?'ease':key?'overall':'';
-        const label=['Ease','Time','Disputes','Drivers','Overall'][i];
-        return `<text class="${key?'mc-big':'mc-in'}" data-mark="${mark}" x="${cx}" y="${b.y-(key?18:11)}"
-          text-anchor="middle" style="${key?'font-size:53px;fill:url(#fareSky)':'font-size:19px'}">${value.toFixed(2)}</text>
-          <text class="mc-lbl${key?' mc-lbl-hi':''}" data-mark="${mark}" x="${cx}" y="157" text-anchor="middle">${label}</text>`;
-      }).join(''),
+      EK_RATES.map((v,i)=>{
+        const b=MORPH_SPECS[0].bars[i], x=b.x+b.w/2, mark=['change','pass','daily','free'][i];
+        return `<text class="mc-in" data-mark="${mark}" x="${x}" y="${b.y-11}" text-anchor="middle"
+            style="font-size:24px;fill:${i===3?'url(#fareSky)':'#e7d4bb'}">${v.toFixed(1)}%</text>
+          <text class="mc-lbl" data-mark="${mark}" x="${x}" y="154" text-anchor="middle">${EK.survey[i][0]}</text>`;
+      }).join('') + '<path d="M10 162h128m20 0h128" stroke="#ad837b" opacity=".55"/>' +
+        '<text class="mc-lbl" x="74" y="175" text-anchor="middle">111 commuters</text><text class="mc-lbl" x="222" y="175" text-anchor="middle">55 operators</text>',
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
       '<text class="mc-val" data-mark="rain" x="136" y="47" text-anchor="end">410 mm</text>' +
@@ -12671,7 +12646,7 @@
 
     // Which bar slots each caption phrase points at, per project
     var MORPH_MARK_SLOTS = [
-      { ease: [0], overall: [4] },
+      { change:[0], pass:[1], daily:[2], free:[3] },
       { august: [7], rain: [] },
       { tam: [0], target: [2] },
       { boarding: [0], wifi: [6] }
@@ -12965,7 +12940,7 @@
 
     // v71: one ink per project, shown on the tabs, the plate tag, the project window and the status bar
     var PLATE_INKS = {
-      transit: { name: 'Plum Wine', label: '01 Transit' },
+      transit: { name: 'Plum Wine', label: '01 EkPass' },
       climalert: { name: 'Sandalwood', label: '02 ClimAlert' },
       tourmate: { name: 'Almond', label: '03 Tourmate' },
       airline: { name: 'Green Velvet', label: '04 Airline' }
@@ -13038,6 +13013,10 @@
         MORPH.cur = MORPH.target = Math.round(MORPH.target);
         renderMorph(MORPH.cur);
       }
+      if (typeof ledgerSlide !== 'undefined' && ledgerSlide) {
+        layoutLedgerDrumFloat(ledgerSlide.position);
+        updateSightline();
+      }
       if (typeof kickPrintSculptures === 'function') kickPrintSculptures();
     }
     function toggleMotion() {
@@ -13086,7 +13065,7 @@
       var regLine = run ? run.querySelector('.pr-reg-line') : null;
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
-      var READOUTS = ['PLATE 01 · 1.57 / 5', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
+      var READOUTS = ['PLATE 01 · 29.0% IRR', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
       var waveLen = teleWave && teleWave.getTotalLength ? teleWave.getTotalLength() : 1400;
       var peakLen = telePeak && telePeak.getTotalLength ? telePeak.getTotalLength() : 160;
       if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
@@ -13297,7 +13276,7 @@
     };
 
     var TOPO_SLOT_U = [
-      [0.14, 0.23, 0.32, 0.43, 0.53],                                       // 0 Transit (Ease..Overall)
+      [0.14, 0.27, 0.40, 0.53],                                       // 0 Dhaka
       [0.12, 0.16, 0.20, 0.24, 0.29, 0.34, 0.40, 0.47, 0.53, 0.57, 0.61, 0.65], // 1 ClimAlert (Jan..Dec; Aug=0.47)
       [0.19, 0.41, 0.54],                                                   // 2 Tourmate (TAM, SAM, Target)
       [0.36, 0.43, 0.50, 0.28, 0.21, 0.55, 0.59]                            // 3 Airline (Boarding..Wi-Fi)
@@ -13305,7 +13284,7 @@
 
     // v135 (B): Normalized ribbon spine positions [0.08..0.92] matching each Selected Work chart bar/caption
     var RIBBON_SLOT_U = [
-      [0.12, 0.31, 0.50, 0.69, 0.88],
+      [0.13, 0.38, 0.62, 0.87],
       [0.08, 0.16, 0.23, 0.31, 0.39, 0.46, 0.54, 0.62, 0.69, 0.77, 0.85, 0.92],
       [0.18, 0.50, 0.82],
       [0.12, 0.25, 0.37, 0.50, 0.63, 0.75, 0.88]
@@ -13319,7 +13298,10 @@
         return;
       }
       var u = null, ru = null;
-      if (slotOrMark === 'rain') {
+      if (projIdx===0 && MORPH.altTarget && typeof slotOrMark==='number') {
+        ru = (slotOrMark+.5)/EK.years.length;
+        u = .1+.45*ru;
+      } else if (slotOrMark === 'rain') {
         u = 0.28;
         ru = 0.44;
       } else if (TOPO_SLOT_U[projIdx] && typeof TOPO_SLOT_U[projIdx][slotOrMark] === 'number') {
@@ -13399,7 +13381,7 @@
       '  hHero = (hHero * 0.50 + 0.18) * (0.45 + 0.55 * sin(row * 3.14159)) + heroCrest + heroSwirl;',
       '  float pHero = gauss(u, 0.74, 0.14) * gauss(row, 0.62, 0.26) * 0.55;',
       '',
-      '  // 1. TRANSIT: 4 high plateaus (3.60..2.90) shearing into 1.57 crimson canyon',
+      '  // 1. Dhaka terrain',
       '  float tPlat = 0.66 * smoothstep(0.05, 0.14, u) * (1.0 - smoothstep(0.38, 0.45, u));',
       '  float tMid  = 0.46 * smoothstep(0.36, 0.42, u) * (1.0 - smoothstep(0.49, 0.53, u));',
       '  float tDrop = -0.62 * gauss(u, 0.53, 0.052) * gauss(row, 0.48, 0.30);',
@@ -14601,7 +14583,7 @@
 
     // v52 + v90: plate-tinted drafting sightline with live datum callout + draw-in
     var SIGHT_TAGS = [
-      ['−2.03 PTS', '92% METRO'],
+      ['67.3% IF FREE', 'TK 19.58 CR'],
       ['r = +0.82', 'r = −0.72'],
       ['BDT 2.25M', '97.7% DOMESTIC'],
       ['r = 0.50', '+50.6 PTS']
@@ -14721,8 +14703,8 @@
     // Tourmate market values in millions of taka, shared by the previews and dashboard.
     var TOURMATE_MARKET_AMOUNTS = [150, 75, 2.25];
     var MORPH_READ = [
-      { kind: 'diff', names: ['Ease', 'Time', 'Disputes', 'Drivers', 'Overall'], vals: TRANSIT_SCORES,
-        fmt: function(v) { return v.toFixed(2) + ' / 5'; } },
+      { kind:'survey', names:['Exact change','One pass','Daily change','If free'], vals:EK_RATES,
+        fmt:v=>v.toFixed(1)+'%' },
       { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
         fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
@@ -14733,8 +14715,7 @@
         fmt: function(v) { return 'r = ' + v.toFixed(2); } }
     ];
     var MORPH_ALT_READ = [
-      { kind: 'ratio-pts', names: ['Metro Rail', 'City Bus', 'CNG Auto', 'Rickshaw'], vals: [92, 78, 68, 85],
-        fmt: function(v) { return v + '% ready'; } },
+      { kind:'income', names:EK.years.map(String), vals:EK.base.income, fmt:v=>'Tk '+v.toFixed(2)+' cr' },
       { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         vals: [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000],
         fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
@@ -14878,6 +14859,8 @@
     function measureText(idx, a, b) {
       var rd = activeMorphRead(idx), va = rd.vals[a], vb = rd.vals[b], na = rd.names[a], nb = rd.names[b];
       function sgn(v) { return v < 0 ? '−' : '+'; }
+      if (rd.kind==='survey') return 'Gap · '+Math.abs(va-vb).toFixed(1)+' percentage points';
+      if (rd.kind==='income') return na+' → '+nb+' · '+sgn(vb-va)+'Tk '+Math.abs(vb-va).toFixed(2)+' cr';
       if (rd.kind === 'rdiff') {
         var dr = vb - va;
         return na + ' → ' + nb + ': ' + sgn(dr) + Math.abs(dr).toFixed(2) + ' r';
@@ -15047,7 +15030,7 @@
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { updateSightline(); });
 
-    // v185 · The same 210 filaments divide into five routes, two ridges,
+    // v185 · The same 210 filaments divide into four routes, two ridges,
     // one funnel and seven wakes. Sample the four resting forms once.
     function buildProjectCovers(defs) {
       const [,climate,market,air] = MORPH_SPECS;
@@ -15101,7 +15084,8 @@
         const {x,w,y,h,k}=MORPH_SPECS[form].bars[i], cx=x+w/2, key=k==='hi';
         const ink=flight?(key?paper:'#c5d3aa'):(key?'#ff8ca3':'#ecc5aa');
         const span=Math.min(h/62,1);
-        const count=flight?22:42;
+        // Distribute all 210 threads across four survey results.
+        const count=flight?22:Math.floor(N/EK_RATES.length)+(i<N%EK_RATES.length?1:0);
         function rail(t) {
           return cx-(flight?5:7)*span*Math.sin(t*tau)*Math.sin(t*Math.PI);
         }
@@ -15135,7 +15119,7 @@
             stroke="#fff4dc" stroke-linecap="round" stroke-width="2" stroke-dasharray="7 100" opacity="0"/>
           ${dot(cx,140,2.1,ink)}${station}</g>`;
       }
-      const routes=TRANSIT_SCORES.map((_,i)=>part(i,silkRoute(0,i),['ease','','','','overall'][i])).join('');
+      const routes=EK_RATES.map((_,i)=>part(i,silkRoute(0,i),['change','pass','daily','free'][i])).join('');
 
       // Monotone cubic interpolation through the 12 observations. A second
       // cross-section falls away from each ridge to give the surface depth.
@@ -16043,7 +16027,10 @@
         updateSlideControls(idx);
         if (LEDGER_TOUCH.matches) settleLedgerSlide(idx, true);
         else {
-          ledgerSlide.target = -1;
+          // The zero-position scroll guard also fires on first load.
+          // Lay out the titles before waiting for the first scroll.
+          layoutLedgerDrumFloat(ledgerSlide.position);
+          ledgerSlide.target = idx;
           syncLedgerCylinderOnScroll();
         }
       }
@@ -16233,8 +16220,8 @@
       setMorphTarget(MORPH.target, true);
       initMorphGrow();
       window.addEventListener('resize', function() {
-        if (LEDGER_TOUCH.matches) layoutLedgerDrumFloat(ledgerSlide.position);
-        else syncLedgerCylinderOnScroll();
+        layoutLedgerDrumFloat(ledgerSlide.position);
+        if (!LEDGER_TOUCH.matches) syncLedgerCylinderOnScroll();
       });
       rows.forEach(function(row, idx) {
         row.addEventListener('keydown', function(e) {
@@ -16258,8 +16245,8 @@
 
     // Open a project straight from a shared link such as #work-climalert
     window.addEventListener('load', function() {
-      var m = (location.hash || '').match(/^#work-(transit|climalert|tourmate|airline)$/);
-      if (m) setTimeout(function() { openProjectFile(m[1]); }, 250);
+      var m = (location.hash || '').match(/^#work-(ekpass|transit|climalert|tourmate|airline)$/);
+      if (m) setTimeout(function() { openProjectFile(m[1]==='ekpass'?'transit':m[1]); }, 250);
     });
 
     // =================================================================
@@ -16267,13 +16254,7 @@
     // =================================================================
     var WB_STATE = {
       activeProject: 'transit',
-      transit: {
-        view: 'paradox',
-        tierFilter: 'all',
-        selectedConstruct: 0,
-        simRoute: 0,
-        simPkg: 'hybrid'
-      },
+      transit: { view:'survey' },
       climalert: {
         view: 'page1',
         disease: 'Dengue',
@@ -16390,6 +16371,7 @@
       if (btn) btn.textContent = story ? 'Explore it yourself →' : '← Back to the story';
       if (wb.classList.contains('story-mode') === story) return;
       wb.classList.toggle('story-mode', story);
+      if (WB_STATE.activeProject === 'transit') renderTransitDashboard();
       if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
     }
 
@@ -16668,7 +16650,7 @@
     }
 
     // -----------------------------------------------------------------
-    // A2. TRANSIT: Calibrated Silk-Filament Gap-Tension Plot
+    // Shared compact chart rows
     // -----------------------------------------------------------------
     function phoneRows(rows, select, selected) {
       return '<div class="phone-plot">' + rows.map(({id,label,value,amount,note}) =>
@@ -16680,147 +16662,6 @@
         </button>`).join('') + '</div>';
     }
 
-    function daRenderTransitTension(container, filteredConstructs) {
-      if (phoneLayout.matches) {
-        container.innerHTML = phoneRows(filteredConstructs.map(c => ({
-          id:TRANSIT_CONSTRUCTS.indexOf(c), label:c.name, value:c.score.toFixed(2)+' / 5', amount:c.score*20
-        })), 'selectTransitConstruct', WB_STATE.transit.selectedConstruct);
-        return;
-      }
-      var W = 680;
-      var leftX = 166;
-      var rightX = 602;
-      var spanW = rightX - leftX;
-      var topY = 28;
-      var rowH = 44;
-      var H = topY + filteredConstructs.length * rowH + 18;
-      var selIdx = WB_STATE.transit.selectedConstruct;
-
-      var xOf = function(score) { return leftX + (score / 5) * spanW; };
-
-      // Check if both Ease (3.60) and Satisfaction (1.57) are present to draw the Paradox Gap Bracket
-      var easeRow = -1, satRow = -1;
-      filteredConstructs.forEach(function(c, ri) {
-        if (c.id === 'ease') easeRow = ri;
-        if (c.id === 'satisfaction') satRow = ri;
-      });
-
-      var ticks = [0, 1, 2, 3, 4, 5].map(function(t) {
-        var tx = xOf(t);
-        return '<line class="da-grid-line" x1="' + tx.toFixed(1) + '" y1="' + (topY - 6) + '" x2="' + tx.toFixed(1) + '" y2="' + (H - 12) + '"/>' +
-               '<text class="da-mono" x="' + tx.toFixed(1) + '" y="14" text-anchor="middle">' + t.toFixed(1) + '</text>';
-      }).join('');
-
-      var gapHtml = '';
-      if (easeRow >= 0 && satRow >= 0) {
-        var xSat = xOf(1.57);
-        var xEase = xOf(3.60);
-        var yEase = topY + easeRow * rowH + 22;
-        var ySat = topY + satRow * rowH + 22;
-        var midX = (xSat + xEase) * 0.5;
-        gapHtml =
-          '<rect x="' + xSat.toFixed(1) + '" y="' + (yEase - 2).toFixed(1) + '" width="' + (xEase - xSat).toFixed(1) + '" height="' + (ySat - yEase + 4).toFixed(1) + '" fill="url(#daTrGapGrad)" pointer-events="none"/>' +
-          '<line x1="' + xEase.toFixed(1) + '" y1="' + (yEase + 7).toFixed(1) + '" x2="' + xEase.toFixed(1) + '" y2="' + (ySat + 4).toFixed(1) + '" stroke="rgba(182,106,124,0.42)" stroke-width="1" stroke-dasharray="3 3" pointer-events="none"/>' +
-          '<line x1="' + (xSat + 10).toFixed(1) + '" y1="' + ySat.toFixed(1) + '" x2="' + (xEase - 4).toFixed(1) + '" y2="' + ySat.toFixed(1) + '" stroke="rgba(182,106,124,0.68)" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>' +
-          '<rect x="' + (midX - 66).toFixed(1) + '" y="' + (ySat - 11).toFixed(1) + '" width="132" height="22" rx="11" fill="rgba(26,16,20,0.92)" stroke="rgba(182,106,124,0.55)" stroke-width="1" pointer-events="none"/>' +
-          '<text class="da-mono-accent" x="' + midX.toFixed(1) + '" y="' + (ySat + 3.5).toFixed(1) + '" text-anchor="middle" pointer-events="none">−2.03 PT GAP</text>';
-      }
-
-      var rowsHtml = filteredConstructs.map(function(c, ri) {
-        var origIdx = TRANSIT_CONSTRUCTS.indexOf(c);
-        var isSel = origIdx === selIdx;
-        var isCoral = c.color === 'coral';
-        var cy = topY + ri * rowH + 22;
-        var ex = xOf(c.score);
-        var gradId = isCoral ? 'daTrCoral' : (c.color === 'ivory' ? 'daTrAlmond' : (c.color === 'taupe' ? 'daTrTaupe' : 'daTrSand'));
-        var nodeFill = isCoral ? '#D48A9B' : '#E7D4BB';
-        var glowFilter = isCoral || isSel ? ' filter="url(#daSoftGlow)"' : '';
-
-        // 3 delicate silk filament strands converging cleanly to the station node
-        var midX = leftX + (ex - leftX) * 0.56;
-        var sTop = 'M ' + leftX + ' ' + (cy - 4.2).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy - 3.6).toFixed(1) + ', ' + (ex - 16).toFixed(1) + ' ' + (cy - 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
-        var sBot = 'M ' + leftX + ' ' + (cy + 4.2).toFixed(1) + ' C ' + midX.toFixed(1) + ' ' + (cy + 3.6).toFixed(1) + ', ' + (ex - 16).toFixed(1) + ' ' + (cy + 1.2).toFixed(1) + ', ' + ex.toFixed(1) + ' ' + cy.toFixed(1);
-
-        return (
-          '<g class="da-item da-hit' + (isSel ? ' is-selected' : '') + '" data-idx="' + origIdx + '" data-cx="' + ex.toFixed(1) + '" tabindex="0" role="button"' +
-            ' aria-label="' + daEsc(c.name + ': ' + c.score.toFixed(2) + ' out of 5') + '"' +
-            ' onclick="selectTransitConstruct(' + origIdx + ')"' +
-            ' onmouseenter="daHoverTransit(' + origIdx + ', this)"' +
-            ' onfocus="daHoverTransit(' + origIdx + ', this)">' +
-            '<rect class="da-focus-ring" x="2" y="' + (cy - 19).toFixed(1) + '" width="' + (W - 4) + '" height="38" rx="10" fill="' + (isSel ? 'rgba(182,106,124,0.08)' : 'transparent') + '" stroke="' + (isSel ? 'rgba(182,106,124,0.34)' : 'transparent') + '" stroke-width="1"/>' +
-            '<text class="da-label" x="14" y="' + (cy + 4.5).toFixed(1) + '">' + daEsc(c.name) + '</text>' +
-            '<line x1="' + leftX + '" y1="' + cy.toFixed(1) + '" x2="' + rightX + '" y2="' + cy.toFixed(1) + '" stroke="rgba(231,212,187,0.09)" stroke-width="5" stroke-linecap="round"/>' +
-            '<path d="' + sTop + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.15" opacity="0.64"/>' +
-            '<path d="' + sBot + '" fill="none" stroke="url(#' + gradId + ')" stroke-width="1.15" opacity="0.64"/>' +
-            '<rect x="' + leftX + '" y="' + (cy - 2.6).toFixed(1) + '" width="' + Math.max(4, ex - leftX).toFixed(1) + '" height="5.2" rx="2.6" fill="url(#' + gradId + ')"' + glowFilter + '/>' +
-            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8.5" fill="' + nodeFill + '" opacity="' + (isCoral || isSel ? '0.26' : '0.16') + '"/>' +
-            '<circle cx="' + ex.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4.5" fill="' + nodeFill + '" stroke="#090A09" stroke-width="1.6"/>' +
-            '<text class="da-mono-bright" x="' + (W - 10) + '" y="' + (cy + 4).toFixed(1) + '" text-anchor="end">' + c.score.toFixed(2) + ' / 5</text>' +
-          '</g>'
-        );
-      }).join('');
-
-      container.innerHTML =
-        '<div class="da-chart-wrap">' +
-          '<svg class="da-svg" id="daTransitSvg" viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveTransit()">' +
-            '<defs>' +
-              '<linearGradient id="daTrCoral" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B66A7C" stop-opacity="0.42"/><stop offset="100%" stop-color="#E094A6" stop-opacity="1"/></linearGradient>' +
-              '<linearGradient id="daTrSand" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B0A083" stop-opacity="0.38"/><stop offset="100%" stop-color="#E2D2B4" stop-opacity="1"/></linearGradient>' +
-              '<linearGradient id="daTrAlmond" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.36"/><stop offset="100%" stop-color="#F2E4CE" stop-opacity="0.98"/></linearGradient>' +
-              '<linearGradient id="daTrTaupe" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#9A8C74" stop-opacity="0.34"/><stop offset="100%" stop-color="#CEC1A8" stop-opacity="0.90"/></linearGradient>' +
-              '<linearGradient id="daTrGapGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#B66A7C" stop-opacity="0.13"/><stop offset="100%" stop-color="#B66A7C" stop-opacity="0.02"/></linearGradient>' +
-              '<filter id="daSoftGlow" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-            '</defs>' +
-            ticks +
-            gapHtml +
-            '<line class="da-crosshair" id="daTrCrosshair" x1="0" y1="' + (topY - 4) + '" x2="0" y2="' + (H - 12) + '" style="opacity:0"/>' +
-            rowsHtml +
-          '</svg>' +
-        '</div>';
-    }
-
-    function daHoverTransit(idx, el) {
-      var c = TRANSIT_CONSTRUCTS[idx];
-      if (!c) return;
-      var svg = document.getElementById('daTransitSvg');
-      if (svg) {
-        svg.classList.add('has-hover');
-        svg.querySelectorAll('.da-item').forEach(function(g) {
-          g.classList.toggle('is-hovered', Number(g.getAttribute('data-idx')) === idx);
-        });
-      }
-      var ch = document.getElementById('daTrCrosshair');
-      if (ch && el) {
-        var cx = el.getAttribute('data-cx');
-        ch.setAttribute('x1', cx);
-        ch.setAttribute('x2', cx);
-        ch.style.opacity = '1';
-      }
-      var diff = c.score - 1.57;
-      var deltaStr = c.id === 'satisfaction' ? '−2.03 vs Ease' : (diff > 0 ? '+' + diff.toFixed(2) + ' vs Sat.' : '');
-      daShowTip(el, {
-        kicker: c.name,
-        val: c.score.toFixed(2) + ' / 5.0',
-        delta: deltaStr,
-        sub: c.stat
-      });
-      var t = document.getElementById('transitDetailTitle');
-      var b = document.getElementById('transitDetailBody');
-      if (t) t.textContent = 'SURVEY METRIC // ' + c.name.toUpperCase();
-      if (b) b.textContent = c.insight;
-    }
-
-    function daLeaveTransit() {
-      daHideTip();
-      var svg = document.getElementById('daTransitSvg');
-      if (svg) {
-        svg.classList.remove('has-hover');
-        svg.querySelectorAll('.da-item').forEach(function(g) { g.classList.remove('is-hovered'); });
-      }
-      var ch = document.getElementById('daTrCrosshair');
-      if (ch) ch.style.opacity = '0';
-      updateTransitReadout();
-    }
 
     // -----------------------------------------------------------------
     // A3. TOURMATE: Tapered Luminous Funnel Stream (150M -> 75M -> 2.25M)
@@ -17393,9 +17234,7 @@
         document.getElementById('tmGroupSlider').value = document.getElementById('studyTourmateGroup').value;
         updateTourmateCustomSliders();
       } else if (proj === 'transit') {
-        setTransitView('sim', false);
-        setTransitSimRoute(0);
-        setTransitSimPkg(studyTransitScenario());
+        setEkView('cash');
       } else if (proj === 'climalert') {
         setClimAlertView('page1', false);
         selectClimDisease('Dengue', false);
@@ -17465,372 +17304,81 @@
     }
 
     // =================================================================
-    // DASHBOARD 01 LOGIC: MULTIMODAL CASHLESS PUBLIC TRANSIT
-    // =================================================================
-    var TRANSIT_CONSTRUCTS = [
-      {
-        id: 'ease',
-        name: 'Ease of Use',
-        score: 3.60,
-        max: 5.0,
-        pct: 72,
-        color: 'yellow',
-        tier: 'all',
-        stat: 'Mean 3.60 / 5.0 • Strongly linked to time saved (r = +0.697)',
-        insight: 'Riders find tap and QR payments easy to use (3.60/5.0), proving digital literacy is not the barrier.'
-      },
-      {
-        id: 'time',
-        name: 'Time Saved per Ride',
-        score: 3.55,
-        max: 5.0,
-        pct: 71,
-        color: 'yellow',
-        tier: 'tier1',
-        stat: 'Mean 3.55 / 5.0 • Saves 1–5 min per boarding',
-        insight: 'Skipping ticket lines and change bargaining saves 1–5 minutes on every transfer leg.'
-      },
-      {
-        id: 'dispute',
-        name: 'Fewer Fare Disputes',
-        score: 3.50,
-        max: 5.0,
-        pct: 70,
-        color: 'ivory',
-        tier: 'tier2',
-        stat: 'Mean 3.50 / 5.0 • Reported by 50 Dhaka transit workers',
-        insight: 'Drivers and conductors agree digital payments stop daily arguments over missing small change.'
-      },
-      {
-        id: 'worker_ease',
-        name: 'Driver Collection Ease',
-        score: 2.90,
-        max: 5.0,
-        pct: 58,
-        color: 'taupe',
-        tier: 'tier3',
-        stat: 'Mean 2.90 / 5.0 • Split views due to the 18.5 Tk per 1,000 Tk cash-out fee',
-        insight: 'Drivers hesitate because cashing out costs 18.5 Tk per 1,000 Tk and owners demand nightly cash ("Jama").'
-      },
-      {
-        id: 'satisfaction',
-        name: 'Overall Satisfaction',
-        score: 1.57,
-        max: 5.0,
-        pct: 31.4,
-        color: 'coral',
-        tier: 'tier4',
-        stat: 'Mean 1.57 / 5.0 • Lowest score due to disconnected routes',
-        insight: 'Satisfaction drops to 1.57/5 because digital cards only work on Metro—buses and rickshaws still demand cash.'
-      }
-    ];
+    // EkPass · same populations, ramps and base case as the standalone story.
+    function initEkControls() {
+      const samples=document.getElementById('ekSamples');
+      samples.innerHTML=EK.survey.map(([label,description,yes,total],i)=>{
+        const rate=EK_RATES[i].toFixed(1);
+        return (i%2===0?`<h5>${total} ${i?'operators':'commuters'}</h5>`:'')+
+          `<div class="ek-answer"><span>${description} · ${yes}</span><b>${rate}%</b>
+            <i aria-hidden="true" style="--share:${rate}%"></i></div>`;
+      }).join('');
+      document.getElementById('ekControls').addEventListener('input',renderTransitDashboard);
+    }
 
-    var TRANSIT_TIERS_DATA = [
-      {
-        key: 'tier1',
-        name: 'Tier 1: Metro Rail (MRT Line 6)',
-        tech: 'Tap card',
-        latency: '~0.5 sec per tap',
-        friction: 'Isolated from feeder buses & rickshaws',
-        quota: 'Motijheel & Agargaon hubs',
-        pct: 92,
-        color: 'yellow'
-      },
-      {
-        key: 'tier2',
-        name: 'Tier 2: City Buses & Water Taxis',
-        tech: 'Handheld card / QR reader',
-        latency: '~2.5 sec per rider',
-        friction: '15–25% cash ticket leakage',
-        quota: 'Bus & Hatirjheel routes',
-        pct: 78,
-        color: 'coral'
-      },
-      {
-        key: 'tier3',
-        name: 'Tier 3: CNG Auto-Rickshaws',
-        tech: 'QR code + automatic rent split',
-        latency: '~4 sec per scan',
-        friction: 'Daily garage rent ("Jama") paid in cash',
-        quota: 'Mirpur & Rampura hubs',
-        pct: 68,
-        color: 'ivory'
-      },
-      {
-        key: 'tier4',
-        name: 'Tier 4: Cycle & Battery Rickshaws',
-        tech: 'Free QR sticker + voice/SMS alert',
-        latency: '~4.5 sec • free for drivers',
-        friction: 'an 18.5 Tk per 1,000 Tk cash-out fee and keypad-only phones',
-        quota: 'Last-mile feeder trips',
-        pct: 85,
-        color: 'coral'
-      }
-    ];
-
-    var TRANSIT_SIM_ROUTES = [
-      {
-        name: 'Mirpur 10 → Motijheel (Rickshaw 30 Tk + MRT-6 40 Tk + City Bus 20 Tk)',
-        totalFare: 90,
-        legs: [
-          { mode: 'Leg 1: Feeder Rickshaw (Tier 4)', fare: 30, jama: 8 },
-          { mode: 'Leg 2: MRT Line 6 Trunk (Tier 1)', fare: 40, jama: 0 },
-          { mode: 'Leg 3: Motijheel Feeder Bus (Tier 2)', fare: 20, jama: 6 }
-        ],
-        cashDelayMin: 4.5,
-        hybridDelayMin: 0.4
-      },
-      {
-        name: 'Aftabnagar → Gulshan (Rickshaw 40 Tk + Hatirjheel Water Taxi 30 Tk + CNG 120 Tk)',
-        totalFare: 190,
-        legs: [
-          { mode: 'Leg 1: Battery Rickshaw (Tier 4)', fare: 40, jama: 10 },
-          { mode: 'Leg 2: Hatirjheel Water Taxi (Tier 2)', fare: 30, jama: 9 },
-          { mode: 'Leg 3: CNG Auto-Rickshaw (Tier 3)', fare: 120, jama: 45 }
-        ],
-        cashDelayMin: 5.2,
-        hybridDelayMin: 0.6
-      },
-      {
-        name: 'Dhanmondi → Agargaon (Rickshaw 35 Tk + City Bus 25 Tk + Rickshaw 25 Tk)',
-        totalFare: 85,
-        legs: [
-          { mode: 'Leg 1: Cycle Rickshaw (Tier 4)', fare: 35, jama: 9 },
-          { mode: 'Leg 2: Mirpur Road City Bus (Tier 2)', fare: 25, jama: 8 },
-          { mode: 'Leg 3: Last-Mile Rickshaw (Tier 4)', fare: 25, jama: 6 }
-        ],
-        cashDelayMin: 4.8,
-        hybridDelayMin: 0.5
-      }
-    ];
+    function setEkView(view) {
+      WB_STATE.transit.view=view;
+      renderTransitDashboard();
+    }
 
     function renderTransitDashboard() {
-      // Render View A: Construct Bars
-      var cContainer = document.getElementById('transitConstructBars');
-      var filteredConstructs = TRANSIT_CONSTRUCTS.filter(function(c) {
-        if (WB_STATE.transit.tierFilter === 'all') return true;
-        return c.tier === 'all' || c.tier === WB_STATE.transit.tierFilter;
+      const view=WB_STATE.transit.view;
+      const pane=document.getElementById('dashPane-transit');
+      pane.querySelectorAll('[data-ek-view]').forEach(btn=>btn.classList.toggle('active',btn.dataset.ekView===view));
+      document.getElementById('ekSurvey').hidden=view!=='survey';
+      document.getElementById('ekProjection').hidden=view==='survey';
+      if(view==='survey') return;
+      const controls=document.getElementById('ekControls');
+      const story=document.getElementById('stickyWorkbench').classList.contains('story-mode');
+      const inputs=Array.from(controls.querySelectorAll('input'));
+      const values={};
+      inputs.forEach(input=>{
+        values[input.name]=input.valueAsNumber/(input.name==='late'?1:100);
       });
-      var state = WB_STATE.transit;
-      if (state.view === 'paradox' && !filteredConstructs.includes(TRANSIT_CONSTRUCTS[state.selectedConstruct])) {
-        state.selectedConstruct = 0;
+      const base=story || inputs.every(el=>el.value===el.defaultValue);
+      const m=base?EK.base:EK.plan(values);
+      const count=n=>n.toLocaleString('en-US');
+      const buses=count(m.buses[9]), cng=count(m.cng[9]);
+      const outputs=[buses,cng,Math.round(values.cap*100)+'%',values.late+' mo'];
+      controls.querySelectorAll('output').forEach((out,i)=>{
+        out.value=outputs[i];
+        document.getElementById(out.htmlFor[0]).setAttribute('aria-valuetext',outputs[i]);
+      });
+      const fleet=view==='fleet';
+      function cumulative(plan) {
+        let total=0;
+        return plan.fcf.map(value=>total+=value);
       }
-      if (cContainer) {
-        daRenderTransitTension(cContainer, filteredConstructs);
-      }
-
-      // Render View B: 4-Tier Matrix
-      var tContainer = document.getElementById('transitTierBars');
-      var filteredTiers = TRANSIT_TIERS_DATA.filter(function(t) {
-        if (WB_STATE.transit.tierFilter === 'all') return true;
-        return t.key === WB_STATE.transit.tierFilter;
-      });
-      if (tContainer) {
-        tContainer.innerHTML = filteredTiers.map(function(t) {
-          return (
-            '<div class="ibar-row" onclick="inspectTransitTierItem(\'' + t.key + '\')" tabindex="0" role="button">' +
-              '<div class="ibar-top">' +
-                '<span class="ibar-name">' + t.name + '</span>' +
-                '<span class="ibar-score">' + t.tech + ' • ' + t.latency + '</span>' +
-              '</div>' +
-              '<div class="ibar-track">' +
-                '<div class="ibar-fill ' + t.color + '" style="width:' + t.pct + '%;"></div>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-      }
-
-      // v123: Editorial annotations for Survey and Tiers views
-      var tf = WB_STATE.transit.tierFilter;
-      var paradoxNotes = {
-        all: [
-          '<strong>A 2.03-point gap between ease and satisfaction.</strong> Riders rate digital pay 3.60/5 for ease, yet overall satisfaction sits at 1.57/5.',
-          'The data disproves the “digital literacy” excuse — dissatisfaction comes from cards stopping at the metro gate while buses and rickshaws still demand cash.'
-        ],
-        tier1: [
-          '<strong>Ease and speed move together on MRT-6 (r = +0.697).</strong> Riders score ease at 3.60/5 and time saved at 3.55/5.',
-          'Metro rail proves Dhaka commuters embrace tap-to-pay immediately when the hardware works — the problem begins at the feeder transfer.'
-        ],
-        tier2: [
-          '<strong>Digital fares cut daily change disputes (3.50/5).</strong> Surveyed bus workers recognize the friction of paper ticketing.',
-          'Adding handheld card and QR readers to buses addresses both boarding speed and the 15–25% cash ticket leakage operators face today.'
-        ],
-        tier3: [
-          '<strong>Driver collection ease drops to 2.90/5.</strong> The 18.5 Tk per 1,000 Tk cash-out fee eats directly into daily earnings.',
-          'CNG adoption stalls unless digital fares settle directly into nightly owner rent (“Jama”) instead of forcing drivers to pay cash-out fees.'
-        ],
-        tier4: [
-          '<strong>Last-mile rickshaws anchor the 1.57/5 bottleneck.</strong> Commuters cannot go cashless if the first and last legs require small bills.',
-          'A zero-fee QR sticker with voice or SMS confirmation works on keypad phones without squeezing rickshaw pullers’ margins.'
-        ]
-      };
-      var pNote = paradoxNotes[tf] || paradoxNotes.all;
-      setEditorial('trParadoxEditorial', pNote[0], pNote[1]);
-
-      var tierNotes = {
-        all: [
-          '<strong>One piece of hardware cannot fit all four tiers.</strong> Dhaka transit spans 0.5-second metro gates to keypad-phone rickshaws.',
-          'Matching payment hardware to each tier — tap cards on trunk lines, free QR stickers on last-mile feeders — keeps rollout viable for both operators and riders.'
-        ],
-        tier1: [
-          '<strong>Tier 1 already runs at ~0.5 seconds per tap.</strong> MRT Line 6 is the high-throughput backbone.',
-          'The investment priority here is clearinghouse integration with feeder buses and rickshaws, not replacing metro gates.'
-        ],
-        tier2: [
-          '<strong>City buses lose 15–25% of revenue to cash leakage.</strong> Handheld readers process riders in ~2.5 seconds.',
-          'Closing cash leakage gives bus operators a clear commercial reason to adopt digital fares alongside commuters.'
-        ],
-        tier3: [
-          '<strong>Nightly cash “Jama” blocks CNG drivers from going digital.</strong> Auto-splitting garage rent solves the root objection.',
-          'When owner rent clears automatically per trip, drivers stop needing paper bills at the end of a shift.'
-        ],
-        tier4: [
-          '<strong>Last-mile adoption depends on zero driver fees.</strong> Keypad phones and 1.85% cash-out fees rule out standard POS terminals.',
-          'Printed QR stickers paired with instant SMS or voice alerts remove both the hardware cost and the literacy barrier.'
-        ]
-      };
-      var tNote = tierNotes[tf] || tierNotes.all;
-      setEditorial('trTiersEditorial', tNote[0], tNote[1]);
-
-      // Render View C: Clearinghouse Simulator
-      renderTransitSimulator();
-      if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
-    }
-
-    function selectTransitConstruct(idx) {
-      WB_STATE.transit.selectedConstruct = idx;
-      renderTransitDashboard();
-      updateTransitReadout();
-    }
-
-    function updateTransitReadout() {
-      var state = WB_STATE.transit;
-      if (state.view === 'tiers') inspectTransitTierItem(state.tierFilter === 'all' ? 'tier1' : state.tierFilter);
-      if (state.view !== 'paradox') return;
-      var item = TRANSIT_CONSTRUCTS[state.selectedConstruct];
-      document.getElementById('transitDetailTitle').textContent = 'KEY TAKEAWAY // ' + item.name.toUpperCase();
-      document.getElementById('transitDetailBody').textContent = item.insight;
-    }
-
-    function inspectTransitTierItem(tierKey) {
-      var found = TRANSIT_TIERS_DATA.find(function(t) { return t.key === tierKey; });
-      if (!found) return;
-      document.getElementById('transitDetailTitle').textContent = 'TIER FIT // ' + found.name.toUpperCase();
-      document.getElementById('transitDetailBody').textContent = found.tech + ' (' + found.latency + ') — Solves: ' + found.friction + '.';
-    }
-
-    function inspectTransitMetric(kpiKey) {
-      ['sat', 'ease', 'fee', 'sample'].forEach(function(k) {
-        var el = document.getElementById('trKpi-' + k);
-        if (el) el.classList.toggle('highlighted', k === kpiKey);
-      });
-      var messages = {
-        sat: ['KEY TAKEAWAY // THE 1.57 PARADOX', 'Riders rate digital pay easy (3.6/5) and fast (3.55/5), yet satisfaction is 1.57/5 because buses and rickshaws still require cash.'],
-        ease: ['KEY TAKEAWAY // EASE & TIME SAVED', 'Riders find tap and QR payments easy (3.60/5) and save 1–5 minutes per boarding leg (r = +0.697).'],
-        fee: ['KEY TAKEAWAY // DRIVER CASH-OUT BARRIER', 'Drivers avoid digital fares because cashing out costs 18.5 Tk/1,000 Tk and owners demand nightly cash ("Jama").'],
-        sample: ['KEY TAKEAWAY // TWO SEPARATE SAMPLES', 'Group 8 survey: 150 responses (100 commuters, 50 workers). Capstone survey: 87 commuter responses so far. Different questionnaires, so results are reported separately, not pooled.']
-      };
-      if (messages[kpiKey]) {
-        document.getElementById('transitDetailTitle').textContent = messages[kpiKey][0];
-        document.getElementById('transitDetailBody').textContent = messages[kpiKey][1];
-      }
-    }
-
-    function setTransitView(viewName, isUserClick) {
-      var prevView = WB_STATE.transit.view;
-      WB_STATE.transit.view = viewName;
-      var dashboard = document.getElementById('dashPane-transit');
-      dashboard.dataset.view = viewName;
-      dashboard.classList.toggle('featured', viewName === 'sim');
-      ['paradox', 'tiers', 'sim'].forEach(function(v) {
-        var tab = document.getElementById('trSubTab-' + v);
-        var pane = document.getElementById('trViewPane-' + v);
-        if (tab) tab.classList.toggle('active', v === viewName);
-        if (pane) {
-          pane.style.display = v === viewName ? 'flex' : 'none';
-          if (v === viewName && prevView !== viewName) {
-            triggerSubViewAnimation(pane);
-          }
-        }
-      });
-      renderTransitDashboard();
-      updateTransitReadout();
-      if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
-    }
-
-    function filterTransitTier(tierKey, isUserClick) {
-      WB_STATE.transit.tierFilter = tierKey;
-      // internal interaction keeps scroll project switching active
-      var pills = document.querySelectorAll('#transitFilterRow .filter-pill');
-      pills.forEach(function(p) {
-        p.classList.toggle('active', p.getAttribute('data-tfilter') === tierKey);
-      });
-      renderTransitDashboard();
-      updateTransitReadout();
-    }
-
-    function setTransitSimRoute(routeIdx) {
-      WB_STATE.transit.simRoute = routeIdx;
-      [0, 1, 2].forEach(function(i) {
-        var b = document.getElementById('simRoute-' + i);
-        if (b) b.classList.toggle('active', i === routeIdx);
-      });
-      renderTransitSimulator();
-    }
-
-    function setTransitSimPkg(pkgKey) {
-      WB_STATE.transit.simPkg = pkgKey;
-      ['cash', 'hybrid', 'bonus'].forEach(function(k) {
-        var b = document.getElementById('simPkg-' + k);
-        if (b) b.classList.toggle('active', k === pkgKey);
-      });
-      renderTransitSimulator();
-    }
-
-    function renderTransitSimulator() {
-      var route = TRANSIT_SIM_ROUTES[WB_STATE.transit.simRoute] || TRANSIT_SIM_ROUTES[0];
-      var pkg = WB_STATE.transit.simPkg;
-      var container = document.getElementById('transitSimBreakdown');
-      if (!container) return;
-
-      var cash = pkg === 'cash';
-      var delay = cash ? route.cashDelayMin : route.hybridDelayMin;
-      var saved = (route.cashDelayMin - route.hybridDelayMin).toFixed(1);
-      var stops = route.legs.map(function(leg) {
-        var mode = leg.mode.replace(/^Leg \d: /, '').replace(/ \(Tier \d\)$/, '');
-        var split = cash ? 'Paid in cash' : 'Owner ৳' + leg.jama + ' · Driver ৳' + (leg.fare - leg.jama);
-        return `<li><span>৳${leg.fare}</span><strong>${mode}</strong><span>${split}</span></li>`;
-      }).join('');
-      var corridor = route.name.split(' (')[0];
-      var feeSaved = (route.totalFare * 0.0185).toFixed(1);
-      var bonusAmt = (route.totalFare * 0.02).toFixed(1);
-      var simClaim, simNote;
-      if (cash) {
-        simClaim = '<strong>' + saved + ' minutes lost to fare friction.</strong> Paying cash across three separate legs slows every transfer on this ৳' + route.totalFare + ' commute.';
-        simNote = 'Commuters already rate digital pay easy (3.60/5) — the bottleneck isn’t user adoption, it’s that cards stop working the moment you step off the metro.';
-      } else if (pkg === 'bonus') {
-        simClaim = '<strong>৳' + bonusAmt + ' driver incentive on a ৳' + route.totalFare + ' trip.</strong> Covering the 1.85% cash-out cost flips the operator math while saving ' + saved + ' minutes.';
-        simNote = 'A 2% digital bonus offsets cash-out leakage without raising rider fares — turning reluctant drivers into the fastest adoption channel.';
-      } else {
-        simClaim = '<strong>Same ৳' + route.totalFare + ' fare, ' + saved + ' minutes faster.</strong> Auto-splitting owner rent avoids ৳' + feeSaved + ' in standard cash-out fees on this trip.';
-        simNote = 'Cashless transit fails in Dhaka if it ignores drivers: clearing nightly garage rent (“Jama”) automatically removes their biggest reason to demand paper cash.';
-      }
-      var deltaBadge = cash ? '+' + saved + ' min in cash' : '−' + saved + ' min saved';
-      container.innerHTML = featureLead('Fare simulation · ৳' + route.totalFare, corridor,
-        delay.toFixed(1) + ' <small>min</small>', 'Payment delay') +
-        `<ol class="study-route route-legs feature-plot" aria-label="Fare by leg">${stops}</ol>
-         <div class="delay-scale">
-           <div><span>Tap + QR · ${route.hybridDelayMin} min</span><span class="delay-saved">${deltaBadge}</span><span>Cash · ${route.cashDelayMin} min</span></div>
-           <div class="delay-line" aria-hidden="true" style="--delay:${delay / route.cashDelayMin * 100}%;--tap:${route.hybridDelayMin / route.cashDelayMin * 100}%"></div>
-         </div>` +
-        editorialMarkup(simClaim, simNote);
-      if (WB_STATE.transit.view !== 'sim') return;
-      document.getElementById('transitDetailTitle').textContent = 'Estimated difference · ' + saved + ' min';
-      document.getElementById('transitDetailBody').textContent = cash
-        ? 'Handling cash across three rides adds ' + saved + ' minutes compared with the proposed tap and QR system.'
-        : 'The fare stays at ৳' + route.totalFare + '. Automatic splits avoid ৳' + (route.totalFare * 0.0185).toFixed(1) +
-          ' in standard cash-out fees.' + (pkg === 'bonus' ? ' Driver bonus: ৳' + (route.totalFare * 0.02).toFixed(1) + '.' : '');
+      const cash=cumulative(m);
+      const pay=m.payback===null?'Beyond 2036':EK.years[Math.ceil(m.payback)-1];
+      const irr=m.irr===null?'N/A':(100*m.irr).toFixed(1)+'%';
+      const metrics=fleet
+        ? [['Buses',buses],['CNGs',cng],['Total fleet',count(m.buses[9]+m.cng[9])]]
+        : [['NPV · Tk cr',m.npv.toFixed(2)],['IRR',irr],['Payback',pay]];
+      document.getElementById('ekScenario').textContent=(base?'Base case':'Your scenario')+' · 2027–36 projection';
+      document.getElementById('ekTitle').textContent=fleet?'Fleet by 2036':'Cumulative cash flow';
+      document.getElementById('ekMetrics').innerHTML=metrics.map(([label,value])=>
+        `<div><dt>${label}</dt><dd class="${String(value).length>8?'ek-long-value':''}">${value}</dd></div>`).join('');
+      const data=fleet?[m.buses,m.cng]:[cash];
+      const reference=(!base && !fleet)?cumulative(EK.base):[];
+      const range=[0,...data.flat(),...reference];
+      const hi=Math.max(...range),lo=Math.min(...range);
+      const x=i=>54+i*40.5, y=v=>16+113*(hi-v)/(hi-lo);
+      const line=(values,ink)=>`<polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"
+          fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="3"/>
+          ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" stroke="${ink}" stroke-width="2" fill="#10100f"/>`).join('')}`;
+      const reading=EK.years.map((yr,i)=>yr+' '+(fleet?m.buses[i]+' buses, '+m.cng[i]+' CNGs':cash[i].toFixed(2)+' crore')).join('. ');
+      document.getElementById('ekPlot').innerHTML=`<svg viewBox="0 0 450 157" role="img" aria-label="${reading}">
+        ${[hi,0,...(lo<0?[lo]:[])].filter((v,i,a)=>a.indexOf(v)===i).map(v=>
+          `<path d="M54 ${y(v)}H419" stroke="currentColor" opacity="${v===0?.55:.18}"/>
+          <text x="46" y="${y(v)+4}" text-anchor="end">${fleet?v:v.toFixed(1)}</text>`).join('')}
+        ${EK.years.map((yr,i)=>i%3===0?`<text text-anchor="middle" x="${x(i)}" y="151">${yr}</text>`:'').join('')}
+        ${reference.length?`<polyline points="${reference.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="currentColor" stroke-dasharray="5 5" stroke-width="2" opacity=".65"/>`:''}
+        ${line(data[0],'#e891a5')}${fleet?line(data[1],'#efd8b3'):''}
+      </svg>`;
+      document.getElementById('ekReading').textContent=fleet
+        ? 'Buses start in 2027.'+(m.cng[9]?' CNGs join in 2031.':' No CNG rollout.')+' The fleet targets scale each year’s plan.'
+        : (base?'':'Dashed line shows the base case. ')+'Free cash flow in Tk crore. At a 15% discount rate, '+(m.npv>=0?'the plan clears':'the plan falls short of')+' the return target. Funding needed is Tk '+m.funding.toFixed(2)+' crore.';
     }
 
     // =================================================================
@@ -18803,12 +18351,8 @@
       document.querySelector('.wb-stage-body').scrollTop = 0;
       var proj = WB_STATE.activeProject;
       if (proj === 'transit') {
-        WB_STATE.transit = { view: 'paradox', tierFilter: 'all', selectedConstruct: 0, simRoute: 0, simPkg: 'hybrid' };
-        setTransitView('paradox', false);
-        filterTransitTier('all', false);
-        setTransitSimRoute(0);
-        setTransitSimPkg('hybrid');
-        inspectTransitMetric('sat');
+        document.getElementById('ekControls').reset();
+        setEkView(WB_STATE.transit.view);
       } else if (proj === 'climalert') {
         WB_STATE.climalert = { view: 'page1', disease: 'Dengue', selectedMonth: 7, geoMode: 'div', selectedGeo: 0, simRain: 220, simTemp: 29.5 };
         document.getElementById('caSimRainSlider').value = 220;
@@ -18829,7 +18373,7 @@
         setAirlineView('class', false);
         selectAirlineClass(0);
       }
-      showToast('RESET ' + proj.toUpperCase() + ' DASHBOARD TO INITIAL STATE');
+      showToast(proj === 'transit' ? 'EKPASS · BASE CASE RESTORED' : 'RESET ' + proj.toUpperCase() + ' DASHBOARD TO INITIAL STATE');
     }
 
     // =================================================================
@@ -18851,25 +18395,7 @@
       switchActiveProjectPane(proj, stepNum);
 
       if (proj === 'transit') {
-        if (stepNum === 1) {
-          setTransitView('paradox', false);
-          filterTransitTier('all', false);
-          WB_STATE.transit.selectedConstruct = 4; // 1.57 Satisfaction Paradox
-          inspectTransitMetric('sat');
-          renderTransitDashboard();
-        } else if (stepNum === 2) {
-          setTransitView('tiers', false);
-          filterTransitTier('all', false);
-          inspectTransitMetric('fee');
-        } else if (stepNum === 3) {
-          setTransitView('sim', false);
-          setTransitSimPkg('hybrid');
-        } else if (stepNum === 4) {
-          setTransitView('paradox', false);
-          WB_STATE.transit.selectedConstruct = 0; // r = +0.697 Ease <-> Time
-          inspectTransitMetric('ease');
-          renderTransitDashboard();
-        }
+        setEkView(['survey','fleet','cash','cash'][stepNum-1]);
       } else if (proj === 'climalert') {
         if (stepNum === 1) {
           setClimAlertView('page1', false);
@@ -19137,31 +18663,12 @@
     // =================================================================
     var CASE_STUDIES_HTML = {
       transit: function() {
-        return (
-          '<div>' +
-            '<div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--coral-dark);font-weight:700;">PROJECT 01 // BBA IN BUSINESS ANALYTICS CAPSTONE &amp; EMPIRICAL STUDY</div>' +
-            '<h4 style="font-family:var(--font-display);font-size:2.2rem;text-transform:uppercase;margin:6px 0 12px;">Multimodal Cashless Public Transit in Dhaka</h4>' +
-            '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);">' +
-              'Evaluates the behavioral, technical, and economic feasibility of connecting Dhaka Metro Rail (MRT Line 6), city buses, Hatirjheel water taxis, CNG auto-rickshaws, and cycle/battery rickshaws into one interoperable cashless fare ecosystem.' +
-            '</p>' +
-          '</div>' +
-          '<table class="cs-table">' +
-            '<thead><tr><th>Metric / Construct</th><th>Empirical Value</th><th>Analytical Interpretation</th></tr></thead>' +
-            '<tbody>' +
-              '<tr><td><strong>Commuter Perceived Ease (Q5)</strong></td><td>3.60 / 5.0 (SD = 1.12)</td><td>High readiness for tap/QR payment among urban commuters (N=100).</td></tr>' +
-              '<tr><td><strong>Boarding Time Saving (Q6)</strong></td><td>3.55 / 5.0 (r = +0.697)</td><td>Strong positive correlation with perceived ease; saves 1–5 min/ride.</td></tr>' +
-              '<tr><td><strong>Overall System Satisfaction</strong></td><td>1.57 / 5.0 (Mode = 1.0)</td><td>The 1.57 Paradox: satisfaction collapses when cashless only covers 3–4 routes.</td></tr>' +
-              '<tr><td><strong>Worker Collection Ease (Q5)</strong></td><td>2.90 / 5.0 (CV = 0.448)</td><td>High dispersion driven by 18.5 Tk/1k MFS cash-out fees &amp; nightly owner "Jama".</td></tr>' +
-              '<tr><td><strong>Fare Dispute Reduction (Q6)</strong></td><td>3.50 / 5.0 (N=50 Workers)</td><td>Workers agree digital fares eliminate daily "bhangti" change arguments.</td></tr>' +
-              '<tr><td><strong>Capstone Fieldwork Quotas</strong></td><td>N ≥ 510 Target (87 Live)</td><td>450+ commuters &amp; 60+ operators across Motijheel, Mirpur 10, Agargaon, Rampura.</td></tr>' +
-            '</tbody>' +
-          '</table>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
-            '<a href="' + LINKS.transitReport + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN LIVE WEB REPORT (GITHUB PAGES) ↗</a>' +
-            '<a href="' + LINKS.transitSlides + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">OPEN 12-SLIDE CAPSTONE DECK ↗</a>' +
-            '<a href="' + LINKS.transitSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW COMMUTER SURVEY DATASET ↗</a>' +
-          '</div>'
-        );
+        return `<h4>EkPass · Business Analytics capstone</h4>
+          <p>November 2026, Dhaka. We surveyed 111 commuters and 55 operators separately. About 87% of commuters were students. The results describe this sample, and willingness to try digital fares does not establish actual uptake.</p>
+          <p>The base case starts with 20 buses, reaches 1,500 in 2032 and adds up to 3,000 CNGs by 2036. Bus pricing starts at Tk 3,000 per month plus Tk 1 per digital ticket. The proposed CNG fee starts at Tk 100 per month plus Tk 1 per digital trip. Owners have yet to confirm these prices.</p>
+          <p>The fleet sliders scale the annual targets. Setting CNGs to zero also removes the CNG setup budget. The digital share is the target for 2032 onward. Collection lag measures how long BRTC takes to pay.</p>
+          <p>All cash flows are projections in Tk crore. We discount year-end free cash flow at 15%. Payback is the first year cumulative free cash flow recovers the investment. Funding includes a Tk 0.4 crore cash buffer.</p>
+          <a class="btn-sm-brut primary" href="${LINKS.transitReport}" target="_blank" rel="noopener noreferrer">Open interactive EkPass story ↗</a>`;
       },
       climalert: function() {
         return (
@@ -19243,7 +18750,7 @@
       var title = document.getElementById('modalSheetTitle');
       var body = document.getElementById('modalSheetBody');
       if (!modal || !body) return;
-      title.textContent = (phoneLayout.matches ? 'Case study · ' : 'CASE STUDY & DATA SPECIFICATION // ') + projKey.toUpperCase();
+      title.textContent = (phoneLayout.matches ? 'Case study · ' : 'CASE STUDY & DATA SPECIFICATION // ') + (projKey === 'transit' ? 'EKPASS' : projKey.toUpperCase());
       modal.querySelector('.modal-close-btn').textContent = phoneLayout.matches ? 'Close ×' : 'CLOSE [ESC] ✕';
       body.innerHTML = CASE_STUDIES_HTML[projKey] ? CASE_STUDIES_HTML[projKey]() : '';
       const table = body.querySelector('.cs-table');
@@ -19373,7 +18880,7 @@
     };
 
     var STACK_PLATES = [
-      { key: 'transit',   code: '01', name: 'TRANSIT',   metric: '1.57/5', ink: '#B66A7C', rgb: [182, 106, 124], u: 0.14 },
+      { key: 'transit',   code: '01', name: 'EKPASS',    metric: '29.0% IRR', ink: '#B66A7C', rgb: [182, 106, 124], u: 0.14 },
       { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',  ink: '#B0A083', rgb: [176, 160, 131], u: 0.38 },
       { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',  ink: '#E7D4BB', rgb: [231, 212, 187], u: 0.62 },
       { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50', ink: '#A0A385', rgb: [160, 163, 133], u: 0.86 }
@@ -20359,6 +19866,9 @@
       var aboutCols = D.aboutCols || [], cLeft = D.cLeft, cRight = D.cRight;
 
       if (isStatic || document.documentElement.classList.contains('press-intro')) {
+        // Motion Off clears the gallery offset. Remeasure the connector
+        // once the project title and chart are on the same baseline.
+        if (D.galleryShift) requestAnimationFrame(() => updateSightline());
         D.galleryShift = D.portraitLift = D.inkPass = null;
         D.saDrum.style.translate = saPlate.style.translate = '';
         D.saStage.style.removeProperty('--sight-shift');
@@ -21398,7 +20908,7 @@
         const hits = bay.querySelectorAll('.ribbon-crest-hit');
         const intro = document.getElementById('ribbonIntro');
         const insights = [
-          'Riders rated payment ease 3.60 out of 5. The overall experience scored just 1.57.',
+          'EkPass starts with 20 buses in Dhaka. The ten-year plan projects a 29.0% IRR and payback in 2033.',
           'Rainfall peaked in July. Dengue cases peaked a month later, at 2,890.',
           'Tourmate’s first-year target was BDT 2.25M in bookings, or 3% of its reachable market.',
           'Online boarding had a stronger link to satisfaction than Wi-Fi did (0.50 vs 0.28).'
@@ -22592,9 +22102,7 @@
     function runCommute(lead=0) {
       const art=document.getElementById('studyTransitArt');
       if (!art.firstElementChild || OPEN_PROJECT!=='transit') return;
-      const route=TRANSIT_SIM_ROUTES[0];
-      // Compress minutes for the demonstration. Only the dwell time varies.
-      const pause=260*(studyTransitScenario()==='cash'?route.cashDelayMin:route.hybridDelayMin);
+      const pause=ekRolloutStage()==='pilot'?660:280;
       const rides={cycle:[88,0],metro:[310,360],bus:[285,760]};
       art.querySelectorAll('[data-ride]').forEach(ride=>{
         const [distance,delay]=rides[ride.dataset.ride];
@@ -22614,22 +22122,16 @@
       });
     }
 
-    function studyTransitScenario() {
-      return document.querySelector('[name="studyTransitScenario"]:checked').value;
+    function ekRolloutStage() {
+      return document.querySelector('[name="ekRolloutStage"]:checked').value;
     }
     function renderTransitStudyScenario() {
-      const route = TRANSIT_SIM_ROUTES[0], scenario = studyTransitScenario();
-      const cash = scenario === 'cash', methods = cash ? ['Cash','Cash','Cash'] : ['QR','Tap','Card'];
-      const stops = document.getElementById('studyTransitRoute');
-      stops.dataset.scenario = scenario;
-      stops.querySelectorAll('.study-stop-meta').forEach((label,i) => {
-        label.textContent = 'Leg ' + (i+1) + ' · ' + methods[i];
-      });
-      const delay = cash ? route.cashDelayMin : route.hybridDelayMin;
-      document.getElementById('studyTransitDelay').textContent = delay.toFixed(1);
-      document.getElementById('studyTransitDelayNote').textContent = cash
-        ? 'Estimated cashless delay is ' + route.hybridDelayMin.toFixed(1) + ' min.'
-        : (route.cashDelayMin-delay).toFixed(1) + ' minutes saved compared with cash.';
+      const pilot=ekRolloutStage()==='pilot';
+      document.getElementById('ekBusCount').textContent=pilot?'20':'1,500';
+      document.getElementById('ekFleetYear').textContent=pilot?'2027 pilot':'2036 target';
+      document.getElementById('ekRolloutNote').textContent=pilot
+        ? 'Pilot budget · Tk 1.4 crore for six months.'
+        : 'By 2036 the plan also includes 3,000 CNGs.';
       runCommute();
     }
 
@@ -22801,7 +22303,8 @@
       initStudyClimate();
       initStudyCabins();
       document.getElementById('studyTourmateGroup').addEventListener('input',renderTourmateStudySplit);
-      document.getElementById('studyTransitPayment').addEventListener('change',renderTransitStudyScenario);
+      document.getElementById('ekRollout').addEventListener('change',renderTransitStudyScenario);
+      initEkControls();
       renderTourmateStudySplit();
       renderTransitStudyScenario();
     }
