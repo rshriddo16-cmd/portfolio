@@ -10327,6 +10327,93 @@
       .lag-test ol { gap: 12px; }
       .lag-test span { font-size: .72rem; }
     }
+
+    /* =================================================================
+       v231 ABOUT, LIT LIKE THE REST OF THE PAGE (E)
+       The character's colours are calmed and he sits in a pool of light
+       with a contact shadow (.me-floor lives in .me-cam, so it follows
+       the camera). Education runs on one 2011-2027 scale. On wide
+       screens every project keeps its own column across the skills.
+       ================================================================= */
+    .me-move, .me-pose { filter: saturate(.76) brightness(.92) contrast(1.05); }
+    .me-floor {
+      position: absolute;
+      left: -28%;
+      top: 77%;
+      width: 142%;
+      height: 40%;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(236, 208, 178, .2), rgba(200, 150, 140, .08) 48%, transparent);
+    }
+    .me-floor::after {
+      content: "";
+      position: absolute;
+      left: 18%;
+      top: 35%;
+      width: 60%;
+      height: 27%;
+      background: radial-gradient(closest-side, rgba(4, 4, 4, .95), rgba(4, 4, 4, .72) 55%, transparent);
+    }
+    .edu-span {
+      position: relative;
+      display: block;
+      height: 3px;
+      margin-top: 14px;
+      border-radius: 2px;
+      background: rgba(231, 212, 187, .1);
+    }
+    .edu-span::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 calc(var(--from) / 16 * 100%);
+      width: calc((var(--to) - var(--from)) / 16 * 100%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, #85786180, #d9c5a8);
+    }
+    .edu-item:first-child .edu-span::before { background: linear-gradient(90deg, #7d4452, #e693a5); }
+    .edu-item:first-child .edu-code { font-size: clamp(3.3rem, 4.6vw, 4.5rem); }
+    .skill-project::after { content: none; }
+    .skill-project::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: var(--study-color);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.motion-off) .skill-project::before { transition: transform .2s ease-out; }
+    }
+    .skill-project:is(:hover, :focus-visible)::before { transform: scale(1.45); }
+    @media (min-width: 1360px) {
+      .tool-row { grid-template-columns: minmax(150px, 1fr) minmax(0, 470px); }
+      .tool-links {
+        display: grid;
+        grid-template-columns: 88px 104px 104px 86px 80px;
+        gap: 0;
+        justify-content: end;
+        /* a faint dot marks each project that did not use the tool */
+        background:
+          radial-gradient(circle, rgba(231, 212, 187, .17) 2px, transparent 2.6px) 0 50% / 7px 7px no-repeat,
+          radial-gradient(circle, rgba(231, 212, 187, .17) 2px, transparent 2.6px) 88px 50% / 7px 7px no-repeat,
+          radial-gradient(circle, rgba(231, 212, 187, .17) 2px, transparent 2.6px) 192px 50% / 7px 7px no-repeat,
+          radial-gradient(circle, rgba(231, 212, 187, .17) 2px, transparent 2.6px) 296px 50% / 7px 7px no-repeat,
+          radial-gradient(circle, rgba(231, 212, 187, .17) 2px, transparent 2.6px) 382px 50% / 7px 7px no-repeat;
+        width: 462px;
+        justify-self: end;
+        justify-content: start;
+      }
+      .skill-project { grid-row: 1; justify-self: start; }
+      .skill-project[data-plate="transit"] { grid-column: 1; }
+      .skill-project[data-plate="climalert"] { grid-column: 2; }
+      .skill-project[data-plate="tourmate"] { grid-column: 3; }
+      .skill-project[data-plate="airline"] { grid-column: 4; }
+      .skill-project[data-plate="paradox"] { grid-column: 5; }
+    }
+    @media (forced-colors: active) {
+      .skill-project::before { background: currentColor; forced-color-adjust: none; }
+      .edu-span { display: none; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -11776,6 +11863,7 @@
           <!-- v161: transparent video of the move (5.25 s), settling into the owner's sitting picture -->
           <div class="me-stage" id="meStage" role="img" aria-label="Animated Reshad picking up a laptop and sitting down cross-legged with it">
             <div class="me-arrival" aria-hidden="true"><div class="me-cam">
+              <i class="me-floor"></i>
               <video class="me-move" id="meMove" muted playsinline preload="none" disablepictureinpicture></video>
               <img class="me-pose" data-i="0" data-src="assets/about-pose-0.webp?v=159" alt="" decoding="async" draggable="false">
               <img class="me-pose" data-i="2" data-src="assets/about-pose-2.webp?v=159" alt="" decoding="async" draggable="false">
@@ -11804,6 +11892,7 @@
               <div>
                 <div class="edu-degree">Business Analytics</div>
                 <div class="edu-inst">American International University-Bangladesh (AIUB)</div>
+                <i class="edu-span" aria-hidden="true" style="--from:12;--to:16"></i>
               </div>
             </li>
 
@@ -11815,6 +11904,7 @@
               <div>
                 <div class="edu-degree">Business Studies</div>
                 <div class="edu-inst">Ideal College, Dhanmondi</div>
+                <i class="edu-span" aria-hidden="true" style="--from:8;--to:10"></i>
               </div>
             </li>
 
@@ -11826,6 +11916,7 @@
               <div>
                 <div class="edu-degree">Science</div>
                 <div class="edu-inst">Kushtia Zilla School, Kushtia</div>
+                <i class="edu-span" aria-hidden="true" style="--from:0;--to:8"></i>
               </div>
             </li>
           </ul>
