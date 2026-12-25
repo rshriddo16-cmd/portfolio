@@ -8,18 +8,18 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://rshriddo16-cmd.github.io/portfolio/" />
   <meta name="twitter:title" content="Reshad Hriddo - Portfolio" />
-  <meta name="description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
-  <meta property="og:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta name="description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass and cashless transit in Dhaka, ClimAlert dengue and rainfall, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta property="og:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass and cashless transit in Dhaka, ClimAlert dengue and rainfall, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta property="og:site_name" content="Reshad Hriddo" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=196" />
+  <meta property="og:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=230" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across four studies." />
-  <meta name="twitter:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=196" />
-  <meta name="twitter:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across four studies." />
-  <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass cashless fares in Dhaka, ClimAlert public health surveillance, the Tourmate AI trip planner, and airline passenger satisfaction." />
+  <meta property="og:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across five studies." />
+  <meta name="twitter:image" content="https://rshriddo16-cmd.github.io/portfolio/og-image.png?v=230" />
+  <meta name="twitter:image:alt" content="Reshad Hriddo, Business Analytics Portfolio: Complex data. Clear stories. Clear Liquid Glass title, interlocking RH monogram, and 3D sculpted data ribbon across five studies." />
+  <meta name="twitter:description" content="Reshad Hriddo, Business Analytics student at AIUB. Interactive portfolio of data storytelling, dashboards and statistical analysis: EkPass and cashless transit in Dhaka, ClimAlert dengue and rainfall, the Tourmate AI trip planner, and airline passenger satisfaction." />
   <meta name="theme-color" content="#090A09" />
   <link rel="canonical" href="https://rshriddo16-cmd.github.io/portfolio/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 68'%3E%3Crect width='68' height='68' rx='12' fill='%23090A09'/%3E%3Cpath transform='translate(2 11)' fill='%23F3DFC5' fill-rule='evenodd' d='M2 44V2H16C25 2 30 7 30 15C30 20.5 27 24.5 22 26.5L41 44H28L11 27V44Z M11 10V20H16C19.5 20 21.5 18 21.5 15S19.5 10 16 10Z M33 2H42V19H53V2H62V44H53V27H42V39L33 30.7Z'/%3E%3C/svg%3E" />
@@ -10278,6 +10278,55 @@
       .ticket-metal,.ticket-yarn { transition:none; }
     }
     html.motion-off .project-ticket:hover { --lift:0px; }
+
+    /* =================================================================
+       v230 CLIMALERT ON OFFICIAL DATA + SOURCES (A + B + D)
+       The lag test sits under the seasonal chart; Data and Limits rows
+       join each study's facts list and may carry a source link.
+       ================================================================= */
+    .project-facts dd a,
+    #modalSheetBody p a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      text-decoration-color: color-mix(in srgb, var(--plate-ink, var(--coral)) 70%, transparent);
+    }
+    .project-facts dd a:hover,
+    .project-facts dd a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+    .lag-test { margin-top: 4px; }
+    .lag-test p {
+      margin: 0 0 10px;
+      font: 500 .82rem/1.4 var(--font-sans);
+      color: var(--ink-soft);
+    }
+    .lag-test ol {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .lag-test li { display: grid; gap: 7px; color: var(--ink-muted); }
+    .lag-test b { font: 800 1.35rem/1 var(--font-display); letter-spacing: .01em; }
+    .lag-test i { height: 3px; border-radius: 2px; background: linear-gradient(to right, currentColor calc(var(--r) * 100%), rgba(231, 212, 187, .1) 0); }
+    .lag-test span { font: 500 .76rem/1.3 var(--font-sans); }
+    .lag-test .is-best { color: var(--plate-ink); }
+    .lag-test .is-best b { font-size: 1.75rem; line-height: .77; }
+    .lag-test .is-best span { color: var(--ink); }
+    @media (min-width: 1121px) and (max-height: 800px) {
+      .lag-test p { margin-bottom: 7px; }
+      .lag-test li { grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 9px; }
+      .lag-test b { font-size: 1.2rem; }
+      .lag-test .is-best b { font-size: 1.45rem; line-height: .83; }
+      .lag-test i { grid-column: 1 / -1; grid-row: 2; }
+      #workSheet #daClimSvg { max-height: 33svh; }
+    }
+    @media (max-width: 720px) {
+      .lag-test ol { gap: 12px; }
+      .lag-test span { font-size: .72rem; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10479,7 +10528,7 @@
               <!-- v115 (A) + v130 (A+B+C): Frameless open sculptural bay with pure datum-to-3D ribbon transformation -->
               <div class="hero-ribbon-bay" id="heroRibbonBay" role="group" aria-label="Project findings. Choose a point to preview a finding or follow the link to Selected Work.">
                 <button type="button" class="ribbon-crest-hit" data-proj="transit" data-idx="0" aria-label="01 EkPass: 29.0% projected IRR. Preview project." aria-controls="ribbonStory"></button>
-                <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 2,890 August dengue peak. Preview project." aria-controls="ribbonStory"></button>
+                <button type="button" class="ribbon-crest-hit" data-proj="climalert" data-idx="1" aria-label="02 ClimAlert: 79,598 dengue cases in September 2023. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="tourmate" data-idx="2" aria-label="03 Tourmate: BDT 2.25M in first-year bookings targeted. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="airline" data-idx="3" aria-label="04 Airline Satisfaction: 129,880 passengers, r equals 0.50. Preview project." aria-controls="ribbonStory"></button>
                 <button type="button" class="ribbon-crest-hit" data-proj="paradox" data-idx="4" aria-label="05 Cashless Transit: 1.57 out of 5 overall satisfaction despite 3.60 ease. Preview project." aria-controls="ribbonStory"></button>
@@ -10724,12 +10773,12 @@
                 <header class="study-opening-title">
                   <span class="study-exhibit-kicker">Bangladesh · Monsoon</span>
                   <h2 id="study-title-climalert">Rain first.<br>Dengue later.</h2>
-                  <p>The study reports a 6–8 week lag after heavy rain. Drag across the months to compare rainfall and dengue cases.</p>
+                  <p>In 2023, heavy rain began in May and dengue jumped in July. Drag across the months to compare them.</p>
                 </header>
                 <figure class="study-exhibit climate-exhibit">
                   <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
-                    <span id="studyClimateDate">August · Bangladesh</span>
-                    <strong><span id="studyCaseCount">2,890</span> <small>cases</small></strong>
+                    <span id="studyClimateDate">September 2023 · Dengue</span>
+                    <strong><span id="studyCaseCount">79,598</span> <small>cases</small></strong>
                   </figcaption>
                   <div class="scene-art" id="studyClimatePlot">
                     <div class="weather-readings">
@@ -10738,7 +10787,7 @@
                     </div>
                     <div id="studyClimateLines" aria-hidden="true"></div>
                   </div>
-                  <input id="studyMonth" type="range" min="3" max="8" step="1" value="7" aria-label="Month in Bangladesh">
+                  <input id="studyMonth" type="range" min="3" max="8" step="1" value="8" aria-label="Month in Bangladesh">
                   <div class="study-months"></div>
                 </figure>
                 <div class="study-opening-actions">
@@ -10858,6 +10907,8 @@
                 <div><dt>What I did</dt><dd>I designed commuter and operator surveys and tested a ten-year rollout in Excel.</dd></div>
                 <div><dt>Tools</dt><dd>Python • Orange Data Mining • Excel • GitHub Pages</dd></div>
                 <div><dt>Result</dt><dd>We proposed a 20-bus pilot to test whether enough riders would switch.</dd></div>
+                <div><dt>Data</dt><dd>Our own surveys in Dhaka, November 2026: 111 commuters and 55 operators, asked separately.</dd></div>
+                <div><dt>Limits</dt><dd>About 87% of the commuters were students. Revenue, IRR and payback are projections, not results.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('transit')">Study notes &amp; assumptions</button>
@@ -10916,12 +10967,14 @@
               <span class="story-course-badge">2025–2026, SPRING • HEALTHCARE ANALYTICS</span>
               <h3 class="story-project-title">ClimAlert: Public Health Surveillance Dashboard</h3>
               <p class="story-project-summary">
-                A 4-page Google Looker Studio dashboard that links weather (rainfall and temperature) to outbreaks of 10 diseases across Bangladesh’s 8 divisions, so health planners can see which outbreaks tend to follow which weather, and how far in advance.
+                A 4-page Looker Studio dashboard that sets rainfall and temperature beside 10 diseases across Bangladesh’s 8 divisions, so health planners can see which outbreaks tend to follow which weather.
               </p>
               <dl class="project-facts">
-                <div><dt>What I did</dt><dd>Cleaned and combined disease and weather records into one dataset (720 monthly records), measured how long each disease lags behind the weather, and built the 4-page dashboard.</dd></div>
+                <div><dt>What I did</dt><dd>Combined disease and weather records into one 720-row dataset (10 diseases, 2018–2023) and built the 4-page dashboard.</dd></div>
                 <div><dt>Tools</dt><dd>Google Looker Studio • Excel • Python</dd></div>
-                <div><dt>Result</dt><dd>Dengue cases rise 6–8 weeks after monthly rainfall passes 150 mm (r = +0.82), which gives an early-warning window.</dd></div>
+                <div><dt>Result</dt><dd>Dengue follows rain from about two months earlier (r = 0.66 across 72 months), which gives planners time to prepare.</dd></div>
+                <div><dt>Data</dt><dd>Dengue: monthly hospital figures from DGHS, compiled by <a href="https://zenodo.org/records/25581820" target="_blank" rel="noopener noreferrer">Rahman and Mohammed</a>. Rain: ERA5, averaged over the 8 divisional cities.</dd></div>
+                <div><dt>Limits</dt><dd>Only dengue has official monthly counts. The other diseases have yearly totals, so their months are estimated. Rain and dengue are both seasonal, so this is a link, not proof of cause.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('climalert')">Read the case study &amp; data</button>
@@ -10951,9 +11004,9 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">WHAT I DID</span>
                 </div>
-                <h4 class="step-card-title">One clean dataset, four dashboard pages</h4>
+                <h4 class="step-card-title">One dataset, four dashboard pages</h4>
                 <p class="step-card-text">
-                  I matched weather and disease records by month, then used the <strong>720 records</strong> to build four Looker Studio pages covering trends, regions, age groups and outbreaks.
+                  I lined up weather and disease records by month, then used the <strong>720 rows</strong> to build four Looker Studio pages covering trends, regions, age groups and outbreaks.
                 </p>
               </div>
 
@@ -10973,10 +11026,10 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
-                <h4 class="step-card-title">What we found</h4>
-                <div class="found-figure"><span class="ff-num">6–8<small> wks</small></span><span class="ff-unit">Early warning: dengue follows rainfall above 150 mm (r = +0.82)</span></div>
+                <h4 class="step-card-title">Rain gives two months’ notice</h4>
+                <div class="found-figure"><span class="ff-num">2<small> months</small></span><span class="ff-unit">Dengue follows earlier rain (r = 0.66, 2018–2023)</span></div>
                 <p class="step-card-text">
-                  Dengue rises <strong>6–8 weeks</strong> after rainfall passes 150 mm (<strong>r = +0.82</strong>), and cold below 20°C is followed by Nipah and pneumonia within 1–3 weeks. These are correlations, not proof of cause, but they work as early-warning signals.
+                  Dengue is linked most closely to rain that fell <strong>two months earlier</strong> (r = 0.66). The link is weaker for rain in the same month (0.28) or one month before (0.54). It doesn’t prove rain causes the outbreak, but it gives health planners time to prepare.
                 </p>
               </div>
             </div>
@@ -10994,6 +11047,8 @@
                 <div><dt>What I did</dt><dd>Reworked the product around how people in Bangladesh actually travel (in groups, paying by bKash/Nagad), built the clickable web prototype, and rebuilt the market-size estimate from the ground up.</dd></div>
                 <div><dt>Tools</dt><dd>Google AI Studio • Prompt design • Market sizing (TAM / SAM / SOM)</dd></div>
                 <div><dt>Result</dt><dd>A working prototype, plus a realistic first-year target of BDT 2.25M in bookings (about 450 travelers), replacing the AI’s inflated early estimates.</dd></div>
+                <div><dt>Data</dt><dd>Our own market estimate, not a survey: 30,000 urban travelers × one trip a year × BDT 5,000, with half assumed to be reachable online.</dd></div>
+                <div><dt>Limits</dt><dd>BDT 2.25M is a target of 3% of that reachable market, not actual sales.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('tourmate')">Read the case study &amp; docs</button>
@@ -11046,7 +11101,7 @@
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
                 <h4 class="step-card-title">A realistic market size</h4>
-                <div class="found-figure"><span class="ff-num">BDT 2.25M</span><span class="ff-unit">Realistic year-one target, about 450 group trips</span></div>
+                <div class="found-figure"><span class="ff-num">BDT 2.25M</span><span class="ff-unit">Realistic year-one target, about 450 travelers</span></div>
                 <p class="step-card-text">
                   We replaced the AI’s inflated estimate with a realistic one: a BDT 150M market, BDT 75M of it digital, and a first-year target of <strong>BDT 2.25M</strong> (about 450 travelers).
                 </p>
@@ -11065,6 +11120,8 @@
                 <div><dt>What we did</dt><dd>Cleaned a 129,880-response passenger survey, grouped ages and delays into bands, measured which of 13 services track satisfaction most closely, and built a 5-page report in Google Data Studio.</dd></div>
                 <div><dt>Tools</dt><dd>Google Data Studio (Looker Studio) • Google Sheets • Calculated fields</dd></div>
                 <div><dt>Result</dt><dd>69% of Business passengers are satisfied vs. 19% in Economy, and online boarding is the service most strongly associated with satisfaction (r = 0.50), ahead of in-flight entertainment and seat comfort.</dd></div>
+                <div><dt>Data</dt><dd>A public practice dataset, <a href="https://mavenanalytics.io/data-playground/airline-passenger-satisfaction" target="_blank" rel="noopener noreferrer">Airline Passenger Satisfaction</a>, with 129,880 responses.</dd></div>
+                <div><dt>Limits</dt><dd>The dataset doesn’t name the airline, so the findings describe these passengers only. Correlation doesn’t show what causes satisfaction.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('airline')">Read the case study &amp; data</button>
@@ -11115,7 +11172,7 @@
                 <h4 class="step-card-title">What we found</h4>
                 <div class="found-figure"><span class="ff-num">r = 0.50</span><span class="ff-unit">Online boarding, the strongest of 13 services</span></div>
                 <p class="step-card-text">
-                  Online boarding matters most (<strong>r = 0.50</strong>). Wi-Fi scores lowest (2.73/5) but is more weakly linked to satisfaction (r = 0.28). Personal travelers are the least satisfied group (<strong>10%</strong>), and satisfaction falls from about 45% to about 36% once delays pass 45 minutes.
+                  Online boarding has the strongest link (<strong>r = 0.50</strong>). Wi-Fi scores lowest (2.73/5) but is more weakly linked to satisfaction (r = 0.28). Personal travelers are the least satisfied group (<strong>10%</strong>), and satisfaction falls from about 45% to about 36% once delays pass 45 minutes.
                 </p>
               </div>
             </div>
@@ -11133,6 +11190,8 @@
                 <div><dt>What I did</dt><dd>Designed the dual commuter (N = 100) and transit-worker (N = 50) survey analysis in Orange Data Mining, proposed a 4-tier payment architecture, and published an interactive web report on GitHub Pages.</dd></div>
                 <div><dt>Tools</dt><dd>Orange Data Mining • Python • Excel • GitHub Pages</dd></div>
                 <div><dt>Result</dt><dd>Riders find cashless payment easy (3.60/5) and fast (3.55/5), yet overall satisfaction is just 1.57/5 because digital pay stops at the metro gate.</dd></div>
+                <div><dt>Data</dt><dd>Our own surveys in Dhaka: 100 commuters and 50 transit workers.</dd></div>
+                <div><dt>Limits</dt><dd>Small samples from one city. Ease, time and overall scores come from commuters. Dispute and driver scores come from workers.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('paradox')">Read the case study &amp; data</button>
@@ -11247,7 +11306,7 @@
                     <button type="button" class="dash-subtab" id="caSubTab-page2" onclick="setClimAlertView('page2', true)">Groups</button>
                     <button type="button" class="dash-subtab" id="caSubTab-page3" onclick="setClimAlertView('page3', true)">Simulator</button>
                   </div>
-                  <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">CLIMALERT_MASTER_CLEANED (720 ROWS)</span>
+                  <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--ivory-muted);">BANGLADESH, 2023</span>
                 </div>
 
                 <!-- Disease Selector Pills -->
@@ -11260,7 +11319,6 @@
                       <button type="button" class="filter-pill" data-dis="Pneumonia" onclick="selectClimDisease('Pneumonia', true)">Pneumonia</button>
                       <button type="button" class="filter-pill" data-dis="Diarrhea" onclick="selectClimDisease('Diarrhea', true)">Diarrhea</button>
                       <button type="button" class="filter-pill" data-dis="Cholera" onclick="selectClimDisease('Cholera', true)">Cholera</button>
-                      <button type="button" class="filter-pill" data-dis="Nipah" onclick="selectClimDisease('Nipah', true)">Nipah</button>
                     </div>
                   </div>
                 </details>
@@ -11270,23 +11328,23 @@
               <div class="dash-kpi-grid">
                 <div class="dash-kpi-card highlighted" id="caKpi-cases">
                   <span class="kpi-micro" id="caKpiLbl-cases">ANNUAL CASES</span>
-                  <span class="kpi-value coral" id="caKpiVal-cases">10,148</span>
+                  <span class="kpi-value coral" id="caKpiVal-cases">321,179</span>
                   <span class="kpi-sub" id="caKpiSub-cases">Vector-borne • Monsoon Peak</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-cfr">
                   <span class="kpi-micro">CASE FATALITY (CFR %)</span>
-                  <span class="kpi-value yellow" id="caKpiVal-cfr">0.26%</span>
-                  <span class="kpi-sub" id="caKpiSub-cfr">26 Annual Deaths • High Urban Load</span>
+                  <span class="kpi-value yellow" id="caKpiVal-cfr">0.53%</span>
+                  <span class="kpi-sub" id="caKpiSub-cfr">1,705 deaths in 2023</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-lag">
                   <span class="kpi-micro">EARLY-WARNING LEAD</span>
-                  <span class="kpi-value" id="caKpiVal-lag">6–8 Wks</span>
+                  <span class="kpi-value" id="caKpiVal-lag">2 months</span>
                   <span class="kpi-sub" id="caKpiSub-lag">Trigger: &gt;150mm/mo &amp; 25–35°C</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-corr">
                   <span class="kpi-micro">WEATHER CORRELATION</span>
-                  <span class="kpi-value" id="caKpiVal-corr">r = +0.82</span>
-                  <span class="kpi-sub" id="caKpiSub-corr">Rainfall r=+0.82 | Temp r=+0.65</span>
+                  <span class="kpi-value" id="caKpiVal-corr">r = +0.66</span>
+                  <span class="kpi-sub" id="caKpiSub-corr">Rain from 2 months before</span>
                 </div>
               </div>
 
@@ -11333,7 +11391,7 @@
                       <span>MONTHLY RAINFALL (MM):</span>
                       <span id="caSimRainVal" style="color:var(--yellow);">220 mm</span>
                     </div>
-                    <input type="range" class="retro-slider" id="caSimRainSlider" min="5" max="420" value="220" oninput="updateClimThresholdSim()" />
+                    <input type="range" class="retro-slider" id="caSimRainSlider" min="0" max="600" value="220" oninput="updateClimThresholdSim()" />
                   </div>
                   <div class="sim-control-box">
                     <div class="sim-control-top">
@@ -11351,8 +11409,8 @@
 
               <!-- Detail Readout Box for ClimAlert -->
               <div class="dash-detail-readout" id="climDetailBox" aria-live="polite">
-                <span class="detail-head" id="climDetailTitle">KEY TAKEAWAY // DENGUE MONSOON LAG</span>
-                <span id="climDetailBody">Dengue surges 6–8 weeks after heavy rain (>150mm), with over 55% of cases in Dhaka Division.</span>
+                <span class="detail-head" id="climDetailTitle">KEY TAKEAWAY // DENGUE AND RAIN</span>
+                <span id="climDetailBody">Dengue follows rain from about two months earlier. Dhaka Division had 55% of the 2023 cases.</span>
               </div>
             </div>
 
@@ -11955,6 +12013,7 @@
       linkedin: 'https://www.linkedin.com/in/reshadhriddo',
       transitReport: 'https://rshriddo16-cmd.github.io/ekpass-story/',
       paradoxReport: ['https:', '', 'rshriddo16-cmd.github.io', 'dhaka-transit-report', '#/story'].join('/'),
+      // v230: these three ask visitors to sign in, so the site no longer links to them. Share them publicly before restoring.
       paradoxSlides: ['https:', '', 'docs.google.com', 'presentation', 'd', '17CfGwmLlTE5Q6lEs2Uk3pU4OLsvaM6FHvViyo5wGVF4', 'edit'].join('/'),
       paradoxSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1nB9MaUMA5K0zI8kYiK6JT07VXWoCcf_n5Ap0GsdOUtg', 'edit'].join('/'),
       climalertApp: ['https:', '', 'datastudio.google.com', 'reporting', '5dfa4131-6aed-4473-a6f7-514aeb64510c', 'page', 'TlJ0C'].join('/'),
@@ -12541,10 +12600,10 @@
         { num: '29.0%', unit: 'BASE CASE · PROJECTED IRR' }
       ],
       climalert: [
-        { num: '2,890', unit: 'AUGUST DENGUE PEAK' },
-        { num: '720', unit: 'CLEAN MONTHLY RECORDS' },
+        { num: '79,598', unit: 'CASES IN SEPTEMBER 2023' },
+        { num: '720', unit: 'ROWS IN THE COURSE DATASET' },
         { num: '150mm', unit: 'RAINFALL ALERT THRESHOLD' },
-        { num: '6–8 WK', unit: 'EARLY WARNING LEAD' }
+        { num: '2 MONTHS', unit: 'FROM RAIN TO DENGUE' }
       ],
       tourmate: [
         { num: '70%', unit: 'DOMESTIC GROUP TRIPS' },
@@ -12870,9 +12929,9 @@
       climalert: {
         plate: '02',
         tag: 'Plate 02 · Healthcare Analytics 2025–26',
-        big: '2,890',
-        head: 'Rainfall peaks in July at 410 mm. Dengue cases peak in August at 2,890.',
-        headHtml: 'Rainfall peaks in <span class="cap-link" data-mark="rain" tabindex="0">July at 410 mm</span>. Dengue cases peak in <span class="cap-link cap-key" data-mark="august" tabindex="0">August at 2,890</span>.',
+        big: '79,598',
+        head: 'In 2023, heavy rain began in May. Dengue peaked in September at 79,598 cases.',
+        headHtml: 'In 2023, <span class="cap-link" data-mark="rain" tabindex="0">heavy rain</span> began in May. Dengue peaked in September at <span class="cap-link cap-key" data-mark="peak" tabindex="0">79,598 cases</span>.',
         interactive: 'Includes division & disease lag filter',
         cta: 'Open ClimAlert study'
       },
@@ -12880,8 +12939,8 @@
         plate: '03',
         tag: 'Plate 03 · AI in Business 2025–26',
         big: 'BDT 2.25M',
-        head: 'Out of a BDT 150M market, year one targets BDT 2.25M: 450 group trips.',
-        headHtml: 'In a <span class="cap-link" data-mark="tam" tabindex="0">BDT 150M market</span>, the first-year target is <span class="cap-link cap-key" data-mark="target" tabindex="0">BDT 2.25M</span> from 450 group trips.',
+        head: 'Out of a BDT 150M market, year one targets BDT 2.25M from 450 travelers.',
+        headHtml: 'In a <span class="cap-link" data-mark="tam" tabindex="0">BDT 150M market</span>, the first-year target is <span class="cap-link cap-key" data-mark="target" tabindex="0">BDT 2.25M</span> from 450 travelers.',
         interactive: 'Includes prompt → itinerary & bKash split',
         cta: 'Open Tourmate study'
       },
@@ -12946,7 +13005,7 @@
     var MORPH = { cur: 0, target: 0, altCur: 0, altTarget: 0, raf: 0, built: false, bars: [], line: null, layers: [], altLayers: [] };
     var PLATE_VIEWS = {
       transit: ['Survey', 'Revenue'],
-      climalert: ['Dengue (Monsoon)', 'Pneumonia (Winter)'],
+      climalert: ['By month', 'By year'],
       tourmate: ['Market Funnel', 'Traveler Share'],
       airline: ['Service Drivers', 'Cabin Satisfaction'],
       paradox: ['Survey Scores', 'Mode Readiness']
@@ -12956,7 +13015,14 @@
     var MORPH_COLORS = { bar: [65, 63, 54], gold: [87, 80, 66], hi: [182, 106, 124] };
     var MORPH_HI = [[182, 106, 124], [176, 160, 131], [231, 212, 187], [160, 163, 133], [201, 132, 107]];
     var MORPH_GROW = { g: 1, raf: 0, t0: 0, seen: false };
-    var dengueRain = [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10];
+    // v230: Bangladesh 2023, official monthly counts. Cases: DGHS monthly hospital figures compiled by
+    // Rahman & Mohammed (CC BY 4.0, zenodo.org/records/25581820). Rain: ERA5, mean of the 8 divisional
+    // cities (Open-Meteo, same record). The workings are in ../climalert-data/ outside the repo.
+    var dengueRain = [0, 4, 104, 58, 217, 365, 277, 559, 287, 244, 71, 33];
+    var dengueCases = [566, 166, 111, 143, 1036, 5956, 43854, 71976, 79598, 67769, 40716, 9288];
+    var dengueYears = { 2018: 10148, 2019: 101354, 2020: 1405, 2021: 28429, 2022: 62382, 2023: 321179 };
+    // Pearson r between monthly rain and log10(cases + 1), 72 months (2018-2023), rain 0-3 months earlier.
+    var dengueLag = [['Same month', 0.28], ['1 month before', 0.54], ['2 months before', 0.66], ['3 months before', 0.59]];
     // EkPass business plan, 2027–36 project cash flows in Tk crore. Keep
     // the original bus ramps and collection lag. The extra CNG lever
     // scales vehicle targets and drops CNG setup costs only at zero.
@@ -13028,8 +13094,7 @@
       // 01 EkPass: 4 NFC/QR survey arcs on the right of the silk contactless pass
       var transit = fill(EK_RATES.map((v,i)=>({ x: 103 + i * 50, y: 136 - v * 1.05, w: 42, h: v * 1.05, k: i === 3 ? 'hi' : 'bar' })));
 
-      var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
-      var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 80, i === 7 ? 'hi' : 'bar'); });
+      var clim = dengueCases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 79598 * 72, i === 8 ? 'hi' : 'bar'); });
 
       var tour = fill([
         { x: 10, y: 24, w: 280, h: 26, k: 'bar' },
@@ -13049,7 +13114,7 @@
 
       return [
         { bars: transit, line: flat, lineOn: 0 },
-        { bars: clim, line: dengueRain.map(function(r) { return 140 - r / 450 * 96; }), lineOn: 1 },
+        { bars: clim, line: dengueRain.map(function(r) { return 140 - r / 559 * 74; }), lineOn: 1 },
         { bars: tour, line: flat, lineOn: 0 },
         { bars: air, line: flat, lineOn: 0 },
         { bars: paradox, line: flat, lineOn: 0 }
@@ -13078,11 +13143,10 @@
       // Annual revenue is the same series used by the dashboard.
       var transitAlt = fill(EK.base.income.map((v,i)=>vbar(6+i*29,23,v*5.2,i===9?'hi':'bar')));
 
-      // 02 ClimAlert: Pneumonia winter curve (Jan–Dec, peak 76,000 in Dec; inverse to monsoon Dengue)
-      var pneu = [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000];
-      var climAlt = pneu.map(function(v, i) {
-        return vbar(6 + i * 24, 19, v / 76000 * 104, i === 11 ? 'hi' : ((i === 0 || i === 10) ? 'gold' : 'bar'));
-      });
+      // 02 ClimAlert: dengue cases per year, 2018-2023 (DGHS)
+      var climAlt = fill(Object.values(dengueYears).map(function(v, i) {
+        return vbar(8 + i * 48, 38, Math.max(1.2, v / 321179 * 102), i === 5 ? 'hi' : 'bar');
+      }));
 
       // 03 Tourmate: Market Share Breakdown (Domestic 97.7%, Group 70%, Digital Youth 50%, Yr-1 Capture 3%)
       var tourAlt = fill([
@@ -13126,10 +13190,12 @@
           <text class="mc-lbl" x="${x}" y="156" text-anchor="middle">’${EK.years[i]%100}</text>`;
       }).join('')+'<text class="mc-lbl" x="6" y="20">Projected revenue · Tk crore</text>',
 
-      // 02 ClimAlert View 1: Pneumonia Winter Surge
-      '<text class="mc-big" x="296" y="31" text-anchor="end">76,000</text>' +
-      ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
-        return '<text class="mc-lbl' + (i === 11 ? ' mc-lbl-hi' : '') + '" x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
+      // 02 ClimAlert View 1: dengue cases per year
+      '<text class="mc-big" x="296" y="29" text-anchor="end">321,179</text>' +
+      Object.entries(dengueYears).map(function(e, i) {
+        var y = 140 - Math.max(1.2, e[1] / 321179 * 102), x = 27 + i * 48;
+        return (i < 5 ? '<text class="mc-in" style="font-size:13px" x="' + x + '" y="' + (y - 7).toFixed(1) + '" text-anchor="middle">' + e[1].toLocaleString('en-US') + '</text>' : '') +
+          '<text class="mc-lbl' + (i === 5 ? ' mc-lbl-hi" style="fill:var(--plate-ink)' : '') + '" x="' + x + '" y="156" text-anchor="middle">' + e[0] + '</text>';
       }).join('') +
       '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
 
@@ -13182,7 +13248,7 @@
 
     var altFindings = {
       transit: 'Projected revenue reaches Tk 19.58 crore in 2036. At 40% digital bus fares, the model returns a 29.0% IRR.',
-      climalert: 'Pneumonia cases peak in December at 76,000, up from 25,000 in June.',
+      climalert: 'Dengue reached 321,179 cases in 2023, about five times the 2022 total.',
       tourmate: 'Domestic travel accounts for 97.7% of the market. About 70% of travelers go in groups.',
       airline: 'Satisfaction reaches 69.4% in business class and 18.8% in economy.',
       paradox: 'Digital readiness ranges from 68% for CNGs to 92% for the metro across Dhaka’s four tiers.'
@@ -13230,12 +13296,12 @@
         '<text class="mc-lbl" x="249" y="175" text-anchor="middle">55 operators</text>',
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
-      '<text class="mc-val" data-mark="rain" x="136" y="47" text-anchor="end">410 mm</text>' +
+      '<text class="mc-val" data-mark="rain" x="103" y="104" text-anchor="end">217 mm</text>' +
       ['J','F','M','A','M','J','J','A','S','O','N','D'].map(function(m, i) {
-        var mk = i === 7 ? ' data-mark="august"' : (i === 6 ? ' data-mark="rain"' : '');
-        return '<text class="mc-lbl' + (i === 7 ? ' mc-lbl-hi' : '') + '"' + mk + ' x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
+        var mk = i === 8 ? ' data-mark="peak"' : (i === 4 ? ' data-mark="rain"' : '');
+        return '<text class="mc-lbl' + (i === 8 ? ' mc-lbl-hi' : '') + '"' + mk + ' x="' + (15.5 + i * 24) + '" y="156" text-anchor="middle">' + m + '</text>';
       }).join('') +
-      '<line class="mc-axis" data-mark="august rain" x1="4" y1="140" x2="296" y2="140"/>',
+      '<line class="mc-axis" data-mark="peak rain" x1="4" y1="140" x2="296" y2="140"/>',
 
       // 03 Tourmate: market sizing funnel, drawn to scale
       '<text class="mc-lbl" data-mark="tam" x="10" y="18">Total market</text>' +
@@ -13268,7 +13334,7 @@
     // Which bar slots each caption phrase points at, per project
     var MORPH_MARK_SLOTS = [
       { change:[0], pass:[1], daily:[2], free:[3] },
-      { august: [7], rain: [] },
+      { peak: [8], rain: [] },
       { tam: [0], target: [2] },
       { boarding: [0], wifi: [6] },
       { ease: [0], overall: [4] }
@@ -13689,7 +13755,7 @@
       var regLine = run ? run.querySelector('.pr-reg-line') : null;
       var regs = run ? Array.prototype.slice.call(run.querySelectorAll('.pr-reg')) : [];
       var counters = Array.prototype.slice.call(document.querySelectorAll('.spec-count[data-count-to]'));
-      var READOUTS = ['PLATE 01 · 29.0% IRR', 'PLATE 02 · 2,890 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
+      var READOUTS = ['PLATE 01 · 29.0% IRR', 'PLATE 02 · 79,598 CASES', 'PLATE 03 · BDT 150M', 'PLATE 04 · 129,880 ROWS'];
       var waveLen = teleWave && teleWave.getTotalLength ? teleWave.getTotalLength() : 1400;
       var peakLen = telePeak && telePeak.getTotalLength ? telePeak.getTotalLength() : 160;
       if (teleWave) { teleWave.style.strokeDasharray = waveLen.toFixed(1); teleWave.style.strokeDashoffset = waveLen.toFixed(1); }
@@ -14759,7 +14825,9 @@
       var W = Math.max(g.scrollWidth, g.clientWidth);
       var left = a.offsetLeft, right = W - (a.offsetLeft + a.offsetWidth);
       var top = a.offsetTop, bottom = g.clientHeight - (a.offsetTop + a.offsetHeight);
-      var sig = left + '|' + right + '|' + top + '|' + bottom;
+      // v230: the ink is part of the signature, so a pill of the same size still takes the new project's colour
+      var tint = G.def.tint ? G.def.tint() : (getComputedStyle(a).getPropertyValue('--plate-ink') || '').trim();
+      var sig = left + '|' + right + '|' + top + '|' + bottom + '|' + tint;
       if (G.last === sig) return;
       var prev = G.prevLeft;
       const isNav = g.classList.contains('header-nav');
@@ -14775,7 +14843,6 @@
       th.style.width = 'auto';
       th.style.top = top + 'px';
       th.style.bottom = bottom + 'px';
-      var tint = G.def.tint ? G.def.tint() : (getComputedStyle(a).getPropertyValue('--plate-ink') || '').trim();
       if (tint) th.style.setProperty('--lg-tint', tint);
       th.classList.add('is-on');
       if (old && old.width && !prefersReducedMotion() && th.animate) {
@@ -15210,7 +15277,7 @@
     // v52 + v90: plate-tinted drafting sightline with live datum callout + draw-in
     var SIGHT_TAGS = [
       ['67.3% IF FREE', 'TK 19.58 CR'],
-      ['r = +0.82', 'r = −0.72'],
+      ['SEP 2023', '5× 2022'],
       ['BDT 2.25M', '97.7% DOMESTIC'],
       ['r = 0.50', '+50.6 PTS'],
       ['1.57 / 5.0', '92% METRO']
@@ -15333,7 +15400,7 @@
       { kind:'survey', names:['Exact change','One pass','Daily change','If free'], vals:EK_RATES,
         fmt:v=>v.toFixed(1)+'%' },
       { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        vals: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
+        vals: dengueCases,
         fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
       { kind: 'ratio', horiz: true, names: ['TAM', 'SAM', 'Year-one target'], vals: TOURMATE_MARKET_AMOUNTS,
         fmt: function(v) { return 'BDT ' + v + 'M'; } },
@@ -15345,8 +15412,7 @@
     ];
     var MORPH_ALT_READ = [
       { kind:'income', names:EK.years.map(String), vals:EK.base.income, fmt:v=>'Tk '+v.toFixed(2)+' cr' },
-      { kind: 'ratio', names: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-        vals: [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000],
+      { kind: 'ratio', names: Object.keys(dengueYears), vals: Object.values(dengueYears),
         fmt: function(v) { return v.toLocaleString('en-US') + ' cases'; } },
       { kind: 'ratio-pts', horiz: true, names: ['Domestic', 'Group trips', 'Digital youth', 'Yr-1 capture'], vals: [97.7, 70.0, 50.0, 3.0],
         fmt: function(v) { return v.toFixed(1) + '%'; } },
@@ -15900,10 +15966,10 @@
             `<path class="cover-fx cover-crest" d="${d}" fill="none" stroke="#fff3d5" stroke-width="1.9" pathLength="100" stroke-dasharray="12 100" stroke-linecap="round"/>`};
       }
       const rain=ridge(climate.line,true), cases=ridge(climate.bars.map(b=>b.y),false);
-      const peaks=number(295,57,60,'caseSky','2,890','august') +
-        part(-1,rain.body,'rain')+part(-1,cases.body+cases.edge,'august')+
-        part(-1,rain.edge+dot(climate.xs[6],climate.line[6],2.8,paper),'rain')+
-        climate.bars.map((b,i)=>part(i,dot(climate.xs[i],b.y,i===7?3.1:1.45,'#ffb2a7'),i===7?'august':'')).join('');
+      const peaks=number(296,49,54,'caseSky','79,598','peak') +
+        part(-1,rain.body,'rain')+part(-1,cases.body+cases.edge,'peak')+
+        part(-1,rain.edge+dot(climate.xs[4],climate.line[4],2.8,paper),'rain')+
+        climate.bars.map((b,i)=>part(i,dot(climate.xs[i],b.y,i===8?3.1:1.45,'#ffb2a7'),i===8?'peak':'')).join('');
 
       // Project circular sections into ellipses. At each market cut the
       // diameter is the measured bar width, including the 1.5% final throat.
@@ -17006,7 +17072,7 @@
       climalert: {
         view: 'page1',
         disease: 'Dengue',
-        selectedMonth: 7, // August (0-indexed)
+        selectedMonth: 8, // September (0-indexed)
         geoMode: 'div',
         selectedGeo: 0,
         simRain: 220,
@@ -17228,31 +17294,13 @@
 
     function climSeasonEditorial(name, d, maxCases, peakIdx) {
       var peakMonth = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][peakIdx];
-      var notes = {
-        Dengue: [
-          '<strong>6–8 weeks of lead time.</strong> Heavy monsoon rain (>150 mm) precedes the ' + peakMonth + ' peak of ' + airNum(maxCases) + ' cases (r = ' + d.rainCorr + ').',
-          'That window is long enough to pre-position hospital beds and larvicide in Dhaka before wards fill — shifting surveillance from reactive counting to early action.'
-        ],
-        Pneumonia: [
-          '<strong>Winter cold drives the opposite curve.</strong> Cases climb to ' + airNum(maxCases) + ' in ' + peakMonth + ' as temperatures fall below 20°C (r = ' + d.tempCorr + ').',
-          'With a ' + d.cfr + ' fatality rate concentrated in young children and seniors, cold-snap alerts give district pediatric wards 1–3 weeks to stock respiratory care.'
-        ],
-        Diarrhea: [
-          '<strong>' + d.annualCases + ' annual cases — the heaviest volume burden.</strong> Outbreaks follow heat and monsoon flooding within just 1–2 weeks.',
-          'Because the lag is short, waiting for clinic reports is too late — ORS and clean-water stockpiles need to trigger as soon as rainfall crosses 100 mm in summer heat.'
-        ],
-        Cholera: [
-          '<strong>Floodwaters set a 2–4 week countdown.</strong> Cases track heavy rainfall closely (r = ' + d.rainCorr + '), peaking at ' + airNum(maxCases) + ' in ' + peakMonth + '.',
-          'Concentrating water-purification response in coastal Chittagong, Khulna, and Barisal right after 300 mm flood events targets high-risk belts before transmission spreads.'
-        ],
-        Nipah: [
-          '<strong>Only ' + d.annualCases + ' cases a year, but ' + d.cfr + ' fatal.</strong> Every outbreak clusters in winter cold snaps below 20°C (r = ' + d.tempCorr + ').',
-          'Rare does not mean low priority — tightly scoped advisories against raw date-palm sap in Rajshahi and Rangpur prevent nearly all deaths at minimal cost.'
-        ]
-      };
-      return notes[name] || [
-        '<strong>' + peakMonth + ' peaks at ' + airNum(maxCases) + ' cases.</strong> Weather correlation sits at r = ' + d.rainCorr + ' with rainfall.',
-        'Pairing weather thresholds with divisional records turns retrospective counts into an actionable early-warning calendar.'
+      if (d.official) return [
+        '<strong>Rain gives about two months’ notice.</strong> Heavy rain began in May 2023, and cases peaked in ' + peakMonth + ' at ' + airNum(maxCases) + '.',
+        'Across 2018–2023, dengue is linked most closely to rain from two months earlier (r = 0.66). That is time to prepare beds and clear breeding sites.'
+      ];
+      return [
+        '<strong>' + name + ' is a yearly total spread over the months.</strong> The estimate peaks in ' + peakMonth + ' at about ' + airNum(maxCases) + ' cases.',
+        'Because the months are estimated, the link with rain has not been tested here.'
       ];
     }
 
@@ -17691,14 +17739,22 @@
       if (ch) ch.style.opacity = '0';
     }
 
+    // v230: how closely dengue follows rain from 0-3 months earlier (dengueLag)
+    function lagTestMarkup() {
+      return '<div class="lag-test"><p>How closely dengue follows rain, 2018–2023 (r, 0 to 1)</p><ol>' +
+        dengueLag.map(function(e, i) {
+          return '<li' + (i === 2 ? ' class="is-best"' : '') + ' style="--r:' + e[1] + '"><b>' + e[1].toFixed(2) + '</b><i aria-hidden="true"></i><span>' + e[0] + '</span></li>';
+        }).join('') + '</ol></div>';
+    }
+
     function drawSeason(name, d) {
       var maxCases = Math.max.apply(null, d.monthlyCases) || 1;
       var maxRain = Math.max.apply(null, d.monthlyRain) || 1;
-      var lag = d.lag.split('(')[0].trim().replace(/Wks?/i, 'weeks');
+      var lag = d.lag;
       var peak = d.monthlyCases.indexOf(maxCases);
       var rainPeak = d.monthlyRain.indexOf(maxRain);
       var selM = WB_STATE.climalert.selectedMonth;
-      var label = name === 'Dengue' ? 'Reported lag after heavy rain' : 'Reported weather lag';
+      var label = d.official ? 'From rain to dengue' : 'Lag used in the dashboard';
       var ed = climSeasonEditorial(name, d, maxCases, peak);
       // Retain the continuous curve and give each month a full-sized tap target.
       const months = phoneLayout.matches ? '<div class="phone-plot phone-months">' +
@@ -17729,9 +17785,10 @@
 
       // Glowing lag bridge connecting rain peak to outbreak peak when positively rain-correlated
       var lagBridge = '';
-      if (parseFloat(d.rainCorr) > 0.5 && rainPeak !== peak) {
-        var rp = rainPts[rainPeak];
-        var cp = casePts[peak];
+      if (d.official) {
+        // May passes 150 mm; cases jump two months later, in July.
+        var rp = rainPts[4];
+        var cp = casePts[6];
         var ctrlX = (rp[0] + cp[0]) * 0.5 + 34;
         var ctrlY = axisMid;
         lagBridge =
@@ -17740,12 +17797,12 @@
           '<circle cx="' + cp[0].toFixed(1) + '" cy="' + cp[1].toFixed(1) + '" r="10" fill="var(--plate-ink)" opacity="0.18" pointer-events="none"/>';
       }
 
-      var rainPeakCallout = parseFloat(d.rainCorr) > 0.5
-        ? '<text class="da-mono" x="' + Math.max(30, rainPts[rainPeak][0] - 12).toFixed(1) + '" y="' + Math.max(14, rainPts[rainPeak][1] - 12).toFixed(1) + '" text-anchor="end">' + MONTHS_SHORT[rainPeak] + ' RAIN · ' + maxRain + ' MM</text>'
+      var rainPeakCallout = d.official
+        ? '<text class="da-mono" x="' + (rainPts[4][0] - 13).toFixed(1) + '" y="' + (rainPts[4][1] - 6).toFixed(1) + '" text-anchor="end">MAY RAIN · ' + d.monthlyRain[4] + ' MM</text>'
         : '';
       var casePeakX = casePts[peak][0];
       var casePeakAnchor = peak < 3 ? 'start' : 'end';
-      var casePeakDx = peak < 3 ? 12 : -12;
+      var casePeakDx = peak < 3 ? 30 : -30;
       var casePeakCallout =
         '<text class="da-mono-accent" x="' + (casePeakX + casePeakDx).toFixed(1) + '" y="' + Math.min(H - 6, casePts[peak][1] + 15).toFixed(1) + '" text-anchor="' + casePeakAnchor + '">' + MONTHS_SHORT[peak] + ' PEAK · ' + airNum(maxCases) + '</text>';
 
@@ -17775,7 +17832,7 @@
       }).join('');
 
       document.getElementById('climMonthChart').innerHTML =
-        featureLead('Bangladesh · Monthly records', name + ' & rainfall', lag.replace(' weeks', ' <small>weeks</small>'), label) +
+        featureLead(d.official ? 'Bangladesh · 2023' : 'Bangladesh · 2023 · Estimated months', name + ' & rainfall', lag.replace(/ (weeks|months)/, ' <small>$1</small>'), label) +
         '<div class="da-chart-wrap">' +
           '<div class="da-meta-bar"><span>Rainfall · 0–' + maxRain + ' mm</span><b id="rainReading"></b></div>' +
           '<svg class="da-svg" id="daClimSvg" ' + (phoneLayout.matches ? 'aria-hidden="true" ' : '') + 'viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
@@ -17801,7 +17858,7 @@
           '</svg>' +
           '<div class="da-meta-bar" style="margin-top:4px;margin-bottom:0;"><span>Cases · 0–' + airNum(maxCases) + '</span><b id="caseReading"></b></div>' +
         '</div>' +
-        months + editorialMarkup(ed[0], ed[1]);
+        months + (d.official ? lagTestMarkup() : '') + editorialMarkup(ed[0], ed[1]);
       if (phoneLayout.matches) {
         const chart = document.getElementById('daClimSvg');
         chart.querySelectorAll('.da-item').forEach(g => g.removeAttribute('tabindex'));
@@ -18140,143 +18197,58 @@
     var BD_DIVISIONS = ['Dhaka', 'Chittagong', 'Rajshahi', 'Sylhet', 'Khulna', 'Barisal', 'Rangpur', 'Mymensingh'];
     var AGE_BRACKETS = ['Age 0–4', 'Age 5–14', 'Age 15–44', 'Age 45–59', 'Age 60+'];
 
-    // Verified series from ClimAlert_Master_Cleaned (1UMfHj5aMfMdtYlPLUf2XVaTngtbWR6u50FTvZNmFMWI)
+    // v230: only dengue has official monthly counts. For the other diseases the course dataset
+    // (ClimAlert_Master_Cleaned, 2023 rows) spreads a yearly total over the months, so they are marked estimated.
     var CLIMALERT_DATA = {
       Dengue: {
-        category: 'Vector-borne (Aedes aegypti)',
-        peakSeason: 'Monsoon (July–October)',
-        annualCases: '10,148',
-        cfr: '0.26%',
-        deaths: '26 Annual Deaths',
-        lag: '6–8 Wks (8 wk lag)',
+        official: true,
+        peakSeason: 'August–October',
+        annualCases: '321,179',
+        cfr: '0.53%',
+        deaths: '1,705 deaths in 2023',
+        lag: '2 months',
         trigger: '>150mm/mo & 25–35°C',
-        rainCorr: '+0.82',
-        tempCorr: '+0.65',
-        predictability: '9 / 10 (VERY HIGH)',
-        monthlyCases: [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133],
+        monthlyCases: dengueCases,
         monthlyRain: dengueRain,
-        divisions: [5580, 1520, 710, 510, 610, 410, 410, 398],
-        ages: [610, 1015, 6596, 1320, 607],
-        insight: 'Dengue shows the strongest rainfall correlation in the dataset (r = +0.82) with a consistent 6–8 week post-monsoon lag. Over 55% of cases occur in urban Dhaka Division, heavily concentrated in ages 15–44.'
+        rainBefore: [1, 3],
+        divisions: [178372, 46260, 16690, 1777, 27216, 38252, 6231, 9173],
+        ages: [19271, 32118, 208766, 41753, 19271]
       },
       Pneumonia: {
-        category: 'Respiratory / Airborne',
-        peakSeason: 'Winter / Dry (Nov–Feb)',
-        annualCases: '510,000',
+        peakSeason: 'Winter (Nov–Feb)',
+        annualCases: '560,000',
         cfr: '1.57%',
-        deaths: '8,000 Annual Deaths',
-        lag: '1–3 Wks (1 wk lag)',
-        trigger: '<20°C & Low Humidity (<60%)',
-        rainCorr: '-0.31',
-        tempCorr: '-0.72',
-        predictability: '7 / 10 (HIGH RISK)',
-        monthlyCases: [61200, 56100, 42000, 31000, 26000, 25000, 26000, 27000, 31000, 42000, 66700, 76000],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [102000, 91800, 76500, 61200, 61200, 40800, 40800, 35700],
-        ages: [178500, 51000, 76500, 76500, 127500],
-        insight: 'Pneumonia inversely correlates with temperature (r = -0.72), spiking within 1–3 weeks of winter cold snaps (<20°C). Exhibits a 1.57% CFR concentrated in children under 5 (Age 0–4) and seniors (60+).'
+        deaths: '8,800 deaths, estimated',
+        lag: '1–3 weeks',
+        trigger: '<20°C & low humidity (<60%)',
+        monthlyCases: [64600, 59200, 43100, 32300, 32300, 37700, 43100, 43100, 43100, 48500, 53800, 59200],
+        monthlyRain: dengueRain,
+        divisions: [116480, 104832, 87360, 69888, 69888, 46592, 46592, 40768],
+        ages: [203840, 58240, 87360, 87360, 145600]
       },
       Diarrhea: {
-        category: 'Waterborne / Food-borne',
-        peakSeason: 'Monsoon + Summer (May–Sep)',
-        annualCases: '780,000',
-        cfr: '0.14%',
-        deaths: '1,100 Annual Deaths',
-        lag: '1–2 Wks (1 wk lag)',
-        trigger: '>100mm/mo & >30°C heat',
-        rainCorr: '+0.61',
-        tempCorr: '+0.58',
-        predictability: '6 / 10 (HIGH)',
-        monthlyCases: [31200, 27300, 39000, 62400, 89700, 105300, 113100, 101400, 81900, 58500, 39000, 31200],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [156000, 140400, 117000, 78000, 93600, 78000, 70200, 46800],
-        ages: [234000, 156000, 195000, 117000, 78000],
-        insight: 'Diarrhea represents the highest volume burden (780,000 annual cases), surging rapidly (1–2 week lag) when summer heat (>30°C, r = +0.58) combines with monsoon flooding (>100mm/mo, r = +0.61).'
+        peakSeason: 'May–September',
+        annualCases: '940,000',
+        cfr: '0.15%',
+        deaths: '1,380 deaths, estimated',
+        lag: '1–2 weeks',
+        trigger: '>100mm/mo & >30°C',
+        monthlyCases: [37600, 32900, 47000, 75200, 103400, 112800, 122200, 122200, 103400, 84600, 56400, 42300],
+        monthlyRain: dengueRain,
+        divisions: [188000, 169200, 141000, 94000, 112800, 94000, 84600, 56400],
+        ages: [282000, 188000, 235000, 141000, 94000]
       },
       Cholera: {
-        category: 'Waterborne (Vibrio cholerae)',
-        peakSeason: 'Monsoon + Post-Monsoon (Jun–Oct)',
-        annualCases: '18,200',
-        cfr: '0.27%',
-        deaths: '44 Annual Deaths',
-        lag: '2–4 Wks (2 wk lag)',
-        trigger: 'Flooding (>300mm) & >20°C',
-        rainCorr: '+0.68',
-        tempCorr: '+0.55',
-        predictability: '7 / 10 (HIGH)',
-        monthlyCases: [364, 273, 364, 910, 1638, 2548, 3094, 3276, 2912, 1820, 637, 364],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [2730, 3640, 2730, 1820, 2730, 2184, 1820, 546],
-        ages: [3640, 2730, 6370, 3640, 1820],
-        insight: 'Cholera correlates strongly with monsoon flood contamination (Rainfall r = +0.68) with a 2–4 week post-flood warning window, disproportionately affecting coastal Chittagong, Khulna, and Barisal divisions.'
-      },
-      Tuberculosis: {
-        category: 'Airborne (M. tuberculosis)',
-        peakSeason: 'Year-round (Winter Peak Dec–Mar)',
-        annualCases: '361,000',
-        cfr: '11.91%',
-        deaths: '43,000 Annual Deaths',
-        lag: '4 Wks (Seasonal)',
-        trigger: '<18°C indoor crowding',
-        rainCorr: '-0.22',
-        tempCorr: '-0.48',
-        predictability: '5 / 10 (MODERATE)',
-        monthlyCases: [36100, 34295, 32490, 28880, 27075, 27075, 27075, 27075, 28880, 28880, 30685, 32490],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [90250, 72200, 54150, 36100, 43320, 28880, 25270, 10830],
-        ages: [10830, 36100, 198550, 79420, 36100],
-        insight: 'Tuberculosis carries an 11.91% CFR in WHO Bangladesh records, peaking during cold/dry winter months (r = -0.48 with temperature) due to dense indoor crowding among urban working adults (15–44).'
-      },
-      Nipah: {
-        category: 'Zoonotic (Pteropus fruit bat)',
-        peakSeason: 'Winter / Dry (Dec–Mar)',
-        annualCases: '12',
-        cfr: '75.0%–100%',
-        deaths: '9–10 Annual Deaths',
-        lag: '0–4 Wks (Cold Snap)',
-        trigger: 'Winter Temp <20°C (Date Palm Sap)',
-        rainCorr: '-0.12',
-        tempCorr: '-0.78',
-        predictability: '7 / 10 (HIGH)',
-        monthlyCases: [4, 4, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [1, 0, 5, 0, 2, 0, 4, 0],
-        ages: [1, 3, 5, 2, 1],
-        insight: 'Nipah virus has the sharpest negative temperature correlation (r = -0.78) and highest lethality (75–100% CFR), occurring strictly in winter (<20°C, Dec–Mar) in northwestern Rajshahi and Rangpur divisions via raw date palm sap.'
-      },
-      Malaria: {
-        category: 'Vector-borne (Anopheles)',
-        peakSeason: 'Monsoon (June–September)',
-        annualCases: '6,200',
-        cfr: '0.21%',
-        deaths: '13 Annual Deaths',
-        lag: '4–6 Wks (4 wk lag)',
-        trigger: '>80mm/mo & 20–30°C',
-        rainCorr: '+0.71',
-        tempCorr: '+0.61',
-        predictability: '7 / 10 (FAIR)',
-        monthlyCases: [62, 62, 95, 240, 620, 1180, 1490, 1240, 740, 280, 129, 62],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [100, 1900, 300, 300, 300, 200, 300, 2800],
-        ages: [310, 620, 3410, 1240, 620],
-        insight: 'Malaria exhibits a +0.71 rainfall correlation and a 4–6 week lag after monthly rainfall exceeds 80mm, heavily concentrated in Chittagong Hill Tracts (Chittagong Division) and Mymensingh border belts.'
-      },
-      Typhoid: {
-        category: 'Waterborne (Salmonella typhi)',
-        peakSeason: 'Post-Monsoon (Aug–Nov)',
-        annualCases: '9,500',
-        cfr: '0.35%',
-        deaths: '27 Annual Deaths',
-        lag: '3–4 Wks (3 wk lag)',
-        trigger: 'Post-flood & >25°C',
-        rainCorr: '+0.58',
-        tempCorr: '+0.52',
-        predictability: '6 / 10 (ESTIMATED)',
-        monthlyCases: [285, 238, 285, 475, 760, 1045, 1235, 1520, 1425, 1140, 665, 427],
-        monthlyRain: [8, 18, 52, 130, 275, 380, 410, 365, 295, 165, 35, 10],
-        divisions: [2375, 1900, 1710, 1140, 950, 760, 475, 190],
-        ages: [475, 2850, 4275, 1425, 475],
-        insight: 'Typhoid peaks in the post-monsoon window (Aug–Nov) with a 3–4 week lag behind flood water contamination, concentrating in high-density urban and peri-urban wards in Dhaka and Chittagong.'
+        peakSeason: 'June–October',
+        annualCases: '20,400',
+        cfr: '0.25%',
+        deaths: '49 deaths, estimated',
+        lag: '2–4 weeks',
+        trigger: 'Flooding (>300mm/mo) & >20°C',
+        monthlyCases: [408, 306, 408, 816, 1632, 2448, 3060, 3264, 3060, 2448, 1632, 918],
+        monthlyRain: dengueRain,
+        divisions: [3060, 4081, 3060, 2041, 3060, 2449, 2041, 611],
+        ages: [4081, 3060, 7140, 4081, 2041]
       }
     };
 
@@ -18291,8 +18263,8 @@
       document.getElementById('caKpiSub-cfr').textContent = d.deaths;
       document.getElementById('caKpiVal-lag').textContent = d.lag.split('(')[0].trim();
       document.getElementById('caKpiSub-lag').textContent = d.trigger;
-      document.getElementById('caKpiVal-corr').textContent = 'r = ' + d.rainCorr;
-      document.getElementById('caKpiSub-corr').textContent = 'Rainfall ' + d.rainCorr + ' • Temp ' + d.tempCorr;
+      document.getElementById('caKpiVal-corr').textContent = d.official ? 'r = +0.66' : 'Not tested';
+      document.getElementById('caKpiSub-corr').textContent = d.official ? 'Rain from 2 months before' : 'Monthly figures are estimated';
 
       if (WB_STATE.climalert.view === 'page1') drawSeason(disKey, d);
       if (WB_STATE.climalert.view === 'page2') showGeoReading(WB_STATE.climalert.selectedGeo);
@@ -18368,7 +18340,7 @@
       var d = CLIMALERT_DATA[disName];
       if (d) {
         document.getElementById('climDetailTitle').textContent = 'KEY TAKEAWAY // ' + disName.toUpperCase();
-        document.getElementById('climDetailBody').textContent = d.lag.split('(')[0].trim() + ' early-warning lead (' + d.trigger + '). ' + d.peakSeason + ' peak.';
+        document.getElementById('climDetailBody').textContent = d.lag.split('(')[0].trim() + (d.official ? ' from rain to dengue. ' : ' lag used in the dashboard. ') + 'Peak: ' + d.peakSeason + '.';
       }
       renderClimAlertDashboard();
     }
@@ -18381,8 +18353,10 @@
       var rVal = d.monthlyRain[mIdx];
       document.getElementById('rainReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + rVal + ' mm';
       document.getElementById('caseReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + cVal.toLocaleString() + ' cases';
-      document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + MONTHS_SHORT[mIdx];
-      document.getElementById('climDetailBody').textContent = MONTHS_SHORT[mIdx] + ': ' + cVal.toLocaleString() + ' cases with ' + rVal + ' mm rainfall (' + d.lag.split('(')[0].trim() + ' lag).';
+      document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + MONTHS_SHORT[mIdx] + ' 2023';
+      document.getElementById('climDetailBody').textContent = d.official
+        ? cVal.toLocaleString('en-US') + ' cases. Two months earlier, ' + (mIdx < 2 ? d.rainBefore[mIdx] : d.monthlyRain[mIdx - 2]) + ' mm of rain fell.'
+        : 'About ' + cVal.toLocaleString('en-US') + ' cases. This is an estimate, because only the yearly total is reported.';
     }
 
     function selectClimMonth(mIdx) {
@@ -18419,7 +18393,7 @@
       var total = (isDiv ? d.divisions : d.ages).reduce(function(a, b) { return a + b; }, 0) || 1;
       var pct = ((val / total) * 100).toFixed(1);
       document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + label.toUpperCase();
-      document.getElementById('climDetailBody').textContent = label + ' accounts for ' + val.toLocaleString() + ' ' + disKey + ' cases (' + pct + '% of total).';
+      document.getElementById('climDetailBody').textContent = label + ' had ' + pct + '% of ' + disKey.toLowerCase() + ' cases in 2023' + (d.official && isDiv ? ', or ' + val.toLocaleString('en-US') + '.' : '. This split is an estimate.');
     }
 
     function setClimAlertView(pageKey, isUserClick) {
@@ -18455,27 +18429,27 @@
 
       var rules = [
         {
-          name: 'Dengue (6–8 Wk Lead Alert)',
+          name: 'Dengue (2-month alert)',
           active: rain >= 150 && temp >= 25 && temp <= 35,
-          cond: 'Requires Rainfall >150mm & Temp 25–35°C (r = +0.82)',
-          action: 'Deploy Aedes larvicide & Dhaka hospital bed surge 6 weeks ahead.'
+          cond: 'Requires Rainfall >150mm & Temp 25–35°C',
+          action: 'Treat mosquito breeding sites and plan hospital beds in Dhaka two months ahead.'
         },
         {
           name: 'Cholera & Diarrhea (1–4 Wk Flood Alert)',
           active: rain >= 250 && temp >= 24,
-          cond: 'Requires Heavy Rainfall >250mm & Temp >24°C (r = +0.68)',
+          cond: 'Requires Heavy Rainfall >250mm & Temp >24°C',
           action: 'Pre-position ORS & water purification tablets in coastal/flood divisions.'
         },
         {
           name: 'Nipah Virus (Winter Cold Snap Alert)',
           active: temp <= 20,
-          cond: 'Requires Winter Temp ≤20°C (r = -0.78 • CFR 75–100%)',
+          cond: 'Requires Winter Temp ≤20°C',
           action: 'Issue raw date-palm sap alert in Rajshahi & Rangpur divisions.'
         },
         {
           name: 'Pneumonia (Pediatric & Senior Cold Alert)',
           active: temp <= 21,
-          cond: 'Requires Temp ≤21°C (r = -0.72 • CFR 1.57%)',
+          cond: 'Requires Temp ≤21°C',
           action: 'Alert district pediatric (0–4) & geriatric (60+) respiratory wards.'
         }
       ];
@@ -19044,7 +19018,7 @@
       if (!d) return;
       WB_STATE.airline.selectedDriver = idx;
       var extra = '';
-      if (idx === 0) extra = ' It has the strongest link to satisfaction of all 13 services, so it is where improvement pays off most.';
+      if (idx === 0) extra = ' It has the strongest link to satisfaction of all 13 services, so it is the first one to look into.';
       else if (d.name === 'In-flight Wi-Fi') extra = ' It has the lowest score of any service, but a weaker link to satisfaction than online boarding.';
       else if (d.name === 'Gate location') extra = ' It shows no link to satisfaction at all.';
       setAirDetail('SERVICE DRIVER // ' + d.name.toUpperCase(),
@@ -19106,7 +19080,7 @@
         document.getElementById('ekControls').reset();
         setEkView(WB_STATE.transit.view);
       } else if (proj === 'climalert') {
-        WB_STATE.climalert = { view: 'page1', disease: 'Dengue', selectedMonth: 7, geoMode: 'div', selectedGeo: 0, simRain: 220, simTemp: 29.5 };
+        WB_STATE.climalert = { view: 'page1', disease: 'Dengue', selectedMonth: 8, geoMode: 'div', selectedGeo: 0, simRain: 220, simTemp: 29.5 };
         document.getElementById('caSimRainSlider').value = 220;
         document.getElementById('caSimTempSlider').value = 29.5;
         setClimAlertView('page1', false);
@@ -19165,7 +19139,7 @@
           setClimAlertView('page3', false);
         } else if (stepNum === 4) {
           setClimAlertView('page1', false);
-          selectClimDisease('Pneumonia', false);
+          selectClimDisease('Dengue', false);
         }
       } else if (proj === 'tourmate') {
         if (stepNum === 1) {
@@ -19215,7 +19189,7 @@
     var PARADOX_CONSTRUCTS = [
       { id: 'ease', name: 'Perceived Ease of Use', score: 3.60, max: 5.0, pct: 72, color: 'yellow', tier: 'all',
         stat: 'Mean 3.60 / 5.0 • Strongly linked to time saved (r = +0.697)',
-        insight: 'Riders find tap and QR payments easy to use (3.60/5.0), proving digital literacy is not the barrier.' },
+        insight: 'Riders find tap and QR payments easy to use (3.60/5.0), so ease of use does not look like the barrier.' },
       { id: 'time', name: 'Time Saved per Ride', score: 3.55, max: 5.0, pct: 71, color: 'yellow', tier: 'tier1',
         stat: 'Mean 3.55 / 5.0 • Saves 1–5 min per boarding',
         insight: 'Skipping ticket lines and change bargaining saves 1–5 minutes on every transfer leg.' },
@@ -19793,23 +19767,30 @@
             '<div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--coral-dark);font-weight:700;">PROJECT 02 // ANALYTICS IN HEALTHCARE &amp; MEDICAL INDUSTRIES (SPRING 2025–2026)</div>' +
             '<h4 style="font-family:var(--font-display);font-size:2.2rem;text-transform:uppercase;margin:6px 0 12px;">ClimAlert: Public Health Surveillance Dashboard</h4>' +
             '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);">' +
-              'A 4-page public health surveillance dashboard (Main Page, Demographic &amp; Geographic Targeting, Epidemiological Map, Trends) built in Google Looker Studio on the cleaned 720-row ClimAlert_Master_Cleaned dataset (2018–2023), linking meteorological triggers and lag windows with 10 climate-sensitive diseases across Bangladesh\'s 8 divisions.' +
+              'A 4-page dashboard (overview, age groups and regions, map, trends) built in Google Looker Studio on a 720-row dataset: 10 diseases, 12 months, 2018–2023, beside rainfall and temperature.' +
+            '</p>' +
+            '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);margin-top:10px;">' +
+              '<strong>How the dengue lag was tested.</strong> Monthly DGHS hospital figures for 2018–2023 (72 months) were compared with average rainfall in the 8 divisional cities. The correlation with the log of cases was 0.28 in the same month, 0.54 one month later, 0.66 two months later and 0.59 three months later. Both series follow the season, so part of that link is the calendar itself.' +
+            '</p>' +
+            '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);margin-top:10px;">' +
+              '<strong>What is estimated.</strong> The other diseases only have yearly totals, which the course dataset spreads over the months. The Looker Studio dashboard is the original course version and uses that method for dengue too, so its monthly figures differ from the ones on this page. The age split is also an estimate.' +
             '</p>' +
           '</div>' +
           '<table class="cs-table">' +
-            '<thead><tr><th>Disease</th><th>Climate Trigger &amp; Lag</th><th>Correlations (Rain / Temp)</th><th>CFR % &amp; High-Risk Target</th></tr></thead>' +
+            '<thead><tr><th>Disease</th><th>Alert trigger</th><th>Lag used</th><th>Monthly figures</th></tr></thead>' +
             '<tbody>' +
-              '<tr><td><strong>Dengue</strong></td><td>&gt;150mm/mo &amp; 25–35°C (6–8 wk lag)</td><td>Rain r = +0.82 | Temp r = +0.65</td><td>0.26% CFR • Dhaka Div (55%+), Age 15–44</td></tr>' +
-              '<tr><td><strong>Pneumonia</strong></td><td>&lt;20°C Winter Cold (1–3 wk lag)</td><td>Temp r = -0.72 | Rain r = -0.31</td><td>1.57% CFR • Ages 0–4 &amp; 60+ (All Divisions)</td></tr>' +
-              '<tr><td><strong>Nipah Virus</strong></td><td>&lt;20°C Winter Sap Season (0–4 wk)</td><td>Temp r = -0.78 | Rain r = -0.12</td><td>75–100% CFR • Rajshahi &amp; Rangpur Belt</td></tr>' +
-              '<tr><td><strong>Cholera</strong></td><td>Flooding &gt;300mm &amp; &gt;20°C (2–4 wk)</td><td>Rain r = +0.68 | Temp r = +0.55</td><td>0.27% CFR • Coastal Chittagong, Khulna, Barisal</td></tr>' +
-              '<tr><td><strong>Diarrhea</strong></td><td>&gt;100mm/mo &amp; &gt;30°C (1–2 wk lag)</td><td>Rain r = +0.61 | Temp r = +0.58</td><td>0.14% CFR • 780k Annual Cases (Age 0–4 peak)</td></tr>' +
-              '<tr><td><strong>Malaria</strong></td><td>&gt;80mm/mo &amp; 20–30°C (4–6 wk lag)</td><td>Rain r = +0.71 | Temp r = +0.61</td><td>0.21% CFR • Chittagong Hill Tracts &amp; Mymensingh</td></tr>' +
+              '<tr><td><strong>Dengue</strong></td><td>&gt;150 mm a month &amp; 25–35°C</td><td>About 2 months (tested)</td><td>Official (DGHS)</td></tr>' +
+              '<tr><td><strong>Pneumonia</strong></td><td>&lt;20°C</td><td>1–3 weeks</td><td>Estimated</td></tr>' +
+              '<tr><td><strong>Nipah</strong></td><td>&lt;20°C</td><td>4–6 weeks</td><td>Estimated</td></tr>' +
+              '<tr><td><strong>Cholera</strong></td><td>&gt;300 mm a month &amp; &gt;20°C</td><td>2–4 weeks</td><td>Estimated</td></tr>' +
+              '<tr><td><strong>Diarrhea</strong></td><td>&gt;100 mm a month &amp; &gt;30°C</td><td>1–2 weeks</td><td>Estimated</td></tr>' +
+              '<tr><td><strong>Malaria</strong></td><td>&gt;80 mm a month &amp; 20–30°C</td><td>4–6 weeks</td><td>Estimated</td></tr>' +
             '</tbody>' +
           '</table>' +
+          '<p style="font-size:0.85rem;line-height:1.6;color:var(--ink-soft);">Sources: dengue from DGHS, compiled by Md. Zahidur Rahman and Nur Mohammed (<a href="https://zenodo.org/records/25581820" target="_blank" rel="noopener noreferrer">Zenodo, CC BY 4.0</a>). Division counts from Hasan, Ifti and Ifty (Mendeley Data, CC BY 4.0); they add up to within 1% of the national total. Rainfall from ERA5, Copernicus Climate Change Service, through Open-Meteo (CC BY 4.0).</p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
-            '<a href="' + LINKS.climalertApp + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN CLIMALERT LOOKER STUDIO DASHBOARD ↗</a>' +
-            '<a href="' + LINKS.climalertSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW CLIMALERT_MASTER_CLEANED SHEET ↗</a>' +
+            '<a href="' + LINKS.climalertApp + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN THE LOOKER STUDIO DASHBOARD ↗</a>' +
+            '<a href="' + LINKS.climalertSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW THE COURSE DATASET ↗</a>' +
           '</div>'
         );
       },
@@ -19833,7 +19814,6 @@
           '</table>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
             '<a href="' + LINKS.tourmateApp + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">VISIT TOURMATE WEBSITE ↗</a>' +
-            '<a href="' + LINKS.tourmateDoc + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW TOURMATE STRATEGY DECK ↗</a>' +
           '</div>'
         );
       },
@@ -19881,8 +19861,6 @@
           '</table>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
             '<a href="' + LINKS.paradoxReport + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN LIVE WEB REPORT (GITHUB PAGES) ↗</a>' +
-            '<a href="' + LINKS.paradoxSlides + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">OPEN 12-SLIDE PRESENTATION DECK ↗</a>' +
-            '<a href="' + LINKS.paradoxSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW COMMUTER SURVEY DATASET ↗</a>' +
           '</div>'
         );
       }
@@ -20025,7 +20003,7 @@
 
     var STACK_PLATES = [
       { key: 'transit',   code: '01', name: 'EKPASS',    metric: '29.0% IRR', ink: '#B66A7C', rgb: [182, 106, 124], u: 0.10 },
-      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '2,890',     ink: '#B0A083', rgb: [176, 160, 131], u: 0.30 },
+      { key: 'climalert', code: '02', name: 'CLIMALERT', metric: '79,598',    ink: '#B0A083', rgb: [176, 160, 131], u: 0.30 },
       { key: 'tourmate',  code: '03', name: 'TOURMATE',  metric: '2.25M',     ink: '#E7D4BB', rgb: [231, 212, 187], u: 0.50 },
       { key: 'airline',   code: '04', name: 'AIRLINE',   metric: 'r=0.50',    ink: '#A0A385', rgb: [160, 163, 133], u: 0.70 },
       { key: 'paradox',   code: '05', name: 'TRANSIT',   metric: '1.57/5',    ink: '#C9846B', rgb: [201, 132, 107], u: 0.90 }
@@ -22056,7 +22034,7 @@
         const intro = document.getElementById('ribbonIntro');
         const insights = [
           'EkPass starts with 20 buses in Dhaka. The ten-year plan projects a 29.0% IRR and payback in 2033.',
-          'Rainfall peaked in July. Dengue cases peaked a month later, at 2,890.',
+          'Heavy rain began in May 2023. Dengue cases peaked in September, at 79,598.',
           'Tourmate’s first-year target was BDT 2.25M in bookings, or 3% of its reachable market.',
           'Online boarding had a stronger link to satisfaction than Wi-Fi did (0.50 vs 0.28).',
           'Dhaka commuters rated cashless pay 3.60/5 for ease, yet overall satisfaction sat at 1.57/5.'
@@ -23557,8 +23535,8 @@
       const ticks = document.querySelector('.study-months');
       ticks.innerHTML = months.map((month,i)=>`<button type="button" data-month="${i+3}">${month}</button>`).join('');
       const series = [
-        {values:data.monthlyRain, scale:450, color:'#f2d4a4', label:'rain'},
-        {values:data.monthlyCases, scale:3000, color:'#ffa69d', label:'cases'}
+        {values:data.monthlyRain, scale:600, color:'#f2d4a4', label:'rain'},
+        {values:data.monthlyCases, scale:80000, color:'#ffa69d', label:'cases'}
       ];
       let svg = '';
       series.forEach((s,k)=>{
@@ -23579,7 +23557,7 @@
         svg += studyStroke(d) + '</g>';
       });
       lines.innerHTML = sceneSvg(svg,246)+series.map(s=>studySignal(0,0,s.color)+
-        '<span class="weather-scale '+s.label+'">'+s.scale+'</span>').join('');
+        '<span class="weather-scale '+s.label+'">'+airNum(s.scale)+'</span>').join('');
       const pins=lines.querySelectorAll('.signal');
       function read() {
         const month=slider.valueAsNumber, i=month-3, pct=(i+.5)*100/6;
@@ -23590,7 +23568,7 @@
         });
         const name=['April','May','June','July','August','September'][i];
         const cases=data.monthlyCases[month].toLocaleString('en-US'), rain=data.monthlyRain[month];
-        document.getElementById('studyClimateDate').textContent = name+' · Dengue';
+        document.getElementById('studyClimateDate').textContent = name+' 2023 · Dengue';
         document.getElementById('studyCaseCount').textContent = cases;
         document.getElementById('studyRainCount').textContent = rain+' mm';
         slider.setAttribute('aria-valuetext',name+', '+rain+' mm of rain, '+cases+' dengue cases');
@@ -23684,7 +23662,7 @@
       const sample=document.createElement('div');
       sample.className='month-join';
       sample.setAttribute('role','img');
-      const months=[5,6,7];
+      const months=[4,5,6];
       sample.setAttribute('aria-label',months.map(m=>
         MONTHS_SHORT[m]+', '+data.monthlyRain[m]+' mm of rain, '+airNum(data.monthlyCases[m])+' dengue cases'
       ).join('. '));
