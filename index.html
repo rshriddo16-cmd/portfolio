@@ -10414,6 +10414,86 @@
       .skill-project::before { background: currentColor; forced-color-adjust: none; }
       .edu-span { display: none; }
     }
+
+    /* =================================================================
+       v232 MONSOON STREET, DIVISION MAP, YEARS, EKPASS COVER, ROOMIER STUDIES
+       ================================================================= */
+    /* 1 · ClimAlert's opening scene */
+    #studyClimateLines {
+      height: auto; aspect-ratio: 5 / 2;
+      -webkit-mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+      mask-image: linear-gradient(90deg, transparent, black 5%, black 95%, transparent);
+    }
+    #studyClimateLines svg { overflow: hidden; }
+    #studyClimateLines path { vector-effect: none; }
+    #studyClimateLines::after { bottom: 48%; }
+    #studyClimatePlot { margin-top: 10px; }
+    .mn-cloud { opacity: calc(.35 + .65 * var(--wet, 1)); }
+    .mn-water { transform: translateY(calc((1 - var(--wet, 1)) * 46px)); }
+    .mn-lights > g { opacity: 0; }
+    .mn-lights > g.is-lit { opacity: 1; }
+    .mn-rain { opacity: 0; }
+    .mn-rain.is-on { opacity: calc(.62 - .055 * var(--layer)); }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not(.motion-off) .mn-cloud { transition: opacity .7s; }
+      html:not(.motion-off) .mn-water { transition: transform .8s cubic-bezier(.3, .7, .3, 1); }
+      html:not(.motion-off) :is(.mn-lights > g, .mn-rain) { transition: opacity .45s; }
+      html:not(.motion-off) #studyClimateLines.in-frame .mn-rain.is-on > g { animation: mn-fall calc(.95s + .09s * var(--layer)) linear infinite; }
+    }
+    @keyframes mn-fall { to { transform: translate(-86px, 360px); } }
+
+    /* 2 · dengue by division */
+    .geo-split.has-map { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: clamp(20px, 3vw, 44px); align-items: center; }
+    #climMap svg { display: block; width: 100%; max-height: calc(300px + 110px * var(--room, 0)); overflow: visible; }
+    #climMap path {
+      fill: color-mix(in oklab, #f08a86 var(--heat), #1b1917);
+      fill-opacity: .82; stroke: #e7d4bb; stroke-opacity: .42; stroke-width: .9; stroke-linejoin: round; cursor: pointer; outline: none;
+    }
+    #climMap path:is(:hover, :focus-visible) { stroke-opacity: 1; stroke-width: 1.6; }
+    #climMap path.is-on { stroke: #fff1dc; stroke-opacity: 1; stroke-width: 2; }
+    #climMap text { fill: #f6e9d5; font: 700 13px/1 var(--font-display); text-anchor: middle; paint-order: stroke; stroke: rgba(12, 10, 10, .55); stroke-width: 2.4px; }
+    #climMap text.is-top { font-size: 25px; }
+    #climMap text.map-name { font: 500 8.6px var(--font-sans); fill: #e7d4bb; }
+
+    /* 3 · years */
+    .is-playing .da-item :is(circle, line, .da-focus-ring) { opacity: 0; }
+    .year-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+    .year-row button {
+      appearance: none; background: none; border: 0; border-radius: 99px; min-height: 32px; padding: 0 11px; cursor: pointer;
+      color: var(--ink-muted); font: 600 .76rem/1 var(--font-mono); letter-spacing: .03em;
+    }
+    .year-row [aria-pressed=true] { color: var(--ink); background: color-mix(in srgb, var(--plate-ink) 22%, transparent); }
+    .year-row button:hover { color: var(--ink); }
+    .year-row button:focus-visible { outline: 2px solid var(--plate-ink); outline-offset: 1px; }
+    .year-row .year-play { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); border: 1px solid color-mix(in srgb, var(--plate-ink) 58%, transparent); padding: 0 15px; }
+    .year-play i { width: 0; height: 0; border-left: 8px solid var(--plate-ink); border-block: 5px solid transparent; }
+    .year-play i.is-stop { width: 8px; height: 8px; border: 0; background: var(--plate-ink); }
+
+    /* 6 · brighter step numbers, and bar lists that use the spare height */
+    .work-sheet-scroll .wheel-bg-num {
+      color: transparent !important; -webkit-text-stroke: 0;
+      background: linear-gradient(165deg, #fff1d9, color-mix(in srgb, var(--plate-ink) 82%, #fff2da) 46%, color-mix(in srgb, var(--plate-ink) 62%, #090a09));
+      -webkit-background-clip: text; background-clip: text;
+    }
+    @media (min-width: 1121px) {
+      #stickyWorkbench .ibar-row { padding-block: calc(8px + 8px * var(--room, 0)) !important; }
+      #ekPlot svg { max-height: calc(clamp(150px, 24vh, 310px) + 74px * min(1, var(--room, 0))); }
+    }
+    @media (min-width: 1121px) and (max-height: 800px) {
+      #workSheet #daClimSvg { max-height: 28svh; }
+      .year-row button { min-height: 28px; }
+    }
+    @media (max-width: 720px) {
+      .geo-split.has-map { grid-template-columns: 1fr; gap: 14px; }
+      #climMap svg { max-height: 380px; }
+      .year-row > div { display: flex; justify-content: space-between; width: 100%; }
+      .year-row button { min-height: 44px; padding: 0 9px; }
+      .year-row .year-play { padding: 0 18px; }
+    }
+    @media (forced-colors: active) {
+      .work-sheet-scroll .wheel-bg-num { color: CanvasText !important; background: none; }
+      #climMap path { fill: Canvas; stroke: CanvasText; }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10860,7 +10940,7 @@
                 <header class="study-opening-title">
                   <span class="study-exhibit-kicker">Bangladesh · Monsoon</span>
                   <h2 id="study-title-climalert">Rain first.<br>Dengue later.</h2>
-                  <p>In 2023, heavy rain began in May and dengue jumped in July. Drag across the months to compare them.</p>
+                  <p>In 2023, heavy rain began in May and dengue jumped in July. Drag through the months to watch the street change.</p>
                 </header>
                 <figure class="study-exhibit climate-exhibit">
                   <figcaption class="study-exhibit-result" aria-live="polite" aria-atomic="true">
@@ -10870,7 +10950,7 @@
                   <div class="scene-art" id="studyClimatePlot">
                     <div class="weather-readings">
                       <span>Rainfall <b id="studyRainCount"></b></span>
-                      <span>Dengue cases</span>
+                      <span>1 light = 1,000 cases</span>
                     </div>
                     <div id="studyClimateLines" aria-hidden="true"></div>
                   </div>
@@ -11445,7 +11525,7 @@
                 <div class="viz-header">
                   <div>
                     <div class="viz-title" id="caChart2Title">Highest-Risk Divisions &amp; Age Groups</div>
-                    <div class="viz-subtitle">Click any bar to see share of national cases</div>
+                    <div class="viz-subtitle">Choose a division on the map, or click a bar</div>
                   </div>
                   <div class="filter-pill-group">
                     <button type="button" class="filter-pill active" id="caGeoToggle-div" onclick="toggleClimGeoMode('div')">Top 5 Divisions</button>
@@ -11455,9 +11535,10 @@
 
                 <div class="chart-editorial compact" id="caGeoEditorial"></div>
 
+                <div class="geo-split" id="climGeo"><div id="climMap"></div>
                 <div class="interactive-bar-list" id="climGeoBars">
                   <!-- Populated dynamically via JS -->
-                </div>
+                </div></div>
               </div>
 
               <!-- CLIMALERT PAGE 3: PREDICTIVE THRESHOLD SIMULATOR -->
@@ -12207,7 +12288,7 @@
       const chart=document.getElementById('morphChart').getBoundingClientRect();
       if (!chart.width || !box.width) return;
       const scale=Math.min(chart.width/300,chart.height/180);
-      const starts={transit:[199,162],climalert:[147.5,140],tourmate:[12,134],airline:[127,140],paradox:[166,140]};
+      const starts={transit:[207.5,161],climalert:[147.5,140],tourmate:[12,134],airline:[127,140],paradox:[166,140]};
       const alternate={transit:[145,140],climalert:[147.5,140],tourmate:[150,166],airline:[143,140],paradox:[150,140]};
       const [cx,cy]=(MORPH.altTarget?alternate:starts)[link.dataset.project];
       const beside=chart.left>=box.right;
@@ -13013,7 +13094,7 @@
         tag: 'Plate 01 · Capstone 2026–27',
         big: '29.0% IRR',
         head: 'In Dhaka, 78 of 111 riders would use one pass. 37 of 55 operators would take digital fares if free.',
-        headHtml: 'In Dhaka, <span class="cap-link" data-mark="pass" tabindex="0">78 of 111 riders</span> would use one pass. <span class="cap-link cap-key" data-mark="free" tabindex="0">37 of 55 operators</span> would take digital fares if free.',
+        headHtml: 'In Dhaka, <span class="cap-link cap-key" data-mark="pass" tabindex="0">78 of 111 riders</span> would use one pass. <span class="cap-link" data-mark="free" tabindex="0">37 of 55 operators</span> would take digital fares if free.',
         interactive: 'Test the ten-year model',
         cta: 'Open EkPass study'
       },
@@ -13112,6 +13193,15 @@
     var dengueRain = [0, 4, 104, 58, 217, 365, 277, 559, 287, 244, 71, 33];
     var dengueCases = [566, 166, 111, 143, 1036, 5956, 43854, 71976, 79598, 67769, 40716, 9288];
     var dengueYears = { 2018: 10148, 2019: 101354, 2020: 1405, 2021: 28429, 2022: 62382, 2023: 321179 };
+    // v232: the same two sources for every year, plus the November and December rain before it.
+    var dengueHistory = {
+      2018: { cases: [26, 7, 19, 29, 52, 295, 946, 1796, 3087, 2406, 1192, 293], rain: [4, 5, 49, 199, 381, 452, 383, 249, 181, 134, 4, 21], before: [15, 61] },
+      2019: { cases: [38, 18, 17, 58, 193, 1884, 16253, 52636, 16856, 8143, 4011, 1247], rain: [0, 46, 34, 156, 294, 327, 465, 287, 301, 184, 79, 5], before: [4, 21] },
+      2020: { cases: [199, 45, 27, 25, 10, 20, 23, 68, 47, 163, 547, 231], rain: [19, 14, 22, 208, 296, 463, 478, 379, 360, 183, 18, 1], before: [79, 5] },
+      2021: { cases: [32, 9, 13, 3, 43, 272, 2286, 7698, 7841, 5458, 3567, 1207], rain: [2, 0, 29, 35, 270, 490, 458, 425, 227, 144, 10, 59], before: [18, 1] },
+      2022: { cases: [126, 20, 20, 23, 163, 737, 1571, 3521, 9911, 21932, 19334, 5024], rain: [22, 45, 18, 135, 332, 435, 207, 205, 345, 195, 1, 3], before: [10, 59] },
+      2023: { cases: [566, 166, 111, 143, 1036, 5956, 43854, 71976, 79598, 67769, 40716, 9288], rain: [0, 4, 104, 58, 217, 365, 277, 559, 287, 244, 71, 33], before: [1, 3] }
+    };
     // Pearson r between monthly rain and log10(cases + 1), 72 months (2018-2023), rain 0-3 months earlier.
     var dengueLag = [['Same month', 0.28], ['1 month before', 0.54], ['2 months before', 0.66], ['3 months before', 0.59]];
     // EkPass business plan, 2027–36 project cash flows in Tk crore. Keep
@@ -13183,7 +13273,7 @@
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
       // 01 EkPass: 4 NFC/QR survey arcs on the right of the silk contactless pass
-      var transit = fill(EK_RATES.map((v,i)=>({ x: 103 + i * 50, y: 136 - v * 1.05, w: 42, h: v * 1.05, k: i === 3 ? 'hi' : 'bar' })));
+      var transit = fill(EK_RATES.map((v,i)=>({ x: 121 + i * 45, y: 138 - v * .72, w: 38, h: v * .72, k: i === 1 ? 'hi' : 'bar' })));
 
       var clim = dengueCases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 79598 * 72, i === 8 ? 'hi' : 'bar'); });
 
@@ -13373,18 +13463,16 @@
     }
 
     var MORPH_LAYERS = [
+      // v232: one figure leads (78 of 111 would use one pass); the other three stay quiet.
+      '<text class="mc-big" data-mark="pass" x="297" y="49" text-anchor="end" style="font-size:57px;fill:url(#fareSky);letter-spacing:-.025em">70.3%</text>' +
       EK_RATES.map((v,i)=>{
         const b=MORPH_SPECS[0].bars[i], x=b.x+b.w/2, mark=['change','pass','daily','free'][i];
-        const shortLbl=['Change','One pass','Run short','If free'][i];
-        return `<text class="mc-in" data-mark="${mark}" x="${x}" y="${(b.y-10).toFixed(1)}" text-anchor="middle"
-            style="font-size:18.5px;fill:${i===3?'url(#fareSky)':'#e7d4bb'}">${v.toFixed(1)}%</text>
-          <text class="mc-lbl${i===3?' mc-lbl-hi':''}" data-mark="${mark}" x="${x}" y="154" text-anchor="middle">${shortLbl}</text>`;
+        return (i===1?'':`<text class="mc-in" data-mark="${mark}" x="${x}" y="${(b.y-9).toFixed(1)}" text-anchor="middle" style="font-size:12.5px;fill:#cdb99f">${v.toFixed(1)}%</text>`)+
+          `<text class="mc-lbl${i===1?' mc-lbl-hi':''}" data-mark="${mark}" x="${x}" y="154" text-anchor="middle" style="font-size:9px">${['Change','One pass','Run short','If free'][i]}</text>`;
       }).join('') +
-        '<text class="mc-lbl" x="51" y="154" text-anchor="middle" opacity=".82">EkPass</text>' +
-        '<path d="M21 162h60m20 0h93m10 0h93" stroke="#ad837b" opacity=".52"/>' +
-        '<text class="mc-lbl" x="51" y="175" text-anchor="middle" opacity=".68">NFC · QR</text>' +
-        '<text class="mc-lbl" x="149" y="175" text-anchor="middle">111 commuters</text>' +
-        '<text class="mc-lbl" x="249" y="175" text-anchor="middle">55 operators</text>',
+        '<path d="M121 161h83m7 0h83" stroke="#ad837b" opacity=".52"/>' +
+        '<text class="mc-lbl" x="162.5" y="174" text-anchor="middle" style="font-size:9px">111 commuters</text>' +
+        '<text class="mc-lbl" x="252.5" y="174" text-anchor="middle" style="font-size:9px">55 operators</text>',
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
       '<text class="mc-val" data-mark="rain" x="103" y="104" text-anchor="end">217 mm</text>' +
@@ -13548,6 +13636,8 @@
     (function initCaptionDemo() {
       var cap = document.getElementById('ledgerHead');
       var plate = document.getElementById('ledgerStage');
+      // v232: off. The demo dimmed the whole first chart for two seconds on every first visit.
+      return;
       if (!cap || !plate || CAP_HINT.seen) return;
       ['pointerover', 'focusin', 'click'].forEach(function(type) {
         cap.addEventListener(type, function(e) {
@@ -15367,7 +15457,7 @@
 
     // v52 + v90: plate-tinted drafting sightline with live datum callout + draw-in
     var SIGHT_TAGS = [
-      ['67.3% IF FREE', 'TK 19.58 CR'],
+      ['78 OF 111 RIDERS', 'TK 19.58 CR'],
       ['SEP 2023', '5× 2022'],
       ['BDT 2.25M', '97.7% DOMESTIC'],
       ['r = 0.50', '+50.6 PTS'],
@@ -15917,10 +16007,10 @@
       // (58 threads) radiating 4 concentric NFC/QR signal waves (4 x 38 = 152 threads)
       // whose heights encode the 4 survey rates (commuters N=111 & operators N=55).
       function buildEkPassCover() {
-        const cx0=51, cy0=86, cw=82, ch=52, ang=-11*Math.PI/180;
+        const cx0=59, cy0=94, cw=82, ch=52, zoom=1.27, ang=-11*Math.PI/180;
         const ca=Math.cos(ang), sa=Math.sin(ang);
         function cardPt(u,v) {
-          const lx=(u-.5)*cw, ly=(v-.5)*ch;
+          const lx=(u-.5)*cw*zoom, ly=(v-.5)*ch*zoom;
           return [cx0+lx*ca-ly*sa, cy0+lx*sa+ly*ca];
         }
         // 38 silk weave threads across the dark plum card face
@@ -15946,7 +16036,7 @@
         }
         const [emX,emY]=cardPt(.98,.46);
         const cardMarkup=`<g class="ek-pass-card">
-          <g transform="translate(${cx0} ${cy0}) rotate(-11)">
+          <g transform="translate(${cx0} ${cy0}) rotate(-11) scale(${zoom})">
             <rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="5.5" fill="#1d0f16" stroke="url(#fareSky)" stroke-width="1.05" opacity=".95"/>
             <rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="5.5" fill="url(#coverLight)" opacity=".55"/>
             <rect x="${-cw/2+8}" y="${-ch/2+15}" width="11.5" height="9" rx="1.8" fill="#d9b289" stroke="#361c26" stroke-width=".6"/>
@@ -15976,8 +16066,8 @@
         // 4 concentric silk NFC/QR signal waves (38 threads each -> 152 threads)
         const marks=['change','pass','daily','free'];
         const waves=EK_RATES.map((v,i)=>{
-          const b=MORPH_SPECS[0].bars[i], cx=b.x+b.w/2, yTop=b.y, yBot=136, h=yBot-yTop;
-          const key=b.k==='hi', bow=11+i*2.2;
+          const b=MORPH_SPECS[0].bars[i], cx=b.x+b.w/2, yTop=b.y, yBot=138, h=yBot-yTop;
+          const key=b.k==='hi', bow=8+i*1.6;
           const ink=key?'#ff8ca3':'#ecc5aa';
           const arcX=t=>cx+bow*Math.sin(Math.PI*t);
           const arcY=t=>yBot-h*t;
@@ -15985,7 +16075,7 @@
           for(let n=0;n<=steps;n++) {
             const t=n/steps;
             track+=(n?'L':'M')+arcX(t).toFixed(2)+' '+arcY(t).toFixed(2);
-            guide+=(n?'L':'M')+(cx+bow*Math.sin(Math.PI*t)).toFixed(2)+' '+(yBot-105*t).toFixed(2);
+            guide+=(n?'L':'M')+(cx+bow*Math.sin(Math.PI*t)).toFixed(2)+' '+(yBot-72*t).toFixed(2);
           }
           let silk='';
           for(let j=0;j<38;j++) {
@@ -17386,7 +17476,7 @@
     function climSeasonEditorial(name, d, maxCases, peakIdx) {
       var peakMonth = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][peakIdx];
       if (d.official) return [
-        '<strong>Rain gives about two months’ notice.</strong> Heavy rain began in May 2023, and cases peaked in ' + peakMonth + ' at ' + airNum(maxCases) + '.',
+        '<strong>Rain gives about two months’ notice.</strong> In ' + d.year + ', cases peaked in ' + peakMonth + ' at ' + airNum(maxCases) + '.',
         'Across 2018–2023, dengue is linked most closely to rain from two months earlier (r = 0.66). That is time to prepare beds and clear breeding sites.'
       ];
       return [
@@ -17510,7 +17600,8 @@
         ch.setAttribute('x2', cx);
         ch.style.opacity = '1';
       }
-      var d = CLIMALERT_DATA[WB_STATE.climalert.disease] || CLIMALERT_DATA.Dengue;
+      if (YEAR_PLAY.on) return;
+      var d = climData(WB_STATE.climalert.disease) || climData('Dengue');
       var maxC = Math.max.apply(null, d.monthlyCases) || 1;
       var cVal = d.monthlyCases[mIdx];
       var rVal = d.monthlyRain[mIdx];
@@ -17555,9 +17646,10 @@
     // -----------------------------------------------------------------
     function daRenderTourmateFunnel(container) {
       var W = 680;
-      var H = 248;
-      var cy = 128;
-      var maxHalf = 66;
+      var room = studyRoom();
+      var H = 248 + 130 * room;
+      var cy = 128 + 65 * room;
+      var maxHalf = 66 + 60 * room;
       var h0 = maxHalf;          // 150M (100%)
       var h1 = maxHalf * 0.52;   // 75M (50%)
       var h2 = 6.5;              // 2.25M (3%, crisp glowing focus)
@@ -17605,10 +17697,10 @@
             ' onfocus="daHoverTourmate(' + s.idx + ', this)">' +
             '<path d="' + stagePath(s.xa, s.ha, s.xb, s.hb) + '" fill="' + s.fill + '" stroke="' + s.stroke + '" stroke-opacity="0.32" stroke-width="1"/>' +
             silkLines(s.xa, s.ha, s.xb, s.hb, s.strands, s.stroke, s.idx === 3 ? '0.68' : '0.32') +
-            '<line class="da-grid-line" x1="' + s.xa + '" y1="36" x2="' + s.xa + '" y2="218"/>' +
+            '<line class="da-grid-line" x1="' + s.xa + '" y1="36" x2="' + s.xa + '" y2="' + (H - 30) + '"/>' +
             '<text class="da-mono-accent" x="' + (s.xa + 10) + '" y="46">' + s.tag + '</text>' +
-            '<text class="da-big-num" x="' + (s.xa + 10) + '" y="226" font-size="25">' + s.num + '</text>' +
-            '<text class="da-mono" x="' + (s.xa + 10) + '" y="241">' + daEsc(s.sub) + '</text>' +
+            '<text class="da-big-num" x="' + (s.xa + 10) + '" y="' + (H - 22) + '" font-size="25">' + s.num + '</text>' +
+            '<text class="da-mono" x="' + (s.xa + 10) + '" y="' + (H - 7) + '">' + daEsc(s.sub) + '</text>' +
           '</g>'
         );
       }).join('');
@@ -17737,7 +17829,7 @@
       var rightX = 568;
       var spanW = rightX - leftX;
       var topY = 24;
-      var rowH = 22;
+      var rowH = 22 + 8 * studyRoom();
       var H = topY + order.length * rowH + 10;
       var isScore = st.driverSort === 'score';
 
@@ -17830,6 +17922,17 @@
       if (ch) ch.style.opacity = '0';
     }
 
+    function yearRow(year) {
+      return '<div class="year-row"><button type="button" class="year-play" onclick="playYears()">' +
+        (YEAR_PLAY.on ? '<i class="is-stop" aria-hidden="true"></i>Stop' : '<i aria-hidden="true"></i>Play the years') + '</button><div role="group" aria-label="Year">' +
+        Object.keys(dengueHistory).map(y => '<button type="button" data-year="' + y + '" aria-pressed="' + (Number(y) === year) + '" onclick="showYear(' + y + ')">' + y + '</button>').join('') + '</div></div>';
+    }
+    // Earlier years stay behind the current one as faint outlines.
+    function yearGhosts(year, left, step, base, scale) {
+      return '<g fill="none" stroke="#e7d4bb" stroke-width="1.1" opacity=".34" pointer-events="none">' + Object.keys(dengueHistory).filter(y => Number(y) < year).map(y =>
+        '<path d="' + daSmoothPath(dengueHistory[y].cases.map((v, i) => [left + i * step, base + v * scale])) + '"/>').join('') + '</g>';
+    }
+
     // v230: how closely dengue follows rain from 0-3 months earlier (dengueLag)
     function lagTestMarkup() {
       return '<div class="lag-test"><p>How closely dengue follows rain, 2018–2023 (r, 0 to 1)</p><ol>' +
@@ -17838,13 +17941,75 @@
         }).join('') + '</ol></div>';
     }
 
+    // v232: 2018-2023 on one fixed scale, so the size of each outbreak can be compared
+    function climData(key) {
+      const d=CLIMALERT_DATA[key];
+      if(!d || !d.official) return d;
+      const year=WB_STATE.climalert.year||2023, h=dengueHistory[year];
+      return Object.assign({},d,{year,monthlyCases:h.cases,monthlyRain:h.rain,rainBefore:h.before});
+    }
+    var YEAR_PLAY={raf:0,timer:0,on:false};
+    function stopYears() {
+      cancelAnimationFrame(YEAR_PLAY.raf); clearTimeout(YEAR_PLAY.timer);
+      const was=YEAR_PLAY.on; YEAR_PLAY.on=false;
+      return was;
+    }
+    function showYear(year) {
+      stopYears();
+      WB_STATE.climalert.year=year;
+      const cases=dengueHistory[year].cases;
+      WB_STATE.climalert.selectedMonth=cases.indexOf(Math.max(...cases));
+      drawSeason('Dengue',climData('Dengue'));
+      document.querySelector(`#climMonthChart [data-year="${year}"]`)?.focus({preventScroll:true});
+    }
+    function playYears() {
+      if(stopYears()) { drawSeason('Dengue',climData('Dengue')); document.querySelector('.year-play')?.focus({preventScroll:true}); return; }
+      YEAR_PLAY.on=true;
+      const years=Object.keys(dengueHistory).map(Number), still=prefersReducedMotion();
+      (function next(n) {
+        if(!YEAR_PLAY.on) return;
+        WB_STATE.climalert.year=years[n];
+        const d=climData('Dengue');
+        drawSeason('Dengue',d);
+        document.querySelector('.year-play')?.focus({preventScroll:true});
+        const last=n===years.length-1, wipe=document.querySelector('#yearWipe rect'), full=Number(wipe.getAttribute('width'));
+        const start=performance.now(), length=last?2600:1250;
+        const done=()=>{
+          WB_STATE.climalert.selectedMonth=d.monthlyCases.indexOf(Math.max(...d.monthlyCases));
+          if(last) YEAR_PLAY.on=false;
+          drawSeason('Dengue',d);
+          if(last) document.querySelector('.year-play')?.focus({preventScroll:true});
+          else YEAR_PLAY.timer=setTimeout(()=>next(n+1),still?900:420);
+        };
+        if(still) return done();
+        (function frame(now) {
+          if(!YEAR_PLAY.on || !wipe.isConnected || OPEN_PROJECT!=='climalert' || !document.getElementById('daClimSvg').getBoundingClientRect().width) { stopYears(); return; }
+          const t=Math.max(0,Math.min(1,(now-start)/length));
+          wipe.setAttribute('width',(full*t).toFixed(1));
+          const month=Math.min(11,Math.floor(t*12));
+          document.getElementById('rainReading').textContent=MONTHS_SHORT[month]+' · '+d.monthlyRain[month]+' mm';
+          document.getElementById('caseReading').textContent=MONTHS_SHORT[month]+' · '+airNum(d.monthlyCases[month])+' cases';
+          if(t<1) YEAR_PLAY.raf=requestAnimationFrame(frame); else done();
+        })(start);
+      })(0);
+    }
+
+    // v232: spare height on large laptops goes to the charts (0 = compact, 1 = a 900px screen)
+    function studyRoom() {
+      if(phoneLayout.matches || innerWidth<=1120) return 0;
+      return Math.max(0,Math.min(1.6,(innerHeight-760)/140));
+    }
+
     function drawSeason(name, d) {
       var maxCases = Math.max.apply(null, d.monthlyCases) || 1;
-      var maxRain = Math.max.apply(null, d.monthlyRain) || 1;
+      var caseTop = d.official ? 79598 : maxCases;
+      var maxRain = d.official ? 559 : Math.max.apply(null, d.monthlyRain) || 1;
+      // Heavy rain starts in the first month past 150 mm; the finding is what happens two months later.
+      var wet = d.monthlyRain.findIndex(v => v > 150), room = studyRoom();
       var lag = d.lag;
       var peak = d.monthlyCases.indexOf(maxCases);
       var rainPeak = d.monthlyRain.indexOf(maxRain);
-      var selM = WB_STATE.climalert.selectedMonth;
+      var selM = YEAR_PLAY.on ? -1 : WB_STATE.climalert.selectedMonth;
       var label = d.official ? 'From rain to dengue' : 'Lag used in the dashboard';
       var ed = climSeasonEditorial(name, d, maxCases, peak);
       // Retain the continuous curve and give each month a full-sized tap target.
@@ -17854,17 +18019,17 @@
               aria-label="${month}, ${d.monthlyRain[i]} mm, ${airNum(d.monthlyCases[i])} cases">${month}</button>`
         ).join('') + '</div>' : '';
 
-      var W = 680, H = 266;
+      var W = 680, H = 266 + 44 * room;
       var padL = 28, padR = 28;
       var stepX = (W - padL - padR) / 11;
-      var axisTop = 122, axisBot = 148, axisMid = 135;
-      var rainMaxH = 88, caseMaxH = 92;
+      var axisTop = 122 + 20 * room, axisBot = 148 + 20 * room, axisMid = 135 + 20 * room;
+      var rainMaxH = 88 + 20 * room, caseMaxH = 92 + 24 * room;
 
       var rainPts = [], casePts = [];
       for (var i = 0; i < 12; i++) {
         var cx = padL + i * stepX;
         var ry = axisTop - (d.monthlyRain[i] / maxRain) * rainMaxH;
-        var cy = axisBot + (d.monthlyCases[i] / maxCases) * caseMaxH;
+        var cy = axisBot + (d.monthlyCases[i] / caseTop) * caseMaxH;
         rainPts.push([cx, ry]);
         casePts.push([cx, cy]);
       }
@@ -17877,9 +18042,8 @@
       // Glowing lag bridge connecting rain peak to outbreak peak when positively rain-correlated
       var lagBridge = '';
       if (d.official) {
-        // May passes 150 mm; cases jump two months later, in July.
-        var rp = rainPts[4];
-        var cp = casePts[6];
+        var rp = rainPts[wet];
+        var cp = casePts[wet + 2];
         var ctrlX = (rp[0] + cp[0]) * 0.5 + 34;
         var ctrlY = axisMid;
         lagBridge =
@@ -17889,7 +18053,7 @@
       }
 
       var rainPeakCallout = d.official
-        ? '<text class="da-mono" x="' + (rainPts[4][0] - 13).toFixed(1) + '" y="' + (rainPts[4][1] - 6).toFixed(1) + '" text-anchor="end">MAY RAIN · ' + d.monthlyRain[4] + ' MM</text>'
+        ? '<text class="da-mono" x="' + (rainPts[wet][0] - 13).toFixed(1) + '" y="' + (rainPts[wet][1] - 6).toFixed(1) + '" text-anchor="end">' + MONTHS_SHORT[wet] + ' RAIN · ' + d.monthlyRain[wet] + ' MM</text>'
         : '';
       var casePeakX = casePts[peak][0];
       var casePeakAnchor = peak < 3 ? 'start' : 'end';
@@ -17923,10 +18087,11 @@
       }).join('');
 
       document.getElementById('climMonthChart').innerHTML =
-        featureLead(d.official ? 'Bangladesh · 2023' : 'Bangladesh · 2023 · Estimated months', name + ' & rainfall', lag.replace(/ (weeks|months)/, ' <small>$1</small>'), label) +
+        featureLead(d.official ? 'Bangladesh · ' + d.year : 'Bangladesh · 2023 · Estimated months', name + ' & rainfall', lag.replace(/ (weeks|months)/, ' <small>$1</small>'), label) +
+        (d.official ? yearRow(d.year) : '') +
         '<div class="da-chart-wrap">' +
           '<div class="da-meta-bar"><span>Rainfall · 0–' + maxRain + ' mm</span><b id="rainReading"></b></div>' +
-          '<svg class="da-svg" id="daClimSvg" ' + (phoneLayout.matches ? 'aria-hidden="true" ' : '') + 'viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
+          '<svg class="da-svg' + (YEAR_PLAY.on ? ' is-playing' : '') + '" id="daClimSvg" ' + (phoneLayout.matches ? 'aria-hidden="true" ' : '') + 'viewBox="0 0 ' + W + ' ' + H + '" onmouseleave="daLeaveClimMonth()">' +
             '<defs>' +
               '<linearGradient id="daClimRainFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8B797" stop-opacity="0.34"/><stop offset="100%" stop-color="#C8B797" stop-opacity="0.03"/></linearGradient>' +
               '<linearGradient id="daClimCaseFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E7D4BB" stop-opacity="0.06"/><stop offset="100%" stop-color="#E7D4BB" stop-opacity="0.46"/></linearGradient>' +
@@ -17934,20 +18099,20 @@
             '</defs>' +
             '<line class="da-grid-line" x1="' + padL + '" y1="' + (axisTop - rainMaxH * 0.5).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (axisTop - rainMaxH * 0.5).toFixed(1) + '"/>' +
             '<line class="da-grid-line" x1="' + padL + '" y1="' + (axisBot + caseMaxH * 0.5).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (axisBot + caseMaxH * 0.5).toFixed(1) + '"/>' +
+            (d.official ? '<defs><clipPath id="yearWipe"><rect x="0" y="-10" width="' + W + '" height="' + (H + 20) + '"/></clipPath></defs>' + yearGhosts(d.year, padL, stepX, axisBot, caseMaxH / caseTop) : '') +
+            '<g' + (d.official ? ' clip-path="url(#yearWipe)"' : '') + '>' +
             '<path d="' + rainArea + '" fill="url(#daClimRainFill)"/>' +
             '<path d="' + rainArea + '" fill="url(#daRainHatch)" opacity="0.65"/>' +
             '<path d="' + rainLine + '" fill="none" stroke="#C8B797" stroke-width="2" stroke-linecap="round"/>' +
             '<path d="' + caseArea + '" fill="url(#daClimCaseFill)"/>' +
-            '<path d="' + caseLine + '" fill="none" stroke="#E7D4BB" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="' + caseLine + '" fill="none" stroke="#E7D4BB" stroke-width="2.2" stroke-linecap="round"/></g>' +
             '<line class="da-axis-line" x1="' + padL + '" y1="' + axisTop + '" x2="' + (W - padR) + '" y2="' + axisTop + '"/>' +
             '<line class="da-axis-line" x1="' + padL + '" y1="' + axisBot + '" x2="' + (W - padR) + '" y2="' + axisBot + '"/>' +
-            lagBridge +
-            rainPeakCallout +
-            casePeakCallout +
+            (YEAR_PLAY.on ? '' : lagBridge + rainPeakCallout + casePeakCallout) +
             '<line class="da-crosshair" id="daClimCrosshair" x1="0" y1="16" x2="0" y2="' + (H - 12) + '" style="opacity:0"/>' +
             colsSvg +
           '</svg>' +
-          '<div class="da-meta-bar" style="margin-top:4px;margin-bottom:0;"><span>Cases · 0–' + airNum(maxCases) + '</span><b id="caseReading"></b></div>' +
+          '<div class="da-meta-bar" style="margin-top:4px;margin-bottom:0;"><span>Cases · 0–' + airNum(caseTop) + '</span><b id="caseReading"></b></div>' +
         '</div>' +
         months + (d.official ? lagTestMarkup() : '') + editorialMarkup(ed[0], ed[1]);
       if (phoneLayout.matches) {
@@ -17960,7 +18125,7 @@
           selectClimMonth(Math.max(0,Math.min(11,Math.round((point.x-padL)/stepX))));
         });
       }
-      previewClimMonth(selM);
+      previewClimMonth(selM < 0 ? 0 : selM);
     }
 
     function changeSplit() {
@@ -18023,12 +18188,24 @@
       ];
     }
 
+    // Redraw the open dashboard when the window changes height.
+    (function() {
+      let timer=0, room=studyRoom();
+      function mark() { document.documentElement.style.setProperty('--room',Math.min(1.2,room).toFixed(2)); }
+      mark();
+      window.addEventListener('resize',()=>{ clearTimeout(timer); timer=setTimeout(()=>{
+        if(Math.abs(studyRoom()-room)<.05) return;
+        room=studyRoom(); mark();
+        ({transit:renderTransitDashboard,climalert:renderClimAlertDashboard,tourmate:renderTourmateDashboard,airline:renderAirlineDashboard,paradox:renderParadoxDashboard})[OPEN_PROJECT]?.();
+      },180); });
+    })();
+
     function drawCabins(selected) {
       var gap = document.getElementById('studyCabinGap').innerHTML;
       var ed = airlineCabinEditorial(selected);
-      var W = 680, H = 248;
+      var W = 680, rowH = 50 + 34 * studyRoom(), H = 48 + 4 * rowH;
       var leftX = 148, rightX = 582, spanW = rightX - leftX;
-      var topY = 26, rowH = 50;
+      var topY = 26 + (rowH - 50) / 2;
       var xOf = function(pct) { return leftX + (pct / 100) * spanW; };
 
       // Order: Business (1), All passengers (0), Economy Plus (2), Economy (3)
@@ -18132,6 +18309,7 @@
       } else if (proj === 'transit') {
         setEkView('cash');
       } else if (proj === 'climalert') {
+        WB_STATE.climalert.year = 2023;
         setClimAlertView('page1', false);
         selectClimDisease('Dengue', false);
         selectClimMonth(document.getElementById('studyMonth').valueAsNumber);
@@ -18263,16 +18441,16 @@
       const reference=(!base && !fleet)?cumulative(EK.base):[];
       const range=[0,...data.flat(),...reference];
       const hi=Math.max(...range),lo=Math.min(...range);
-      const x=i=>54+i*40.5, y=v=>16+113*(hi-v)/(hi-lo);
+      const grow=Math.min(1,studyRoom())*46, x=i=>54+i*40.5, y=v=>16+(113+grow)*(hi-v)/(hi-lo);
       const line=(values,ink)=>`<polyline points="${values.map((v,i)=>x(i)+','+y(v)).join(' ')}"
           fill="none" stroke="${ink}" stroke-linejoin="round" stroke-width="3"/>
           ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" stroke="${ink}" stroke-width="2" fill="#10100f"/>`).join('')}`;
       const reading=EK.years.map((yr,i)=>yr+' '+(fleet?m.buses[i]+' buses, '+m.cng[i]+' CNGs':cash[i].toFixed(2)+' crore')).join('. ');
-      document.getElementById('ekPlot').innerHTML=`<svg viewBox="0 0 450 157" role="img" aria-label="${reading}">
+      document.getElementById('ekPlot').innerHTML=`<svg viewBox="0 0 450 ${157+grow}" role="img" aria-label="${reading}">
         ${[hi,0,...(lo<0?[lo]:[])].filter((v,i,a)=>a.indexOf(v)===i).map(v=>
           `<path d="M54 ${y(v)}H419" stroke="currentColor" opacity="${v===0?.55:.18}"/>
           <text x="46" y="${y(v)+4}" text-anchor="end">${fleet?v:v.toFixed(1)}</text>`).join('')}
-        ${EK.years.map((yr,i)=>i%3===0?`<text text-anchor="middle" x="${x(i)}" y="151">${yr}</text>`:'').join('')}
+        ${EK.years.map((yr,i)=>i%3===0?`<text text-anchor="middle" x="${x(i)}" y="${151+grow}">${yr}</text>`:'').join('')}
         ${reference.length?`<polyline points="${reference.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="currentColor" stroke-dasharray="5 5" stroke-width="2" opacity=".65"/>`:''}
         ${line(data[0],'#e891a5')}${fleet?line(data[1],'#efd8b3'):''}
       </svg>`;
@@ -18286,6 +18464,8 @@
     // =================================================================
     var MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     var BD_DIVISIONS = ['Dhaka', 'Chittagong', 'Rajshahi', 'Sylhet', 'Khulna', 'Barisal', 'Rangpur', 'Mymensingh'];
+    // v232: division borders, simplified from geoBoundaries BGD ADM1 (CC0). [label x, label y, path], in BD_DIVISIONS order.
+    var BD_SHAPES = [[143,195,"M204.7 166.4L203.8 163.7L202.2 162.1L206.4 159.5L205.6 156.8L207.4 155.5L205.3 153.2L206.5 151L205.2 149.5L203.8 150.6L201.4 149.7L202.4 148.1L206.1 146.2L206.3 144L203.3 138.6L200.8 139.9L184.5 142.1L180.3 146L172.2 148.5L166.3 147.9L165.8 150.1L169.8 152.5L170 153.4L168.6 158.1L169.7 160.7L168.2 163.2L164.5 163.8L162.1 161.1L157.7 159.3L147 163.6L144.3 161.8L143.5 159.8L143.5 154.6L141.8 150.9L142.8 150.1L142.8 148.4L140.1 146.8L136.1 141.9L136.6 137.9L135.5 132L134.2 129.7L132.5 128.1L129.9 128.2L126.2 132.6L122.7 129.9L120.2 131L118.8 138L116.8 139.8L116.1 141.6L110.7 145.4L110.2 146.7L111.1 149.1L110 153L111.5 154.9L111.5 158.3L113.9 163.9L114.6 178.3L114 181.4L108.8 185.3L111.4 188.6L113.2 193.3L113.6 199.9L103.8 199.5L99.7 196L97.9 197.8L95.2 198.2L92.5 197.1L90.8 193.3L88.9 191.9L84.4 190.9L84.4 190.2L79.1 189.6L79.4 191.1L82.9 193L83.7 195.4L82.4 202.7L83.9 205.2L87.2 207.1L90 206.2L95.3 215.4L95 218.5L100.4 220.6L100.8 224.1L100.1 228.3L102 232.7L104.7 234.1L103.2 237L106 237.8L107.2 239L107 241.5L110.2 241.6L111 243.6L106.5 245.1L106.3 245.9L110 249.7L111 252.5L112.7 253.7L114.9 257.3L114.7 261L116.2 263.7L123.4 265.1L129.5 259.7L130.9 256.4L134.6 251.8L138 250.3L140.4 250.9L141.6 254.2L148.7 255.1L155.5 250.8L158.8 247L160.8 247.6L162.8 250.5L164.7 249.5L163.9 243.8L169.2 235.6L168.8 231.8L167.7 229.2L165.4 226.9L165 224.3L167 218.9L170.9 218.2L172.3 216.7L169.6 208.3L170.2 206.6L173.9 203.9L174.1 199.7L175.5 198.1L176.3 193.9L185.7 192.3L188.9 186.9L190.5 186L191 181.1L194.9 177.9L195.2 175.6L193.5 170.5L194.8 169L197 169.4L199.7 167.1Z"],[241,274,"M248 338.1L248.7 332L248 329L247 328.4L244.2 329.4L245.6 332.4L244.7 339L245.9 340.7ZM206.1 278L206.7 282.8L211 285.2L210.8 280.1ZM220.9 281.4L218.5 278.2L212.5 276.5L216.4 281.6L216.8 286.3L215.8 291.3L221.6 295.2L223.9 299.3L227.5 296.2L225.8 288ZM194.4 272.9L193.9 274.9L195.7 278.1L195.6 281.8L197.4 283.6L200.9 283.7L203.1 280.7L201.6 277.1L197.8 273.7ZM210.9 275.1L210.5 273.7L206.7 271.6L207 270.8L203.6 269.9L203.2 271.4L206.6 274L209.3 275.5ZM210.7 169L210.9 167.3L207.5 166.4L202.6 166.5L199.7 167.1L197 169.4L194.8 169L193.5 170.5L195.2 175.6L194.9 177.9L191 181.1L190.5 186L188.9 186.9L185.7 192.3L176.3 193.9L175.5 198.1L174.1 199.7L173.9 203.9L170.2 206.6L169.6 208.3L172.3 216.7L170.9 218.2L167 218.9L165 224.3L165.4 226.9L167.7 229.2L168.8 231.8L169.2 235.6L163.9 243.8L164.4 249.2L177.3 262.7L179.4 270.7L187 283.9L191.9 288.2L193.6 292L194.8 300.5L192.3 315.1L193.3 316.9L198.8 315.7L200.6 311.2L200 296.5L197.9 290.4L192.3 285.1L194 279.2L189.9 265.5L190.1 263.7L195.3 267.7L199.8 267.2L202 264.9L211.7 269L213.6 266.3L215.1 265.7L217.5 269.4L221.8 269.5L224.7 274.7L233.7 285.2L239.2 297.1L239.6 302.1L249.6 320L250.9 329.4L250.3 338.1L248.5 343.9L249.3 358.3L255.6 358.6L255.2 366.9L258.3 375.2L259.5 382.3L268.1 395.4L270.2 401.9L278 412.5L274.3 396.7L272.5 393.2L273.4 390.9L273 388.1L268.4 382.1L268.7 380.3L270 379.1L269.4 370.6L272.1 367.8L273.4 364.2L276.3 364.4L277.6 360.8L279.1 360.4L284.4 368.7L287.2 368.8L290.2 367.5L291.4 368.1L291.8 372.3L293.9 376.3L296.1 376.1L299.4 372.3L295.1 357.3L294.1 339.8L296.6 330.9L291.9 313.5L293.9 314.7L294.3 308.2L289.6 284.6L289.1 272.2L285 268.6L285.2 263.3L284.4 260.8L280.1 256.8L280.6 248.1L278.6 243.3L278.3 236.1L280.8 231.7L279 229.8L279.9 226.7L275.9 219.8L275.1 213L273.3 207.7L273.8 203.6L272.1 201.3L270.4 203.6L269.4 207.4L269.1 202.8L268.4 201.6L266.1 200.7L261.9 203.1L259.8 207.3L256.3 206.1L254.1 201.4L252.3 201.3L250.3 203.1L253 215.4L252.1 222.4L247.6 222L241.2 233L241.3 237L243.6 241.9L243.1 246L238.2 252.5L236 254.2L231.9 255.3L230.6 254.4L228.5 255.4L227.2 254.8L225.7 252.6L224 242.2L224.4 240.2L219.5 234.8L217.2 234.6L216.7 235.9L216.1 242.2L217.2 247.8L215.5 247.3L213.7 245.4L212.4 242.3L212 235.9L209.8 227.9L206.3 219.2L203.2 215.1L201.5 210.8L201.1 208.5L203.5 206.6L203.3 203.5L202 201.2L202.3 199.2L205.8 198.7L206.1 187.1L209.9 183.2L210.9 180.5L209.3 175.3L209.6 170.9Z"],[66,143,"M114 142.9L113.9 137.8L115.2 134.9L114.7 132L114 129.9L111.1 126.5L106.9 124.8L107.5 121.5L105.2 114.7L105.9 109L103.6 110.5L98.1 111.5L87 109.3L77.3 104.8L74 101.1L74.4 98.3L65 96.1L62.1 94.5L59.1 95.6L57.8 101.2L52.7 99.4L48.7 101L43.3 98.8L36.9 99.4L35.8 101.2L33 100.9L30.9 99L27.4 100L28.1 102.3L26.2 104.5L26.7 107.9L25.5 108.4L26.6 111.9L24.8 112.9L23.5 116.4L20 117.8L20 122.2L17.7 122.6L15.5 121.5L13.1 117.2L9.9 116.1L6.3 119.2L7.9 120.3L8.7 124.3L5.2 126.5L4.3 128.6L3 129.2L1.9 133.1L0 135.5L4.9 142.2L4.9 145.7L10.7 150.7L17.5 151.7L32.8 161.4L36.3 160.8L38.9 162.3L41.5 160L44 161.8L45.5 164.8L44.2 170.3L47 170.7L50.4 174.2L54.4 175L61.1 174.4L68.6 186L74.6 188.2L75.4 188.2L76.1 185.9L79 186.5L79.1 189.6L84.4 190.2L84.4 190.9L88.9 191.9L90.8 193.3L92.5 197.1L95.2 198.2L97.9 197.8L99.7 196L103.8 199.5L109.7 200.3L113.6 199.9L113.2 193.3L111.4 188.6L108.8 185.3L114 181.4L114.6 178.3L113.9 163.9L111.5 158.3L111.5 154.9L110 153L111.1 149.1L110.2 146.7L110.7 145.4Z"],[234,132,"M209.9 183.2L214.6 184L216 182.7L216.8 179.1L215.5 175.3L216.7 174.1L225.8 177.7L231.2 177.4L232.1 172.7L231.7 168.9L232.7 168.4L239.1 172.3L240.6 171.5L239.6 167.3L240.2 166.5L247.8 170.9L248.9 170.4L250.3 168.1L250.2 159.6L252.2 158.6L254.6 158.9L255.9 157.8L254.6 155.7L261.2 155.8L265.3 154L263.5 146.3L267.6 141.6L267.8 138.8L270.1 133L273.2 129.3L272.5 124L273.8 122.5L275.8 122L285.6 121.1L286.5 116.7L285.9 115.1L282.9 113.9L282.7 111.7L277.8 108.6L276.6 106L271.3 105.7L260.7 98.6L245.4 101.1L239.3 100.6L234.3 102.9L228.9 101L223 103L216 100L212.5 100.9L208.7 98.3L192.8 99.6L189.5 101.5L190.1 105.4L188.9 112.7L191.1 119.7L199.8 122.6L201.2 126.3L204.9 126.3L202.2 130.4L207.6 135L206.1 137.4L203.4 138.7L206.3 144L206.1 146.2L202.4 148.1L201.4 149.7L203.8 150.6L205.2 149.5L206.5 151L205.3 153.2L207.4 155.5L205.6 156.8L206.4 159.5L202.2 162.1L203.8 163.7L204.7 166.4L210.9 167.3L209.3 172.8L209.6 177.5L210.9 180.5Z"],[82,262,"M79.1 189.6L79 186.5L76.1 185.9L75.4 188.2L74.6 188.2L68.6 186L61.1 174.4L54.4 175L50.4 174.2L47 170.7L44.2 170.3L43.5 174L43.9 176.7L46.3 179.7L45.4 182.3L46.5 188.7L41.1 192.3L39.7 192.3L38.7 191.3L36.6 192.7L38 197.1L35.6 198.4L36.8 200.7L35.4 203.9L36.2 206.5L34.3 206.8L35.6 208.7L39.7 211.3L43.6 216.2L47.5 218.8L48.5 221.4L46.2 224.6L45.4 235L49.3 237.5L50.7 237.5L50.7 236L51.9 235.9L61 239L58.1 244.2L54.6 245.8L56.5 250.9L54.2 254.8L54.2 257.3L56.3 258.8L54.4 259.9L60 264.6L57.7 269.3L57.5 271.6L60.4 274.7L60.1 276.5L58.6 278.1L60.6 281.3L60.1 284.4L61.6 286L63.2 290.7L62.4 298.2L63.3 302.9L68.2 309L68.9 312.5L65.1 316.9L69.1 324.4L69.1 330.7L72.3 338.4L75.8 339L76.6 340.1L76.5 342.5L78.1 344.7L75.8 347.7L77.2 349.9L82 348.5L81.8 340.3L84.6 331L86.9 330.7L84.9 336.1L88.9 344.1L91.7 342.9L94.4 338.1L91.9 335L95.5 329.6L97 323.7L98.4 324.2L98.8 328.3L97.7 339.2L100.2 344.5L102.8 344L101.6 340.9L107.6 340.8L108.3 339.4L105.7 335.7L114.6 336.4L117.4 335.7L118.8 333.4L118.2 317.5L120.2 315.8L120.5 307.4L118.9 303.7L121.1 299.9L120.8 296.6L121.7 294L124.3 291.1L123.2 289L125.7 285.9L124.3 281.2L124.2 276.3L120.2 273.8L123 269.9L123.4 265.1L120.8 264.1L117.6 264.4L115.2 262.3L114.9 257.3L112.7 253.7L111 252.5L110 249.7L106.3 245.9L106.5 245.1L111 243.6L110.2 241.6L107 241.5L107.2 239L106 237.8L103.2 237L104.7 234.1L102 232.7L100.1 228.3L100.8 224.1L100.4 220.6L95 218.5L95.3 215.4L90 206.2L87.2 207.1L83.9 205.2L82.4 202.7L83.7 195.4L82.9 193L79.4 191.1Z"],[143,291,"M123.4 265.1L123 269.9L120.2 273.8L124.2 276.3L124.3 281.2L125.7 285.9L123.2 289L124.3 291.1L121.7 294L120.8 296.6L121.1 299.9L118.9 303.7L121.7 311.5L122.4 319L124.2 323.8L126.1 324L126.1 320.1L127.8 318L129.9 317.4L128.3 323.9L131.8 325.1L132.2 326.2L128.5 328L128.6 331L129.6 333L128.8 334.6L132.7 335.7L136 338L138.8 338.4L144 336L144.2 332.1L147.6 327.6L148 321.6L151.9 316.9L159.8 318.1L162.7 315.8L162.6 313.4L168.3 296.6L168 293L164.6 291.3L164.7 286L160.5 282.6L159 276.2L159.3 274.5L161 274L170.4 265L170.5 263.3L170 261.5L159.3 256L153.4 251.6L148.7 255.1L145 255.1L141.6 254.2L140.4 250.9L138 250.3L134.6 251.8L130.9 256.4L129.5 259.7ZM162.2 334.2L163.5 331.5L162.6 327.1L159.5 332.1L160.1 333.8ZM156.9 328.1L157.3 323.8L156.6 321.7L152.3 319.3L149.3 326.5L147.2 334.9L147.6 336.1L148.9 335.4L150.9 329.4L154.8 330.4ZM160.3 326.4L163.1 322.4L162.9 319.7L161.8 318.9L159.4 321L159.7 326.5ZM188.6 311.8L188.3 307L190.4 300.4L189 298.3L185.9 310.4L187.8 314.3L188.5 314.4ZM167.7 323.7L176.7 317.2L180.3 312.4L180.6 305.5L182.6 299.6L182.4 296L184 289.4L181.1 286.5L180.4 284.1L176.5 280.4L173.4 268.4L169.3 268.9L165.4 272.4L163.3 277.3L167.1 284L170.2 295.5L169.7 307.6L165.5 312.8L165.2 314.7L166.8 317.2L165.9 320.4L166.5 323.3Z"],[66,60,"M115.8 88.6L115.3 85.4L118.1 72.5L117.4 70.7L118.4 67.1L115.5 62.4L115.3 61.6L117 59.8L115.1 55.7L116.5 52.3L119.4 49L115.4 46.8L117.7 45.1L117.3 44.4L115.6 44.3L114.7 41.9L113 40.6L113.7 37.8L110.2 32.7L106.1 33.1L106.3 28.4L104 27.6L100.7 32.4L100.6 37L101.3 38.6L102.1 36.2L103.3 36L103.9 39.6L98.8 41.7L99 44.2L100.1 45.3L99.7 47L97.7 46.9L96 44.1L92.2 43.7L89.9 40.5L88.7 43.2L87.1 43.8L78.8 39.4L79.4 38.6L77.5 36.3L72.9 34.2L71.3 31.7L71.3 27.2L69.2 25.2L69.2 24L72.1 22.2L68.2 20.7L68.2 18.1L69.5 17.2L68.1 16.2L64 15.8L59.6 12.8L56.7 14.5L55.6 15.5L55.3 17.3L57.2 19.6L61.2 20.2L60.9 23.4L63.4 23.7L65.7 27.3L60.1 27.6L57.1 24.7L55.4 24.2L53.7 26L52.9 28.8L50.4 26L50.7 23.2L46.6 22L46.6 19.6L43.6 20L42.6 19.1L43.5 18.7L42.9 16.4L38.9 14.4L37.2 10.8L36 11.9L36.2 13.2L35.2 13L33.7 12.3L33.1 10.7L32 10.7L31.7 9.2L30.1 9.3L29.4 7.2L26 6.5L25.2 0L22.5 2.7L21.2 6.8L19.5 8.8L18.9 12.4L21 13.5L22.2 11.1L24.6 11.7L25 12.7L27.6 12.4L30.9 18.5L29.4 19.5L28.8 18.6L27 18.8L24 22.8L21 23.3L20 26L20.8 28.6L19.7 29.9L15.2 31.5L13.1 31.1L12.6 33.7L9.7 35.4L8.3 38.1L9.7 40.6L9.5 42.4L8.8 43.9L6.3 44.5L5.5 47.7L3.9 49.1L4.3 56.3L5.2 57.6L8.2 59.7L9.8 57.8L11.3 59.2L12.4 59L13.9 57L21.7 65.2L26 68L26.7 72.5L29.8 73.8L30.8 76.1L33.7 78.3L37.5 78.3L42.3 80.1L46.7 78.6L47.1 76.3L48.8 77.2L49.8 76.6L50.9 85.4L54.4 90.4L60.1 92.1L60.7 94.6L74.4 98.3L74 101.1L77.3 104.8L87 109.3L98.1 111.5L103.6 110.5L105.9 109L106.7 104.1L109 100L112.3 97.3L112.7 92.6L111.9 87.7L113.4 86.1Z"],[153,116,"M203.4 138.7L206.1 137.4L207.6 135L202.2 130.4L204.9 126.3L201.2 126.3L199.8 122.6L191.1 119.7L188.9 112.7L190.1 105.4L189.5 101.5L187.6 102.3L176.9 100.5L171.1 101.6L162.3 101.1L151.5 101.7L135.2 96.8L122.5 91.1L117.7 92.4L116 91.7L115.9 88.7L113.4 86.1L111.9 87.7L112.7 92.6L112.3 97.3L109 100L106.7 104.1L105.2 114.7L107.5 121.5L106.9 124.8L111.1 126.5L114 129.9L114.7 132L115.2 134.9L113.9 137.8L114 142.9L116.1 141.6L116.8 139.8L118.8 138L120.2 131L122.7 129.9L126.2 132.6L129.9 128.2L132.5 128.1L135.5 132L136.7 138.9L136.1 141.9L140.1 146.8L142.8 148.4L142.8 150.1L141.8 150.9L143.5 154.6L143.5 159.8L144.3 161.8L147 163.6L157.7 159.3L162.1 161.1L164.5 163.8L168.2 163.2L169.7 160.7L168.6 158.1L170 153.4L169.8 152.5L165.8 150.1L166.3 147.9L172.2 148.5L180.3 146L184.5 142.1L192.6 141.4Z"]];
     var AGE_BRACKETS = ['Age 0–4', 'Age 5–14', 'Age 15–44', 'Age 45–59', 'Age 60+'];
 
     // v230: only dengue has official monthly counts. For the other diseases the course dataset
@@ -18357,9 +18537,11 @@
       document.getElementById('caKpiVal-corr').textContent = d.official ? 'r = +0.66' : 'Not tested';
       document.getElementById('caKpiSub-corr').textContent = d.official ? 'Rain from 2 months before' : 'Monthly figures are estimated';
 
-      if (WB_STATE.climalert.view === 'page1') drawSeason(disKey, d);
+      stopYears();
+      if (WB_STATE.climalert.view === 'page1') drawSeason(disKey, climData(disKey));
       if (WB_STATE.climalert.view === 'page2') showGeoReading(WB_STATE.climalert.selectedGeo);
 
+      drawDivisionMap(d);
       // Render Page 2: Top 5 Divisions or 5 Age Cohorts
       var gStage = document.getElementById('climGeoBars');
       if (gStage) {
@@ -18422,6 +18604,31 @@
       if (typeof fitWorkbenchContentToScreen === 'function') setTimeout(fitWorkbenchContentToScreen, 10);
     }
 
+    // v232: every division glows by its share of the cases
+    function drawDivisionMap(d) {
+      const host=document.getElementById('climMap'), show=WB_STATE.climalert.geoMode==='div';
+      document.getElementById('climGeo').classList.toggle('has-map',show);
+      host.hidden=!show;
+      if(!show) return;
+      const total=d.divisions.reduce((a,b)=>a+b,0)||1, top=Math.max(...d.divisions)||1;
+      const held=document.activeElement?.closest?.('#climMap [data-div]')?.dataset.div;
+      // Draw the selected shape last so its outline is never covered.
+      const order=BD_SHAPES.map((_,i)=>i).sort((a,b)=>(a===WB_STATE.climalert.selectedGeo)-(b===WB_STATE.climalert.selectedGeo));
+      host.innerHTML=`<svg viewBox="-6 -6 311 432" role="group" aria-label="Map of Bangladesh by division">
+        <defs><radialGradient id="mapGlow"><stop stop-color="#ff9c93" stop-opacity=".62"/><stop offset="1" stop-color="#ff7f86" stop-opacity="0"/></radialGradient></defs>
+        ${order.map(i=>{
+          const heat=Math.sqrt(d.divisions[i]/top), pct=(100*d.divisions[i]/total).toFixed(1)+'%', on=i===WB_STATE.climalert.selectedGeo;
+          return `<path data-div="${i}" class="${on?'is-on':''}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${BD_DIVISIONS[i]}, ${pct}"
+            style="--heat:${(100*heat).toFixed(0)}%" d="${BD_SHAPES[i][2]}" onclick="selectClimGeoBar(${i})"/>`;
+        }).join('')}
+        <g pointer-events="none">${BD_SHAPES.map(([x,y],i)=>{
+          const heat=Math.sqrt(d.divisions[i]/top), pct=(100*d.divisions[i]/total).toFixed(1)+'%';
+          return `<circle cx="${x}" cy="${y}" r="${(12+74*heat).toFixed(0)}" fill="url(#mapGlow)"/>
+            <text x="${x}" y="${y-1}"${heat>.8?' class="is-top"':''}>${pct}</text><text class="map-name" x="${x}" y="${y+11}">${BD_DIVISIONS[i]}</text>`;
+        }).join('')}</g></svg>`;
+      if(held) host.querySelector(`[data-div="${held}"]`)?.focus({preventScroll:true});
+    }
+
     function selectClimDisease(disName, isUserClick) {
       WB_STATE.climalert.disease = disName;
       var pills = document.querySelectorAll('#climDiseasePills .filter-pill');
@@ -18438,22 +18645,23 @@
 
     function previewClimMonth(mIdx) {
       var disKey = WB_STATE.climalert.disease;
-      var d = CLIMALERT_DATA[disKey];
+      var d = climData(disKey);
       if (!d) return;
       var cVal = d.monthlyCases[mIdx];
       var rVal = d.monthlyRain[mIdx];
       document.getElementById('rainReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + rVal + ' mm';
       document.getElementById('caseReading').textContent = MONTHS_SHORT[mIdx] + ' · ' + cVal.toLocaleString() + ' cases';
-      document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + MONTHS_SHORT[mIdx] + ' 2023';
+      document.getElementById('climDetailTitle').textContent = disKey.toUpperCase() + ' // ' + MONTHS_SHORT[mIdx] + ' ' + (d.year || 2023);
       document.getElementById('climDetailBody').textContent = d.official
         ? cVal.toLocaleString('en-US') + ' cases. Two months earlier, ' + (mIdx < 2 ? d.rainBefore[mIdx] : d.monthlyRain[mIdx - 2]) + ' mm of rain fell.'
         : 'About ' + cVal.toLocaleString('en-US') + ' cases. This is an estimate, because only the yearly total is reported.';
     }
 
     function selectClimMonth(mIdx) {
+      stopYears();
       WB_STATE.climalert.selectedMonth = mIdx;
       var disKey = WB_STATE.climalert.disease;
-      var d = CLIMALERT_DATA[disKey];
+      var d = climData(disKey);
       if (d && WB_STATE.climalert.view === 'page1') {
         const restore = document.activeElement?.closest('.phone-months');
         drawSeason(disKey, d);
@@ -19334,7 +19542,7 @@
         }), 'selectParadoxConstruct', WB_STATE.paradox.selectedConstruct);
         return;
       }
-      var W = 680, leftX = 166, rightX = 602, spanW = rightX - leftX, topY = 28, rowH = 44;
+      var W = 680, leftX = 166, rightX = 602, spanW = rightX - leftX, topY = 28, rowH = 44 + 14 * studyRoom();
       var H = topY + filteredConstructs.length * rowH + 18;
       var selIdx = WB_STATE.paradox.selectedConstruct;
       var xOf = function(score) { return leftX + (score / 5) * spanW; };
@@ -19878,7 +20086,7 @@
               '<tr><td><strong>Malaria</strong></td><td>&gt;80 mm a month &amp; 20–30°C</td><td>4–6 weeks</td><td>Estimated</td></tr>' +
             '</tbody>' +
           '</table>' +
-          '<p style="font-size:0.85rem;line-height:1.6;color:var(--ink-soft);">Sources: dengue from DGHS, compiled by Md. Zahidur Rahman and Nur Mohammed (<a href="https://zenodo.org/records/25581820" target="_blank" rel="noopener noreferrer">Zenodo, CC BY 4.0</a>). Division counts from Hasan, Ifti and Ifty (Mendeley Data, CC BY 4.0); they add up to within 1% of the national total. Rainfall from ERA5, Copernicus Climate Change Service, through Open-Meteo (CC BY 4.0).</p>' +
+          '<p style="font-size:0.85rem;line-height:1.6;color:var(--ink-soft);">Sources: dengue from DGHS, compiled by Md. Zahidur Rahman and Nur Mohammed (<a href="https://zenodo.org/records/25581820" target="_blank" rel="noopener noreferrer">Zenodo, CC BY 4.0</a>). Division counts from Hasan, Ifti and Ifty (Mendeley Data, CC BY 4.0); they add up to within 1% of the national total. Map borders from geoBoundaries (CC0). Rainfall from ERA5, Copernicus Climate Change Service, through Open-Meteo (CC BY 4.0).</p>' +
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
             '<a href="' + LINKS.climalertApp + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN THE LOOKER STUDIO DASHBOARD ↗</a>' +
             '<a href="' + LINKS.climalertSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW THE COURSE DATASET ↗</a>' +
@@ -23093,6 +23301,109 @@
       </svg>`;
     }
 
+    // Street pieces shared by the Dhaka and monsoon prints.
+    // Compact rows of flats with staggered roof tanks, screened balconies and lit windows.
+    function dhakaSkyline(id,n,pitch,base,ink,windowInk) {
+      return repeatMarks(n,i=>{
+        const x=i*pitch, h=29+(i*47+i*i*29+base)%94, y=base-h;
+        return `<g transform="translate(${x} ${y})" fill="${ink}">
+          <path d="M0 0h${pitch+1}v${h}H0zM6 0v-9h10v9"/>
+          <path d="M0 1h${pitch}M5 -9h12" stroke="${windowInk}" opacity=".6"/>
+          <path d="M0 2h${pitch*.3}v${h}H0z" fill="url(#${id}-lines)" opacity=".38"/>
+          ${repeatMarks(Math.floor(h/11),r=>`<path d="M5 ${r*11+7}h${pitch-9}" stroke="${windowInk}" stroke-width="4" stroke-dasharray="4 5" stroke-dashoffset="${(i+r)%3}" opacity="${(r*23+i*11)%5===0?.84:.22}"/>`)}
+        </g>`;
+      });
+    }
+    const wheel=(x,y,r,spokes)=>`<g transform="translate(${x} ${y})">
+        <circle r="${r}" fill="${spokes?'none':'#15131a'}" stroke="#120f18" stroke-width="5"/>
+        <circle r="${r-2}" fill="none" stroke="#eac399" stroke-width="1.7"/>
+        <g class="axle" data-radius="${r}">
+          ${spokes?repeatMarks(10,i=>`<path d="M0 -19V19" stroke="#f3d29e" stroke-width=".95" transform="rotate(${i*18})"/>`):
+          `<circle r="9" fill="#817263" stroke="#302939" stroke-width="3"/><path d="M-5 0H5M0 -5V5" stroke="#eec698" stroke-width="3"/>`}
+        </g><circle r="3.3" fill="#261c29" stroke="#f6d2a8"/>
+      </g>`;
+    const dhakaBus=()=>`
+            <path d="M1 75V9Q2 1 16 1H186Q204 1 210 18L220 47V74Q218 78 212 78H6Z" fill="#af4950" stroke="#231c24" stroke-width="3"/>
+            <path d="M2 17V9Q3 2 19 2H186Q199 2 202 11H20L4 17Z" fill="#f1bb83"/>
+            <path d="M4 14H201L214 44H4Z" fill="#201d27"/>
+            ${repeatMarks(8,i=>`<path d="M${8+i*21} 17h18v21h-18Z" fill="${i%3?'#e9ac69':'#ffda95'}"/><path d="M${10+i*21} 40q-2-8 4-9a4 4 0 1 1 6 0q7 1 5 9" fill="#53303a"/>`)}
+            <path d="M180 16h20l10 24h-30Z" fill="#544050"/><path d="M197 17l-13 20m16-16-10 17" stroke="#fac796" opacity=".7" stroke-width="3"/>
+            <path d="M3 49Q57 82 113 55T218 54Q147 39 113 66T3 54" fill="#ffce87"/>
+            <path d="M4 73H218" stroke="#edb684" stroke-width="4"/><path d="M150 76V16h24v60m-12-60v60" fill="#342b32" stroke="#f5bc84" stroke-width="2"/>
+            <path d="M5 64v7m209-8v6" stroke="#ffecb2" stroke-width="6"/>
+            ${wheel(41,76,15,false)}${wheel(186,76,15,false)}`;
+    const dhakaRickshaw=()=>`
+            ${wheel(-34,0,23,true)}${wheel(75,0,23,true)}
+            <path d="M-34 0L-60-55L19-4L61-39L75 0M61-39L30-37L19-4H-34" stroke="#f5bf85" fill="none" stroke-width="4"/>
+            <path d="M-63-30Q-95-105-39-111Q-7-115 7-81L-9-74L-15-27Z" stroke="#ffc287" stroke-width="3" fill="#ab4551"/>
+            <path d="M-53-97Q-5-119 7-81L-10-74L-15-29H-30Z" fill="#301c2b"/>
+            <path d="M-63-30Q-86-91-44-108M-52-28Q-78-85-39-108M-40-28Q-66-89-35-104" stroke="#ffba72" fill="none" stroke-width="2"/>
+            <path d="M-61-62l35-12 10 39-43 6Z" fill="#2d5355" stroke="#ffd694" stroke-width="3"/>
+            ${repeatMarks(8,i=>`<ellipse cx="-40" cy="-60" rx="3.6" ry="7" fill="#ffbc72" transform="rotate(${45*i} -40 -51)"/>`)}
+            <circle cx="-40" cy="-51" r="6" fill="#b84048" stroke="#fff0b9"/>
+            <path d="M-62-29h56l15 8h-66Z" fill="#e7a84d" stroke="#692735" stroke-width="3"/>
+            <path d="M-55-18h45" stroke="#f18954" stroke-dasharray="2 6" stroke-width="6"/>
+            <path d="M18-39L38-28L22-3h-10M24-39L7-24l17 15" fill="none" stroke="#15141c" stroke-width="8"/>
+            <path d="M13-41Q12-65 36-75L47-66L32-35Z" fill="#deb16d" stroke="#261d29" stroke-width="2"/>
+            <path d="M35-67l9 22 21 3" stroke="#4e2a2b" stroke-width="6" fill="none"/>
+            <path d="M39-71q-9-14 7-17 13 1 6 17l-8 4Z" fill="#44252c"/>
+            <path d="M36-82q3-14 19-6l3 6Z" fill="#eed1a0"/>
+            <path d="M58-42h11m-59 6h22" stroke="#221721" stroke-width="4"/>`;
+
+    // v232 · ClimAlert's opening. The lines are 2023 rain and dengue; the weather, the water and the lights follow the month.
+    function monsoonPrint() {
+      const id='mn', xs=i=>75+i*150;
+      const data=CLIMALERT_DATA.Dengue, base=172;
+      const ys=[data.monthlyRain.slice(3,9).map(v=>base-v/600*132),data.monthlyCases.slice(3,9).map(v=>base-v/80000*148)];
+      const curve=y=>y.reduce((d,v,i)=>d+(i?` C${xs(i)-75} ${y[i-1]} ${xs(i)-75} ${v} ${xs(i)} ${v}`:`M${xs(0)} ${v}`),'');
+      const umbrella=(x,y,s,ink)=>`<g transform="translate(${x} ${y}) scale(${s})">
+        <path d="M-9 60l3-26q-8-14 4-19h6q10 4 5 19l4 26" fill="#4a3842" stroke="#a88474" stroke-width="1.4"/><circle cy="7" r="7" fill="#7a5a50" stroke="#c9a58c" stroke-width="1"/>
+        <path d="M5 34V-20" stroke="#cda98a" stroke-width="2"/><path d="M-29 1Q-24-24 4-25T36 1Q28-5 20 1 12-5 4 1-4-5-12 1-20-5-29 1Z" fill="${ink}" stroke="#1d161d" stroke-width="1.6"/>
+        <path d="M4-24Q-9-16-12 0M4-24Q17-16 20 0" fill="none" stroke="#1d161d" opacity=".5"/></g>`;
+      const lights=repeatMarks(80,i=>{
+        const x=24+(i*367)%852, y=196+(i*i*31+i*53)%126;
+        return `<g><circle cx="${x}" cy="${y}" r="9" fill="url(#mn-lamp)"/><circle cx="${x}" cy="${y}" r="2" fill="#ffc9bd"/></g>`;
+      });
+      const streaks=(layer)=>repeatMarks(26,i=>{
+        const x=(i*359+layer*83)%1010-20, y=(i*127+layer*61)%360, l=14+(i*7+layer*5)%20;
+        return `<path d="M${x} ${y}l${-l*.24} ${l}M${x+86} ${y-360}l${-l*.24} ${l}"/>`;
+      });
+      const svg=`<svg viewBox="0 0 900 360" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="mn-sky" x2="0" y2="1"><stop stop-color="#14161a"/><stop offset=".42" stop-color="#2c2c33"/><stop offset=".68" stop-color="#5a4346"/><stop offset="1" stop-color="#231b21"/></linearGradient>
+          <linearGradient id="mn-water" x2="0" y2="1"><stop stop-color="#7d6a69" stop-opacity=".9"/><stop offset="1" stop-color="#201c25"/></linearGradient>
+          <linearGradient id="mn-fill" x2="0" y2="1"><stop stop-color="#ff9c93" stop-opacity=".34"/><stop offset="1" stop-color="#ff9c93" stop-opacity="0"/></linearGradient>
+          <radialGradient id="mn-lamp"><stop stop-color="#ff7f7d" stop-opacity=".85"/><stop offset="1" stop-color="#ff7480" stop-opacity="0"/></radialGradient>
+          <radialGradient id="mn-haze"><stop stop-color="#ffb16f" stop-opacity=".42"/><stop offset="1" stop-color="#ff9676" stop-opacity="0"/></radialGradient>
+          <pattern id="mn-lines" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M1 0v5" stroke="#e3c6b4" opacity=".4"/></pattern>
+          <pattern id="mn-grain" width="6" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h6" stroke="#0f0d12" opacity=".25" stroke-width=".65"/><circle cx="2" cy="3" r=".48" fill="#f3dfc8" opacity=".28"/></pattern>
+        </defs>
+        <rect width="900" height="360" fill="url(#mn-sky)"/>
+        <g class="mn-cloud" fill="#191a1f">${repeatMarks(11,i=>`<ellipse cx="${i*95-20}" cy="${2+(i*17)%16}" rx="${92+(i*31)%46}" ry="${22+(i*13)%17}"/>`)}</g>
+        <g opacity=".5">${dhakaSkyline(id,30,30,214,'#3a2e37','#d99b77')}</g>
+        ${dhakaSkyline(id,20,45,254,'#241f28','#ffc785')}
+        <path d="${curve(ys[1])}V${base}H75Z" fill="url(#mn-fill)"/>
+        <path d="M75 ${base}H825" stroke="#e7d4bb" opacity=".34"/>
+        <path d="${curve(ys[0])}" class="scene-line" style="stroke:#f2d4a4;stroke-width:2.6"/>
+        <path d="${curve(ys[1])}" class="scene-line" style="stroke:#ffa69d;stroke-width:3.4"/>
+        <path d="M0 262h900v98H0Z" fill="#17151b"/>
+        <g fill="#1a1720">${repeatMarks(16,i=>`<g transform="translate(${i*60-10} 271)">
+          <rect y="-37" width="58" height="35"/><path d="M-3-39l6-8h49l8 8Z" fill="${i%2?'#6b4650':'#3a3038'}"/><path d="M1-37h54" stroke="#e9ab6d" stroke-width="2"/>
+          <path d="M4-21h46" stroke="#c0744e" stroke-width="23" stroke-dasharray="6 2 14 5" opacity=".42"/></g>`)}</g>
+        <g stroke="#1f1a21" stroke-width="4" fill="none"><path d="M388 290V213q0-14 14-14h22M700 272v-62q0-11 10-11h19"/><path d="M413 196h14m284 0h16" stroke="#ffe5a0"/></g>
+        <g fill="url(#mn-haze)"><circle cx="420" cy="200" r="46"/><circle cx="719" cy="200" r="46"/></g>
+        <g transform="translate(598 222)"><path d="M217 60l87 24v6l-87-17Z" fill="#ffdf96" opacity=".3"/>${dhakaBus()}</g>
+        ${umbrella(338,252,.86,'#a94f58')}${umbrella(498,254,.8,'#b0a083')}${umbrella(540,262,.95,'#7a5160')}
+        <g transform="translate(168 308)">${dhakaRickshaw()}</g>
+        <g class="mn-water"><path d="M-10 314H910V430H-10Z" fill="url(#mn-water)" opacity=".84"/>
+          ${repeatMarks(46,i=>`<path d="M${i*197%906} ${319+i*11%38}h${16+i*37%74}" stroke="${i%3?'#b98d80':'#f0c49a'}" opacity="${i%4?.32:.7}" stroke-width="${1+i%2*.7}"/>`)}</g>
+        <g class="mn-lights">${lights}</g>
+        <g stroke="#e9dccb" stroke-width="1.15">${repeatMarks(7,k=>`<g class="mn-rain" style="--layer:${k}"><g>${streaks(k)}</g></g>`)}</g>
+        <rect width="900" height="360" fill="url(#mn-grain)" pointer-events="none"/>
+      </svg>`;
+      return {svg,ys};
+    }
+
     function ekpassPrint() {
       const bus=(x,y,scale,tag)=>`<g transform="translate(${x} ${y}) scale(${scale})">
         <ellipse cx="78" cy="54" rx="84" ry="5" fill="#08060a" opacity=".75"/>
@@ -23279,27 +23590,8 @@
     }
 
     function dhakaPrint(id = 'dk') {
-      // Compact rows of flats with staggered roof tanks, screened balconies and lit windows.
-      function skyline(n,pitch,base,ink,windowInk) {
-        return repeatMarks(n,i=>{
-          const x=i*pitch, h=29+(i*47+i*i*29+base)%94, y=base-h;
-          return `<g transform="translate(${x} ${y})" fill="${ink}">
-            <path d="M0 0h${pitch+1}v${h}H0zM6 0v-9h10v9"/>
-            <path d="M0 1h${pitch}M5 -9h12" stroke="${windowInk}" opacity=".6"/>
-            <path d="M0 2h${pitch*.3}v${h}H0z" fill="url(#${id}-lines)" opacity=".38"/>
-            ${repeatMarks(Math.floor(h/11),r=>`<path d="M5 ${r*11+7}h${pitch-9}" stroke="${windowInk}" stroke-width="4" stroke-dasharray="4 5" stroke-dashoffset="${(i+r)%3}" opacity="${(r*23+i*11)%5===0?.84:.22}"/>`)}
-          </g>`;
-        });
-      }
+      const skyline=(...row)=>dhakaSkyline(id,...row);
       const elevated=`M0 174H900`;
-      const wheel=(x,y,r,spokes)=>`<g transform="translate(${x} ${y})">
-          <circle r="${r}" fill="${spokes?'none':'#15131a'}" stroke="#120f18" stroke-width="5"/>
-          <circle r="${r-2}" fill="none" stroke="#eac399" stroke-width="1.7"/>
-          <g class="axle" data-radius="${r}">
-            ${spokes?repeatMarks(10,i=>`<path d="M0 -19V19" stroke="#f3d29e" stroke-width=".95" transform="rotate(${i*18})"/>`):
-            `<circle r="9" fill="#817263" stroke="#302939" stroke-width="3"/><path d="M-5 0H5M0 -5V5" stroke="#eec698" stroke-width="3"/>`}
-          </g><circle r="3.3" fill="#261c29" stroke="#f6d2a8"/>
-        </g>`;
       const carriage=(i)=>`<g transform="translate(${i*146} 0)">
           <path d="M0 0h130${i===2?'q10 0 17 20l1 13H0Z':'h11v33H0Z'}" fill="#f2dbb5" stroke="#2b2127" stroke-width="2"/>
           <path d="M2 4h130M0 26h141" stroke="#2b5150" stroke-width="4"/>
@@ -23350,36 +23642,13 @@
           <g data-ride="bus">
             <ellipse cx="111" cy="90" rx="134" ry="6" fill="#07080b"/>
             <path d="M217 60l87 24v6l-87-17Z" fill="#ffdf96" opacity=".35"/>
-            <path d="M1 75V9Q2 1 16 1H186Q204 1 210 18L220 47V74Q218 78 212 78H6Z" fill="#af4950" stroke="#231c24" stroke-width="3"/>
-            <path d="M2 17V9Q3 2 19 2H186Q199 2 202 11H20L4 17Z" fill="#f1bb83"/>
-            <path d="M4 14H201L214 44H4Z" fill="#201d27"/>
-            ${repeatMarks(8,i=>`<path d="M${8+i*21} 17h18v21h-18Z" fill="${i%3?'#e9ac69':'#ffda95'}"/><path d="M${10+i*21} 40q-2-8 4-9a4 4 0 1 1 6 0q7 1 5 9" fill="#53303a"/>`)}
-            <path d="M180 16h20l10 24h-30Z" fill="#544050"/><path d="M197 17l-13 20m16-16-10 17" stroke="#fac796" opacity=".7" stroke-width="3"/>
-            <path d="M3 49Q57 82 113 55T218 54Q147 39 113 66T3 54" fill="#ffce87"/>
-            <path d="M4 73H218" stroke="#edb684" stroke-width="4"/><path d="M150 76V16h24v60m-12-60v60" fill="#342b32" stroke="#f5bc84" stroke-width="2"/>
-            <path d="M5 64v7m209-8v6" stroke="#ffecb2" stroke-width="6"/>
-            ${wheel(41,76,15,false)}${wheel(186,76,15,false)}
+            ${dhakaBus()}
           </g>
         </g>
         <g transform="translate(133 307)">
           <g data-ride="cycle">
             <ellipse cx="20" cy="26" rx="99" ry="5" fill="#07080b"/>
-            ${wheel(-34,0,23,true)}${wheel(75,0,23,true)}
-            <path d="M-34 0L-60-55L19-4L61-39L75 0M61-39L30-37L19-4H-34" stroke="#f5bf85" fill="none" stroke-width="4"/>
-            <path d="M-63-30Q-95-105-39-111Q-7-115 7-81L-9-74L-15-27Z" stroke="#ffc287" stroke-width="3" fill="#ab4551"/>
-            <path d="M-53-97Q-5-119 7-81L-10-74L-15-29H-30Z" fill="#301c2b"/>
-            <path d="M-63-30Q-86-91-44-108M-52-28Q-78-85-39-108M-40-28Q-66-89-35-104" stroke="#ffba72" fill="none" stroke-width="2"/>
-            <path d="M-61-62l35-12 10 39-43 6Z" fill="#2d5355" stroke="#ffd694" stroke-width="3"/>
-            ${repeatMarks(8,i=>`<ellipse cx="-40" cy="-60" rx="3.6" ry="7" fill="#ffbc72" transform="rotate(${45*i} -40 -51)"/>`)}
-            <circle cx="-40" cy="-51" r="6" fill="#b84048" stroke="#fff0b9"/>
-            <path d="M-62-29h56l15 8h-66Z" fill="#e7a84d" stroke="#692735" stroke-width="3"/>
-            <path d="M-55-18h45" stroke="#f18954" stroke-dasharray="2 6" stroke-width="6"/>
-            <path d="M18-39L38-28L22-3h-10M24-39L7-24l17 15" fill="none" stroke="#15141c" stroke-width="8"/>
-            <path d="M13-41Q12-65 36-75L47-66L32-35Z" fill="#deb16d" stroke="#261d29" stroke-width="2"/>
-            <path d="M35-67l9 22 21 3" stroke="#4e2a2b" stroke-width="6" fill="none"/>
-            <path d="M39-71q-9-14 7-17 13 1 6 17l-8 4Z" fill="#44252c"/>
-            <path d="M36-82q3-14 19-6l3 6Z" fill="#eed1a0"/>
-            <path d="M58-42h11m-59 6h22" stroke="#221721" stroke-width="4"/>
+            ${dhakaRickshaw()}
           </g>
         </g>
       `,530,80,['#2b202f','#ac5256','#f3a66e','#30202e']);
@@ -23625,40 +23894,25 @@
       const months = MONTHS_SHORT.slice(3,9);
       const ticks = document.querySelector('.study-months');
       ticks.innerHTML = months.map((month,i)=>`<button type="button" data-month="${i+3}">${month}</button>`).join('');
-      const series = [
-        {values:data.monthlyRain, scale:600, color:'#f2d4a4', label:'rain'},
-        {values:data.monthlyCases, scale:80000, color:'#ffa69d', label:'cases'}
-      ];
-      let svg = '';
-      series.forEach((s,k)=>{
-        const bottom=110+126*k;
-        s.ys = s.values.slice(3,9).map(v=>bottom-100*v/s.scale);
-        function curve(depth) {
-          const ys=s.ys.map(v=>v+(bottom-v)*depth);
-          let line='M50 '+ys[0];
-          for(let i=1;i<ys.length;i++) {
-            const x=i*100;
-            line+=' C'+x+' '+ys[i-1]+' '+x+' '+ys[i]+' '+(x+50)+' '+ys[i];
-          }
-          return line;
-        }
-        const d=curve(0);
-        svg += `<g color="${s.color}"><path d="${d}V${bottom}H50Z" fill="currentColor" opacity=".08"/>`;
-        for(let i=1;i<17;i++) svg+=`<path d="${curve(i/17)}" fill="none" stroke="currentColor" stroke-width=".8" opacity="${.4-i*.019}"/>`;
-        svg += studyStroke(d) + '</g>';
-      });
-      lines.innerHTML = sceneSvg(svg,246)+series.map(s=>studySignal(0,0,s.color)+
-        '<span class="weather-scale '+s.label+'">'+airNum(s.scale)+'</span>').join('');
+      const scene=monsoonPrint();
+      const series=[{ys:scene.ys[0],color:'#f2d4a4'},{ys:scene.ys[1],color:'#ffa69d'}];
+      lines.innerHTML=scene.svg+series.map(s=>studySignal(0,0,s.color)).join('');
+      const lights=lines.querySelectorAll('.mn-lights > g'), showers=lines.querySelectorAll('.mn-rain');
       const pins=lines.querySelectorAll('.signal');
       function read() {
         const month=slider.valueAsNumber, i=month-3, pct=(i+.5)*100/6;
         lines.style.setProperty('--month',pct+'%');
         series.forEach((s,k)=>{
           pins[k].style.left=pct+'%';
-          pins[k].style.top=s.ys[i]*100/246+'%';
+          pins[k].style.top=s.ys[i]*100/360+'%';
         });
         const name=['April','May','June','July','August','September'][i];
         const cases=data.monthlyCases[month].toLocaleString('en-US'), rain=data.monthlyRain[month];
+        // The weather: up to seven curtains of rain, 46 units of water, and one light per 1,000 cases.
+        const wet=rain/559, lit=Math.round(data.monthlyCases[month]/1000);
+        lines.style.setProperty('--wet',wet.toFixed(2));
+        showers.forEach((el,n)=>el.classList.toggle('is-on',n<Math.round(wet*7)));
+        lights.forEach((el,n)=>el.classList.toggle('is-lit',n<lit));
         document.getElementById('studyClimateDate').textContent = name+' 2023 · Dengue';
         document.getElementById('studyCaseCount').textContent = cases;
         document.getElementById('studyRainCount').textContent = rain+' mm';
@@ -23677,6 +23931,7 @@
       plot.addEventListener('pointerdown',e=>{plot.setPointerCapture(e.pointerId); scrub(e);});
       plot.addEventListener('pointermove',e=>{if(plot.hasPointerCapture(e.pointerId)) scrub(e);});
       read();
+      revealStudyFigure(lines);
     }
 
     function renderTourmateStudySplit() {
