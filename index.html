@@ -8767,6 +8767,13 @@
     }
     :is(#studyTransitArt,#studyParadoxArt,#studyTourmateParts) svg { overflow:hidden; }
     :is(#studyTransitArt,#studyParadoxArt,#studyTourmateParts) path { vector-effect:none; }
+    #studyTransitArt .ek-stage-target { transition: opacity .45s ease; }
+    #studyTransitArt[data-stage="pilot"] .ek-stage-target { opacity: .24; }
+    #studyTransitArt[data-stage="target"] .ek-stage-target { opacity: 1; }
+    #studyTransitArt .ek-stage-pilot-only { transition: opacity .35s ease; }
+    #studyTransitArt[data-stage="target"] .ek-stage-pilot-only { opacity: 0; }
+    #studyTransitArt[data-stage="pilot"] .ek-stage-target-only { opacity: 0; }
+    #studyTransitArt[data-stage="target"] .ek-stage-target-only { opacity: 1; }
     @media (prefers-reduced-motion:no-preference) {
       html:not(.motion-off) #studyTourmateParts.in-frame .breakers {
         animation:beach-tide 4.8s ease-in-out infinite alternate;
@@ -12050,7 +12057,7 @@
       const chart=document.getElementById('morphChart').getBoundingClientRect();
       if (!chart.width || !box.width) return;
       const scale=Math.min(chart.width/300,chart.height/180);
-      const starts={transit:[138,162],climalert:[147.5,140],tourmate:[12,134],airline:[127,140],paradox:[166,140]};
+      const starts={transit:[199,162],climalert:[147.5,140],tourmate:[12,134],airline:[127,140],paradox:[166,140]};
       const alternate={transit:[145,140],climalert:[147.5,140],tourmate:[150,166],airline:[143,140],paradox:[150,140]};
       const [cx,cy]=(MORPH.altTarget?alternate:starts)[link.dataset.project];
       const beside=chart.left>=box.right;
@@ -13018,7 +13025,8 @@
       var flat = [], xs = [];
       for (var i = 0; i < 12; i++) { flat.push(140); xs.push(15.5 + i * 24); }
 
-      var transit = fill(EK_RATES.map((v,i)=>vbar(12+i*74,53,v*1.15,i===3?'hi':'bar')));
+      // 01 EkPass: 4 NFC/QR survey arcs on the right of the silk contactless pass
+      var transit = fill(EK_RATES.map((v,i)=>({ x: 103 + i * 50, y: 136 - v * 1.05, w: 42, h: v * 1.05, k: i === 3 ? 'hi' : 'bar' })));
 
       var cases = [30, 30, 30, 45, 140, 490, 1650, 2890, 2640, 1580, 490, 133];
       var clim = cases.map(function(v, i) { return vbar(6 + i * 24, 19, v / 2890 * 80, i === 7 ? 'hi' : 'bar'); });
@@ -13210,11 +13218,16 @@
     var MORPH_LAYERS = [
       EK_RATES.map((v,i)=>{
         const b=MORPH_SPECS[0].bars[i], x=b.x+b.w/2, mark=['change','pass','daily','free'][i];
-        return `<text class="mc-in" data-mark="${mark}" x="${x}" y="${b.y-11}" text-anchor="middle"
-            style="font-size:24px;fill:${i===3?'url(#fareSky)':'#e7d4bb'}">${v.toFixed(1)}%</text>
-          <text class="mc-lbl" data-mark="${mark}" x="${x}" y="154" text-anchor="middle">${EK.survey[i][0]}</text>`;
-      }).join('') + '<path d="M10 162h128m20 0h128" stroke="#ad837b" opacity=".55"/>' +
-        '<text class="mc-lbl" x="74" y="175" text-anchor="middle">111 commuters</text><text class="mc-lbl" x="222" y="175" text-anchor="middle">55 operators</text>',
+        const shortLbl=['Change','One pass','Run short','If free'][i];
+        return `<text class="mc-in" data-mark="${mark}" x="${x}" y="${(b.y-10).toFixed(1)}" text-anchor="middle"
+            style="font-size:18.5px;fill:${i===3?'url(#fareSky)':'#e7d4bb'}">${v.toFixed(1)}%</text>
+          <text class="mc-lbl${i===3?' mc-lbl-hi':''}" data-mark="${mark}" x="${x}" y="154" text-anchor="middle">${shortLbl}</text>`;
+      }).join('') +
+        '<text class="mc-lbl" x="51" y="154" text-anchor="middle" opacity=".82">EkPass</text>' +
+        '<path d="M21 162h60m20 0h93m10 0h93" stroke="#ad837b" opacity=".52"/>' +
+        '<text class="mc-lbl" x="51" y="175" text-anchor="middle" opacity=".68">NFC · QR</text>' +
+        '<text class="mc-lbl" x="149" y="175" text-anchor="middle">111 commuters</text>' +
+        '<text class="mc-lbl" x="249" y="175" text-anchor="middle">55 operators</text>',
 
       // 02 ClimAlert: rainfall and dengue use independent vertical scales.
       '<text class="mc-val" data-mark="rain" x="136" y="47" text-anchor="end">410 mm</text>' +
@@ -13610,7 +13623,7 @@
       var live = on && !osReduced;
       if (!live) {
         releaseMagnet();
-        document.querySelectorAll('#studyTransitArt :is([data-ride],.axle), #studyParadoxArt :is([data-ride],.axle)').forEach(el=>
+        document.querySelectorAll('#studyTransitArt :is([data-ride],[data-ek-ride],[data-ek-pulse],[data-ek-confirm],.axle), #studyParadoxArt :is([data-ride],.axle)').forEach(el=>
           el.getAnimations().forEach(a=>a.cancel()));
       }
       if (btn) {
@@ -15743,7 +15756,111 @@
             stroke="#fff4dc" stroke-linecap="round" stroke-width="2" stroke-dasharray="7 100" opacity="0"/>
           ${dot(cx,140,2.1,ink)}${station}</g>`;
       }
-      const routes=EK_RATES.map((_,i)=>part(i,silkRoute(0,i),['change','pass','daily','free'][i])).join('');
+      // 01 EkPass: 210 silk threads woven into a tilted contactless transit card
+      // (58 threads) radiating 4 concentric NFC/QR signal waves (4 x 38 = 152 threads)
+      // whose heights encode the 4 survey rates (commuters N=111 & operators N=55).
+      function buildEkPassCover() {
+        const cx0=51, cy0=86, cw=82, ch=52, ang=-11*Math.PI/180;
+        const ca=Math.cos(ang), sa=Math.sin(ang);
+        function cardPt(u,v) {
+          const lx=(u-.5)*cw, ly=(v-.5)*ch;
+          return [cx0+lx*ca-ly*sa, cy0+lx*sa+ly*ca];
+        }
+        // 38 silk weave threads across the dark plum card face
+        let cardSilk='';
+        for(let j=0;j<38;j++) {
+          const v=.06+.88*j/37;
+          const shine=.5+.5*Math.cos(tau*(v*1.4-.28));
+          const col=j%5===0?paper:(j%2===0?'#d98792':'#9e5568');
+          cardSilk+=filament(0,t=>{
+            const wave=.032*Math.sin(t*tau+v*4.2)*Math.sin(Math.PI*t);
+            return cardPt(.03+.94*t, v+wave);
+          },col,.18+.36*shine,j%6===0?.58:.36);
+        }
+        // 20 silk bevel & tap-rim filaments wrapping top & right edges of the card
+        for(let j=0;j<20;j++) {
+          const u=j/19, topEdge=j<10;
+          const col=j%3===0?paper:rose;
+          cardSilk+=filament(0,t=>{
+            if(topEdge) return cardPt(.04+.92*t, .04+.06*u+.015*Math.sin(Math.PI*t));
+            const s=u-.5;
+            return cardPt(.92+.06*(s*2), .08+.84*t);
+          },col,.24+.34*(1-Math.abs(u-.5)*1.5),.42);
+        }
+        const [emX,emY]=cardPt(.98,.46);
+        const cardMarkup=`<g class="ek-pass-card">
+          <g transform="translate(${cx0} ${cy0}) rotate(-11)">
+            <rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="5.5" fill="#1d0f16" stroke="url(#fareSky)" stroke-width="1.05" opacity=".95"/>
+            <rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="5.5" fill="url(#coverLight)" opacity=".55"/>
+            <rect x="${-cw/2+8}" y="${-ch/2+15}" width="11.5" height="9" rx="1.8" fill="#d9b289" stroke="#361c26" stroke-width=".6"/>
+            <path d="M${-cw/2+11.8} ${-ch/2+15}v9M${-cw/2+15.6} ${-ch/2+15}v9M${-cw/2+8} ${-ch/2+19.5}h11.5" stroke="#47232f" stroke-width=".55" fill="none"/>
+            <text x="${-cw/2+8}" y="${-ch/2+10.5}" fill="#f3dfc4" font-family="var(--font-mono)" font-size="5.4" letter-spacing="1.4" font-weight="600" opacity=".88">EKPASS</text>
+            <g transform="translate(${-cw/2+8} ${ch/2-15.5})" fill="#e7d4bb" opacity=".76">
+              <rect width="3.2" height="3.2" rx=".4" fill="none" stroke="#e7d4bb" stroke-width=".75"/>
+              <rect x="6.2" width="3.2" height="3.2" rx=".4" fill="none" stroke="#e7d4bb" stroke-width=".75"/>
+              <rect y="6.2" width="3.2" height="3.2" rx=".4" fill="none" stroke="#e7d4bb" stroke-width=".75"/>
+              <rect x="4.6" y="4.6" width="1.6" height="1.6"/>
+              <rect x="7.4" y="4.8" width="1.8" height="1.8"/>
+              <rect x="4.8" y="7.4" width="1.8" height="1.8"/>
+              <rect x="7.8" y="7.8" width="1.4" height="1.4"/>
+            </g>
+            <g transform="translate(${cw/2-14} ${-ch/2+13})" fill="none" stroke="#ffaea9" stroke-width=".85" stroke-linecap="round" opacity=".85">
+              <path d="M0 -3.2A4.2 4.2 0 0 1 0 3.2"/>
+              <path d="M2.6 -5.4A7 7 0 0 1 2.6 5.4" opacity=".72"/>
+              <path d="M5.4 -7.5A9.8 9.8 0 0 1 5.4 7.5" opacity=".48"/>
+            </g>
+          </g>
+          <g class="cover-body">${cardSilk}</g>
+          <circle cx="${emX.toFixed(1)}" cy="${emY.toFixed(1)}" r="15" fill="url(#stationLight)" opacity=".75"/>
+          <circle cx="${emX.toFixed(1)}" cy="${emY.toFixed(1)}" r="2.2" fill="${paper}" stroke="#ff8ca3" stroke-width=".8"/>
+          <path d="M${(emX+4).toFixed(1)} ${(emY-7).toFixed(1)}Q${(emX+9).toFixed(1)} ${emY.toFixed(1)} ${(emX+4).toFixed(1)} ${(emY+7).toFixed(1)}" fill="none" stroke="#ffaea9" stroke-width=".8" stroke-dasharray="1.8 2.2" opacity=".55"/>
+        </g>`;
+
+        // 4 concentric silk NFC/QR signal waves (38 threads each -> 152 threads)
+        const marks=['change','pass','daily','free'];
+        const waves=EK_RATES.map((v,i)=>{
+          const b=MORPH_SPECS[0].bars[i], cx=b.x+b.w/2, yTop=b.y, yBot=136, h=yBot-yTop;
+          const key=b.k==='hi', bow=11+i*2.2;
+          const ink=key?'#ff8ca3':'#ecc5aa';
+          const arcX=t=>cx+bow*Math.sin(Math.PI*t);
+          const arcY=t=>yBot-h*t;
+          let track='', guide='';
+          for(let n=0;n<=steps;n++) {
+            const t=n/steps;
+            track+=(n?'L':'M')+arcX(t).toFixed(2)+' '+arcY(t).toFixed(2);
+            guide+=(n?'L':'M')+(cx+bow*Math.sin(Math.PI*t)).toFixed(2)+' '+(yBot-105*t).toFixed(2);
+          }
+          let silk='';
+          for(let j=0;j<38;j++) {
+            const u=2*j/37-1;
+            const shine=.5+.5*Math.cos(tau*(u*.6+i*.11));
+            const thread=key?(j%4===0?paper:rose):(j%4===0?paper:'#e59292');
+            silk+=filament(0,t=>{
+              const open=Math.sin(Math.PI*t);
+              const twist=Math.cos(Math.PI*(t*1.18-.12+u*.15+i*.02));
+              const spread=u*10.5*Math.pow(open,.72)*twist;
+              return [arcX(t)+spread, arcY(t)];
+            },thread,.24+.44*shine,j%5===0?.56:.34);
+          }
+          const radius=key?5.8:4.5;
+          const station=`<g transform="translate(${cx.toFixed(1)} ${yTop.toFixed(1)})">
+            <circle r="${radius*3}" fill="url(#stationLight)"/>
+            <circle class="route-station" r="${radius}" stroke="${ink}" stroke-width="1.3" fill="#13100f"/>
+            <circle r="${(radius*.45).toFixed(2)}" fill="${key?rose:paper}"/>
+            <circle class="cover-fx route-arrival" r="${radius}" fill="none" stroke="${ink}" stroke-width=".8" opacity="0"/>
+          </g>`;
+          return part(i,`<g class="cover-body">
+            ${path(guide,'none','#ad837b',.65,.18)}
+            ${silk}
+            ${path(track,'none','#28111c',2.6,.78)}
+            ${path(track,'none',ink,key?1.55:1.1,.88)}
+            <path class="cover-fx route-pulse" d="${track}" pathLength="100" fill="none"
+              stroke="#fff4dc" stroke-linecap="round" stroke-width="2" stroke-dasharray="9 100" opacity="0"/>
+            ${dot(cx,yBot,1.9,ink)}${station}</g>`,marks[i]);
+        }).join('');
+        return part(-1,cardMarkup,'') + waves;
+      }
+      const routes=buildEkPassCover();
 
       // Monotone cubic interpolation through the 12 observations. A second
       // cross-section falls away from each ridge to give the surface depth.
@@ -22907,6 +23024,191 @@
       </svg>`;
     }
 
+    function ekpassPrint() {
+      const bus=(x,y,scale,tag)=>`<g transform="translate(${x} ${y}) scale(${scale})">
+        <ellipse cx="78" cy="54" rx="84" ry="5" fill="#08060a" opacity=".75"/>
+        <path d="M4 44V8Q4 2 14 2H132Q144 2 149 14L156 32V43Q155 46 149 46H8Z" fill="#7d3345" stroke="#22131b" stroke-width="2.2"/>
+        <path d="M6 12V7Q6 3 16 3H132Q141 3 144 10H16Z" fill="#f1c9a0"/>
+        <path d="M8 12H143L152 30H8Z" fill="#1b1520"/>
+        ${repeatMarks(6,k=>`<rect x="${12+k*19}" y="14" width="15" height="12" rx="1.8" fill="${k%2?'#f4ba84':'#ffdca6'}" opacity=".9"/>`)}
+        <path d="M128 14h15l6 15h-21Z" fill="#4b3545"/>
+        <path d="M6 34H154" stroke="#f2ba88" stroke-width="2.4"/>
+        <circle cx="151" cy="39" r="2.8" fill="#fff4c4"/>
+        <g transform="translate(32 46)"><circle r="10" fill="#131016" stroke="#eac399" stroke-width="1.6"/><g class="axle" data-radius="10"><path d="M-5 0H5M0 -5V5" stroke="#d9a57e" stroke-width="1.8"/></g></g>
+        <g transform="translate(126 46)"><circle r="10" fill="#131016" stroke="#eac399" stroke-width="1.6"/><g class="axle" data-radius="10"><path d="M-5 0H5M0 -5V5" stroke="#d9a57e" stroke-width="1.8"/></g></g>
+        ${tag?`<rect x="46" y="34.5" width="44" height="8.5" rx="2" fill="#23121b" stroke="#f0a89f" stroke-width=".8"/><text x="68" y="40.8" text-anchor="middle" fill="#ffe6c7" font-family="var(--font-mono)" font-size="5.6" letter-spacing=".8">${tag}</text>`:''}
+      </g>`;
+      const cng=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})">
+        <ellipse cx="44" cy="48" rx="48" ry="4.5" fill="#08060a" opacity=".72"/>
+        <path d="M8 40V16Q12 4 32 4H64Q76 5 82 22L86 38Q85 42 79 42H12Z" fill="#27584d" stroke="#14231e" stroke-width="2.2"/>
+        <path d="M14 14Q20 6 34 6H62Q70 7 74 16H14Z" fill="#1a2c29"/>
+        <rect x="20" y="16" width="20" height="14" rx="2" fill="#201e24" stroke="#9fd6b7" stroke-width="1"/>
+        <rect x="46" y="16" width="18" height="14" rx="2" fill="#f3c58e" opacity=".88"/>
+        <path d="M68 17h10l4 13H68Z" fill="#3a5955"/>
+        <rect x="24" y="19" width="12" height="8" rx="1.2" fill="#f2dfc4"/>
+        <path d="M26 21h2v2h-2zm6 0h2v2h-2zm-6 3.5h2v2h-2zm3 0h2v2h-2zm3 0h2v2h-2z" fill="#192926"/>
+        <path d="M10 34H84" stroke="#c8e0b2" stroke-width="2"/>
+        <circle cx="83" cy="36" r="2.5" fill="#fff6c7"/>
+        <g transform="translate(22 42)"><circle r="8.5" fill="#131016" stroke="#d9c9a8" stroke-width="1.5"/><g class="axle" data-radius="8.5"><path d="M-4 0H4M0 -4V4" stroke="#b9c79e" stroke-width="1.6"/></g></g>
+        <g transform="translate(70 42)"><circle r="8.5" fill="#131016" stroke="#d9c9a8" stroke-width="1.5"/><g class="axle" data-radius="8.5"><path d="M-4 0H4M0 -4V4" stroke="#b9c79e" stroke-width="1.6"/></g></g>
+      </g>`;
+      return `<svg viewBox="0 0 900 360" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+        <defs>
+          <linearGradient id="ek-sky" x2="1" y2="1">
+            <stop offset="0" stop-color="#140d13"/><stop offset=".52" stop-color="#291622"/><stop offset="1" stop-color="#171316"/>
+          </linearGradient>
+          <linearGradient id="ek-card-bg" x2="1" y2="1">
+            <stop offset="0" stop-color="#532333"/><stop offset=".55" stop-color="#351724"/><stop offset="1" stop-color="#1b0f16"/>
+          </linearGradient>
+          <linearGradient id="ek-rim" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffe7c7"/><stop offset=".5" stop-color="#f29997"/><stop offset="1" stop-color="#9e4259"/>
+          </linearGradient>
+          <radialGradient id="ek-tap-glow">
+            <stop offset="0" stop-color="#ffb89e" stop-opacity=".68"/>
+            <stop offset=".45" stop-color="#e37288" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#e37288" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="ek-ok-glow">
+            <stop offset="0" stop-color="#b9e3b0" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#b9e3b0" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="ek-lines" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+            <path d="M1 0v6" stroke="#f4ceb0" opacity=".18"/>
+          </pattern>
+          <pattern id="ek-grain" width="6" height="4" patternUnits="userSpaceOnUse">
+            <path d="M0 1h6" stroke="#110b12" opacity=".24" stroke-width=".65"/>
+            <circle cx="2" cy="3" r=".48" fill="#ffe2bc" opacity=".32"/>
+          </pattern>
+        </defs>
+        <rect width="900" height="360" fill="url(#ek-sky)"/>
+        <!-- Architectural transit grid & concentric NFC field backdrop -->
+        <g stroke="#e7c6a8" fill="none" opacity=".09">
+          ${repeatMarks(9,i=>`<path d="M0 ${36+i*36}H900"/>`)}
+          ${repeatMarks(12,i=>`<path d="M${75*i} 0V360"/>`)}
+          <circle cx="436" cy="176" r="110" stroke-dasharray="4 6"/>
+          <circle cx="436" cy="176" r="185" stroke-dasharray="3 8"/>
+          <circle cx="436" cy="176" r="265" stroke-dasharray="2 10"/>
+        </g>
+        <circle cx="385" cy="164" r="140" fill="url(#ek-tap-glow)"/>
+
+        <!-- Main silk settlement line (also sampled by studyCurves for gallery handoff) -->
+        <path d="M90 166C245 162 340 168 438 168C515 168 552 146 610 146H876" class="scene-line" fill="none" style="stroke:#f09fa1;stroke-width:1.6;opacity:.7"/>
+        <path class="ek-stage-target" d="M438 228C512 228 548 258 610 258H876" fill="none" stroke="#9fd6b7" stroke-width="1.6" stroke-dasharray="6 5"/>
+
+        <!-- LEFT: EkPass NFC Contactless Transit Card -->
+        <g transform="translate(178 148) rotate(-7)">
+          <rect x="-112" y="-70" width="224" height="140" rx="14" fill="#09060a" transform="translate(8 14)" opacity=".55"/>
+          <rect x="-112" y="-70" width="224" height="140" rx="14" fill="url(#ek-card-bg)" stroke="url(#ek-rim)" stroke-width="1.8"/>
+          <rect x="-112" y="-70" width="224" height="140" rx="14" fill="url(#ek-lines)" opacity=".55"/>
+          <!-- Silk guilloché waves across card face -->
+          <g fill="none" stroke="#f5b3aa" opacity=".26">
+            ${repeatMarks(7,i=>`<path d="M-104 ${-18+i*12}Q-36 ${-42+i*14} 24 ${-8+i*10}T106 ${-22+i*11}" stroke-width="${i%2?.85:1.3}"/>`)}
+          </g>
+          <!-- Top header & contactless symbol -->
+          <text x="-90" y="-40" fill="#ffe9ca" font-family="var(--font-display)" font-size="22" letter-spacing="2.2">EKPASS</text>
+          <text x="-90" y="-24" fill="#d9a4a8" font-family="var(--font-mono)" font-size="8.2" letter-spacing="1.6">DHAKA TRANSIT WALLET</text>
+          <g transform="translate(76 -38)" fill="none" stroke="#ffe4c4" stroke-width="2" stroke-linecap="round">
+            <path d="M0 -7A9 9 0 0 1 0 7"/>
+            <path d="M6 -12A15 15 0 0 1 6 12" opacity=".78"/>
+            <path d="M12 -17A21 21 0 0 1 12 17" opacity=".5"/>
+          </g>
+          <!-- Brushed almond EMV chip -->
+          <rect x="-90" y="-6" width="32" height="24" rx="4.5" fill="#e6be8c" stroke="#3d1e2a" stroke-width="1.2"/>
+          <path d="M-79 -6v24M-69 -6v24M-90 6h32M-90 0h11M-69 12h11" stroke="#4f2735" stroke-width="1.1" fill="none"/>
+          <!-- Card footer strip -->
+          <text x="-90" y="48" fill="#ebd5ba" font-family="var(--font-mono)" font-size="9.5" letter-spacing="2.2" opacity=".82">NFC · RAPID TAP</text>
+          <circle cx="80" cy="44" r="10" fill="#b66a7c" opacity=".72"/>
+          <circle cx="92" cy="44" r="10" fill="#e7d4bb" opacity=".72"/>
+        </g>
+
+        <!-- LOWER-LEFT OVERLAP: Mobile QR Wallet App -->
+        <g class="ek-stage-target" transform="translate(248 262) rotate(4)">
+          <rect x="-56" y="-74" width="112" height="148" rx="14" fill="#09060a" transform="translate(5 8)" opacity=".55"/>
+          <rect x="-56" y="-74" width="112" height="148" rx="14" fill="#17141c" stroke="#d4b99b" stroke-width="1.5"/>
+          <rect x="-48" y="-62" width="96" height="122" rx="8" fill="#1f1823"/>
+          <rect x="-14" y="-68" width="28" height="3" rx="1.5" fill="#5e4d57"/>
+          <text x="0" y="-47" text-anchor="middle" fill="#e7d4bb" font-family="var(--font-mono)" font-size="7.5" letter-spacing="1.4">EKPASS QR</text>
+          <!-- Crisp QR code block -->
+          <rect x="-26" y="-38" width="52" height="52" rx="4" fill="#f7ebd8"/>
+          <g transform="translate(-21 -33)" fill="#1c141d">
+            <rect width="12" height="12" rx="1.2" fill="none" stroke="#1c141d" stroke-width="2.2"/><rect x="3.5" y="3.5" width="5" height="5"/>
+            <rect x="30" width="12" height="12" rx="1.2" fill="none" stroke="#1c141d" stroke-width="2.2"/><rect x="33.5" y="3.5" width="5" height="5"/>
+            <rect y="30" width="12" height="12" rx="1.2" fill="none" stroke="#1c141d" stroke-width="2.2"/><rect x="3.5" y="33.5" width="5" height="5"/>
+            <rect x="16" y="4" width="4" height="4"/><rect x="22" y="10" width="4" height="4"/>
+            <rect x="16" y="16" width="10" height="4"/><rect x="4" y="18" width="6" height="4"/>
+            <rect x="16" y="24" width="4" height="8"/><rect x="24" y="22" width="8" height="4"/>
+            <rect x="34" y="18" width="6" height="6"/><rect x="24" y="32" width="6" height="6"/>
+            <rect x="34" y="30" width="8" height="4"/><rect x="34" y="37" width="5" height="5"/>
+          </g>
+          <rect x="-36" y="24" width="72" height="18" rx="9" fill="#27473e" stroke="#9fd6b7" stroke-width=".9"/>
+          <text x="0" y="36" text-anchor="middle" fill="#d9f2df" font-family="var(--font-mono)" font-size="8" letter-spacing=".8">৳420 · READY</text>
+        </g>
+
+        <!-- ANIMATED NFC / QR TAP SIGNAL WAVES (Card & Phone -> Validator) -->
+        <g fill="none" stroke-linecap="round">
+          <path data-ek-pulse="0" d="M312 128A54 54 0 0 1 312 198" stroke="#ffe5c2" stroke-width="2.4" opacity=".82"/>
+          <path data-ek-pulse="1" d="M332 114A76 76 0 0 1 332 212" stroke="#f79da4" stroke-width="2" opacity=".68"/>
+          <path data-ek-pulse="2" d="M352 102A96 96 0 0 1 352 224" stroke="#d47285" stroke-width="1.6" opacity=".5"/>
+          <path class="ek-stage-target" data-ek-pulse="3" d="M318 232Q362 228 394 226" stroke="#9fd6b7" stroke-width="2" stroke-dasharray="5 5" opacity=".85"/>
+        </g>
+
+        <!-- CENTER: Bus / CNG Fare Validator Terminal -->
+        <g transform="translate(442 178)">
+          <!-- Brushed steel stanchion pole -->
+          <rect x="-11" y="64" width="22" height="122" fill="#1e1b22" stroke="#695a5e" stroke-width="1.4"/>
+          <path d="M-4 64V186" stroke="#b59d8d" stroke-width="2" opacity=".35"/>
+          <!-- Validator housing -->
+          <rect x="-56" y="-96" width="112" height="164" rx="16" fill="#09070c" transform="translate(7 10)" opacity=".55"/>
+          <rect x="-56" y="-96" width="112" height="164" rx="16" fill="#201a21" stroke="#c89e92" stroke-width="1.8"/>
+          <rect x="-46" y="-84" width="92" height="72" rx="9" fill="#141018" stroke="#6f4756" stroke-width="1.2"/>
+          <!-- Live NFC target pad -->
+          <circle data-ek-confirm="glow" cx="0" cy="-48" r="28" fill="url(#ek-ok-glow)" opacity=".55"/>
+          <circle cx="0" cy="-48" r="21" fill="none" stroke="#f2a2a4" stroke-width="1.5" stroke-dasharray="3 3"/>
+          <circle cx="0" cy="-48" r="12" fill="none" stroke="#ffe5c2" stroke-width="1.6"/>
+          <circle data-ek-confirm="dot" cx="0" cy="-48" r="4.5" fill="#b9e3b0"/>
+          <!-- Status LCD readout -->
+          <rect x="-42" y="-2" width="84" height="24" rx="5" fill="#15241f" stroke="#7fb998" stroke-width="1"/>
+          <text class="ek-stage-pilot-only" x="0" y="13.5" text-anchor="middle" fill="#d9f2df" font-family="var(--font-mono)" font-size="8.6" letter-spacing="1.2">BUS TAP · OK</text>
+          <text class="ek-stage-target-only" x="0" y="13.5" text-anchor="middle" fill="#d9f2df" font-family="var(--font-mono)" font-size="8.4" letter-spacing="1">NFC + QR · OK</text>
+          <!-- Lower QR scanner recess -->
+          <rect x="-36" y="30" width="72" height="26" rx="6" fill="#120f15" stroke="#57464e" stroke-width="1"/>
+          <path class="ek-stage-target" d="M-24 43H24" stroke="#9fd6b7" stroke-width="1.8" opacity=".8"/>
+          <text x="0" y="52" text-anchor="middle" fill="#a89485" font-family="var(--font-mono)" font-size="6.4" letter-spacing="1.1">QR SCANNER</text>
+        </g>
+
+        <!-- RIGHT PLANE: Live Dhaka Bus & CNG Rollout Lanes -->
+        <g transform="translate(572 0)">
+          <!-- Upper Lane: City Bus Fleet (NFC Tap) -->
+          <rect x="0" y="64" width="302" height="106" rx="10" fill="#181218" stroke="#6c4553" stroke-width="1.1" opacity=".88"/>
+          <text x="16" y="84" fill="#f3c5ba" font-family="var(--font-mono)" font-size="9" letter-spacing="1.4">BUS CORRIDOR · NFC TAP</text>
+          <text class="ek-stage-pilot-only" x="286" y="84" text-anchor="end" fill="#ffe5c2" font-family="var(--font-mono)" font-size="9" letter-spacing="1">20 BUSES</text>
+          <text class="ek-stage-target-only" x="286" y="84" text-anchor="end" fill="#ffe5c2" font-family="var(--font-mono)" font-size="9" letter-spacing="1">1,500 BUSES</text>
+          <path d="M16 154H286" stroke="#855a66" stroke-width="1.5" stroke-dasharray="10 6"/>
+          <clipPath id="ek-bus-clip"><rect x="10" y="92" width="282" height="72" rx="4"/></clipPath>
+          <g clip-path="url(#ek-bus-clip)">
+            <g data-ek-ride="bus">${bus(144,104,.84,'EKPASS')}</g>
+            <g class="ek-stage-target" data-ek-ride="bus2">${bus(14,108,.76,'NFC')}</g>
+          </g>
+
+          <!-- Lower Lane: CNG Auto-Rickshaw Network (QR Pay) -->
+          <g class="ek-stage-target">
+            <rect x="0" y="190" width="302" height="106" rx="10" fill="#141a18" stroke="#4d7868" stroke-width="1.1" opacity=".9"/>
+            <text x="16" y="210" fill="#b4e0c5" font-family="var(--font-mono)" font-size="9" letter-spacing="1.4">CNG NETWORK · QR PAY</text>
+            <text class="ek-stage-pilot-only" x="286" y="210" text-anchor="end" fill="#9fb6a8" font-family="var(--font-mono)" font-size="8.6" letter-spacing="1">PHASE 2</text>
+            <text class="ek-stage-target-only" x="286" y="210" text-anchor="end" fill="#d9f2df" font-family="var(--font-mono)" font-size="9" letter-spacing="1">3,000 CNGs</text>
+            <path d="M16 280H286" stroke="#4f7c6b" stroke-width="1.5" stroke-dasharray="8 6"/>
+            <clipPath id="ek-cng-clip"><rect x="10" y="218" width="282" height="72" rx="4"/></clipPath>
+            <g clip-path="url(#ek-cng-clip)">
+              <g data-ek-ride="cng">${cng(162,232,.92)}</g>
+              <g data-ek-ride="cng2">${cng(40,234,.84)}</g>
+            </g>
+          </g>
+        </g>
+
+        <rect width="900" height="360" fill="url(#ek-grain)" pointer-events="none"/>
+      </svg>`;
+    }
+
     function dhakaPrint(id = 'dk') {
       // Compact rows of flats with staggered roof tanks, screened balconies and lit windows.
       function skyline(n,pitch,base,ink,windowInk) {
@@ -23123,7 +23425,8 @@
     function mountJourney(proj) {
       if (proj === 'transit') {
         const art = document.getElementById('studyTransitArt');
-        if (art && !art.firstElementChild) art.innerHTML = dhakaPrint('dk');
+        if (art && !art.firstElementChild) art.innerHTML = ekpassPrint();
+        if (art) art.dataset.stage = ekRolloutStage();
         return;
       }
       if (proj === 'paradox') {
@@ -23139,18 +23442,59 @@
       revealStudyFigure(art);
     }
 
-    function runCommute(lead=0) {
-      const isParadox = OPEN_PROJECT === 'paradox';
-      if (OPEN_PROJECT !== 'transit' && !isParadox) return;
-      const art = document.getElementById(isParadox ? 'studyParadoxArt' : 'studyTransitArt');
+    function runEkPass(lead=0) {
+      if (OPEN_PROJECT !== 'transit') return;
+      const art = document.getElementById('studyTransitArt');
       if (!art || !art.firstElementChild) return;
-      let pause;
-      if (isParadox) {
-        const route = PARADOX_SIM_ROUTES[0];
-        pause = 260 * (studyParadoxScenario() === 'cash' ? route.cashDelayMin : route.hybridDelayMin);
-      } else {
-        pause = ekRolloutStage() === 'pilot' ? 660 : 280;
-      }
+      const pilot = ekRolloutStage() === 'pilot';
+      art.dataset.stage = pilot ? 'pilot' : 'target';
+      art.querySelectorAll('[data-ek-ride],[data-ek-pulse],[data-ek-confirm],.axle').forEach(el=>
+        el.getAnimations().forEach(a=>a.cancel()));
+      if (prefersReducedMotion()) return;
+      const dur = pilot ? 2400 : 1750;
+      art.querySelectorAll('[data-ek-pulse]').forEach((el,i)=>{
+        el.animate([
+          { opacity: .15, transform: 'translateX(-6px)' },
+          { opacity: .95, transform: 'translateX(4px)' },
+          { opacity: .2, transform: 'translateX(10px)' }
+        ], { duration: 1500, delay: lead + i * 240, iterations: Infinity, easing: 'ease-in-out' });
+      });
+      art.querySelectorAll('[data-ek-confirm]').forEach(el=>{
+        el.animate([
+          { opacity: .35 }, { opacity: 1 }, { opacity: .4 }
+        ], { duration: 1500, delay: lead + 420, iterations: Infinity, easing: 'ease-in-out' });
+      });
+      const rides = { bus: [68, 0], bus2: [94, 340], cng: [76, 180], cng2: [86, 520] };
+      art.querySelectorAll('[data-ek-ride]').forEach(ride=>{
+        const key = ride.dataset.ekRide;
+        if (pilot && key !== 'bus') return;
+        const [dist, delay] = rides[key] || [64, 0];
+        const frames = [
+          { offset: 0, transform: `translateX(${-dist}px)` },
+          { offset: .48, transform: 'translateX(0px)' },
+          { offset: .68, transform: 'translateX(0px)' },
+          { offset: 1, transform: `translateX(${dist * .55}px)` }
+        ];
+        ride.animate(frames, { duration: dur, delay: lead + delay, fill: 'backwards', easing: 'cubic-bezier(.33,.04,.5,1)' });
+        ride.querySelectorAll('.axle').forEach(axle=>{
+          const r = Number(axle.dataset.radius) || 10;
+          axle.animate([
+            { offset: 0, transform: `rotate(${-dist/r}rad)` },
+            { offset: .48, transform: 'rotate(0rad)' },
+            { offset: .68, transform: 'rotate(0rad)' },
+            { offset: 1, transform: `rotate(${(dist*.55)/r}rad)` }
+          ], { duration: dur, delay: lead + delay, fill: 'backwards', easing: 'cubic-bezier(.33,.04,.5,1)' });
+        });
+      });
+    }
+
+    function runCommute(lead=0) {
+      if (OPEN_PROJECT === 'transit') { runEkPass(lead); return; }
+      if (OPEN_PROJECT !== 'paradox') return;
+      const art = document.getElementById('studyParadoxArt');
+      if (!art || !art.firstElementChild) return;
+      const route = PARADOX_SIM_ROUTES[0];
+      const pause = 260 * (studyParadoxScenario() === 'cash' ? route.cashDelayMin : route.hybridDelayMin);
       const rides={cycle:[88,0],metro:[310,360],bus:[285,760]};
       art.querySelectorAll('[data-ride]').forEach(ride=>{
         const [distance,delay]=rides[ride.dataset.ride];
