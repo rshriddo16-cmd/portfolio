@@ -9003,76 +9003,56 @@
       #hero .hero-actions .btn-brut { font-size:.69rem; padding-inline:10px; flex:1; }
       #hero .hero-spec-cell { padding:12px 3vw; }
     }
-    /* v235 · A window onto each real website */
+    /* v236 · One button per real website. Hovering opens the site and scrolls through it. */
     #selected-work .sa-plate-foot {
-      align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:nowrap;
+      align-items:center; justify-content:space-between; gap:14px; flex-wrap:nowrap;
       margin-top:12px; position:relative; container-type:inline-size;
     }
     #selected-work #ledgerOpenBtn { width:auto; flex-shrink:0; }
     .study-label-compact, .site-short { display:none; }
     #openFileName:focus-visible { outline:none; } /* focus target only, never a control */
-    .site-window, .site-link { color:var(--ink); text-decoration:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
-    .site-window:focus-visible, .site-link:focus-visible { outline:2px solid var(--plate-ink); outline-offset:4px; }
-    .site-window {
-      display:block; position:relative; flex:0 1 336px; min-width:0; margin-left:auto;
-      height:clamp(76px,12.6svh,128px); border-radius:12px; overflow:hidden; isolation:isolate;
-    }
-    .site-window::after {
-      content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
-      box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--plate-ink) 48%,transparent); transition:box-shadow .3s;
-    }
-    .site-view { display:block; position:relative; overflow:hidden; container-type:size; width:100%; height:100%; background:#1a1b17; }
-    .site-view img { position:absolute; inset:0 0 auto; display:block; width:100%; height:auto; max-width:none; }
-    .site-window .site-view { filter:brightness(.8) saturate(.88); transition:filter .4s; }
-    .site-tag {
-      position:absolute; right:8px; bottom:8px; z-index:1; display:flex; align-items:center; gap:8px;
-      padding:8px 12px; border-radius:99px; background:#100f0dea; box-shadow:inset 0 0 0 1px #f3e9db2e,0 4px 14px #0007;
-      font:600 .75rem/1 var(--font-mono); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap;
-    }
-    .site-arrow { font:500 1.05em/1 var(--font-sans); color:var(--plate-ink); transition:transform .3s cubic-bezier(.2,.8,.3,1); }
     .site-link {
-      display:inline-flex; align-items:center; gap:9px; flex:none; min-height:40px; margin:0 12px 0 auto; padding:0 16px; border-radius:99px;
-      font:600 .75rem/1 var(--font-mono); text-transform:uppercase; letter-spacing:.04em; white-space:nowrap;
-      background:linear-gradient(180deg,#fff1dc1c,#fff1dc0a); box-shadow:inset 0 0 0 1px #fff1dc29,inset 0 1px 0 #fff1dc3d; transition:background-color .25s;
+      display:inline-flex; align-items:center; gap:10px; flex:none; min-height:44px; margin-left:auto; padding:0 18px; border-radius:99px;
+      font:600 .8rem/1 var(--font-mono); text-transform:uppercase; letter-spacing:.05em; white-space:nowrap; text-decoration:none;
+      color:var(--ink); background:#171613; box-shadow:inset 0 0 0 1px #f3e9db33,0 6px 18px #0006;
+      transition:background-color .25s,box-shadow .25s; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
     }
-    .site-window:active .site-tag, .site-link:active { background-color:#fff1dc26; }
-    .site-window:focus-visible .site-view { filter:none; }
+    .site-link:focus-visible { outline:2px solid var(--plate-ink); outline-offset:4px; }
+    .site-link:active { background-color:#2b2823; }
+    .site-arrow { font:500 1.2em/1 var(--font-sans); color:var(--plate-ink); transition:transform .3s cubic-bezier(.2,.8,.3,1); }
     @media (hover:hover) and (pointer:fine) {
-      .site-window:hover .site-view { filter:none; }
-      .site-window:hover::after { box-shadow:inset 0 0 0 1px var(--plate-ink); }
-      .site-link:hover { background-color:#fff1dc1f; }
-      :is(.site-window,.site-link):hover .site-arrow { transform:translate(2px,-2px); }
+      .site-link:hover { background-color:#24211d; box-shadow:inset 0 0 0 1px var(--plate-ink),0 6px 18px #0006; }
+      .site-link:hover .site-arrow { transform:translate(2px,-2px); }
     }
+    #sheetTicket { min-height:40px; margin:0 12px 0 auto; padding:0 16px; font-size:.75rem; }
+    .site-view { display:block; position:relative; overflow:hidden; container-type:size; width:100%; aspect-ratio:16/10; border-radius:9px; background:#1a1b17; }
+    .site-view img { position:absolute; inset:0 0 auto; display:block; width:100%; height:auto; max-width:none; }
     .site-peek {
       position:fixed; inset:auto; margin:0; padding:5px; border:1px solid #f6e4ca45; border-radius:14px; overflow:hidden;
       background:#171614; color:#d6c3a9; box-shadow:0 18px 48px #000b;
       text-transform:none; letter-spacing:normal;
     }
+    .site-peek.is-up { box-shadow:0 -22px 40px -16px #000c; } /* keep the shadow off the button below */
     .site-host { display:block; padding:5px 8px 8px; font:500 .72rem/1 var(--font-mono); }
-    .site-peek .site-view { height:auto; aspect-ratio:16/10; border-radius:9px; }
     @media(prefers-reduced-motion:no-preference) {
-      html:not(.motion-off) .site-peek:popover-open { animation:open-peek .24s cubic-bezier(.2,.7,.22,1) both; }
+      html:not(.motion-off) .site-peek:popover-open { animation:open-peek .34s cubic-bezier(.2,.8,.2,1) both; }
     }
-    @keyframes open-peek { from { opacity:0; transform:translateY(-4px) scale(.96); } }
+    @keyframes open-peek { from { opacity:0; transform:scale(.55); } }
     @container (max-width:570px) {
       #selected-work #ledgerOpenBtn .sa-open-label { display:none; }
       .study-label-compact { display:inline; }
     }
+    @container (max-width:420px) {
+      .site-link { padding:0 14px; gap:8px; font-size:.75rem; letter-spacing:.03em; }
+    }
     @media(max-width:1199px) {
-      .site-link .site-action { display:none; }
-      .site-link .site-short { display:inline; }
-      .site-link { padding:0 13px; margin-right:6px; }
+      #sheetTicket .site-action { display:none; }
+      #sheetTicket .site-short { display:inline; }
+      #sheetTicket { padding:0 13px; margin-right:6px; }
     }
     @media(max-width:720px) {
-      .site-link { min-height:44px; gap:6px; padding:0 11px; font-size:.7rem; }
+      #sheetTicket { min-height:44px; gap:6px; padding:0 11px; font-size:.7rem; }
       #workSheet .work-sheet-plate { display:none; }
-    }
-    @media(max-width:720px) and (orientation:portrait) {
-      #selected-work .sa-plate-foot { flex-direction:column; align-items:stretch; gap:10px; }
-      #selected-work #ledgerOpenBtn { width:100%; }
-      #selected-work #ledgerOpenBtn .sa-open-label { display:inline; }
-      #selected-work .study-label-compact { display:none; }
-      .site-window { flex:none; width:100%; height:132px; margin:0; }
     }
     @media(min-width:1021px) and (max-width:1140px) {
       #workSheet .work-sheet-plate { display:none; }
@@ -9732,10 +9712,7 @@
             <button type="button" class="sa-open" id="ledgerOpenBtn" onclick="event.stopPropagation(); openActiveLedgerProject()">
               <span class="sa-open-label">Open EkPass study</span><span class="study-label-compact">Case study</span><span class="sa-open-arrow" aria-hidden="true">→</span>
             </button>
-            <a id="galleryTicket" class="site-window" target="_blank" rel="noopener noreferrer">
-              <span class="site-view" aria-hidden="true"></span>
-              <span class="site-tag" aria-hidden="true"><span class="site-action"></span><span class="site-arrow">↗</span></span>
-            </a>
+            <a id="galleryTicket" class="site-link" target="_blank" rel="noopener noreferrer"><span class="site-action" aria-hidden="true"></span><span class="site-arrow" aria-hidden="true">↗</span></a>
           </div>
         </aside>
         </div>
@@ -10877,15 +10854,12 @@
       if (link.dataset.project === project) return;
       if (activeTicket===link) dismissTicket();
       const data=ticketProjects[project];
-      const first=!link.dataset.project;
       link.dataset.project=project;
       link.href=data.url;
       link.setAttribute('aria-label', `${data.action} · ${PROJECT_FILE_NAMES[project]} · ${data.source}, opens in a new tab`);
       link.querySelector('.site-action').textContent=data.action;
       const short=link.querySelector('.site-short');
       if (short) short.textContent=data.short;
-      const view=link.querySelector('.site-view');
-      if (view) showSite(view,project,first);
     }
 
     function siteImage(project) {
@@ -10895,47 +10869,9 @@
       return img;
     }
 
-    // The new picture fades in over the old one.
-    function showSite(view, project, first) {
-      const old=[...view.children];
-      const img=first ? new Image() : siteImage(project);
-      if (first) { img.alt=''; img.draggable=false; img.loading='lazy'; img.src=siteArt(project); }
-      view.append(img);
-      const clear=()=>old.forEach(el=>el.remove());
-      if (!old.length || prefersReducedMotion()) { clear(); return; }
-      img.style.opacity='0';
-      const reveal=()=>{
-        img.style.opacity='';
-        img.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'}).finished.then(clear,clear);
-        if (view.closest('a').matches(':hover')) rollSite(view);
-      };
-      img.decode().then(reveal,()=>{ img.style.opacity=''; clear(); });
-    }
-
-    // Scroll the picture down like a visitor would, then back to the top.
-    function rollSite(view) {
-      const img=view.lastElementChild;
-      if (!img || prefersReducedMotion()) return null;
-      if (!img.complete) { img.addEventListener('load',()=>{ if (view.closest('a').matches(':hover,:focus-visible')) rollSite(view); },{once:true}); return null; }
-      if (!img.roll) {
-        const travel=img.offsetHeight-view.clientHeight;
-        if (travel<=0) return null;
-        img.roll=img.animate([{transform:'none'},{transform:'translateY(calc(-100% + 100cqh))'}],
-          {duration:Math.min(15000,travel/view.clientWidth*3900),delay:220,easing:'linear',fill:'both'});
-      } else { img.roll.updatePlaybackRate(1); img.roll.play(); }
-      return img.roll;
-    }
-    function rewindSite(view) {
-      for (const img of view.children) {
-        const roll=img.roll;
-        if (!roll || !roll.currentTime) continue;
-        roll.updatePlaybackRate(-Math.max(1,roll.currentTime/650));
-        roll.play();
-      }
-    }
-
-    let activeTicket=null;
+    let activeTicket=null, peekTimer;
     function dismissTicket() {
+      clearTimeout(peekTimer);
       if (!activeTicket) return;
       const preview=activeTicket.querySelector('.site-peek');
       activeTicket=null;
@@ -10943,16 +10879,19 @@
       preview.remove();
     }
 
-    // Study header: a larger look at the site under the link.
+    // Open the site beside its button and scroll down it like a visitor would.
     function showTicket(link) {
+      clearTimeout(peekTimer);
       if (!link.showPopover || activeTicket===link) return;
       dismissTicket();
       const project=link.dataset.project;
       const rect=link.getBoundingClientRect();
-      const width=Math.min(400,innerWidth-32,(innerHeight-rect.bottom-60)*1.6);
+      const up=rect.top>innerHeight-rect.bottom;
+      const space=up ? rect.top-(document.querySelector('.site-header')?.offsetHeight || 0) : innerHeight-rect.bottom;
+      const width=Math.min(up?520:440,innerWidth-32,(space-60)*1.6);
       if (width<200) return;
       const preview=document.createElement('span');
-      preview.className='site-peek';
+      preview.className='site-peek'+(up?' is-up':'');
       preview.setAttribute('popover','manual');
       preview.setAttribute('aria-hidden','true');
       preview.innerHTML=`<span class="site-host">${ticketProjects[project].host}</span><span class="site-view"></span>`;
@@ -10963,26 +10902,34 @@
       activeTicket=link;
       preview.style.width=width+'px';
       preview.style.left=Math.max(10,Math.min(rect.right-width,innerWidth-width-10))+'px';
-      preview.style.top=rect.bottom+8+'px';
-      preview.style.transformOrigin='top right';
+      preview.style[up?'bottom':'top']=(up?innerHeight-rect.top:rect.bottom)+8+'px';
+      preview.style.transformOrigin=up?'bottom right':'top right';
       preview.showPopover();
-      const begin=()=>{ if (activeTicket===link && img.isConnected) rollSite(view); };
-      img.decode().then(begin,()=>{ if (activeTicket===link) dismissTicket(); });
+      img.decode().then(()=>{
+        if (activeTicket!==link || !img.isConnected || prefersReducedMotion()) return;
+        const travel=img.offsetHeight-view.clientHeight;
+        if (travel>0) img.animate([{transform:'none'},{transform:'translateY(calc(-100% + 100cqh))'}],
+          {duration:Math.min(16000,travel/view.clientWidth*3900),delay:650,easing:'linear',fill:'both'});
+      },()=>{ if (img.isConnected) dismissTicket(); });
     }
 
     function initProjectTickets() {
-      const sheet=document.getElementById('sheetTicket');
       const gallery=document.getElementById('galleryTicket');
-      const view=gallery.querySelector('.site-view');
-      const watch=(link,enter,leave)=>{
-        link.addEventListener('pointerenter',e=>{ if (e.pointerType==='mouse') enter(); });
-        link.addEventListener('pointerleave',()=>{ if (!link.matches(':focus-visible')) leave(); });
-        link.addEventListener('focus',()=>{ if (link.matches(':focus-visible')) enter(); });
-        link.addEventListener('blur',leave);
+      for (const link of [gallery,document.getElementById('sheetTicket')]) {
+        link.addEventListener('pointerenter',e=>{
+          if (e.pointerType!=='mouse') return;
+          clearTimeout(peekTimer);
+          if (activeTicket!==link) peekTimer=setTimeout(()=>showTicket(link),90);
+        });
+        // The short wait lets the mouse cross the gap into the open site.
+        link.addEventListener('pointerleave',()=>{
+          clearTimeout(peekTimer);
+          if (!link.matches(':focus-visible')) peekTimer=setTimeout(dismissTicket,160);
+        });
+        link.addEventListener('focus',()=>{ if (link.matches(':focus-visible')) showTicket(link); });
+        link.addEventListener('blur',dismissTicket);
         link.addEventListener('click',e=>{ e.stopPropagation(); dismissTicket(); });
-      };
-      watch(sheet,()=>showTicket(sheet),dismissTicket);
-      watch(gallery,()=>rollSite(view),()=>rewindSite(view));
+      }
       document.addEventListener('keydown',e=>{
         if (e.key==='Escape' && activeTicket) { e.preventDefault(); dismissTicket(); }
       },true);
@@ -10991,37 +10938,14 @@
       document.getElementById('workOverlay').addEventListener('close',dismissTicket);
       setProjectTicket(gallery,ACTIVE_LEDGER_PROJ);
 
-      // Fetch the other pictures once the gallery is near. Without a mouse,
-      // each site scrolls once when its window has come fully into view.
-      let fetched=false, timer;
-      const seen=new Set();
-      const touch=matchMedia('(hover:none)');
-      new IntersectionObserver(([entry])=>{
-        if (entry.isIntersecting && !fetched) {
-          fetched=true;
-          (window.requestIdleCallback || setTimeout)(()=>Object.keys(ticketProjects).forEach(siteImage));
-        }
-        clearTimeout(timer);
-        if (!touch.matches) return;
-        if (entry.intersectionRatio<.95) { rewindSite(view); return; }
-        visit();
-      },{threshold:[0,.95]}).observe(gallery);
-      function visit() {
-        clearTimeout(timer);
-        timer=setTimeout(()=>{
-          const project=gallery.dataset.project;
-          if (seen.has(project)) return;
-          const roll=rollSite(view);
-          if (!roll) return;
-          seen.add(project);
-          roll.finished.then(()=>rewindSite(view),()=>{});
-        },900);
-      }
-      new MutationObserver(()=>{
-        if (!touch.matches) return;
-        const box=gallery.getBoundingClientRect();
-        if (box.top>=0 && box.bottom<=innerHeight) visit();
-      }).observe(gallery,{attributes:true,attributeFilter:['data-project']});
+      // Have the pictures ready before the first hover. Touch screens never need them.
+      if (!matchMedia('(hover:hover)').matches) return;
+      const near=new IntersectionObserver(([entry])=>{
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        (window.requestIdleCallback || setTimeout)(()=>Object.keys(ticketProjects).forEach(siteImage));
+      });
+      near.observe(gallery);
     }
 
     // Hydrate external links & contact info on DOM load
@@ -15403,7 +15327,7 @@
 
       stage.addEventListener('touchstart', function(e) {
         if (!LEDGER_TOUCH.matches || e.touches.length !== 1) { touchDrag = null; return; }
-        if (e.target.closest('.sa-top-bar,#ledgerViewSwitch,#ledgerOpenBtn,.site-window')) return;
+        if (e.target.closest('.sa-top-bar,#ledgerViewSwitch,#ledgerOpenBtn,.site-link')) return;
         var t = e.touches[0];
         touchDrag = {
           id: t.identifier,
