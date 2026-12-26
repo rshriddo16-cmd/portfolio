@@ -2526,8 +2526,7 @@
 
     /* Streamline 4-KPI strip into 3 spacious core cards */
     #trKpi-sample,
-    #caKpi-cfr,
-    #tmKpi-som {
+    #caKpi-cfr {
       display: none !important;
     }
 
@@ -9390,6 +9389,48 @@
     @media (max-width:359px) {
       #morphChart .mc-lbl { font-size:10px !important; letter-spacing:-.01em; }
     }
+    /* v238 · PC audit. */
+    @media (min-width:1121px) {
+      /* The name follows both sides of the screen, so the facts stay above the status bar
+         on short laptops and the intro still fills a large monitor. */
+      #hero .hero-name-display { width:min(100%, 47vw, 76svh); }
+      .sim-slider-grid { column-gap:36px !important; }
+      .split-inputs { column-gap:36px; }
+      /* Tabbing down the page stops above the status bar. */
+      #saStickyStage :is(.ink-tab,.sa-step-btn),
+      :is(#hero,#about,#contact,footer) :is(a,button) { scroll-margin-bottom:calc(var(--pb-h) + 14px); }
+      /* Text passing under the header fades out before it reaches the logo and place name. */
+      .site-header::before {
+        background:linear-gradient(180deg, rgba(9,10,9,.97) 0%, rgba(9,10,9,.93) 62%, rgba(9,10,9,0) 100%);
+        -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent);
+        mask-image:linear-gradient(180deg,#000 72%,transparent);
+      }
+      #pressBar :is(.pb-cell,.pb-motion,#pbPage,#pbSec),
+      #hero .spec-kicker, .site-header .header-coords, #work-heading,
+      #contact :is(.contact-lbl,.contact-kicker,.li-copy-btn,.li-open-pill,.li-open-pill *),
+      #workSheet :is(.kpi-micro,.study-exhibit-kicker,.story-course-badge,.itin-time,.ibar-note,.work-sheet-dot,.ws-dot-num,.project-facts dt),
+      #workSheet #stickyWorkbench [id$=DetailTitle] { font-size:.72rem !important; }
+      #workSheet .ws-dot-num { opacity:1; color:var(--ink-muted); }
+      #workSheet #stickyWorkbench .da-mono, #workSheet #stickyWorkbench .da-mono-accent { font-size:11.5px; }
+      #workSheet .swap-mini-btn { white-space:nowrap; flex:none; }
+      #stickyWorkbench .ibar-top { gap:4px 18px; }
+      #stickyWorkbench .ibar-top .ibar-name { flex:none; }
+      #stickyWorkbench .ibar-top .ibar-score { text-align:right; text-wrap:balance; }
+      #climMap svg { max-height:calc(340px + 90px * var(--room,0)); }
+      #climMap text.map-name { font-size:calc(14.5px - 2px * min(1, var(--room,0))); translate:0 3px; }
+      #climMap text:not(.is-top,.map-name) { font-size:16px; }
+    }
+    @media (min-width:1121px) and (max-height:800px) {
+      #hero .hero-spec-cell { padding:9px 20px; }
+      #hero .hero-spec-strip .spec-val { font-size:.9rem; }
+      #heroRibbonBay { height:clamp(200px,32vh,250px); }
+    }
+    @media (min-width:1800px) {
+      html { font-size:clamp(100%, calc(100% + (100vw - 1800px) * .0045), 122%); }
+      #hero .hero-sub-motto { font-size:min(3vw,4.2rem); }
+      #hero .hero-bio-text { font-size:clamp(1.4rem,1.35vw,1.9rem); }
+      #heroRibbonBay { height:clamp(380px,40vh,620px); }
+    }
   </style>
   <script>
     // v75: Motion switch (saved) and the press run on every load/reload, decided before the first paint
@@ -10175,7 +10216,7 @@
                 <div class="dash-kpi-card highlighted" id="caKpi-cases">
                   <span class="kpi-micro" id="caKpiLbl-cases">ANNUAL CASES</span>
                   <span class="kpi-value coral" id="caKpiVal-cases">321,179</span>
-                  <span class="kpi-sub" id="caKpiSub-cases">Vector-borne • Monsoon Peak</span>
+                  <span class="kpi-sub" id="caKpiSub-cases">Peak: August–October</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-cfr">
                   <span class="kpi-micro">CASE FATALITY (CFR %)</span>
@@ -10185,7 +10226,7 @@
                 <div class="dash-kpi-card" id="caKpi-lag">
                   <span class="kpi-micro">TYPICAL DELAY</span>
                   <span class="kpi-value" id="caKpiVal-lag">2 months</span>
-                  <span class="kpi-sub" id="caKpiSub-lag">Trigger: &gt;150mm/mo &amp; 25–35°C</span>
+                  <span class="kpi-sub" id="caKpiSub-lag">Alert rule: &gt;150mm/mo &amp; 25–35°C</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-corr">
                   <span class="kpi-micro">WEATHER CORRELATION</span>
@@ -10297,20 +10338,15 @@
                   <span class="kpi-value coral" id="tmKpiVal-perperson">5,000<small style="font-size:0.45em"> Tk</small></span>
                   <span class="kpi-sub" id="tmKpiSub-perperson">4 Travelers • bKash/Nagad Split</span>
                 </div>
-                <div class="dash-kpi-card" id="tmKpi-safety">
-                  <span class="kpi-micro">VENDOR SAFETY</span>
-                  <span class="kpi-value yellow" id="tmKpiVal-safety">94<small style="font-size:0.5em">/100</small></span>
-                  <span class="kpi-sub" id="tmKpiSub-safety">Verified stays • No hidden markup</span>
-                </div>
                 <div class="dash-kpi-card" id="tmKpi-dom">
                   <span class="kpi-micro">DOMESTIC SHARE</span>
                   <span class="kpi-value" id="tmKpiVal-dom">97.7%</span>
                   <span class="kpi-sub" id="tmKpiSub-dom">Of tourism revenue</span>
                 </div>
                 <div class="dash-kpi-card" id="tmKpi-som">
-                  <span class="kpi-micro">YEAR-1 TARGET SOM</span>
+                  <span class="kpi-micro">YEAR-1 TARGET</span>
                   <span class="kpi-value" id="tmKpiVal-som">2.25M<small style="font-size:0.45em"> Tk</small></span>
-                  <span class="kpi-sub" id="tmKpiSub-som">TAM 150M → SAM 75M → ~450 Travelers</span>
+                  <span class="kpi-sub" id="tmKpiSub-som">About 450 travelers, not sales</span>
                 </div>
               </div>
 
@@ -10350,7 +10386,7 @@
                 </div>
               </div>
 
-              <!-- TOURMATE VIEW 2: GROUP EXPENSE SPLIT & AI VENDOR SAFETY -->
+              <!-- TOURMATE VIEW 2: GROUP EXPENSE SPLIT -->
               <div class="dash-viz-card feature-chart" id="tmViewPane-split" style="display:none;">
                 <div class="split-inputs">
                   <label>Travelers <output id="splitCount" for="splitPeople"></output>
@@ -10566,7 +10602,7 @@
                 <div class="viz-header">
                   <div>
                     <div class="viz-title">4-Tier Payment Architecture Across Dhaka Transport</div>
-                    <div class="viz-subtitle">Click any transport tier to see its recommended payment method</div>
+                    <div class="viz-subtitle">Bars show our estimate of seconds per payment. Click a tier for its payment method</div>
                   </div>
                   <span class="wb-data-badge">PROPOSED PAYMENT PLAN</span>
                 </div>
@@ -11513,7 +11549,7 @@
       climalert: ['By month', 'By year'],
       tourmate: ['Market Funnel', 'Traveler Share'],
       airline: ['Service Drivers', 'Cabin Satisfaction'],
-      paradox: ['Survey Scores', 'Mode Readiness']
+      paradox: ['Survey Scores', 'Time Paying']
     };
     // v166 (poster blocks): every bar is a dark solid block; only the key bar is in the project's ink
     var galleryInk = [[87,49,61],[79,69,53],[97,85,68],[68,77,58],[92,62,49]];
@@ -11647,6 +11683,8 @@
     })();
 
     // v90: Authentic alternate chart view per project (View 1)
+    // Same estimates as PARADOX_SIM_ROUTES: cash and cashless minutes for each trip.
+    var payMinutes = [4.5, 0.4, 5.2, 0.6, 4.8, 0.5];
     var MORPH_ALT_SPECS = (function() {
       function slot(i) { return { x: 8 + i * 24, y: 140, w: 15, h: 0, k: 'bar' }; }
       function fill(bars) { for (var i = bars.length; i < 12; i++) bars.push(slot(i)); return bars; }
@@ -11674,9 +11712,8 @@
       var cabv = [69.4, 43.4, 24.6, 18.8], cabk = ['hi', 'bar', 'bar', 'gold'];
       var airAlt = fill(cabv.map(function(v, i) { return vbar(13 + i * 68, 56, v / 100 * 102, cabk[i]); }));
 
-      // 05 Cashless Transit: 4-Tier Digital Readiness (Metro 92%, Bus 78%, CNG 68%, Rickshaw 85%)
-      var pxv = [92, 78, 68, 85], pxk = ['hi', 'bar', 'bar', 'gold'];
-      var paradoxAlt = fill(pxv.map(function(v, i) { return vbar(20 + i * 68, 56, v / 100 * 94, pxk[i]); }));
+      // 05 Cashless Transit: estimated minutes spent paying on three trips (PARADOX_SIM_ROUTES), cash then cashless
+      var paradoxAlt = fill(payMinutes.map(function(v, i) { return vbar(13 + Math.floor(i / 2) * 98 + (i % 2) * 42, 36, v * 17, i ? (i % 2 ? 'gold' : 'bar') : 'hi'); }));
 
       var specs = [
         { bars: transitAlt, line: flat, lineOn: 0 },
@@ -11686,7 +11723,7 @@
         { bars: paradoxAlt, line: flat, lineOn: 0 }
       ].map(function(sp) { sp.xs = xs; return sp; });
 
-      var TOP = [36, 36, null, 38, 46], N = [10, 12, 4, 4, 4];
+      var TOP = [36, 36, null, 38, 46], N = [10, 12, 4, 4, 6];
       specs.forEach(function(sp, p) {
         sp.tracks = sp.bars.map(function(b, k) {
           if (k >= N[p]) return { x: b.x, y: 140, w: b.w, h: 0 };
@@ -11730,15 +11767,16 @@
       '<text class="mc-lbl" x="245" y="156" text-anchor="middle">Economy</text>' +
       '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>',
 
-      // 05 Cashless Transit View 1: 4-Tier Digital Readiness
-      '<text class="mc-big" x="48" y="46" text-anchor="middle">92%</text>' +
-      '<text class="mc-in" x="116" y="133" text-anchor="middle">78%</text>' +
-      '<text class="mc-in" x="184" y="133" text-anchor="middle">68%</text>' +
-      '<text class="mc-in" x="252" y="133" text-anchor="middle">85%</text>' +
-      '<text class="mc-lbl mc-lbl-hi" x="48" y="156" text-anchor="middle">Metro</text>' +
-      '<text class="mc-lbl" x="116" y="156" text-anchor="middle">Bus</text>' +
-      '<text class="mc-lbl" x="184" y="156" text-anchor="middle">CNG</text>' +
-      '<text class="mc-lbl" x="252" y="156" text-anchor="middle">Rickshaw</text>' +
+      // 05 Cashless Transit View 1: estimated time spent paying
+      '<text class="mc-lbl" x="296" y="14" text-anchor="end">Minutes spent paying · our estimate</text>' +
+      payMinutes.map(function(v, i) {
+        var x = 31 + Math.floor(i / 2) * 98 + (i % 2) * 42, y = 140 - v * 17;
+        return '<text class="' + (i ? 'mc-in' : 'mc-big') + '" x="' + x + '" y="' + (y - 7).toFixed(1) + '" text-anchor="middle">' + v.toFixed(1) + '</text>' +
+          '<text class="mc-lbl' + (i ? '' : ' mc-lbl-hi') + '" x="' + x + '" y="156" text-anchor="middle">' + (i % 2 ? 'Tap' : 'Cash') + '</text>';
+      }).join('') +
+      ['Mirpur 10', 'Aftabnagar', 'Dhanmondi'].map(function(t, i) {
+        return '<text class="mc-lbl" x="' + (52 + i * 98) + '" y="173" text-anchor="middle">' + t + '</text>';
+      }).join('') +
       '<line class="mc-axis" x1="4" y1="140" x2="296" y2="140"/>'
     ];
 
@@ -11765,7 +11803,7 @@
       climalert: 'Dengue reached 321,179 cases in 2023, about five times the 2022 total.',
       tourmate: 'Domestic travel accounts for 97.7% of the market. About 70% of travelers go in groups.',
       airline: 'Satisfaction reaches 69.4% in business class and 18.8% in economy.',
-      paradox: 'Digital readiness ranges from 68% for CNGs to 92% for the metro across Dhaka’s four tiers.'
+      paradox: 'We estimate 4.5 minutes spent paying cash from Mirpur 10 to Motijheel, and 0.4 if every ride were cashless.'
     };
     function renderPlateCaption(el, data) {
       if (MORPH.altTarget) el.textContent = altFindings[ACTIVE_LEDGER_PROJ];
@@ -13802,8 +13840,8 @@
       ['78 OF 111 RIDERS', 'TK 19.58 CR'],
       ['SEP 2023', '5× 2022'],
       ['BDT 2.25M', '97.7% DOMESTIC'],
-      ['r = 0.50', '+50.6 PTS'],
-      ['1.57 / 5.0', '92% METRO']
+      ['r = 0.50', '+50.7 PTS'],
+      ['1.57 / 5.0', '4.5 MIN IN CASH']
     ];
     var SIGHT_STATE = { key: '', tagText: '', tagW: 0, tagH: 0, dashTimer: 0, start: null };
 
@@ -13941,8 +13979,8 @@
         fmt: function(v) { return v.toFixed(1) + '%'; } },
       { kind: 'ratio-pts', names: ['Business', 'All cabins', 'Eco Plus', 'Economy'], vals: [69.4, 43.4, 24.6, 18.8],
         fmt: function(v) { return v.toFixed(1) + '% satisfied'; } },
-      { kind: 'ratio-pts', names: ['Metro Rail', 'City Bus', 'CNG Auto', 'Rickshaw'], vals: [92, 78, 68, 85],
-        fmt: function(v) { return v + '% ready'; } }
+      { kind: 'ratio', names: ['Mirpur 10 cash', 'Mirpur 10 tap', 'Aftabnagar cash', 'Aftabnagar tap', 'Dhanmondi cash', 'Dhanmondi tap'], vals: payMinutes,
+        fmt: function(v) { return '~' + v.toFixed(1) + ' min'; } }
     ];
     function activeMorphRead(idx) {
       return MORPH.altTarget > 0.5 ? MORPH_ALT_READ[idx] : MORPH_READ[idx];
@@ -16511,7 +16549,7 @@
         '<line x1="' + bizX.toFixed(1) + '" y1="' + (yBiz + 8).toFixed(1) + '" x2="' + bizX.toFixed(1) + '" y2="' + (yEco + 4).toFixed(1) + '" stroke="rgba(167,181,134,0.44)" stroke-width="1" stroke-dasharray="3 3" pointer-events="none"/>' +
         '<line x1="' + (ecoX + 10).toFixed(1) + '" y1="' + yEco.toFixed(1) + '" x2="' + (bizX - 4).toFixed(1) + '" y2="' + yEco.toFixed(1) + '" stroke="rgba(167,181,134,0.72)" stroke-width="1.2" stroke-dasharray="3 3" pointer-events="none"/>' +
         '<rect x="' + (midGapX - 64).toFixed(1) + '" y="' + (yEco - 11).toFixed(1) + '" width="128" height="22" rx="11" fill="rgba(18,20,16,0.94)" stroke="rgba(167,181,134,0.52)" stroke-width="1" pointer-events="none"/>' +
-        '<text class="da-mono-accent" x="' + midGapX.toFixed(1) + '" y="' + (yEco + 3.5).toFixed(1) + '" text-anchor="middle" pointer-events="none">+50.6 PT GAP</text>';
+        '<text class="da-mono-accent" x="' + midGapX.toFixed(1) + '" y="' + (yEco + 3.5).toFixed(1) + '" text-anchor="middle" pointer-events="none">+' + (airPct(AIRLINE_CLASSES[1].sat, AIRLINE_CLASSES[1].total) - airPct(AIRLINE_CLASSES[3].sat, AIRLINE_CLASSES[3].total)).toFixed(1) + ' PT GAP</text>';
 
       var rowsHtml = order.map(function(ci, ri) {
         var c = AIRLINE_CLASSES[ci];
@@ -16781,11 +16819,11 @@
 
       // Update KPI Cards
       document.getElementById('caKpiVal-cases').textContent = d.annualCases;
-      document.getElementById('caKpiSub-cases').textContent = d.peakSeason;
+      document.getElementById('caKpiSub-cases').textContent = 'Peak: ' + d.peakSeason;
       document.getElementById('caKpiVal-cfr').textContent = d.cfr;
       document.getElementById('caKpiSub-cfr').textContent = d.deaths;
       document.getElementById('caKpiVal-lag').textContent = d.lag.split('(')[0].trim();
-      document.getElementById('caKpiSub-lag').textContent = d.trigger;
+      document.getElementById('caKpiSub-lag').textContent = 'Alert rule: ' + d.trigger;
       document.getElementById('caKpiVal-corr').textContent = d.official ? 'r = +0.66' : 'Not tested';
       document.getElementById('caKpiSub-corr').textContent = d.official ? 'Rain from 2 months before' : 'Monthly figures are estimated';
 
@@ -17051,7 +17089,6 @@
         prompt: '"3-day Cox\'s Bazar trip, 4 friends, 20,000 Tk budget"',
         groupSize: 4,
         budget: 20000,
-        safetyScore: 95,
         splits: [
           { cat: 'Verified Hotel & Resort Stay (2 Nights)', pct: 38, note: 'AI Fraud Check: Verified Sea-View Guesthouse (No peak syndicate markup)' },
           { cat: 'Intercity Coach + Local Chander Gari / Auto', pct: 30, note: 'Dhaka–Cox\'s Bazar round-trip AC/Non-AC bus + Marine Drive reserve' },
@@ -17081,7 +17118,6 @@
         prompt: '"Sylhet & Ratargul tour, 6 people, 27,000 Tk budget"',
         groupSize: 6,
         budget: 27000,
-        safetyScore: 96,
         splits: [
           { cat: 'Verified Group Resort / Cottage (2 Nights)', pct: 36, note: 'Zindabazar / Khadimnagar verified cottage for 6 travelers' },
           { cat: 'Train / Intercity Bus + Reserved Leguna/Noah', pct: 32, note: 'Parabat/Upaban Express + full-day Companiganj microbus' },
@@ -17111,7 +17147,6 @@
         prompt: '"Sajek Valley 3 days, 5 students, 22,500 Tk budget"',
         groupSize: 5,
         budget: 22500,
-        safetyScore: 93,
         splits: [
           { cat: 'Ruilui Para Verified Wooden Resort (2 Nights)', pct: 35, note: 'Pre-verified valley view cottage (blocks peak holiday overbooking)' },
           { cat: 'Dhaka–Khagrachari Bus + 2-Day Chander Gari Jeep', pct: 37, note: 'Official Jeep Association tariff split across 5 students' },
@@ -17141,7 +17176,6 @@
         prompt: '"Sundarbans eco-tour, 4 travelers, 28,000 Tk budget"',
         groupSize: 4,
         budget: 28000,
-        safetyScore: 97,
         splits: [
           { cat: 'Verified Tourist Vessel Cabin & Forest Permit', pct: 45, note: 'BIWTA & Forest Dept. licensed launch with armed forest guard' },
           { cat: 'Dhaka–Khulna/Mongla Express Transport', pct: 25, note: 'Sundarban Express train / AC bus to Mongla embarkation' },
@@ -17204,7 +17238,6 @@
       // Update KPIs
       document.getElementById('tmKpiVal-perperson').innerHTML = perPerson.toLocaleString() + '<small style="font-size:0.45em"> Tk</small>';
       document.getElementById('tmKpiSub-perperson').textContent = gSize + ' Travelers • bKash Split';
-      document.getElementById('tmKpiVal-safety').innerHTML = preset.safetyScore + '<small style="font-size:0.5em">/100</small>';
       document.getElementById('tmPlannerTitle').textContent = preset.title;
 
       // Sync sliders
@@ -17684,13 +17717,13 @@
 
     var PARADOX_TIERS_DATA = [
       { key: 'tier1', name: 'Tier 1: Metro Rail (MRT Line 6)', tech: 'Tap card', latency: '~0.5 sec per tap',
-        friction: 'Isolated from feeder buses & rickshaws', pct: 92, color: 'yellow' },
+        friction: 'Isolated from feeder buses & rickshaws', seconds: 0.5, color: 'yellow' },
       { key: 'tier2', name: 'Tier 2: City Buses & Water Taxis', tech: 'Handheld card / QR reader', latency: '~2.5 sec per rider',
-        friction: '15–25% cash ticket leakage', pct: 78, color: 'coral' },
+        friction: '15–25% cash ticket leakage', seconds: 2.5, color: 'coral' },
       { key: 'tier3', name: 'Tier 3: CNG Auto-Rickshaws', tech: 'QR code + automatic rent split', latency: '~4 sec per scan',
-        friction: 'Daily garage rent ("Jama") paid in cash', pct: 68, color: 'ivory' },
+        friction: 'Daily garage rent ("Jama") paid in cash', seconds: 4, color: 'ivory' },
       { key: 'tier4', name: 'Tier 4: Cycle & Battery Rickshaws', tech: 'Free QR sticker + voice/SMS alert', latency: '~4.5 sec • free for drivers',
-        friction: '18.5 Tk per 1,000 Tk cash-out fee and keypad-only phones', pct: 85, color: 'coral' }
+        friction: '18.5 Tk per 1,000 Tk cash-out fee and keypad-only phones', seconds: 4.5, color: 'coral' }
     ];
 
     var PARADOX_SIM_ROUTES = [
@@ -17844,7 +17877,7 @@
         tContainer.innerHTML = filteredTiers.map(function(t) {
           return '<div class="ibar-row" onclick="inspectParadoxTierItem(\'' + t.key + '\')" tabindex="0" role="button">' +
             '<div class="ibar-top"><span class="ibar-name">' + t.name + '</span><span class="ibar-score">' + t.tech + ' • ' + t.latency + '</span></div>' +
-            '<div class="ibar-track"><div class="ibar-fill ' + t.color + '" style="width:' + t.pct + '%;"></div></div></div>';
+            '<div class="ibar-track"><div class="ibar-fill ' + t.color + '" style="width:' + t.seconds * 20 + '%;"></div></div></div>';
         }).join('');
       }
 
@@ -19757,7 +19790,8 @@
           mLoc = rawM * rawM * (3 - 2 * rawM);
         }
         var hPadL = mobile ? 14 : 22;
-        var hPadR = mobile ? 14 : 44;
+        // Perspective widens the ribbon away from the centre of the screen, so its end needs more room on wide screens.
+        var hPadR = mobile ? 14 : Math.max(44, W * .062 + 16 - (W - bay.left - bay.width));
         var dsY = workDatasetCurve(u, st.projBlend);
         var px, py, pz, tw, hw;
 
@@ -20235,13 +20269,14 @@
             var yShift = inMorph ? ((1 - cT) * (above ? 5 : -5)) : 0;
             ctx.globalAlpha = Math.max(baseAlpha,heroTagAlpha*.58) * lblAlpha;
             ctx.textAlign = 'center';
-            ctx.font = '700 11px "JetBrains Mono", monospace';
+            const big = !phoneLayout.matches && W >= 1800 ? Math.min(3, (W - 1500) / 300) : 0;
+            ctx.font = '700 ' + (11 + big) + 'px "JetBrains Mono", monospace';
             ctx.fillStyle = focK > 0.2 ? '#F3E9DB' : 'rgba(231, 212, 187, 0.80)';
             ctx.fillText(tm.code + ' ' + tm.name, tagX, tagY + yShift);
 
-            ctx.font = '700 ' + (phoneLayout.matches ? 11 : 10) + 'px "JetBrains Mono", monospace';
+            ctx.font = '700 ' + (11 + big) + 'px "JetBrains Mono", monospace';
             ctx.fillStyle = focK > .2 ? '#fff4df' : tm.ink;
-            ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, (above ? tagY + 13 : tagY - 13) + yShift);
+            ctx.fillText(focK > 0.35 ? (tm.metric + '  →') : tm.metric, tagX, (above ? tagY + 13 + big : tagY - 13 - big) + yShift);
           }
           ctx.restore();
         }
@@ -21886,6 +21921,8 @@
           const cw = R.w/12, cols = small ? 4 : 5, base = R.y+R.h-(small?22:30), top = R.y+R.h*.34;
           return {cw, cols, base, top, p:Math.min(cw*.86/cols, (base-top)/Math.ceil(81/cols)), x:m => R.x+cw*(m+.5)};
         };
+        // The figure stays above the highest dots on the left.
+        const scoreSize = g => Math.min(80, Math.max(34, g.h*.2-34));
         const scatter = (R, small) => {
           const x0 = R.x+(small?6:14), y0 = R.y+R.h-(small?30:44), w = R.w-(small?12:30), h = R.h-(small?52:96);
           return {x0, y0, w, h};
@@ -21981,7 +22018,7 @@
               K.line([[g.x0,g.y0],[g.x0+g.w,g.y0]], {a:a*.4}); K.line([[g.x0,g.y0],[g.x0,g.y0-g.h]], {a:a*.4});
               K.text('More rain two months before →', g.x0+g.w, g.y0+(K.small?16:24), {size:12, align:'right', a:a*.75});
               K.text('↑ More dengue', g.x0+8, g.y0-g.h+4, {size:12, a:a*.75, base:'top'});
-              K.text('r = 0.66', g.x0+8, g.y0-g.h+(R.h<230?40:(K.small?54:104)), {font:'big', size:R.h<230?26:(K.small?38:80), ink:D.pink, a});
+              K.text('r = 0.66', g.x0+8, g.y0-g.h+(R.h<230?40:(K.small?54:24+scoreSize(g))), {font:'big', size:R.h<230?26:(K.small?38:scoreSize(g)), ink:D.pink, a});
             }},
             {unit:'1 dot = 1 month, 2018–2023', dots(R,S,small) {
               const g = scatter(R,small);
@@ -21991,7 +22028,7 @@
               K.line([[g.x0,my],[g.x0+g.w,my]], {a:a*.35, dash:[3,5]}); K.line([[mx,g.y0],[mx,g.y0-g.h]], {a:a*.35, dash:[3,5]});
               K.text('Wetter than usual →', g.x0+g.w, g.y0+(K.small?16:24), {size:12, align:'right', a:a*.75});
               K.text('↑ More dengue than usual', g.x0+8, g.y0-g.h+4, {size:12, a:a*.75, base:'top'});
-              K.text('r = −0.17', g.x0+8, g.y0-g.h+(R.h<230?40:(K.small?54:104)), {font:'big', size:R.h<230?26:(K.small?38:80), a});
+              K.text('r = −0.17', g.x0+8, g.y0-g.h+(R.h<230?40:(K.small?54:24+scoreSize(g))), {font:'big', size:R.h<230?26:(K.small?38:scoreSize(g)), a});
             }}
           ]
         };
