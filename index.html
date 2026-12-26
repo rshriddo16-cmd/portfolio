@@ -11139,13 +11139,14 @@
               <dl class="project-facts">
                 <div><dt>What I did</dt><dd>Combined disease and weather records into one 720-row dataset (10 diseases, 2018–2023) and built the 4-page dashboard.</dd></div>
                 <div><dt>Tools</dt><dd>Google Looker Studio • Excel • Python</dd></div>
-                <div><dt>Result</dt><dd>Dengue follows rain from about two months earlier (r = 0.66 across 72 months), which gives planners time to prepare.</dd></div>
+                <div><dt>Result</dt><dd>Dengue follows rain from about two months earlier (r = 0.66 across 72 months), which helps planners see the season coming.</dd></div>
                 <div><dt>Data</dt><dd>Dengue: monthly hospital figures from DGHS, compiled by <a href="https://zenodo.org/records/25581820" target="_blank" rel="noopener noreferrer">Rahman and Mohammed</a>. Rain: ERA5, averaged over the 8 divisional cities.</dd></div>
-                <div><dt>Limits</dt><dd>Only dengue has official monthly counts. The other diseases have yearly totals, so their months are estimated. Rain and dengue are both seasonal, so this is a link, not proof of cause.</dd></div>
+                <div><dt>Limits</dt><dd>Only dengue has official monthly counts. The other diseases have yearly totals, so their months are estimated. With the usual seasons removed, the link disappears: rain helps show when dengue rises, not how large an outbreak will be.</dd></div>
               </dl>
               <div class="story-cta-links">
                 <button type="button" class="text-link" onclick="openCaseStudyModal('climalert')">Read the case study &amp; data</button>
                 <a id="extLink-climalert-app" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">Open the Looker Studio report ↗</a>
+                <a id="extLink-climalert-code" href="#selected-work" target="_blank" rel="noopener noreferrer" class="text-link">See the code ↗</a>
               </div>
             </div>
 
@@ -11193,10 +11194,10 @@
                 <div class="step-card-head">
                   <span class="step-phase-pill">WHAT WE FOUND</span>
                 </div>
-                <h4 class="step-card-title">Rain gives two months’ notice</h4>
+                <h4 class="step-card-title">Dengue follows the rain</h4>
                 <div class="found-figure"><span class="ff-num">2<small> months</small></span><span class="ff-unit">Dengue follows earlier rain (r = 0.66, 2018–2023)</span></div>
                 <p class="step-card-text">
-                  Dengue is linked most closely to rain that fell <strong>two months earlier</strong> (r = 0.66). The link is weaker for rain in the same month (0.28) or one month before (0.54). It doesn’t prove rain causes the outbreak, but it gives health planners time to prepare.
+                  Dengue is linked most closely to rain that fell <strong>two months earlier</strong> (r = 0.66). The link is weaker for rain in the same month (0.28) or one month before (0.54). That helps planners prepare for the season. It can’t tell them how large the outbreak will be.
                 </p>
               </div>
             </div>
@@ -11504,7 +11505,7 @@
                   <span class="kpi-sub" id="caKpiSub-cfr">1,705 deaths in 2023</span>
                 </div>
                 <div class="dash-kpi-card" id="caKpi-lag">
-                  <span class="kpi-micro">EARLY-WARNING LEAD</span>
+                  <span class="kpi-micro">TYPICAL DELAY</span>
                   <span class="kpi-value" id="caKpiVal-lag">2 months</span>
                   <span class="kpi-sub" id="caKpiSub-lag">Trigger: &gt;150mm/mo &amp; 25–35°C</span>
                 </div>
@@ -12190,6 +12191,7 @@
       paradoxSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1nB9MaUMA5K0zI8kYiK6JT07VXWoCcf_n5Ap0GsdOUtg', 'edit'].join('/'),
       climalertApp: ['https:', '', 'datastudio.google.com', 'reporting', '5dfa4131-6aed-4473-a6f7-514aeb64510c', 'page', 'TlJ0C'].join('/'),
       climalertSheet: ['https:', '', 'docs.google.com', 'spreadsheets', 'd', '1UMfHj5aMfMdtYlPLUf2XVaTngtbWR6u50FTvZNmFMWI', 'edit'].join('/'),
+      climalertCode: 'https://github.com/rshriddo16-cmd/portfolio/blob/main/climalert-analysis/dengue_and_rain.ipynb', // v233
       tourmateApp: 'https://rshriddo16-cmd.github.io/TourMate/',
       tourmateDoc: ['https:', '', 'drive.google.com', 'open?id=1r_S9gKnQAvg6r8ggzOUCe93wI7OOFFSusdB9kBn_V5Q'].join('/'),
       airlineReport: ['https:', '', 'datastudio.google.com', 'reporting', 'b0780e3a-333e-4e38-a8d4-cefc400bea44'].join('/'),
@@ -12373,6 +12375,8 @@
       if (pxLink) pxLink.href = LINKS.paradoxReport;
       var caLink = document.getElementById('extLink-climalert-app');
       if (caLink) caLink.href = LINKS.climalertApp;
+      var caCode = document.getElementById('extLink-climalert-code');
+      if (caCode) caCode.href = LINKS.climalertCode;
       var tmLink = document.getElementById('extLink-tourmate-app');
       if (tmLink) tmLink.href = LINKS.tourmateApp;
       var airLink = document.getElementById('extLink-airline-report');
@@ -17476,7 +17480,7 @@
     function climSeasonEditorial(name, d, maxCases, peakIdx) {
       var peakMonth = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][peakIdx];
       if (d.official) return [
-        '<strong>Rain gives about two months’ notice.</strong> In ' + d.year + ', cases peaked in ' + peakMonth + ' at ' + airNum(maxCases) + '.',
+        '<strong>Dengue follows rain by about two months.</strong> In ' + d.year + ', cases peaked in ' + peakMonth + ' at ' + airNum(maxCases) + '.',
         'Across 2018–2023, dengue is linked most closely to rain from two months earlier (r = 0.66). That is time to prepare beds and clear breeding sites.'
       ];
       return [
@@ -20069,7 +20073,7 @@
               'A 4-page dashboard (overview, age groups and regions, map, trends) built in Google Looker Studio on a 720-row dataset: 10 diseases, 12 months, 2018–2023, beside rainfall and temperature.' +
             '</p>' +
             '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);margin-top:10px;">' +
-              '<strong>How the dengue lag was tested.</strong> Monthly DGHS hospital figures for 2018–2023 (72 months) were compared with average rainfall in the 8 divisional cities. The correlation with the log of cases was 0.28 in the same month, 0.54 one month later, 0.66 two months later and 0.59 three months later. Both series follow the season, so part of that link is the calendar itself.' +
+              '<strong>How the dengue lag was tested.</strong> Monthly DGHS hospital figures for 2018–2023 (72 months) were compared with average rainfall in the 8 divisional cities. The correlation with the log of cases was 0.28 in the same month, 0.54 one month later, 0.66 two months later and 0.59 three months later. Two months was also the strongest delay in 33 newer months, January 2024 to September 2026 (r = 0.89). When each calendar month’s usual level is removed, the link disappears (r = −0.17). Rain helps show when the season comes, not how large it will be.' +
             '</p>' +
             '<p style="font-size:0.95rem;line-height:1.6;color:var(--ink-soft);margin-top:10px;">' +
               '<strong>What is estimated.</strong> The other diseases only have yearly totals, which the course dataset spreads over the months. The Looker Studio dashboard is the original course version and uses that method for dengue too, so its monthly figures differ from the ones on this page. The age split is also an estimate.' +
@@ -20090,6 +20094,7 @@
           '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">' +
             '<a href="' + LINKS.climalertApp + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut primary">OPEN THE LOOKER STUDIO DASHBOARD ↗</a>' +
             '<a href="' + LINKS.climalertSheet + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">VIEW THE COURSE DATASET ↗</a>' +
+            '<a href="' + LINKS.climalertCode + '" target="_blank" rel="noopener noreferrer" class="btn-sm-brut">SEE THE CODE ↗</a>' +
           '</div>'
         );
       },

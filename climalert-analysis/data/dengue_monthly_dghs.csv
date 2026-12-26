@@ -1,0 +1,119 @@
+date,year,month,cases,source_id,source_description,previous_value,verification_status,use_in_analysis
+2017-01-01,2017,1,92,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-02-01,2017,2,58,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-03-01,2017,3,36,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-04-01,2017,4,73,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-05-01,2017,5,134,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-06-01,2017,6,267,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-07-01,2017,7,286,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-08-01,2017,8,346,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-09-01,2017,9,430,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-10-01,2017,10,512,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-11-01,2017,11,409,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2017-12-01,2017,12,126,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-01-01,2018,1,26,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-02-01,2018,2,7,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-03-01,2018,3,19,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-04-01,2018,4,29,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-05-01,2018,5,52,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-06-01,2018,6,295,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-07-01,2018,7,946,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-08-01,2018,8,1796,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-09-01,2018,9,3087,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-10-01,2018,10,2406,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-11-01,2018,11,1192,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2018-12-01,2018,12,293,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-01-01,2019,1,38,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-02-01,2019,2,18,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-03-01,2019,3,17,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-04-01,2019,4,58,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-05-01,2019,5,193,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-06-01,2019,6,1884,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-07-01,2019,7,16253,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-08-01,2019,8,52636,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-09-01,2019,9,16856,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-10-01,2019,10,8143,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-11-01,2019,11,4011,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2019-12-01,2019,12,1247,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-01-01,2020,1,199,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-02-01,2020,2,45,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-03-01,2020,3,27,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-04-01,2020,4,25,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-05-01,2020,5,10,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-06-01,2020,6,20,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-07-01,2020,7,23,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-08-01,2020,8,68,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-09-01,2020,9,47,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-10-01,2020,10,163,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2020-11-01,2020,11,547,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,347.0,"corrected; consistent with Mendeley division sum and published 2020 total (1,405)",1
+2020-12-01,2020,12,231,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,219.0,"corrected; consistent with Mendeley division sum and published 2020 total (1,405)",1
+2021-01-01,2021,1,32,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-02-01,2021,2,9,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-03-01,2021,3,13,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-04-01,2021,4,3,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-05-01,2021,5,43,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-06-01,2021,6,272,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-07-01,2021,7,2286,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-08-01,2021,8,7698,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-09-01,2021,9,7841,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-10-01,2021,10,5458,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-11-01,2021,11,3567,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2021-12-01,2021,12,1207,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-01-01,2022,1,126,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-02-01,2022,2,20,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-03-01,2022,3,20,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-04-01,2022,4,23,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-05-01,2022,5,163,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-06-01,2022,6,737,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-07-01,2022,7,1571,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-08-01,2022,8,3521,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-09-01,2022,9,9911,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-10-01,2022,10,21932,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-11-01,2022,11,19334,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2022-12-01,2022,12,5024,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-confirmed own value (differs from Mendeley 7733),1
+2023-01-01,2023,1,566,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-02-01,2023,2,166,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-03-01,2023,3,111,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-04-01,2023,4,143,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-05-01,2023,5,1036,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-06-01,2023,6,5956,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-07-01,2023,7,43854,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-08-01,2023,8,71976,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-09-01,2023,9,79598,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-10-01,2023,10,67769,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-11-01,2023,11,40716,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2023-12-01,2023,12,9288,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-01-01,2024,1,1055,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-02-01,2024,2,339,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-03-01,2024,3,311,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-04-01,2024,4,504,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-05-01,2024,5,644,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-06-01,2024,6,798,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-07-01,2024,7,2669,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-08-01,2024,8,6521,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-09-01,2024,9,18097,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-10-01,2024,10,30879,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-11-01,2024,11,29652,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2024-12-01,2024,12,9745,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-01-01,2025,1,1161,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-02-01,2025,2,374,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-03-01,2025,3,336,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-04-01,2025,4,701,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-05-01,2025,5,1773,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-06-01,2025,6,5949,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-07-01,2025,7,10684,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-08-01,2025,8,10496,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-09-01,2025,9,15862,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-10-01,2025,10,22520,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-11-01,2025,11,24535,OWN_DGHS,Author-compiled monthly DGHS hospital admissions,,author-compiled,1
+2025-12-01,2025,12,8165,XINHUA_DGHS_20251228,DGHS data released 28 Dec 2025 as reported by Xinhua (December cases so far),5296.0,"PARTIAL month (to 28 Dec 2025); later annual total of 102,861 implies about 8,464",1
+2026-01-01,2026,1,1081,GITHUB_DAILY_2026,"Khan & Rahman repo, DGHS dashboard daily file (scraped 2026-06-04), summed by month; Jan-May (monthly sums of the daily file)",,complete month,1
+2026-02-01,2026,2,409,GITHUB_DAILY_2026,"Khan & Rahman repo, DGHS dashboard daily file (scraped 2026-06-04), summed by month; Jan-May (monthly sums of the daily file)",,complete month,1
+2026-03-01,2026,3,353,GITHUB_DAILY_2026,"Khan & Rahman repo, DGHS dashboard daily file (scraped 2026-06-04), summed by month; Jan-May (monthly sums of the daily file)",,complete month,1
+2026-04-01,2026,4,640,GITHUB_DAILY_2026,"Khan & Rahman repo, DGHS dashboard daily file (scraped 2026-06-04), summed by month; Jan-May (monthly sums of the daily file)",,complete month,1
+2026-05-01,2026,5,714,GITHUB_DAILY_2026,"Khan & Rahman repo, DGHS dashboard daily file (scraped 2026-06-04), summed by month; Jan-May (monthly sums of the daily file)",,complete month,1
+2026-06-01,2026,6,2907,MEDIA_DGHS_2026,"DGHS monthly figures reported by bdnews24.com, Observer BD and Dhaka Tribune",,complete month,1
+2026-07-01,2026,7,9206,MEDIA_DGHS_2026,"DGHS monthly figures reported by bdnews24.com, Observer BD and Dhaka Tribune",,complete month,1
+2026-08-01,2026,8,20536,MEDIA_DGHS_2026,"DGHS monthly figures reported by bdnews24.com, Observer BD and Dhaka Tribune",,complete month,1
+2026-09-01,2026,9,43774,MEDIA_DGHS_2026,"DGHS monthly figures reported by bdnews24.com, Observer BD and Dhaka Tribune",,complete month,1
+2026-10-01,2026,10,44228,MEDIA_DGHS_2026,"DGHS monthly figures reported by bdnews24.com, Observer BD and Dhaka Tribune",,PARTIAL month (to 25 Oct 2026); excluded from analysis,0
